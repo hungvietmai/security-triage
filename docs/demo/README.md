@@ -1,3 +1,6 @@
+> **Defence scenarios (2026-11-17):** the two flows for the thesis defence are the last two sections of
+> this file. The other sections are dated records of earlier demonstrations.
+
 # Real-stack demo: scanning curling@0.2.0 from the UI
 
 **Complete stack, no mocked HTTP.** The built frontend (nginx) calls the real API;
@@ -118,3 +121,109 @@ BASE=http://localhost:5173 OUT=../artifacts/demo-js-matching \
 
 Run on 2026-11-15: all five steps passed. The scan IDs exist only in the local database; scan
 the two packages again with profile v0.3 to reproduce.
+
+---
+
+# Defence scenarios (2026-11-17)
+
+Two flows for the thesis defence, both on the complete stack (nginx → API → worker → PostgreSQL →
+object store), both on local data, neither scanning a labeled or held-out source. Flow 1 shows the
+extension to five weakness families (`multi-cwe-v0.6`); flow 2 shows the main evaluation scenario,
+CWE-78 from raw alerts to merged candidates, filtering reasons and the before/after report.
+
+Common setup, from the repository root (Docker Desktop on Windows: run the shell commands from Git
+Bash with `MSYS_NO_PATHCONV=1`, so that container paths such as `/tmp/demo` are not rewritten):
+
+```bash
+docker compose up --build -d --wait --wait-timeout 900
+cd frontend && npm ci && npm run test:e2e:install && cd ..
+```
+
+The scripts below are piped to Node from `frontend/`, so that `playwright` resolves from
+`frontend/node_modules`. Each prints one line per step and ends with `all checks passed`, or with
+`FAILED at "<step>"` and a non-zero exit code.
+
+## Flow 1: one scan, five weakness families, SARIF export (`multi-cwe-v0.6`)
+
+| | |
+|---|---|
+| Input | [five-families/](five-families/): ten synthetic files (Python, JavaScript, TypeScript) written for the five-family checks of plan section 26; never executed. Packed by the seed script, the snapshot SHA-256 is always `60b11e05f9c65c0dc5d018f090d305f3681ac92fbc788ea6105bfcddbfeece85` |
+| Configuration | Profile `multi-cwe-v0.6`: members `command-injection-v0.3` (CWE-78), `path-traversal-v0.2` (CWE-22), `sql-injection-v0.3` (CWE-89), `cross-site-scripting-v0.1` (CWE-79), `ssrf-v0.1` (CWE-918) |
+| Scripts | [seed_local_scan.py](seed_local_scan.py) (inside the API container: snapshot + scan through the real queue; the scan form only takes GitHub and npm sources); [multi-cwe-v06-demo.mjs](multi-cwe-v06-demo.mjs) (waits for the scan, then checks the API and the page) |
+
+```bash
+D=/tmp/demo   # use a new folder name for each rehearsal on the same container
+docker compose exec -T api mkdir -p $D
+docker compose cp docs/demo/five-families api:$D/five-families
+docker compose cp docs/demo/seed_local_scan.py api:$D/seed_local_scan.py
+docker compose exec -T -e PYTHONPATH=/app api python $D/seed_local_scan.py \
+  "Demo năm nhóm (dữ liệu tổng hợp)" $D/five-families -- multi-cwe-v0.6
+# prints {"project": …, "snapshot_sha256": "60b11e05…", "scans": {"multi-cwe-v0.6": "<scan_id>"}}
+
+cd frontend
+BASE=http://localhost:5173 OUT=../artifacts/demo-v06 SCAN_V06=<scan_id> \
+  node --input-type=module - < ../docs/demo/multi-cwe-v06-demo.mjs
+```
+
+What to show, in the order the script checks it:
+
+| Step | On the page | Expected | Screenshot |
+|---|---|---|---|
+| 1 | Scan status | `completed`, profile `multi-cwe-v0.6`, snapshot `60b11e05…` | — |
+| 2 | Table "Nhóm phân tích của lượt quét" | Five rows in order CWE-78, CWE-22, CWE-89, CWE-79, CWE-918, each with its member profile and `python: completed` / `javascript: completed` for each language it covers; list buttons "Danh sách rà chính: 45" and "Đã gạn: 1" | [v06-scan-overview.png](v06-scan-overview.png) |
+| 3 | Family filter CWE-918 | 11 units, all in "Danh sách rà chính" with "Chưa đủ bằng chứng" (detected and kept, never filtered); a unit names the pass `codeql-ssrf` | [v06-ssrf-unit.png](v06-ssrf-unit.png) |
+| 4 | List "Đã gạn" | One unit, of family CWE-78, with its rule and original alerts | [v06-cwe78-filtered.png](v06-cwe78-filtered.png) |
+| 5 | Region "Báo cáo trước–sau", table "Trước–sau theo nhóm phân tích" | One row per family; report stages: 46 units, 45 in the main list, 1 filtered | [v06-report.png](v06-report.png) |
+| 6 | Links "Tải báo cáo JSON", "Tải SARIF hợp nhất" | SARIF 2.1.0 with all 83 stored alerts (CWE-78 25, CWE-22 6, CWE-89 34, CWE-79 7, CWE-918 11; the CWE-22 count includes 3 evidence-query results); only the 2 alerts of the filtered CWE-78 candidate carry `suppressions` | — |
+
+Per-family units: CWE-78 9 (1 filtered), CWE-22 3, CWE-89 16, CWE-79 7, CWE-918 11.
+
+Files copied with `docker compose cp` belong to root, so the API user cannot delete them, and copying
+into a folder that already exists nests the copy (`five-families/five-families`). Hence a new folder
+name for each rehearsal on the same container.
+
+**Run on 2026-11-17** (commit `4308d21`, worker image `272b8a94`, API image `63555a77`), twice, each
+with a new snapshot of the same input:
+
+| Run | Scan | Duration | Result |
+|---|---|---|---|
+| 1 | `12f30eb8-8536-4b6a-9bce-e2a05ceca5e0` | about 65 seconds | **all six steps passed**; 83 SARIF results, 2 suppressed |
+| 2, with the commands as above (`D=/tmp/demo-rerun`) | `1f9fc7a3-6c6a-48fd-b0bd-f0702a52e05e` | about 65 seconds | **all six steps passed**; 83 SARIF results, 2 suppressed |
+
+Outputs (JSON report, SARIF, summary, screenshots) are in `artifacts/demo-2026-11-17/flow1/` and
+`flow1-rerun/` (not tracked). The four screenshots above are from run 1.
+
+## Flow 2: CWE-78, from raw alerts to merged candidates, filtering and the before/after report
+
+| | |
+|---|---|
+| Input | The stored scans of the earlier "merging, filtering and the before/after report" demo: CWE-78 on `OWASP-Benchmark/BenchmarkPython@f129148` (development data, scan ID in [experiments/evaluation/inputs/owasp-benchmarkpython-v0.2/report.json](../../experiments/evaluation/inputs/owasp-benchmarkpython-v0.2/report.json)), and CWE-22 on `pipecat-ai/pipecat@7519c26` ([pipecat-cwe22-v0.2/report.json](../../experiments/evaluation/inputs/pipecat-cwe22-v0.2/report.json)). No scanner runs |
+| Configuration | `command-injection-v0.2` (CWE-78, the configuration of the before/after table of thesis Chapter 3) and `path-traversal-v0.2` (CWE-22) |
+| Script | [adjudication-demo.mjs](adjudication-demo.mjs) |
+
+```bash
+cd frontend
+BASE=http://localhost:5173 OUT=../artifacts/demo-cwe78 \
+  SCAN_CWE78=1af4a4f5-2966-4ed3-8e7b-48fbb7ad6476 \
+  SCAN_CWE22=4ac9f73e-887a-42ad-9c3e-d11a82184e55 \
+  node --input-type=module - < ../docs/demo/adjudication-demo.mjs
+```
+
+On another machine the two scan IDs do not exist: scan the two commits once with
+`experiments/evaluation/collect_report.py` (commands in the section above) and pass the new IDs.
+
+| Step | Expected |
+|---|---|
+| Overview | Nothing hidden by default; "Danh sách rà chính: 22" units and "Đã gạn: 2" |
+| Merged candidate | Seven P1 units; one unit holds the alerts of Bandit, CodeQL and Semgrep for the same call |
+| Single tool kept | `BenchmarkTest00899` (only Bandit, a true positive) stays in the main list: no evidence refutes it |
+| Filtering reason | The filtered list shows `01097` (Semgrep dead-branch evidence, G3) and `01098` (CodeQL safety evidence, G1); a filtered unit reopens with its rules, evidence and original alerts |
+| Before/after report | 51 alerts of the detection tools → 24 units → 20 candidates → 18 in the main list, 2 filtered; the JSON export has the same stages; the SARIF keeps all 51 alerts and marks only the 6 alerts of the two filtered candidates as suppressed |
+| CWE-22 | The 3 alerts removed by safety evidence are in the filtered list, not deleted, and reopen |
+| Reload | The list in the URL survives a reload and the unit opens again |
+
+**Run on 2026-11-17** (commit `4308d21`, API image `63555a77`): the first run stopped at "before/after
+report": the report's row labels had been renamed by commit `4360121` ("Cảnh báo của các công cụ
+phát hiện", "Đã gạn vì thỏa điều kiện gạn của nhóm"); the values were unchanged. After updating the
+two labels in the script, **all seven steps passed**; exports 51 SARIF results, 6 suppressed. Outputs
+in `artifacts/demo-2026-11-17/flow2/` (not tracked).

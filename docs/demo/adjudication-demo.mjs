@@ -100,10 +100,11 @@ try {
   await report.scrollIntoViewIfNeeded();
   const stage = (name) =>
     report.getByRole("table", { name: "Các bước của quy trình" }).getByRole("row", { name });
-  await stage(/Cảnh báo thô của mọi công cụ 51/).waitFor();
+  // Row labels as renamed by commit 4360121 (evidence results are counted apart); values unchanged.
+  await stage(/Cảnh báo của các công cụ phát hiện 51/).waitFor();
   await stage(/Ứng viên rà soát \(mỗi lời gọi một mục\) 20/).waitFor();
   await stage(/Danh sách rà chính sau khi gạn 18/).waitFor();
-  await stage(/Đã gạn vì có bằng chứng là cảnh báo sai 2/).waitFor();
+  await stage(/Đã gạn vì thỏa điều kiện gạn của nhóm 2/).waitFor();
   await report.screenshot({ path: `${out}/cwe78-report.png` });
   for (const [link, file] of [
     ["Tải báo cáo JSON", "exported-report.json"],

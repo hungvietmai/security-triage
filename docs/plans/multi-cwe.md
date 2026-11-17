@@ -4148,6 +4148,20 @@ Chạy từ gốc repo, thư mục `artifacts/cwe918-eval/ghsa/`:
 - **Chấm và rà:** `score.json|txt`, `report.json|txt`, `dataflow-material.txt`, `dataflow-review.json`,
   `posthoc-material.*`, `posthoc-review.json`.
 
+**Bản có phiên bản trong Git:**
+
+- **Vị trí:** [experiments/evaluation/cwe918-ghsa-v0.6/](../../experiments/evaluation/cwe918-ghsa-v0.6/README.md).
+- **Nội dung:** bản chép nguyên byte của mọi tệp thuộc hai danh sách băm không chứa mã của bên thứ ba:
+  giao thức, sửa đổi, sai lệch D1, nhãn, script và đầu ra chấm.
+- **Dựng lại bảng cuối mà không cần `runs/` hay `archives/`:**
+  `python -X utf8 -I experiments/evaluation/cwe918-ghsa-v0.6/rebuild_tables.py`.
+- **Kiểm thử:** `experiments/tests/test_cwe918_ghsa_bundle.py` kiểm các bản chép theo hai danh sách
+  băm đã khóa và dựng lại bảng trong một bản sao tạm của thư mục.
+- **Các mục 21–26:** tệp kết quả tóm tắt của CWE-89, CWE-79 và nghiệm thu năm nhóm được chép nguyên
+  byte vào [experiments/evaluation/multi-cwe-extension/](../../experiments/evaluation/multi-cwe-extension/README.md)
+  (16 tệp, băm của bản gốc ở `SOURCES.sha256`). `check_figures.py` tính lại 43 số mà Chương 3 dẫn;
+  kiểm thử: `experiments/tests/test_multi_cwe_extension_figures.py`.
+
 ### 27.8 Năm nhóm CWE: kết quả trên dữ liệu có nhãn
 
 Bảng này cập nhật bảng 26.11 với cột mới. Bằng chứng của bốn nhóm cũ dùng lại số đã lưu, không đo lại.

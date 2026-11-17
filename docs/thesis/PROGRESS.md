@@ -1,8 +1,13 @@
 # Tiến độ hoàn thiện đề án
 
-Ghi lại để tiếp tục khi phiên làm việc bị gián đoạn. Cập nhật lần cuối: 2026-11-14.
-Mọi thay đổi sau commit `1d581a6` đang nằm ở working tree của nhánh `feat/cwe22-triage`,
-đã commit cục bộ (chưa push), kể cả phần phiên bản 0.3.
+Ghi lại để tiếp tục khi phiên làm việc bị gián đoạn. Cập nhật lần cuối: 2026-11-17.
+
+- **Nhánh làm việc:** `feat/multi-cwe-p2a`, đã push tới `4308d21`.
+  - Mã đã kiểm thử của `multi-cwe-v0.6`: commit `aa53444`.
+  - Hồ sơ thực nghiệm mục 26–27 của kế hoạch: commit `4308d21`.
+- **CI:** workflow chỉ chạy khi push lên `main` hoặc mở pull request; nhánh chưa có pull request nên có
+  0 lượt CI.
+- Phần CWE-78 và CWE-22 bên dưới (mục 1–21) làm trên nhánh `feat/cwe22-triage` trước đó.
 
 ## Mục tiêu
 
@@ -63,6 +68,22 @@ kết hợp Semgrep và CodeQL". CWE-78 là kịch bản chính; CWE-22 trên Py
 21. Văn bản ba chương và Kết luận: [chuong-1-tong-quan.md](chuong-1-tong-quan.md),
    [chuong-2-thiet-ke.md](chuong-2-thiet-ke.md), [chuong-3-thuc-nghiem.md](chuong-3-thuc-nghiem.md),
    [ket-luan.md](ket-luan.md).
+22. Kiến trúc đa nhóm lỗi (15–17/11):
+   - hồ sơ ghép từ `multi-cwe-v0.1` (CWE-78 + CWE-22) tới `multi-cwe-v0.6`, thêm CWE-89, CWE-79,
+     CWE-918;
+   - thiết kế và kết quả ở [plans/multi-cwe.md](../plans/multi-cwe.md) mục 16–27.
+   - **Không quét lại** các nguồn có nhãn đã đo ở đó: BenchmarkPython, Juice Shop, SVEN, OSSF, hai tập
+     GHSA.
+23. Đánh giá độc lập CWE-918 trên 64 advisory GHSA (17/11): 3/41 cặp đo hoàn tất được phát hiện.
+   Hiện vật và lệnh dựng lại bảng: [cwe918-ghsa-v0.6/](../../experiments/evaluation/cwe918-ghsa-v0.6/README.md).
+24. Hồ sơ đề án cập nhật cho phần mở rộng (17/11):
+   - [commitments.md](commitments.md): bảng bốn bước × năm nhóm;
+   - Chương 2 mục 2.2, 2.4.2, 2.6;
+   - Chương 3 mục 3.1, 3.2.4, 3.3.4, 3.4, 3.5;
+   - Kết luận.
+25. Hai kịch bản bảo vệ chạy qua trên stack thật ngày 17/11: [../demo/README.md](../demo/README.md#defence-scenarios-2026-11-17).
+   - Luồng 1: `v0.6` trên đầu vào tổng hợp năm nhóm, tới SARIF.
+   - Luồng 2: CWE-78 trên OWASP, từ cảnh báo gốc tới báo cáo trước–sau.
 
 ## Lệnh kiểm tra đã chạy và kết quả
 
@@ -70,7 +91,8 @@ Ghi trong [docs/validation.md](../validation.md), mục 2, các dòng ngày 2026
 
 ## Trạng thái máy cục bộ khi dừng
 
-- Stack Docker đã dừng (`docker compose start` để mở lại; dữ liệu còn trong volume).
+- Ngày 2026-11-17, stack Docker đang chạy, worker image `272b8a94`, API image `63555a77`. Cơ sở dữ
+  liệu có dự án "Demo năm nhóm (dữ liệu tổng hợp)" của luồng 1 và các dự án của mục 22–23.
 - Cơ sở dữ liệu cục bộ có dự án "Danh gia truoc-sau (du lieu phat trien)" chứa các lượt quét
   dùng cho đánh giá, và dự án "Kiem chung profile path-traversal-v0.2" từ lần kiểm trước.
 - Chromium của Playwright đã cài trên máy (dùng cho `npm run test:e2e` và kịch bản trình diễn).
@@ -82,14 +104,18 @@ Ghi trong [docs/validation.md](../validation.md), mục 2, các dòng ngày 2026
 
 ## Việc tiếp theo
 
-1. Push khi chủ đề án quyết định (nhánh trên remote đang ở `3feb328`; các commit sau đó chỉ ở local). Không commit file PDF đề cương.
+1. Mở pull request khi chủ đề án quyết định, để CI chạy trên nhánh `feat/multi-cwe-p2a` (đã push tới
+   `4308d21`; hai commit hồ sơ ngày 2026-11-17 mới ở máy cục bộ). Không commit file PDF đề cương.
+   Trước đó, đưa `experiments/evaluation/pairs-v1/held_out/collection.log` (16 dòng, bị `*.log` của `.gitignore` bỏ qua) vào
+   repo: trên bản xuất sạch, `test_evaluation.PairsHeldOutResultTests` lỗi vì thiếu tệp này (có từ
+   `95e1007`).
 2. Tập giữ lại của `pairs-v1` đã dùng xong; phiên bản sau v0.3 cần một tập giữ lại mới.
 3. Nhãn cho mọi ứng viên JavaScript của 84 nguồn: trợ lý AI đề xuất, chủ đề án rà từng ca cả 84
    nhãn (15/11; sửa 12, tách một ca thành bảy). Kết quả: 60 có lỗi, 11 an toàn, 13 chưa xác
    định; hợp mọi nguồn TP 122, FP 11; bước gạn chuyển đi 1 cảnh báo sai, gạn nhầm 0. Xem
    [js-labels-v0.3/](../../experiments/evaluation/js-labels-v0.3/README.md). Mã ứng dụng thật ngoài các package này
    vẫn chưa có nhãn. Người rà thứ hai: gói rà mù cho 38 đơn vị đã chuẩn bị (15/11), chưa có
-   phiếu trả lời.
+   phiếu trả lời (kiểm lại ngày 17/11: `second-review/` chỉ có `selection.json`).
 4. Bằng chứng gạn cho các loại cảnh báo sai JavaScript còn lại (giá trị đã kiểm tra hoặc trích
    dẫn, giá trị nội bộ, lời gọi không qua shell); bộ định vị chưa thấy lời gọi qua
    `_child_process.default.exec` của mã Babel (`git-parse`); cách biểu diễn một cảnh báo liên quan
@@ -97,5 +123,5 @@ Ghi trong [docs/validation.md](../validation.md), mục 2, các dòng ngày 2026
 5. Duyệt văn bản ba chương, chuyển sang mẫu trình bày của Học viện; sửa danh mục tài liệu tham
    khảo theo bảng đối chiếu ở cuối Chương 1 ([1], [6], [8] sai tác giả; không tìm thấy [9]).
 6. Quyết định có thu hẹp nguyên tắc "chạy dở thì giữ" xuống mức tệp hay không: hiện một tệp
-   không phân tích được tắt bước gạn của cả lượt quét.
+   không phân tích được tắt bước gạn của cả lượt quét dùng hồ sơ đơn, hoặc của cả nhóm ở hồ sơ ghép.
 7. Phiếu rà soát (kết luận đúng/sai của người rà) nếu cần đo với người dùng.

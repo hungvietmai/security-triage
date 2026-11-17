@@ -1,10 +1,20 @@
 # CHƯƠNG 3: THỬ NGHIỆM VÀ ĐÁNH GIÁ KẾT QUẢ
 
 > **Ghi chú cho người viết (không thuộc nội dung đề án).** Văn bản ngày 2026-11-14, theo đúng
-> đề mục của đề cương. Mọi con số tái lập được từ tệp đã lưu trong repo: dữ liệu phát triển ở
-> [chapter-3-results.md](chapter-3-results.md) và `experiments/evaluation/results/`; năm đợt kiểm
-> tra độc lập ở `experiments/evaluation/independent*/`. Lệnh dựng lại bảng:
-> [experiments/evaluation/README.md](../../experiments/evaluation/README.md).
+> đề mục của đề cương; mục 3.1, 3.2.4, 3.3.4, 3.4 và 3.5 cập nhật ngày 2026-11-17 cho phần mở rộng
+> sang năm nhóm lỗi. Nguồn của các con số:
+>
+> - **CWE-78 và CWE-22:** tái lập được từ tệp đã lưu trong repo. Dữ liệu phát triển ở
+>   [chapter-3-results.md](chapter-3-results.md) và `experiments/evaluation/results/`; năm đợt kiểm
+>   tra độc lập ở `experiments/evaluation/independent*/`. Lệnh dựng lại bảng:
+>   [experiments/evaluation/README.md](../../experiments/evaluation/README.md).
+> - **CWE-918:** tái lập được từ [experiments/evaluation/cwe918-ghsa-v0.6/](../../experiments/evaluation/cwe918-ghsa-v0.6/README.md)
+>   (`rebuild_tables.py`).
+> - **CWE-89, CWE-79 và nghiệm thu năm nhóm:** bản chép nguyên byte các tệp kết quả ở
+>   [multi-cwe-extension/](../../experiments/evaluation/multi-cwe-extension/README.md); `check_figures.py` tính lại
+>   43 số của mục 3.3.4(a), (c), (d) từ các bản chép đó. Lượt quét, SARIF và snapshot chứa mã của bên
+>   thứ ba nên ở lại `artifacts/`, ngoài Git; lệnh và đường dẫn đầu ra ghi ở
+>   [plans/multi-cwe.md](../plans/multi-cwe.md) mục 21–26.
 
 Chương này đánh giá quy trình đã thiết kế ở Chương 2 theo hai câu hỏi tương ứng với hai mục tiêu
 của nó:
@@ -12,6 +22,9 @@ của nó:
 - **Q1 — Phát hiện.** Lấy hợp các nguồn có báo được nhiều lỗi thật hơn từng công cụ chạy riêng
   không?
 - **Q2 — Thẩm định.** Bước gạn loại được bao nhiêu cảnh báo sai, và làm mất bao nhiêu lỗi thật?
+
+Hai câu hỏi được trả lời trên kịch bản chính CWE-78 (mục 3.3.1–3.3.3). Mục 3.3.4 xét thêm khả năng mở
+rộng quy trình sang năm nhóm lỗi: CWE-22, CWE-89, CWE-79, CWE-918.
 
 ## 3.1. Bộ dữ liệu và thiết lập thực nghiệm
 
@@ -34,7 +47,14 @@ chấm và mã băm của cấu hình được ghi lại trước khi quét, và
 | I5. Hai mươi công cụ dòng lệnh Python | Độc lập | Mã ứng dụng thật trên GitHub, chọn bằng một truy vấn tìm kiếm cố định | Không có nhãn; chỉ kiểm các ứng viên bị gạn |
 | P1. Tập phát triển của `pairs-v1` | Phát triển (quét lần đầu) | 34 cặp phiên bản lỗi/vá của CVE thật; chỉ quét bản có lỗi | 26 vị trí lỗi đã biết, xác định trước khi quét |
 | H1. Tập giữ lại của `pairs-v1` | **Giữ lại**: chọn và khóa từ tháng 10, chưa từng quét cho tới khi phiên bản 0.3 được đóng băng | 16 cặp phiên bản lỗi/vá của CVE thật; chỉ quét bản có lỗi, một lần | 9 vị trí lỗi đã biết (8 JavaScript, 1 Python), xác định trước khi quét |
-| J1. 84 package npm đã quét ở các đợt trước | Phát triển | Quét lại bằng phiên bản 0.3 để so đối sánh | 69 vị trí lỗi đã biết; không có nhãn an toàn |
+| J1. 84 package npm đã quét ở các đợt trước | Phát triển | Quét lại bằng phiên bản 0.3 để so đối sánh | 69 vị trí lỗi đã biết; nhãn cho mọi ứng viên JavaScript do trợ lý AI đề xuất và chủ đề án rà, không mù (84 nhãn: 60 có lỗi, 11 an toàn, 13 chưa xác định; mục 3.3.2(l)) |
+| M1. Tám nguồn phát triển của phần mở rộng | Phát triển, không nhãn | Ba đầu vào tổng hợp (ba, bốn, năm nhóm lỗi) và năm ứng dụng luyện tập (PyGoat, Vulpy, DSVPWA, DVPWA, NodeGoat) | Không nhãn; dùng để đối chứng kỹ thuật |
+| E1. OWASP BenchmarkPython, nhóm `sqli` | Phát triển | 16 ca SQL injection trong mã Python tổng hợp | 5 có lỗi, 11 an toàn; nhãn của tác giả bộ dữ liệu |
+| E2. OWASP Juice Shop | Phát triển | Ứng dụng JavaScript/TypeScript | 2 vị trí SQL có lỗi; không nhãn âm tính |
+| E3. SVEN, biến thể "file" | Độc lập với cấu hình CWE-89 | 174 cặp hàm Python lỗi/vá của 56 kho | Phiên bản lỗi là ca dương, phiên bản vá là ca âm |
+| E4. OSSF CVE Benchmark, nhóm XSS | Có nhãn, không độc lập với CodeQL | 49 ca CWE-79 của package npm, mỗi ca hai commit | Dòng điểm yếu của bộ dữ liệu, một phần suy từ CodeQL |
+| E5. Advisory GHSA CWE-79 | Độc lập với CodeQL | 60 advisory npm, mỗi kho một ca, commit trước và sau bản vá | Vùng mã bản vá đổi; vị trí trúng được xác nhận tay |
+| E6. Advisory GHSA CWE-918 | Độc lập với CodeQL | 64 advisory (24 pip, 40 npm), mỗi kho một ca, commit trước và sau bản vá | Vị trí lời gọi gửi yêu cầu, gán trước khi chạy; người gán là trợ lý AI |
 
 **Cách chọn I2.** SecBench.js là bộ dữ liệu lỗ hổng thật của package npm; mỗi mục có mã CVE hoặc
 mã khuyến cáo và vị trí lời gọi nguy hiểm. Đợt I2 lấy **toàn bộ** các mục chèn lệnh mà dự án
@@ -67,21 +87,36 @@ và "an toàn". Nhãn được dựng bằng script; nội dung các tệp khôn
   tính và chỉ 9 vị trí, nên nó cho số đếm về phát hiện, không cho độ chính xác.
 - J1 gồm các nguồn đã quét trước đó, trong đó 10 nguồn đã được đọc mã để tìm lỗi cần sửa. Kết
   quả trên J1 là kết quả phát triển, không phải kiểm tra độc lập.
+- Dữ liệu của phần mở rộng (M1, E1–E6):
+  - **E1, E2** là dữ liệu phát triển và rất nhỏ.
+  - **E3** được quét một lần với cấu hình CWE-89 đã chốt; phép gộp sau đó chạy lại trên SARIF đã lưu
+    của chính lượt quét đó.
+  - **E4** có nhãn không độc lập với CodeQL.
+  - **E5, E6** có nhãn độc lập với CodeQL nhưng chỉ dựa vào bản vá. Nhãn E6 do trợ lý AI gán, có người
+    gán thứ hai trên một mẫu 12 ca. Ca âm của E5, E6 là vị trí đã vá, không phải mã an toàn bất kỳ.
 
 ### 3.1.2. Môi trường và cấu hình chạy
 
 | Mục | Giá trị |
 |---|---|
-| Hồ sơ quét | `command-injection-v0.2` (CWE-78), `path-traversal-v0.2` (CWE-22); cố định bằng SHA-256 |
+| Hồ sơ quét | `command-injection-v0.2` (CWE-78), `path-traversal-v0.2` (CWE-22); cố định bằng SHA-256. Phần mở rộng (mục 3.3.4): hồ sơ ghép `multi-cwe-v0.3` đến `multi-cwe-v0.6` và các thành viên `sql-injection-v0.2`, `v0.3`, `cross-site-scripting-v0.1`, `ssrf-v0.1` |
 | Công cụ phát hiện | Semgrep CE 1.178.0; CodeQL 2.27.1; Bandit 1.9.4; ESLint 10.15.0 với eslint-plugin-security 4.2.1 |
 | Bước thẩm định | Bộ quy tắc `adjudicate-v0.2`: G3 (Semgrep CE), G1 (CodeQL), G2 (Bandit) |
 | Môi trường | Docker Compose trên máy cá nhân (Windows, Docker Desktop); CodeQL giới hạn 2 GB bộ nhớ |
-| Đơn vị đếm | Ứng viên rà soát: một lời gọi thực thi lệnh |
+| Đơn vị đếm | CWE-78: ứng viên rà soát, tức một lời gọi thực thi lệnh, hoặc một cảnh báo không ghép được vào lời gọi nào (giữ riêng, hàng U). CWE-22 và các nhóm của phần mở rộng: mục rà, mỗi vị trí được báo một mục (CWE-89: một lời gọi SQL khi có gộp) |
 | Quy tắc khớp nhãn | Một vị trí có nhãn được tính là "được báo" khi có ứng viên cùng tệp và bắt đầu đúng dòng đó |
 
-Mọi lượt quét chạy qua nguyên mẫu, đúng như một người dùng thao tác. Các bảng được tính từ báo
-cáo và tệp SARIF hợp nhất do nguyên mẫu xuất ra; mỗi tệp đã lưu có mã băm đi kèm và một bộ kiểm
-thử dựng lại toàn bộ bảng kết quả từ các tệp đó.
+Với CWE-78, mọi lượt quét chạy qua nguyên mẫu, đúng như một người dùng thao tác. Các bảng được tính
+từ báo cáo và tệp SARIF hợp nhất do nguyên mẫu xuất ra; mỗi tệp đã lưu có mã băm đi kèm, và một bộ
+kiểm thử dựng lại toàn bộ bảng kết quả từ các tệp đó. Số liệu CWE-22 của mục 3.3.2(h) là của giai
+đoạn nghiên cứu; lượt chạy lại qua nguyên mẫu trên hai kho cho đúng kết quả đó.
+
+Phần mở rộng (mục 3.3.4) có ba cách chạy, ghi rõ ở từng kết quả:
+
+- **lượt quét của nguyên mẫu:** MC-1, CWE-89 trên E1–E3, CWE-79 trên E4;
+- **chạy lại phép gộp trên SARIF đã lưu:** CWE-89 `multi-cwe-v0.4`;
+- **chạy công cụ bằng adapter của nguyên mẫu, ngoài lượt quét:** CodeQL và Semgrep trên E5, ba truy vấn
+  CWE-918 trên E6.
 
 Với ba đợt độc lập, các tệp sau được băm trước lượt quét đầu tiên: giao thức, tệp nhãn, script
 chấm, hồ sơ quét, bộ quy tắc gạn, các gói bằng chứng và tệp phiên bản công cụ. Bộ quy tắc gạn và
@@ -102,8 +137,9 @@ các gói bằng chứng **không thay đổi** giữa ba đợt.
 | JS-7, PY-8 | H1 | Q1 và phần "mất" của Q2 trên tập giữ lại, với cấu hình đóng băng trước khi quét | Vị trí lỗi đã biết được báo theo từng cấu hình; vị trí bị gạn; mức ưu tiên |
 | JS-8 | J1 (84 package, đầu ra phiên bản 0.3 đã lưu) | Q2 trên JavaScript: tỷ lệ cảnh báo sai trong danh sách rà và phần bước gạn chuyển đi, với nhãn do trợ lý AI đề xuất và chủ đề án rà từng ca | TP, FP, chưa xác định theo từng cấu hình; cảnh báo sai còn lại theo loại |
 
-Bước gạn chưa có gói bằng chứng cho JavaScript/TypeScript. Các kịch bản JS vì thế trả lời Q1 và
-kiểm tra rằng bước thẩm định không làm mất lỗi thật; chúng không đo được lợi ích của bước gạn.
+Với JavaScript/TypeScript, bước gạn không có gói bằng chứng luồng dữ liệu; từ phiên bản 0.3 nó chỉ có
+quy tắc G4 cho lệnh hằng. Các kịch bản JS vì thế chủ yếu trả lời Q1 và kiểm tra rằng bước thẩm định
+không làm mất lỗi thật; chỉ JS-8 đo phần bước gạn chuyển đi, trên dữ liệu phát triển.
 
 ### 3.2.2. Kịch bản thử nghiệm cho Python
 
@@ -135,6 +171,24 @@ Mọi kịch bản so các cấu hình sau **trên cùng phiên bản mã và c�
 Vì mọi cấu hình được suy ra từ cùng một lượt quét, khác biệt giữa chúng không do khác phiên bản
 mã hay khác lần chạy. Tiêu chí gạn được cố định trong mã trước khi chấm. Một lỗi thật bị gạn
 được tính là thất bại của bước gạn, bất kể lý do.
+
+### 3.2.4. Kịch bản cho phần mở rộng sang năm nhóm lỗi
+
+Phần mở rộng có hai loại câu hỏi, đo tách biệt:
+
+- **câu hỏi kỹ thuật:** thêm nhóm có làm đổi kết quả của nhóm cũ không, và lượt quét đầy đủ có giữ đủ
+  cảnh báo không;
+- **câu hỏi hiệu quả:** nhóm mới phát hiện được bao nhiêu ca có nhãn.
+
+| Kịch bản | Hồ sơ | Dữ liệu | Câu hỏi | Đơn vị đếm |
+|---|---|---|---|---|
+| MC-1 | `multi-cwe-v0.6` | M1 | Năm nhóm chạy trong một lượt quét; bốn nhóm cũ có giống `multi-cwe-v0.5` không; cảnh báo CWE-918 có giống CodeQL chạy riêng không; SARIF có giữ đủ không; lỗi của một nhóm có lan sang nhóm khác không | Đơn vị, cảnh báo và kết quả SARIF theo nhóm, trên 8 nguồn |
+| MC-2 | `multi-cwe-v0.3`, `multi-cwe-v0.4` (CWE-89) | E1, E2, E3 | Gộp cảnh báo của ba công cụ giảm bao nhiêu mục rà mà không mất ca có nhãn | Mục rà; ca dương và ca âm của E3 |
+| MC-3 | `multi-cwe-v0.5` (CWE-79) | E4, E5 | CodeQL phát hiện bao nhiêu ca XSS có nhãn; thêm Semgrep có đáng không | Ca phát hiện trên ca đo được; mục rà |
+| MC-4 | `ssrf-v0.1` của `multi-cwe-v0.6` (CWE-918) | E6 | Bao nhiêu ca trước bản vá được phát hiện, bao nhiêu vị trí đã vá còn bị báo, người dùng phải rà bao nhiêu mục | Ca phát hiện trên cặp đo hoàn tất; mục rà |
+
+MC-4 chạy riêng ba truy vấn CWE-918 qua adapter CodeQL của ứng dụng, trong image worker của `v0.6`.
+Nó **không** phải một lượt quét đầy đủ năm nhóm: phần đó là MC-1.
 
 ## 3.3. Các chỉ số đánh giá
 
@@ -548,6 +602,118 @@ Thời gian từng bước, trung vị trên 46 lượt của I2 có chạy côn
 CodeQL chiếm phần lớn thời gian của mỗi lượt. Hai bước bằng chứng dùng lại dữ liệu sẵn có (mã đã
 giải nén, cơ sở dữ liệu đã tạo), nên trên D1 chúng thêm khoảng 14 giây vào một lượt 53 giây.
 
+### 3.3.4. Mở rộng sang năm nhóm lỗi
+
+Mục này trình bày CWE-22 qua thẩm định bằng bằng chứng, CWE-89 qua giảm mục rà nhờ gộp, và CWE-79,
+CWE-918 qua khả năng mở rộng cùng giới hạn phát hiện. CWE-78 đã được trình bày ở mục 3.3.1–3.3.3.
+
+**(a) Nghiệm thu kỹ thuật lượt quét đầy đủ năm nhóm (MC-1).**
+
+- **Thiết lập:** hồ sơ `multi-cwe-v0.6`, dữ liệu M1 (8 nguồn), so với `multi-cwe-v0.5` và với CodeQL
+  chạy riêng trên cùng snapshot.
+- **Bốn nhóm cũ:** giống `v0.5` trên **8/8 nguồn**, xét cả đơn vị, đánh giá, báo cáo và SARIF theo
+  nhóm. Vẫn giống khi lượt CWE-918 bị tiêm lỗi: **9/9 lượt lỗi** (Python, JavaScript hay cả hai, ba
+  kiểu lỗi), và khi lượt CWE-918 Python treo quá giới hạn 600 giây.
+- **CWE-918:** **13/13 cảnh báo** giống CodeQL chạy riêng (15 lượt theo ngôn ngữ), cùng luật, vị trí
+  và thông điệp.
+- **SARIF hợp nhất:** giữ **288/288 kết quả** của 8 lượt quét, mỗi kết quả giữ lượt, luật, vị trí và
+  nhãn CWE gốc; không kết quả CWE-918 nào bị ẩn.
+- **Chi phí:** thêm 5,5–12,3 giây mỗi lượt quét khi bộ đệm biên dịch đã có (6 nguồn). Hai lượt quét đầu
+  sau khi dựng lại worker, lúc bộ đệm còn trống, thêm khoảng 460 giây, chủ yếu để biên dịch truy vấn.
+- **Luồng giao diện:** từ chọn hồ sơ tới tải SARIF, trên PyGoat: năm nhóm `completed`, 16 đơn vị,
+  SARIF 26 kết quả.
+- **Ý nghĩa:** đây là kết quả kỹ thuật, không phải số đo hiệu quả phát hiện. Nguồn:
+  [plans/multi-cwe.md §26](../plans/multi-cwe.md); tệp kết quả ở [multi-cwe-extension/](../../experiments/evaluation/multi-cwe-extension/README.md)
+  (riêng lượt qua giao diện trên PyGoat chỉ lưu ngoài Git, vì tệp chứa mã của PyGoat).
+
+**(b) CWE-22: thẩm định bằng bằng chứng.**
+
+- Kết quả đánh giá là của gói bằng chứng CodeQL v0.2 ở giai đoạn nghiên cứu, đã trình bày ở mục
+  3.3.2(h): trên mã thật, nhãn do chủ đề án xác minh, loại 4/43 cảnh báo sai và giữ 7/7 lỗi thật.
+- Hồ sơ `path-traversal-v0.2` cài đặt gói đó. Lượt chạy lại qua nguyên mẫu trên hai kho cho đúng kết
+  quả nghiên cứu.
+- Trong lượt quét ghép, nhóm CWE-22 cho đúng kết quả của hồ sơ đơn trên cùng snapshot (kiểm bằng
+  golden ở giai đoạn P1, [plans/multi-cwe.md §16–18](../plans/multi-cwe.md)).
+- Đây là nhóm thứ hai, sau CWE-78, có bước gạn dựa trên bằng chứng.
+
+**(c) CWE-89: giảm mục rà nhờ gộp (MC-2).** Đơn vị đếm là **mục rà**.
+
+| Hồ sơ | Dữ liệu (mẫu số) | Kết quả |
+|---|---|---|
+| `multi-cwe-v0.3` (`sql-injection-v0.2`) | E1: 16 ca (5 có lỗi, 11 an toàn) | 28 cảnh báo → 22 mục rà. Ca có lỗi được báo: CodeQL 0/5, Semgrep 5/5, Bandit 5/5. Ca an toàn bị báo: Semgrep 0/11, Bandit 11/11 |
+| `multi-cwe-v0.3` | E2: 2 vị trí SQL | Lượt quét `partial`: lượt CodeQL và lượt Semgrep đều tự ghi chạy dở. CodeQL 2/2, Semgrep 2/2; 25 mục rà (JavaScript/TypeScript chưa gộp giữa công cụ) |
+| `multi-cwe-v0.3` | E3: 174 cặp | So với CodeQL + Semgrep, Bandit thêm 45 ca dương được báo và 20 ca âm bị báo, cùng 150 mục rà trong vùng có nhãn (193 → 343) |
+| `multi-cwe-v0.4` (`sql-injection-v0.3`, phép gộp `sql-call-site-v2`) | E3, chạy lại phép gộp trên 1 268 cảnh báo SARIF đã lưu, không quét lại | Mục rà trong vùng có nhãn **343 → 306** (−11%), cả tập 833 → 731, sau khi sửa sai lệch D1; theo luật lúc chốt giao thức: 343 → 322 và 833 → 775. Ca dương và ca âm bị báo không đổi (171 và 24). Cả 45/45 ca dương riêng Bandit bổ sung vẫn có mục. Rà tay 60 liên kết rút ngẫu nhiên trong 102: 60 đúng |
+
+- Gộp giảm khối lượng rà mà không làm mất ca có nhãn nào. Nhưng nó không gạn: 20 ca âm Bandit báo
+  thêm vẫn nằm trong danh sách.
+- Phép đo 343 → 306 là chạy lại phép gộp trên SARIF đã lưu, không phải một lượt quét mới của ứng
+  dụng. Phép gộp `v0.4` được kiểm thêm bằng sáu lượt quét thật trên sáu nguồn phát triển không nhãn:
+  CWE-78 và CWE-22 giống hệt `v0.3` ([plans/multi-cwe.md §23.6](../plans/multi-cwe.md)).
+- **Sai lệch D1** của giao thức gộp: luật lúc chốt so cả dòng cuối của vùng Bandit báo, mà Bandit
+  1.9.4 ghi sai dòng cuối của chuỗi nhiều dòng. Lỗi lộ ra sau khi đã thấy số đo trên SVEN. Vì vậy
+  306 là số sau khi sửa; 322 là số theo giao thức lúc chốt. Cả hai đều không mất ca có nhãn nào.
+- Nguồn: [plans/multi-cwe.md §21.6, §22.4, §23.3](../plans/multi-cwe.md); tệp kết quả ở
+  [multi-cwe-extension/](../../experiments/evaluation/multi-cwe-extension/README.md).
+
+**(d) CWE-79: mở rộng và giới hạn phát hiện (MC-3).** Hồ sơ `multi-cwe-v0.5`, thành viên
+`cross-site-scripting-v0.1` (CodeQL, 7 truy vấn, chỉ JavaScript/TypeScript).
+
+- **E4** (nhãn không độc lập với CodeQL): 49 ca được chọn; phát hiện **14/41 ca đo được** (lượt
+  trước bản vá `completed`); 1/41 vị trí đã vá vẫn bị báo. 387 mục rà trên 87 commit được chọn, trong
+  đó 79 commit quét được (73 `completed`, 6 `partial`) và 8 không lấy được mã.
+- **E5** (nhãn độc lập với CodeQL): CodeQL phát hiện **2/60 ca** của bảng chính đã chốt, gồm các ca
+  không công cụ nào thất bại; 23 trong 60 ca có ít nhất một lượt `partial`. Trên 37 ca cả hai công cụ
+  `completed`, CodeQL cũng phát hiện 2.
+  - Thêm Semgrep (36 luật cộng đồng, chạy riêng ngoài ứng dụng) tìm thêm 9 ca có xác nhận tay, nhưng
+    thêm 5 157 mục rà sau gộp, tức 573 mục cho mỗi ca thêm.
+  - Người xác nhận tay là trợ lý AI thực hiện phép đo. Việc giấu tên công cụ khi xác nhận không trọn
+    ở mức ca (sai lệch D1), nhưng không đổi quyết định.
+  - Ngưỡng đã chốt trước là 20 mục cho mỗi ca thêm, nên Semgrep **không** được tích hợp.
+- Nguồn: [plans/multi-cwe.md §24.7, §25](../plans/multi-cwe.md); tệp kết quả ở [multi-cwe-extension/](../../experiments/evaluation/multi-cwe-extension/README.md).
+
+**(e) CWE-918: mở rộng và giới hạn phát hiện (MC-4).**
+
+- **Thiết lập:** thành viên `ssrf-v0.1` của `multi-cwe-v0.6`. Phép đo chạy riêng ba truy vấn CodeQL
+  (`py/full-ssrf`, `py/partial-ssrf`, `js/request-forgery`) qua adapter của ứng dụng, mỗi snapshot một
+  lần, trên 64 advisory E6.
+- **Thứ tự:** nhãn gán trước khi chạy; giao thức băm lúc 12:21:51Z; một sửa đổi băm trước khi đọc kết
+  quả.
+- **Mẫu số chính:** ca có lời gọi gửi yêu cầu trong kho, với cặp đo hoàn tất (lượt của ngôn ngữ của ca
+  `completed` trên cả hai commit).
+
+| | Python | JavaScript/TypeScript | Hai ngôn ngữ |
+|---|---|---|---|
+| Advisory / ca đủ điều kiện | 24 / 20 | 40 / 23 | 64 / 43 |
+| Cặp đo hoàn tất (dở) | 20 (0) | 21 (2) | 41 (2) |
+| **Phát hiện trên cặp đo hoàn tất** | **1/20** | **2/21** | **3/41** |
+| Phát hiện trên tổng advisory | 1/24 | 2/40 | 3/64 |
+| Vị trí đã vá vẫn bị báo (trên vị trí được phát hiện) | 1/1 | 2/2 | 3/3 |
+| Mục rà CWE-918 trên commit trước bản vá (chưa phân loại) | 5 trên 24 commit (4) | 33 trên 39 commit (31) | 38 (35) |
+| Thời gian mỗi lượt, tạo cơ sở dữ liệu / phân tích (trung vị, theo ngôn ngữ của lượt) | 10,3 / 13,1 giây (56 lượt) | 11,0 / 14,4 giây (114 lượt) | — |
+
+- **Rà lại 40 ca không được phát hiện** (38 ca bỏ sót có cặp hoàn tất và 2 ca dở): **22 ca có nguyên
+  nhân đã xác minh**. Nguồn của ca nằm ngoài mô hình đe dọa mặc định của truy vấn (tham số thư viện,
+  tệp cấu hình, giá trị đọc lại từ cơ sở dữ liệu), hoặc framework hay thư viện gửi yêu cầu không có
+  mô hình trong gói truy vấn đã ghim (h3, Hono, Cloudflare Workers, swob, MCP, ofetch, `acme`), hoặc
+  lời gọi qua `getattr` động. 18 ca còn lại chỉ có giả thuyết.
+- **Ba ca được phát hiện** đều có đường dữ liệu đi đúng điểm vào advisory nêu. Sau bản vá, CodeQL vẫn
+  báo cùng đường, vì phép kiểm của bản vá không là rào chắn của truy vấn.
+- **Tập dữ liệu ban đầu của dự án** (OSSF, 3 ca JavaScript, 2 đo được): 1 phát hiện, 1 bỏ sót. Tập này
+  chưa đủ căn cứ, nên mới dựng E6.
+- **Nguồn và lệnh dựng lại bảng:** [cwe918-ghsa-v0.6/](../../experiments/evaluation/cwe918-ghsa-v0.6/README.md);
+  [plans/multi-cwe.md §27](../plans/multi-cwe.md).
+
+**Tóm tắt phần mở rộng.**
+
+| Nhóm | Hồ sơ | Bước có bằng chứng | Kết quả chính (đơn vị, mẫu số) |
+|---|---|---|---|
+| CWE-22 | `path-traversal-v0.2` (gói bằng chứng v0.2) | Thẩm định và gạn | Cảnh báo sai bị loại 4/43, lỗi thật bị loại 0/7 (mã thật; số của giai đoạn nghiên cứu, nguyên mẫu chạy lại đúng trên hai kho) |
+| CWE-89 | `multi-cwe-v0.4` | Gộp | Mục rà 343 → 306 trong vùng có nhãn của 174 cặp SVEN (sau sửa sai lệch D1; theo giao thức lúc chốt: 322), không mất ca có nhãn |
+| CWE-79 | `multi-cwe-v0.5` | Phát hiện | CodeQL 2/60 ca có nhãn độc lập (bảng chính đã chốt); 14/41 ca OSSF đo được |
+| CWE-918 | `multi-cwe-v0.6` (`ssrf-v0.1`) | Phát hiện | 3/41 cặp đo hoàn tất (1/20 Python, 2/21 JS/TS) |
+| Năm nhóm | `multi-cwe-v0.6` | Kỹ thuật | Bốn nhóm cũ giống `v0.5` trên 8/8 nguồn; SARIF 288/288 |
+
 ## 3.4. Nhận xét và thảo luận
 
 **Về Q1 — phát hiện.**
@@ -572,7 +738,8 @@ giải nén, cơ sở dữ liệu đã tạo), nên trên D1 chúng thêm khoả
 
 6. *Bước gạn không làm mất lỗi thật nào trong mọi phép đo:* 0/13 trên D1; 0/7 trên Python độc
    lập, trong đó bốn vị trí đã được truy vấn bằng chứng xét và giữ lại; 0 trên các vị trí
-   JavaScript, nơi bước gạn không có gói bằng chứng. Con số này cần đọc theo hai nhóm. Ở D1,
+   JavaScript, nơi bước gạn chỉ có quy tắc lệnh hằng G4 (từ phiên bản 0.3). Con số này cần đọc theo
+   hai nhóm. Ở D1,
    I5, tập phát triển `pairs-v1` và 84 package JavaScript, bước gạn có gạn ứng viên (2, 19, 71
    và 1) và không ứng viên nào trong số đó là vị trí lỗi đã biết. Ở I1–I3 và tập giữ lại, nó
    không gạn ứng viên nào, nên "không mất" ở đó chưa phải là phép thử của bước gạn.
@@ -584,8 +751,9 @@ giải nén, cơ sở dữ liệu đã tạo), nên trên D1 chúng thêm khoả
    tắc dựa vào bằng chứng luồng dữ liệu (G3 của Semgrep, G1 của CodeQL) mới chỉ hoạt động trên
    dữ liệu phát triển. Các tình huống mà gói bằng chứng CWE-78 mô tả chủ yếu khớp mẫu của D1;
    với CWE-22, tỷ lệ loại trên mã thật (khoảng 9%) thấp hơn nhiều so với trên benchmark
-   (92,5%). Nguyên tắc "chạy dở thì giữ" an toàn nhưng có giá: chỉ một tệp không phân tích
-   được trong kho là đủ để tắt bước gạn cho cả lượt quét.
+   (92,5%). Nguyên tắc "chạy dở thì giữ" an toàn nhưng có giá: với hồ sơ đơn, chỉ một tệp không
+   phân tích được trong kho là đủ để tắt bước gạn cho cả lượt quét; với hồ sơ ghép, chỉ tắt bước
+   gạn của nhóm có công cụ chạy dở.
 8. *Quy trình không vượt CodeQL chạy riêng về F1 trên D1* (0,84 so với 0,85): độ bao phủ cao hơn
    (1,00 so với 0,85) nhưng độ chính xác thấp hơn (0,72 so với 0,85). Phần cảnh báo sai còn lại
    đến từ luật khớp mẫu và không có bằng chứng bác bỏ.
@@ -631,11 +799,41 @@ giải nén, cơ sở dữ liệu đã tạo), nên trên D1 chúng thêm khoả
     cần bổ sung, và cho thấy hàng U chứa 12 cảnh báo đúng, gồm lời gọi mà không công cụ nào
     định vị được. Đây là dữ liệu phát triển với một người rà.
 
+**Về phần mở rộng sang năm nhóm lỗi.**
+
+16. *Kiến trúc mở rộng được mà không đổi kết quả cũ.* Thêm lần lượt CWE-89, CWE-79, CWE-918 không làm
+    đổi kết quả của các nhóm đã có: bốn nhóm cũ giống `v0.5` trên 8/8 nguồn, kể cả khi lượt của nhóm
+    mới lỗi hay treo. SARIF hợp nhất giữ đủ cảnh báo gốc của cả năm nhóm.
+17. *Gộp giảm khối lượng rà, nhưng không thay được bước gạn.* Ở CWE-89, nối cảnh báo Bandit vào lời gọi
+    SQL giảm 11% mục rà trong vùng có nhãn mà không mất ca có nhãn nào. Cảnh báo sai của Bandit vẫn
+    nằm trong danh sách, vì nhóm này chưa có bằng chứng để gạn.
+18. *Ở nhóm chỉ phát hiện, chất lượng của nhóm là chất lượng của công cụ, và nó thấp trên ca có nhãn
+    độc lập.*
+    - CodeQL phát hiện 2/60 ca CWE-79 và 3/41 ca CWE-918.
+    - Với CWE-918, hơn một nửa số ca không được phát hiện có nguyên nhân đã xác minh là nằm ngoài mô
+      hình của truy vấn.
+    - Hai nhóm này nên được trình bày là khả năng mở rộng của quy trình, không phải bằng chứng hiệu
+      quả.
+19. *Thêm công cụ khớp mẫu tăng phát hiện nhưng đội khối lượng rà.* Semgrep thêm 9 ca CWE-79 với cái
+    giá 573 mục rà mỗi ca, vượt ngưỡng 20 mục đã chốt trước, nên không được tích hợp. Hiện tượng tương
+    tự đã thấy với Bandit ở CWE-78 (mục 3.3.1). Một bước gạn có bằng chứng là một cách có thể giảm
+    khối lượng này, nhưng đề án chưa đo điều đó cho CWE-79.
+
 **Giới hạn của kết luận.**
 
+- **Gói rà mù đang chờ người rà thứ hai.** Gói gồm 38 đơn vị JavaScript, chuẩn bị ngày 2026-11-15 cho
+  một người rà thứ hai, và chưa có phiếu trả lời. Mọi nhãn JavaScript của mục (l) vẫn chỉ do chủ đề án
+  rà, không mù.
+- **Nhãn của phần mở rộng do trợ lý AI gán hoặc xác nhận:** CWE-918 (E6) và các lần trúng của CWE-79
+  (E5). Chủ đề án chưa duyệt các nhãn này.
+- **CI chưa chạy trên nhánh đề án.** Workflow chỉ chạy khi push lên `main` hoặc mở pull request; kết
+  quả kiểm thử là của các lần chạy cục bộ ([validation.md](../validation.md)). Trên bản xuất sạch của
+  nhánh, một kiểm thử thực nghiệm lỗi vì đọc tệp log của tập giữ lại mà Git bỏ qua; cần đưa tệp đó vào
+  repo trước khi CI có thể đạt.
 - Độ chính xác và F1 trên dữ liệu độc lập chỉ có ở I4: mã minh họa của luật, không phải mã ứng
   dụng, và từ lượt quét lại sau khi sửa lỗi chứ không phải lượt đã đăng ký. Trên mã ứng dụng
-  thật cho CWE-78 vẫn chưa có số đo độ chính xác.
+  thật, độ chính xác CWE-78 chỉ có trên 84 package JavaScript là dữ liệu phát triển (mục (l)); trên
+  mã thật chưa từng xem vẫn chưa có số đo độ chính xác.
 - Nhãn của I2 và I4 do bộ dữ liệu và tác giả luật công bố, nhãn của D1 do tác giả benchmark
   đưa ra; dự án không gán nhãn độc lập.
 - Năm đợt độc lập được đăng ký bằng mã băm trong cùng phiên làm việc với lượt quét, chưa được
@@ -662,9 +860,16 @@ xem, nhưng phần nó loại được ở đó chỉ là các lời gọi có l
 chứng luồng dữ liệu mới chỉ thấy hoạt động trên dữ liệu phát triển. Thứ tự rà soát cho một
 nhóm rà trước chính xác, nhưng nhóm đó chỉ bao phủ tốt khi CodeQL báo được luồng dữ liệu.
 
+Phần mở rộng sang năm nhóm lỗi cho thấy quy trình mở rộng được về kỹ thuật. Một lượt quét `v0.6` chạy
+năm nhóm, giữ nguyên kết quả của bốn nhóm cũ và giữ đủ cảnh báo gốc. Bốn bước mới có đủ cho CWE-78:
+CWE-22 có thẩm định bằng bằng chứng, CWE-89 có gộp, còn CWE-79 và CWE-918 chỉ phát hiện để người dùng
+rà. Với hai nhóm cuối, CodeQL phát hiện ít ca có nhãn độc lập (2/60 và 3/41). Riêng với CWE-918, hơn
+một nửa số ca không được phát hiện (22/40) có nguyên nhân đã xác minh là nằm ngoài mô hình của truy
+vấn. Với CWE-79, nguyên nhân mới chỉ được phân loại bằng cách đọc mã.
+
 Ba việc cần làm để có kết luận mạnh hơn: gán nhãn một mẫu ứng viên trên mã ứng dụng thật
 với người rà độc lập với quy trình; mở rộng bằng chứng gạn sang các loại cảnh báo sai đã
 thấy trên JavaScript (giá trị đã kiểm tra hoặc trích dẫn, lệnh ghép từ giá trị nội bộ, lời gọi
 không qua shell); và xét lại phạm vi của nguyên tắc "chạy dở thì giữ" để một tệp không
-phân tích được không tắt bước gạn của cả lượt quét. Tập giữ lại của `pairs-v1` đã được dùng;
+phân tích được không tắt bước gạn của cả lượt quét (hồ sơ đơn) hay của cả nhóm (hồ sơ ghép). Tập giữ lại của `pairs-v1` đã được dùng;
 một đánh giá độc lập cho phiên bản sau cần một tập mới.

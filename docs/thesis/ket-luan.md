@@ -1,8 +1,9 @@
 # KẾT LUẬN
 
 > **Ghi chú cho người viết (không thuộc nội dung đề án).** Văn bản ngày 2026-11-14, phần hạn chế
-> cập nhật ngày 2026-11-15. Số liệu lấy
-> từ [chuong-3-thuc-nghiem.md](chuong-3-thuc-nghiem.md).
+> cập nhật ngày 2026-11-15; kết quả 5, hạn chế và hướng phát triển cập nhật ngày 2026-11-17 cho phần
+> mở rộng sang năm nhóm lỗi. Số liệu lấy từ [chuong-3-thuc-nghiem.md](chuong-3-thuc-nghiem.md);
+> trạng thái từng cam kết ở [commitments.md](commitments.md).
 
 **Kết quả đạt được.** Đề án đã xây dựng và đánh giá một quy trình bốn bước để sàng lọc và thẩm
 định cảnh báo lỗ hổng, kết hợp Semgrep, công cụ bổ trợ theo ngôn ngữ (Bandit, ESLint với
@@ -30,13 +31,25 @@ Các kết quả chính:
    có lệnh hằng.
 4. Nhóm rà trước (P1 và P2) chứa phần lớn lỗi thật: 11/13 trên bộ OWASP và không kèm cảnh báo
    sai nào; 29/32 trên các package npm.
+5. Quy trình mở rộng được sang năm nhóm lỗi trong một lượt quét (hồ sơ `multi-cwe-v0.6`) mà không đổi
+   kết quả của các nhóm đã có.
+   - **Kỹ thuật:** trên tám nguồn phát triển, bốn nhóm cũ cho đúng kết quả của phiên bản trước, và tệp
+     SARIF hợp nhất giữ đủ 288/288 cảnh báo gốc.
+   - **Theo nhóm:**
+     - CWE-22 có bước gạn dựa trên bằng chứng: ở giai đoạn nghiên cứu, gói bằng chứng loại 4/43 cảnh báo
+       sai trên mã thật và giữ 7/7 lỗi thật;
+     - CWE-89 có bước gộp: trong vùng có nhãn của 174 cặp lỗi/vá của bộ SVEN, số mục rà giảm từ 343
+       xuống 306 (đo bằng chạy lại phép gộp trên SARIF đã lưu, sau khi sửa một lỗi so vùng của phép
+       gộp; theo luật lúc chốt là 322), không mất ca có nhãn nào;
+     - CWE-79 và CWE-918 chỉ phát hiện để người dùng rà.
 
 **Hạn chế.**
 
 - Phần bước gạn loại được còn hẹp. Trên mã chưa từng xem, chỉ quy tắc "lệnh là hằng" hoạt
   động; các quy tắc dựa trên bằng chứng luồng dữ liệu của Semgrep và CodeQL mới chỉ hoạt động
-  trên dữ liệu phát triển. Một lượt quét chạy dở, kể cả chỉ vì một tệp không phân tích được,
-  tắt bước gạn của cả lượt.
+  trên dữ liệu phát triển. Một công cụ chạy dở, kể cả chỉ vì một tệp không phân tích được, tắt
+  bước gạn của cả lượt quét dùng hồ sơ đơn; ở hồ sơ ghép, chỉ tắt bước gạn của nhóm có công cụ chạy
+  dở.
 - Lấy hợp các nguồn đổi độ chính xác lấy độ bao phủ. Trên 210 dòng mã minh họa có cả nhãn an
   toàn mà dự án chưa từng xem, quy trình đạt F1 0,69, cao hơn mọi công cụ chạy riêng, nhưng độ
   chính xác 0,66 thấp hơn Semgrep (0,88) và CodeQL (1,00). Trên bộ OWASP, F1 của quy trình
@@ -49,8 +62,20 @@ Các kết quả chính:
 - Tập giữ lại gồm các cặp phiên bản lỗi/vá của CVE thật đã được dùng một lần cho phiên bản 0.3:
   quy trình báo cả 9 vị trí lỗi đã biết và không gạn nhầm ca nào. Nhưng chín vị trí là quá ít
   để nêu một tỷ lệ, và tập này chỉ có nhãn dương tính.
-- Nguyên mẫu chạy cục bộ cho một người dùng; chưa có cấu hình mẫu để gắn vào hệ thống tích hợp
-  liên tục và chưa được đánh giá với người rà soát.
+- Ba nhóm mở rộng chưa có điều kiện gạn, và hiệu quả phát hiện của hai nhóm thấp trên ca có nhãn độc
+  lập.
+  - CodeQL phát hiện 2/60 ca CWE-79 trong bảng chính đã chốt (60 advisory npm, nhãn độc lập).
+  - CodeQL phát hiện 3/41 ca CWE-918 có cặp đo hoàn tất: 1/20 Python, 2/21 JavaScript/TypeScript.
+  - Với CWE-918, 22 trong 40 ca không phát hiện có nguyên nhân đã xác minh nằm ngoài mô hình của truy
+    vấn:
+    - nguồn không phải yêu cầu từ xa, hoặc framework không có mô hình: 21 ca;
+    - lời gọi qua `getattr` động: 1 ca.
+  - Phép đo này chỉ chạy riêng ba truy vấn CWE-918 của `v0.6`, không phải lượt quét đầy đủ năm nhóm.
+  - Nhãn của nó do trợ lý AI gán.
+- Nhãn JavaScript của CWE-78 chỉ có một người rà, không mù. Gói rà mù 38 đơn vị cho người rà thứ hai
+  đã chuẩn bị từ ngày 2026-11-15 nhưng vẫn **đang chờ phiếu trả lời**.
+- Nguyên mẫu chạy cục bộ cho một người dùng và chưa được đánh giá với người rà soát. Repo có workflow
+  CI, nhưng nó chưa chạy trên nhánh của đề án, vì nhánh chưa có pull request; kiểm thử được chạy cục bộ.
 
 **Hướng phát triển.**
 
@@ -61,7 +86,12 @@ Các kết quả chính:
 - Gán nhãn một mẫu ứng viên trên mã ứng dụng thật với người rà độc lập với quy trình, để đo độ
   chính xác ngoài dữ liệu phát triển; dùng một tập giữ lại mới cho các phiên
   bản sau.
-- Mở rộng sang nhóm lỗi khác theo cách đã làm với duyệt đường dẫn (CWE-22).
-- Cung cấp giao diện dòng lệnh để tích hợp vào quy trình tích hợp liên tục.
+- Với các nhóm mở rộng:
+  - thêm điều kiện gạn dựa trên bằng chứng như đã làm với CWE-22;
+  - bổ sung mô hình nguồn cho các framework mà truy vấn CWE-918 chưa biết (h3, Hono, Cloudflare
+    Workers, máy chủ MCP);
+  - xét một công cụ thứ hai cho SSRF, đo trên một tập nhãn mới, vì tập GHSA hiện có đã dùng.
+- Mở pull request để CI chạy trên nhánh của đề án. Mở rộng job quét của CI, hiện chỉ dùng hồ sơ mặc
+  định, sang các hồ sơ của đề án.
 - Nghiên cứu dùng mô hình ngôn ngữ lớn để giải thích cảnh báo hoặc gợi ý sửa lỗi trong báo cáo,
   với điều kiện giữ nguyên tắc chỉ gạn khi có bằng chứng kiểm tra lại được.

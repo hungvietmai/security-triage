@@ -1,9 +1,12 @@
 # CHƯƠNG 2: THIẾT KẾ VÀ XÂY DỰNG QUY TRÌNH PHÂN TÍCH NHIỀU BƯỚC VÀ CHUẨN HÓA KẾT QUẢ
 
 > **Ghi chú cho người viết (không thuộc nội dung đề án).** Văn bản ngày 2026-11-14, theo đúng
-> đề mục của đề cương. Căn cứ mã nguồn và số liệu của từng mục nằm ở
-> [chapter-2-notes.md](chapter-2-notes.md); số liệu đánh giá nằm ở Chương 3. Mục 2.2 và 2.4.1
-> giải trình điểm điều chỉnh so với đề cương; điểm này cần người hướng dẫn chấp thuận.
+> đề mục của đề cương; cập nhật ngày 2026-11-17 cho phần mở rộng sang năm nhóm lỗi (mục 2.2, 2.4.2,
+> 2.6), theo mã ở commit `aa53444`. Căn cứ mã nguồn và số liệu của CWE-78 nằm ở
+> [chapter-2-notes.md](chapter-2-notes.md); của phần mở rộng ở
+> [docs/architecture.md §3.1](../architecture.md) và [plans/multi-cwe.md](../plans/multi-cwe.md); số
+> liệu đánh giá nằm ở Chương 3. Mục 2.2 và 2.4.1 giải trình điểm điều chỉnh so với đề cương; điểm
+> này cần người hướng dẫn chấp thuận.
 
 Chương này mô tả bài toán, các mục tiêu thiết kế, quy trình bốn bước mà đề án xây dựng và nguyên
 mẫu cài đặt quy trình đó. Quy trình gồm: phát hiện rộng, chuẩn hóa và gộp cảnh báo trùng, thẩm
@@ -28,8 +31,15 @@ rà soát, kèm bằng chứng cho từng vị trí.
 3. Loại bớt cảnh báo luôn có nguy cơ loại nhầm lỗi thật; nguy cơ này phải được kiểm soát bằng
    thiết kế và đo được bằng số liệu.
 
-**Nhóm lỗi.** Kịch bản chính là chèn lệnh hệ điều hành (CWE-78) trên cả hai ngôn ngữ. Duyệt
-đường dẫn (CWE-22) trên Python là minh họa bổ sung cho bước thẩm định.
+**Nhóm lỗi.**
+
+- **Kịch bản chính:** chèn lệnh hệ điều hành (CWE-78), trên cả hai ngôn ngữ.
+- **Minh họa bổ sung cho bước thẩm định:** duyệt đường dẫn (CWE-22), trên Python.
+- **Mốc trình diễn khả năng mở rộng** (mục 2.4.2): cùng quy trình được mở rộng thêm ba nhóm. Nhóm
+  này chạy chung trong một lượt quét qua profile ghép `multi-cwe-v0.6`.
+  - CWE-89: SQL injection;
+  - CWE-79: cross-site scripting;
+  - CWE-918: server-side request forgery.
 
 ### 2.1.2. Mục tiêu của quy trình đề xuất
 
@@ -113,10 +123,16 @@ Một lượt quét đi qua các bước: tải và kiểm tra mã băm của m�
 chạy các công cụ phát hiện; chuẩn hóa và gộp; chạy các bước bằng chứng; thẩm định; lưu kết quả.
 Mã được quét **không bao giờ được thực thi** và phụ thuộc của nó không được cài đặt.
 
-**Hồ sơ quét (scan profile).** Mỗi nhóm lỗi có một hồ sơ liệt kê công cụ, luật, truy vấn, tệp
-cấu hình và mã băm SHA-256 của từng tệp. Worker từ chối chạy khi phiên bản công cụ hoặc mã băm
-không khớp. Đề án dùng hai hồ sơ: `command-injection-v0.2` cho CWE-78 và `path-traversal-v0.2`
-cho CWE-22.
+**Hồ sơ quét (scan profile).** Mỗi nhóm lỗi có một hồ sơ liệt kê công cụ, luật, truy vấn, tệp cấu
+hình và mã băm SHA-256 của từng tệp. Worker từ chối chạy khi phiên bản công cụ hoặc mã băm không
+khớp.
+
+- **Kết quả đánh giá chính** của đề án dùng hai hồ sơ đơn:
+  - `command-injection-v0.2` cho CWE-78, rồi `command-injection-v0.3` (sửa đối sánh JavaScript, thêm
+    quy tắc G4);
+  - `path-traversal-v0.2` cho CWE-22.
+- **Hồ sơ ghép** (`multi-cwe-v0.1` đến `multi-cwe-v0.6`) không có luật hay chính sách riêng. Nó ghim
+  theo mã băm hồ sơ của các thành viên, mỗi thành viên ứng với một **nhóm phân tích** (mục 2.4.2).
 
 ## 2.3. Thiết kế bước sinh cảnh báo ban đầu
 
@@ -196,7 +212,9 @@ CodeQL nêu cùng lúc nhiều lời gọi dùng chung một chuỗi lệnh, hay
 nhập module.
 
 **(3) Gộp thành ứng viên rà soát.** Các đơn vị thuộc cùng một lời gọi tạo thành một **ứng viên**,
-vì người rà xem một lời gọi một lần. Ứng viên là đơn vị đếm của mọi bảng số liệu trong đề án.
+vì người rà xem một lời gọi một lần. Ứng viên là đơn vị đếm của mọi bảng CWE-78 trong đề án. Các
+nhóm chỉ phát hiện và giữ (mục 2.4.2) đếm theo **mục rà**: mỗi vị trí được báo một mục, hoặc một lời
+gọi SQL một mục khi có gộp.
 
 **(4) Giữ riêng ca chưa chắc chắn.** Cảnh báo không ghép được vào lời gọi nào, cảnh báo có vai
 trò đối số chưa xác định, và cảnh báo trên dòng có ký tự ngoài ASCII (không so được cột một cách
@@ -273,8 +291,43 @@ bằng chứng chỉ ra rằng luồng đó chỉ đi qua phép gán chết.
 | CWE-78 | JavaScript/TypeScript | Semgrep CE (luật lệnh hằng, từ phiên bản 0.3) | Chuỗi lệnh của lời gọi `exec` hoặc `execSync` là hằng lúc biên dịch |
 
 Mỗi gói bằng chứng là một phiên bản cố định, có mã băm trong hồ sơ quét. Thay đổi một rào chắn
-đòi hỏi một phiên bản gói và một hồ sơ mới. Việc chưa có gói bằng chứng cho JavaScript/TypeScript
+đòi hỏi một phiên bản gói và một hồ sơ mới. Với JavaScript/TypeScript, đề án mới có bằng chứng lệnh
+hằng (G4); chưa có gói bằng chứng về luồng dữ liệu như truy vấn bằng chứng của CodeQL cho Python. Đây
 là giới hạn của đề án, được nêu lại ở mục 2.6 và Chương 3.
+
+**Mở rộng sang năm nhóm lỗi trong một lượt quét.** Hồ sơ ghép `multi-cwe-v0.6` chạy năm nhóm trên
+cùng một phiên bản mã, mỗi nhóm do đúng một hồ sơ thành viên xử lý:
+
+1. **Chạy công cụ một lần.**
+   - Công cụ phát hiện và CodeQL của thành viên đứng đầu (CWE-78) chạy như ở hồ sơ đơn, tạo **một**
+     cơ sở dữ liệu CodeQL cho mỗi ngôn ngữ.
+   - Truy vấn của mỗi nhóm khác chạy trên chính cơ sở dữ liệu đó, trong một lượt riêng có tên, ví dụ
+     `codeql-ssrf`. Mỗi lượt có SARIF, nhật ký và trạng thái riêng.
+2. **Phân loại.** Mỗi cảnh báo giữ nhãn CWE gốc của công cụ và được gán vào đúng một nhóm phân tích
+   theo lượt đã sinh ra nó.
+3. **Định tuyến trước khi gộp.** Cảnh báo của nhóm nào chỉ vào bộ gộp và bộ thẩm định của thành viên
+   nhóm đó. Với cùng phiên bản mã, kết quả của một nhóm bằng kết quả quét riêng hồ sơ thành viên.
+4. **Không cảnh báo nào nằm ngoài một mục rà.** Cảnh báo không xác định được nhóm, hoặc thuộc nhóm
+   chạy dở, vẫn thành mục ở mức U trong danh sách rà và không bao giờ bị gạn.
+5. **Không có điều kiện gạn dùng chung.** Quy tắc G1–G4 thuộc CWE-78, gói bằng chứng v0.2 thuộc CWE-22;
+   hồ sơ ghép không thêm hay nới điều kiện nào.
+6. **Lỗi được cô lập.** Một lượt của một nhóm thất bại, chạy dở hay quá giới hạn thời gian chỉ ảnh hưởng
+   nhóm đó ở ngôn ngữ đó; SARIF vẫn giữ mọi cảnh báo đã thu được.
+
+| Nhóm (hồ sơ thành viên) | Ngôn ngữ | Phát hiện | Chuẩn hóa và gộp | Thẩm định và gạn |
+|---|---|---|---|---|
+| CWE-78 (`command-injection-v0.3`) | Python, JS/TS | Semgrep, Bandit, ESLint + eslint-plugin-security, CodeQL | Theo lời gọi và vai trò đối số | G1–G4 (mục 2.4.3) |
+| CWE-22 (`path-traversal-v0.2`) | Python | CodeQL | Mỗi vị trí một đơn vị | Gói bằng chứng an toàn CodeQL v0.2 |
+| CWE-89 (`sql-injection-v0.3`) | Python, JS/TS | Semgrep (37 tệp luật cộng đồng), Bandit B608/B610/B611 (Python), CodeQL | Gộp các công cụ trong cùng một lời gọi thực thi SQL của Python; nối cảnh báo Bandit B608 ở câu dựng truy vấn với lời gọi chạy nó | Không: phát hiện và giữ |
+| CWE-79 (`cross-site-scripting-v0.1`) | JS/TS | CodeQL, 7 truy vấn `Security/CWE-079/` | Mỗi vị trí một đơn vị | Không: phát hiện và giữ |
+| CWE-918 (`ssrf-v0.1`) | Python, JS/TS | CodeQL: `py/full-ssrf`, `py/partial-ssrf`, `js/request-forgery` | Mỗi vị trí một đơn vị | Không: phát hiện và giữ |
+
+- **Chọn truy vấn theo nội dung kiểm tra, không theo nhãn CWE.** Ví dụ,
+  `js/client-side-request-forgery` cũng mang nhãn CWE-918 nhưng kiểm yêu cầu do trình duyệt gửi, nên
+  không thuộc nhóm CWE-918.
+- **Nhóm "phát hiện và giữ"** không có bước gạn, vì chưa có bằng chứng nào được kiểm chứng cho nhóm
+  đó. Mọi cảnh báo của nhóm vào danh sách rà chính ở mức U, với trạng thái bằng chứng "chưa đủ".
+  Bước báo cáo trước–sau vẫn đếm riêng từng nhóm.
 
 ### 2.4.3. Tiêu chí quyết định sau thẩm định
 
@@ -296,7 +349,7 @@ cụ khác: G3 chỉ gạn khi chính đường đi mà công cụ kia đưa ra 
 
 | Tình huống | Hệ quả |
 |---|---|
-| Một công cụ chạy dở hoặc thất bại | Không gạn ứng viên nào của lượt quét |
+| Một công cụ chạy dở hoặc thất bại | Hồ sơ đơn: không gạn ứng viên nào của lượt quét. Hồ sơ ghép: không gạn ứng viên nào của nhóm có công cụ đó; các nhóm khác không đổi |
 | Bước bằng chứng không hoàn tất | Giữ |
 | Truy vấn có bằng chứng vẫn báo luồng | Giữ |
 | Luồng do một truy vấn chưa có bản bằng chứng báo | Giữ |
@@ -342,7 +395,8 @@ công cụ mới vào quy trình chỉ cần công cụ đó xuất được SAR
 Cột "chỉ công cụ đó báo" là căn cứ để quyết định có giữ một nguồn phát hiện hay không.
 
 **SARIF hợp nhất.** Hệ thống xuất một tệp SARIF 2.1.0 chứa mọi cảnh báo gốc của mọi công cụ. Mỗi
-cảnh báo mang thêm khóa ứng viên, mức ưu tiên và kết quả thẩm định. Cảnh báo đã gạn mang trường
+cảnh báo mang thêm khóa ứng viên, mức ưu tiên, kết quả thẩm định, và ở lượt quét ghép, nhóm phân tích
+cùng nhãn CWE gốc của công cụ. Cảnh báo đã gạn mang trường
 `suppressions` kèm lý do, đúng cách SARIF biểu diễn cảnh báo bị ẩn có chủ ý [10]. Một trình xem
 SARIF bất kỳ vì thế hiển thị danh sách sau thẩm định, trong khi dữ liệu trước thẩm định vẫn nằm
 đủ trong cùng tệp.
@@ -358,7 +412,7 @@ tệp SARIF do ứng dụng xuất, bằng các script chạy được mà khôn
 
 ## 2.6. Kết chương
 
-Chương này đã trình bày quy trình bốn bước và nguyên mẫu cài đặt nó. Ba điểm chính:
+Chương này đã trình bày quy trình bốn bước và nguyên mẫu cài đặt nó. Bốn điểm chính:
 
 1. **Tập ứng viên là hợp kết quả của mọi công cụ.** Đây là điều chỉnh so với luồng nối tiếp của
    đề cương, xuất phát từ số đo thí điểm: luồng nối tiếp làm mất các lỗi thật mà công cụ quét
@@ -368,6 +422,11 @@ Chương này đã trình bày quy trình bốn bước và nguyên mẫu cài �
 3. **Gạn theo bằng chứng, có hai lớp**: luật của Semgrep CE (mã nguồn mở) và truy vấn bằng chứng
    của CodeQL, cùng tín hiệu lệnh hằng của Bandit. Mọi trường hợp thiếu bằng chứng, mâu thuẫn
    hoặc chạy dở đều giữ lại; không cảnh báo nào bị xóa.
+4. **Mở rộng theo nhóm lỗi mà không đổi kết quả của nhóm cũ.**
+   - Hồ sơ ghép `multi-cwe-v0.6` chạy năm nhóm trong một lượt quét, dùng chung cơ sở dữ liệu CodeQL.
+   - Mỗi nhóm chỉ đi qua bộ gộp và bộ thẩm định của chính nó.
+   - Bốn bước có đủ cho CWE-78. CWE-22 có thẩm định bằng bằng chứng. CWE-89 có gộp nhưng không gạn.
+     CWE-79 và CWE-918 chỉ phát hiện và giữ.
 
 Giới hạn của thiết kế:
 
@@ -376,8 +435,11 @@ Giới hạn của thiết kế:
 - Cảnh báo chỉ do luật khớp mẫu báo không có bằng chứng bác bỏ nên không bị gạn; lượng cảnh báo
   này có thể lớn trên mã thực tế.
 - Luật `detect-child-process` của eslint-plugin-security chỉ bao phủ `exec()`.
-- Nguyên mẫu là ứng dụng một người dùng chạy cục bộ; chưa có lệnh dòng lệnh hay cấu hình mẫu để
-  gắn vào hệ thống tích hợp liên tục.
+- Ba nhóm mở rộng (CWE-89, CWE-79, CWE-918) chưa có điều kiện gạn nào. Người dùng rà mọi cảnh báo
+  của chúng, và chất lượng phát hiện của chúng là chất lượng của công cụ đã chọn.
+- Nguyên mẫu là ứng dụng một người dùng chạy cục bộ. Job `scan-parity` trong CI của repo dựng ứng dụng
+  và quét một package, nhưng bằng hồ sơ mặc định; chưa có cấu hình mẫu để quét bằng các hồ sơ của đề án
+  trong hệ thống tích hợp liên tục.
 
 Chương 3 đánh giá quy trình: từng công cụ riêng, tập hợp đã gộp, và danh sách sau khi gạn, trên
-cùng phiên bản mã và cùng đơn vị đếm.
+cùng phiên bản mã và cùng đơn vị đếm; rồi kết quả của phần mở rộng sang năm nhóm lỗi (mục 3.3.4).

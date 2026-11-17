@@ -2,14 +2,19 @@
 
 Đề án thạc sĩ định hướng ứng dụng **"Xây dựng quy trình sàng lọc và thẩm định cảnh báo lỗ hổng
 kết hợp Semgrep và CodeQL"**. Thư mục này chứa bản thảo ba chương, bảng đối chiếu với đề cương và
-những gì cần để trình diễn. Cập nhật: 2026-11-15, nhánh `feat/cwe22-triage`: mọi thay đổi đã commit cục bộ, kể cả phần
-phiên bản 0.3. Chưa push gì.
+những gì cần để trình diễn.
+
+- **Cập nhật:** 2026-11-17, nhánh `feat/multi-cwe-p2a`, đã push tới `4308d21`.
+- **Mã đã kiểm thử của mốc mở rộng `multi-cwe-v0.6`:** commit `aa53444`.
+- **CI:** chưa chạy trên nhánh này, vì workflow chỉ chạy ở `main` và pull request (xem
+  [commitments.md](commitments.md)).
+- Phần CWE-78 và CWE-22 được làm trên nhánh `feat/cwe22-triage`, ngày 14–15/11.
 
 | Tài liệu | Dùng cho |
 |---|---|
 | [chuong-1-tong-quan.md](chuong-1-tong-quan.md) | Chương 1, đúng đề mục 1.1–1.5 của đề cương; trích dẫn đã đối chiếu với nguồn |
 | [chuong-2-thiet-ke.md](chuong-2-thiet-ke.md) | Chương 2, đúng đề mục 2.1–2.6; giải trình điều chỉnh so với đề cương |
-| [chuong-3-thuc-nghiem.md](chuong-3-thuc-nghiem.md) | Chương 3, đúng đề mục 3.1–3.5; mọi số liệu tái lập được |
+| [chuong-3-thuc-nghiem.md](chuong-3-thuc-nghiem.md) | Chương 3, đúng đề mục 3.1–3.5, thêm 3.2.4 và 3.3.4 cho phần mở rộng. Số liệu CWE-78, CWE-22 và CWE-918 tái lập được từ tệp trong repo; số liệu CWE-89, CWE-79 và nghiệm thu năm nhóm được tính lại từ bản chép tệp kết quả ở [multi-cwe-extension/](../../experiments/evaluation/multi-cwe-extension/README.md) |
 | [ket-luan.md](ket-luan.md) | Phần Kết luận |
 | [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | Danh mục tài liệu tham khảo đã sửa theo nguồn; giữ số thứ tự của đề cương |
 | [commitments.md](commitments.md) | Đối chiếu từng cam kết của đề cương với hiện trạng và minh chứng |
@@ -26,8 +31,15 @@ sai tác giả của [1], [6], [8]; không tìm thấy bài [9]).
 ## Quy trình đã cài đặt
 
 **Phát hiện rộng → chuẩn hóa và gộp cảnh báo trùng → thẩm định và gạn cảnh báo sai → báo cáo
-trước–sau.** CWE-78 (JavaScript/TypeScript và Python) là kịch bản chính; CWE-22 trên Python là
-minh họa bổ sung.
+trước–sau.**
+
+- CWE-78 (JavaScript/TypeScript và Python) là kịch bản đánh giá chính.
+- CWE-22 trên Python minh họa thẩm định bằng bằng chứng.
+- Hồ sơ ghép `multi-cwe-v0.6` là mốc trình diễn khả năng mở rộng lên năm nhóm lỗi trong một lượt quét:
+  - CWE-89 có thêm gộp;
+  - CWE-79 và CWE-918 chỉ phát hiện để người dùng rà.
+- Mỗi nhóm có gì: [commitments.md §1](commitments.md#1-bốn-bước-của-đề-cương-trên-năm-nhóm-lỗi).
+- Hai kịch bản bảo vệ, đã chạy qua ngày 17/11: [../demo/README.md](../demo/README.md#defence-scenarios-2026-11-17).
 
 ## Chạy và trình diễn
 
@@ -83,7 +95,7 @@ liệu: *phát triển* là dữ liệu đã xem khi xây dựng quy trình; *đ
 | Chốt tiêu chí lọc trước khi chấm; ghi tập phát triển, nguồn nhãn, giới hạn | Đạt, kèm giới hạn: tiêu chí được thiết kế khi đã biết benchmark; năm đợt độc lập được đăng ký bằng mã băm cục bộ và chỉ commit sau khi quét; riêng tập giữ lại `pairs-v1` có cấu hình được commit trước khi quét | [experiments/evaluation/README.md](../../experiments/evaluation/README.md); năm tệp `PREREGISTRATION.json`; sai lệch được ghi ở hai tệp `DEVIATIONS.md` ([đợt 2–3](../../experiments/evaluation/independent-secbench/DEVIATIONS.md), [đợt 4](../../experiments/evaluation/independent-labeled/DEVIATIONS.md)) |
 | Kiểm tra trên mã chưa từng xem | Đạt, phạm vi: 79 nguồn (52 package npm có CVE thật, 6 ứng dụng luyện tập, 1 kho mã minh họa có hai loại nhãn, 20 công cụ dòng lệnh Python không có nhãn) | JS: 32/43 vị trí ở lượt quét hoàn tất được báo (CodeQL riêng 27, Semgrep riêng 12). Python: 7/7. Mã minh họa: 96/135 vị trí có lỗi. Không vị trí nào bị gạn. [independent-labeled/](../../experiments/evaluation/independent-labeled/PROTOCOL.md), [independent/](../../experiments/evaluation/independent/PROTOCOL.md), [independent-secbench/](../../experiments/evaluation/independent-secbench/PROTOCOL.md), [independent-python/](../../experiments/evaluation/independent-python/PROTOCOL.md) |
 | Đánh giá trên tập giữ lại `pairs-v1` | **Đạt**, phạm vi: 16 cặp, 9 vị trí lỗi đã biết, chỉ nhãn dương tính; phiên bản 0.3 đóng băng trước khi quét | Hợp mọi nguồn báo 7/7 vị trí ở lượt quét hoàn tất (CodeQL riêng 6, Semgrep riêng 3), 9/9 tính cả lượt chạy dở; 0 bị gạn; 6/7 ở P1+P2. Cả 16 nguồn đúng byte đã khóa. [result.json](../../experiments/evaluation/pairs-v1/held_out/result.json), [Amendment 08](../../experiments/amendments/AMENDMENT_08_HELD_OUT_WITH_V0_3.md), [HELD_OUT_GATE.json](../../experiments/evaluation/pairs-v1/HELD_OUT_GATE.json). Tập phát triển (v0.2): 21/22, [result.json](../../experiments/evaluation/pairs-v1/development/result.json) |
-| Báo cáo cả kết quả ngang hoặc kém đối chứng | Đạt | F1 sau gạn 0,84 so với CodeQL riêng 0,85; G2 gạn 0 ca; trên dữ liệu độc lập bước gạn không gạn gì (ở đợt 4 vì lượt quét chạy dở); 11/43 lỗ hổng thật không được báo; độ chính xác của hợp các nguồn (0,66) thấp hơn Semgrep và CodeQL chạy riêng; nhóm rà trước chỉ chứa 37/135 vị trí có lỗi của đợt 4; 3 lượt quét hỏng vì hai lỗi của nguyên mẫu |
+| Báo cáo cả kết quả ngang hoặc kém đối chứng | Đạt | F1 sau gạn 0,84 so với CodeQL riêng 0,85; G2 gạn 0 ca; trên I1–I4 bước gạn không gạn gì (ở I4 vì lượt quét chạy dở); trên I5 chỉ quy tắc lệnh hằng gạn 19/145 ứng viên; 11/43 lỗ hổng thật không được báo; độ chính xác của hợp các nguồn (0,66) thấp hơn Semgrep và CodeQL chạy riêng; nhóm rà trước chỉ chứa 37/135 vị trí có lỗi của đợt 4; 3 lượt quét hỏng vì hai lỗi của nguyên mẫu |
 | CWE-22 báo riêng làm minh họa | Đạt | [chuong-3 §3.3.2(h)](chuong-3-thuc-nghiem.md#332-mức-giảm-cảnh-báo-sai-theo-đối-chiếu) |
 | Trình diễn trên ứng dụng chạy thật: ca một công cụ báo được giữ, ca trùng được gộp, ca sai được gạn có lý do, mở lại bản gốc, xuất báo cáo | Đạt | [adjudication-demo.mjs](../demo/adjudication-demo.mjs) chạy qua trên stack thật; ảnh trong [../demo/](../demo/README.md) |
 | Bảng đối chứng tái lập được | Đạt | [test_evaluation.py](../../experiments/tests/test_evaluation.py) dựng lại mọi tệp kết quả từ báo cáo đã lưu và kiểm mã băm của 97 thư mục báo cáo |
@@ -115,16 +127,34 @@ Toàn bộ là dữ liệu phát triển; chi tiết ở [READING.md](../../expe
 | Đoạn bổ sung cho Chương 2–3 | Đạt | [chuong-2 §2.3.3, §2.4.2, §2.4.3](chuong-2-thiet-ke.md), [chuong-3 §3.3.2 (i), (j)](chuong-3-thuc-nghiem.md) |
 | Giữ kết quả nghiên cứu đã khóa | Đạt | Profile v0.2 không đổi một byte; tệp đã đăng ký của các đợt độc lập không đổi, hai tệp mã quy trình thay đổi được ghi ở [PIPELINE_CHANGES.json](../../experiments/evaluation/PIPELINE_CHANGES.json) |
 
+## Giai đoạn đa nhóm lỗi (hồ sơ ghép đến `multi-cwe-v0.6`, ngày 2026-11-15 đến 17)
+
+Chi tiết ở [plans/multi-cwe.md](../plans/multi-cwe.md) mục 16–27.
+
+| Tiêu chí | Trạng thái | Minh chứng |
+|---|---|---|
+| Năm nhóm lỗi chạy trong một lượt quét, từ chọn hồ sơ tới SARIF | Đạt | Lượt quét qua giao diện trên PyGoat ([§26.10](../plans/multi-cwe.md)); demo luồng 1 ngày 17/11 trên đầu vào tổng hợp ([../demo/README.md](../demo/README.md#defence-scenarios-2026-11-17)) |
+| Thêm nhóm không đổi kết quả nhóm cũ | Đạt (dữ liệu phát triển) | Bốn nhóm cũ giống `v0.5` trên 8/8 nguồn, kể cả 9/9 lượt lỗi tiêm ([§26.4, §26.6](../plans/multi-cwe.md)) |
+| SARIF hợp nhất giữ đủ cảnh báo gốc và nhãn CWE gốc | Đạt | 288/288 kết quả ([§26.5](../plans/multi-cwe.md)) |
+| Gộp giảm mục rà cho nhóm mới mà không mất ca có nhãn | Đạt cho CWE-89, đo bằng chạy lại trên SARIF đã lưu | SVEN 174 cặp: 343 → 306 mục trong vùng có nhãn, sau sửa sai lệch D1; theo giao thức lúc chốt 322 ([§23.3](../plans/multi-cwe.md)) |
+| Đo phát hiện của nhóm mới trên nhãn độc lập với CodeQL | Đạt về phép đo; kết quả thấp | CWE-79: 2/60 ca ([§25](../plans/multi-cwe.md)); CWE-918: 3/41 cặp đo hoàn tất ([§27](../plans/multi-cwe.md), [cwe918-ghsa-v0.6/](../../experiments/evaluation/cwe918-ghsa-v0.6/README.md)) |
+| Bảng CWE-918 tái lập được từ tệp trong repo | Đạt | [test_cwe918_ghsa_bundle.py](../../experiments/tests/test_cwe918_ghsa_bundle.py) |
+| Số liệu CWE-89, CWE-79 và nghiệm thu năm nhóm tính lại được từ tệp trong repo | Đạt (43/43 số) | [test_multi_cwe_extension_figures.py](../../experiments/tests/test_multi_cwe_extension_figures.py) |
+| Gạn cho nhóm mới | Chưa | Ba nhóm mở rộng chỉ phát hiện và giữ |
+
 ## Còn thiếu, và thao tác cần có
 
 | Việc | Vì sao chưa có | Thao tác còn thiếu |
 |---|---|---|
 | Đánh giá độc lập cho phiên bản sau v0.3 | Tập giữ lại của `pairs-v1` đã được dùng | Một tập giữ lại mới |
-| Người rà độc lập với quy trình | Chưa có ở đợt nào: mọi nhãn do chủ đề án rà, không mù. Gói rà mù cho 38/146 đơn vị JavaScript (mọi ca an toàn hoặc bị gạn, cộng mỗi ca thứ năm của phần còn lại) đã chuẩn bị theo `EVALUATION_PROTOCOL.md` §4; **chưa có phiếu trả lời** | Gửi `artifacts/js-labels-v0.3/second-review/PACKET.md` và `answers.csv` cho một người không tham gia phát triển; khi có phiếu, chạy `second_review.py score`. Chi tiết ở [js-labels-v0.3/](../../experiments/evaluation/js-labels-v0.3/README.md) |
+| Người rà độc lập với quy trình | Chưa có ở đợt nào: nhãn CWE-78 do chủ đề án rà, không mù; nhãn của phần mở rộng (CWE-79 E5, CWE-918 E6) do trợ lý AI gán hoặc xác nhận, chủ đề án chưa duyệt. Gói rà mù cho 38/146 đơn vị JavaScript (mọi ca an toàn hoặc bị gạn, cộng mỗi ca thứ năm của phần còn lại) đã chuẩn bị theo `EVALUATION_PROTOCOL.md` §4; **chưa có phiếu trả lời** | Gửi `artifacts/js-labels-v0.3/second-review/PACKET.md` và `answers.csv` cho một người không tham gia phát triển; khi có phiếu, chạy `second_review.py score`. Chi tiết ở [js-labels-v0.3/](../../experiments/evaluation/js-labels-v0.3/README.md) |
 | Độ chính xác trên dữ liệu chưa từng dùng để phát triển | Độ chính xác JavaScript đo trên 84 package là dữ liệu phát triển; tập giữ lại chỉ có nhãn dương tính | Một tập kho mới được chốt, commit và push trước khi quét, rồi gán nhãn mù |
 | Quy tắc gạn dựa trên luồng dữ liệu (G1, G3) hành động trên dữ liệu độc lập | Ở đợt 5 bước gạn đã hành động ở lượt quét hoàn tất (19/145 ứng viên, đều là lệnh hằng, quy tắc G2). G1 và G3 chưa gạn ứng viên nào ngoài dữ liệu phát triển | Dữ liệu độc lập có cảnh báo sai thuộc loại nhánh chết hoặc rào chắn mà gói bằng chứng mô tả; hoặc mở rộng gói bằng chứng theo mã thật |
 | Bước gạn bị tắt khi lượt quét chạy dở | Thiết kế bảo thủ: một tệp không phân tích được là đủ | Quyết định có thu hẹp nguyên tắc "chạy dở thì giữ" xuống mức tệp (cần phiên bản bộ quy tắc mới và đánh giá lại) |
 | Bằng chứng gạn cho các loại cảnh báo sai JavaScript còn lại | Đã đo trên nhãn có người kiểm: bước gạn chuyển đi 1/11, còn 10 ca (6 đã kiểm tra hoặc trích dẫn, 2 giá trị nội bộ, 1 không qua shell, 1 lệnh hằng không được định vị) | Quyết định viết bằng chứng gạn cho loại nào; người rà thứ hai độc lập với quy trình nếu cần. Chi tiết ở [js-labels-v0.3/](../../experiments/evaluation/js-labels-v0.3/README.md) |
 | 14 cảnh báo JavaScript vẫn ở hàng U sau phiên bản 0.3 | Thiếu căn cứ ghép: một cảnh báo nêu nhiều lời gọi (8), cảnh báo ở dòng nhập module (4), tệp đã đóng gói (1), thư viện bọc `mz/child_process` (1) | Cách biểu diễn một cảnh báo liên quan tới nhiều lời gọi; mở rộng danh sách module của bộ định vị |
 | Dùng danh mục tài liệu tham khảo đã sửa | Danh mục của đề cương ghi sai tác giả ở [1], [6], [8] và có mục [9] không tìm thấy; bản đã sửa nằm ở [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | Chủ đề án duyệt bản đã sửa, kiểm số trang và DOI của [1], đọc lại [5] |
-| Phiếu rà soát của người rà, tích hợp CI/CD | Ngoài phạm vi đợt này | Xem [commitments.md](commitments.md) |
+| Phiếu rà soát của người rà | Ngoài phạm vi đợt này | Xem [commitments.md](commitments.md) |
+| CI trên nhánh đề án | Workflow chỉ chạy khi push lên `main` hoặc mở pull request; nhánh `feat/multi-cwe-p2a` đã push tới `4308d21` nhưng chưa có pull request, nên chưa có lượt CI nào | Chủ đề án mở pull request; ghi kết quả CI vào [validation.md](../validation.md) |
+| Điều kiện gạn cho CWE-89, CWE-79, CWE-918 | Ba nhóm mở rộng chỉ phát hiện và giữ (CWE-89 có gộp); chưa có bằng chứng nào được kiểm chứng để gạn | Gói bằng chứng cho từng nhóm, đo trên tập nhãn mới |
+| Nhãn của phần mở rộng do người duyệt | Nhãn GHSA CWE-918 và xác nhận lần trúng CWE-79 do trợ lý AI gán | Chủ đề án duyệt mẫu nhãn ở [cwe918-ghsa-v0.6/](../../experiments/evaluation/cwe918-ghsa-v0.6/README.md) |
