@@ -1,0 +1,840 @@
+{
+ "five-families": {
+  "scans": {
+   "baseline_v05": "bf7e71bc-294b-4967-9d81-30055ab48b63",
+   "v06": "f8f1263b-d289-4e37-b92e-fda0875aaf12",
+   "v05_new_image": "58b8b29a-0ff5-4f1b-9561-04deb5f413be"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "60b11e05f9c65c0dc5d018f090d305f3681ac92fbc788ea6105bfcddbfeece85",
+  "status": {
+   "baseline_v05": "completed",
+   "v06": "completed",
+   "v05_new_image": "completed"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 9,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 16,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 7,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 9,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 16,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 7,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ],
+    [
+     "python",
+     "completed"
+    ]
+   ],
+   "alerts": 11,
+   "units": 11,
+   "rules": {
+    "py/full-ssrf": 4,
+    "js/request-forgery": 6,
+    "py/partial-ssrf": 1
+   },
+   "files": {
+    "fetch_app.py": 5,
+    "fetcher.js": 5,
+    "proxy.ts": 1
+   },
+   "locations": [
+    [
+     "js/request-forgery",
+     "fetcher.js",
+     14
+    ],
+    [
+     "js/request-forgery",
+     "fetcher.js",
+     19
+    ],
+    [
+     "js/request-forgery",
+     "fetcher.js",
+     23
+    ],
+    [
+     "js/request-forgery",
+     "fetcher.js",
+     29
+    ],
+    [
+     "js/request-forgery",
+     "fetcher.js",
+     41
+    ],
+    [
+     "js/request-forgery",
+     "proxy.ts",
+     10
+    ],
+    [
+     "py/full-ssrf",
+     "fetch_app.py",
+     17
+    ],
+    [
+     "py/full-ssrf",
+     "fetch_app.py",
+     22
+    ],
+    [
+     "py/full-ssrf",
+     "fetch_app.py",
+     43
+    ],
+    [
+     "py/full-ssrf",
+     "fetch_app.py",
+     49
+    ],
+    [
+     "py/partial-ssrf",
+     "fetch_app.py",
+     28
+    ]
+   ],
+   "decisions": {
+    "('U', 'K10_DETECTED_KEPT', 'review', 'insufficient')": 11
+   },
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ },
+ "four-families": {
+  "scans": {
+   "baseline_v05": "f25d52aa-0505-4052-a3ce-d2134d6b4e11",
+   "v06": "749e1f22-e738-486d-b940-31972e7b5c2f",
+   "v05_new_image": "5d7416ff-ed61-44ee-a340-0f52762571e7"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "dbe4b64dca9490bfed3a81ef1add0e1f243b8395eaef0876a0b2d2de54d94d92",
+  "status": {
+   "baseline_v05": "completed",
+   "v06": "completed",
+   "v05_new_image": "completed"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 8,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 14,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 7,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 8,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 14,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 7,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ],
+    [
+     "python",
+     "completed"
+    ]
+   ],
+   "alerts": 0,
+   "units": 0,
+   "rules": {},
+   "files": {},
+   "locations": [],
+   "decisions": {},
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ },
+ "three-families": {
+  "scans": {
+   "baseline_v05": "c33c1dbe-d59d-4310-a139-0aea87c83358",
+   "v06": "fd936938-6607-4e4c-9d1d-4c4f5905a9db",
+   "v05_new_image": "e4f9ee04-5191-4cf9-a0b8-37b41d251495"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "9a310328cd69704ad8a93c68d8cf7272f0f2fb36ae0e9cc4687059c32c4c1ce3",
+  "status": {
+   "baseline_v05": "completed",
+   "v06": "completed",
+   "v05_new_image": "completed"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 7,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 12,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 7,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 12,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ],
+    [
+     "python",
+     "completed"
+    ]
+   ],
+   "alerts": 0,
+   "units": 0,
+   "rules": {},
+   "files": {},
+   "locations": [],
+   "decisions": {},
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ },
+ "pygoat": {
+  "scans": {
+   "baseline_v05": "d02347b4-e89c-4d2e-8420-c4b5f1bf549f",
+   "v06": "a22ae55f-8ce0-4aa7-9c80-ae7f2cb05b94",
+   "v05_new_image": "d1bb5959-f8cb-477f-a811-6332bd2df931"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "19db7dc2e4a1dfba72dacf15e8dbbfad092929604abf760ad3b9316457b88971",
+  "status": {
+   "baseline_v05": "completed",
+   "v06": "completed",
+   "v05_new_image": "completed"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 4,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 5,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 4,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 5,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ],
+    [
+     "python",
+     "completed"
+    ]
+   ],
+   "alerts": 1,
+   "units": 1,
+   "rules": {
+    "py/full-ssrf": 1
+   },
+   "files": {
+    "dockerized_labs/ssrf_lab/app.py": 1
+   },
+   "locations": [
+    [
+     "py/full-ssrf",
+     "dockerized_labs/ssrf_lab/app.py",
+     37
+    ]
+   ],
+   "decisions": {
+    "('U', 'K10_DETECTED_KEPT', 'review', 'insufficient')": 1
+   },
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ },
+ "vulpy": {
+  "scans": {
+   "baseline_v05": "29286226-7582-435f-9549-5b735fb97bb1",
+   "v06": "fbe396d9-dd09-48be-8455-12058b9bab54",
+   "v05_new_image": "779d725c-80b2-4e75-a7ae-8d5f04dd4e46"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "a0087359a38d52e977cbc6493bb949629add4038413b52af4372c7ad88f3a091",
+  "status": {
+   "baseline_v05": "completed",
+   "v06": "completed",
+   "v05_new_image": "completed"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 6,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 6,
+    "equal": true,
+    "sarif_code_flows_in_order": false
+   },
+   "cross-site-scripting": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ],
+    [
+     "python",
+     "completed"
+    ]
+   ],
+   "alerts": 0,
+   "units": 0,
+   "rules": {},
+   "files": {},
+   "locations": [],
+   "decisions": {},
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ },
+ "dsvpwa": {
+  "scans": {
+   "baseline_v05": "30460422-e27d-45fc-ba59-2389e6312b33",
+   "v06": "2f31c875-6736-4e2a-a208-d587eaeffcc6",
+   "v05_new_image": "8519173b-05bb-41c4-9b28-5cc928b25510"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "5409959d3b8e9d7ba264e6ea926f261f81cc17d23cb571c11b3047c5d30ce9f7",
+  "status": {
+   "baseline_v05": "completed",
+   "v06": "completed",
+   "v05_new_image": "completed"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 2,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 2,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 3,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 2,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 2,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ],
+    [
+     "python",
+     "completed"
+    ]
+   ],
+   "alerts": 0,
+   "units": 0,
+   "rules": {},
+   "files": {},
+   "locations": [],
+   "decisions": {},
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ },
+ "dvpwa": {
+  "scans": {
+   "baseline_v05": "24737c0f-1e93-474c-8273-045e58b7c628",
+   "v06": "668d70ea-be7c-4e9a-b360-ef8e16fc9a5f",
+   "v05_new_image": "60ed86cf-226f-4b06-a091-2ec08c4f6a97"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "4859437e71db674ee117616ac49204d618fa4b8c76188c4b293c20d895bc9401",
+  "status": {
+   "baseline_v05": "completed",
+   "v06": "completed",
+   "v05_new_image": "completed"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 11,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 11,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ],
+    [
+     "python",
+     "completed"
+    ]
+   ],
+   "alerts": 0,
+   "units": 0,
+   "rules": {},
+   "files": {},
+   "locations": [],
+   "decisions": {},
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ },
+ "nodegoat": {
+  "scans": {
+   "baseline_v05": "ccdb1d52-561c-4031-a006-7abeee9aecc9",
+   "v06": "0a538c00-b1c7-40bf-abf1-84bfccda3d74",
+   "v05_new_image": "99e8eb94-437b-4640-b583-64d062aad2ee"
+  },
+  "same_snapshot": true,
+  "snapshot_sha256": "f9455e6c5c57471fcc213959f523d640d9454337cbdf870c731f1b588a19b5c3",
+  "status": {
+   "baseline_v05": "partial",
+   "v06": "partial",
+   "v05_new_image": "partial"
+  },
+  "v06_vs_baseline": {
+   "command-injection": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 2,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "v05_new_image_vs_baseline": {
+   "command-injection": {
+    "units": 1,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "path-traversal": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "sql-injection": {
+    "units": 2,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   },
+   "cross-site-scripting": {
+    "units": 0,
+    "equal": true,
+    "sarif_code_flows_in_order": true
+   }
+  },
+  "ssrf": {
+   "family_status": [
+    [
+     "javascript",
+     "completed"
+    ]
+   ],
+   "alerts": 1,
+   "units": 1,
+   "rules": {
+    "js/request-forgery": 1
+   },
+   "files": {
+    "app/routes/research.js": 1
+   },
+   "locations": [
+    [
+     "js/request-forgery",
+     "app/routes/research.js",
+     16
+    ]
+   ],
+   "decisions": {
+    "('U', 'K10_DETECTED_KEPT', 'review', 'insufficient')": 1
+   },
+   "checks": {
+    "pinned_rules_only": true,
+    "from_the_ssrf_pass_only": true,
+    "mapped_cwes": true,
+    "reported_cwes": true,
+    "all_in_review_list": true,
+    "none_filtered": true,
+    "sarif_exports_every_alert": true,
+    "sarif_unsuppressed": true,
+    "sarif_family_cwe": true
+   }
+  },
+  "every_result_once": {
+   "v06": true,
+   "v05_new_image": true
+  },
+  "new_folder": "dev-v06",
+  "control_folder": "dev-v05-new-image",
+  "passed": true
+ }
+}

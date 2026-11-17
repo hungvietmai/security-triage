@@ -1,0 +1,368 @@
+{
+ "missed": [
+  {
+   "case": "silverbucket__webfinger.js@b5f2f2c95729",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "lookup(address) nhận địa chỉ từ mã dùng thư viện; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "agentfront__frontmcp@077201e109bf",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "url là tùy chọn adapter do nhà phát triển truyền; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "i18next__i18next-http-backend@07e028862b25",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "lng và ns là đầu vào của thư viện, nội suy vào loadPath; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "cjvnjde__google-translate-api-browser@33c2eac4a21c",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "options.tld do ứng dụng truyền vào translate(); gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "nodejs__undici@124f7ebf7053",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "opts.path của undici.request do ứng dụng truyền; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "udecode__plate@21aa59926f4b",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "chuỗi HTML do ứng dụng truyền vào bộ chuyển DOCX; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "IncludeSecurity__safeurl-python@42dd0c8e5fc8",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "url truyền vào SafeURL.execute; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "recurly__recurly-client-python@049c74699ce9",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số hàm của thư viện, không phải nguồn của truy vấn",
+   "status": "đã xác minh",
+   "evidence": "uuid truyền vào Resource.get; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "jpadilla__pyjwt@0a795b8e1f6e",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tham số thư viện; phần bị điều khiển là phản hồi chuyển hướng do urllib xử lý",
+   "status": "đã xác minh",
+   "evidence": "URI JWKS do ứng dụng cấu hình; chuyển hướng do urllib.request của thư viện chuẩn (ngoài mã được quét) theo; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "nicolargo__glances@d6808be66728",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "A. Nguồn là tệp cấu hình (mô hình đe dọa file, thuộc local)",
+   "status": "đã xác minh",
+   "evidence": "public_api đọc từ glances.conf; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "novuhq__novu@87d965eb8834",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A. URL đọc lại từ cơ sở dữ liệu (mô hình đe dọa database, thuộc local)",
+   "status": "đã xác minh",
+   "evidence": "child.webhookUrl lấy từ cấu hình điều kiện workflow đã lưu, gửi ở lượt thực thi sau; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "Netflix__lemur@edca0390f930",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "A+C. URL đọc lại từ cơ sở dữ liệu; lời gọi là acme.ClientV2, không có mô hình",
+   "status": "đã xác minh",
+   "evidence": "acme_url lưu qua PUT authority, đọc lại khi cấp chứng chỉ; gói Python không nhắc acme; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "papra-hq__papra@086dccbfda18",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A+C. URL webhook đọc lại từ cơ sở dữ liệu; lời gọi là ofetch, không có mô hình",
+   "status": "đã xác minh",
+   "evidence": "URL đăng ký qua API, triggerWebhook đọc từ webhookRepository; gói JS không nhắc ofetch; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "HemmeligOrg__Hemmelig.app@6c909e571d07",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "A+B. URL webhook lưu qua Prisma; máy chủ dùng Hono, không có mô hình",
+   "status": "đã xác minh",
+   "evidence": "secret-requests.ts import Hono và prisma; gói JS không nhắc hono; gói đã ghim: truy vấn chỉ nhận ActiveThreatModelSource, mô hình đe dọa mặc định là remote (request, response); database, file, environment, commandargs thuộc local (threat-model-grouping.model.yml)"
+  },
+  {
+   "case": "opennextjs__opennextjs-cloudflare@f5bd138fd3c7",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "B. Framework nhận yêu cầu (Cloudflare Workers) không có mô hình nguồn",
+   "status": "đã xác minh",
+   "evidence": "worker.ts: export default { async fetch(request, env, ctx) }; gói JS chỉ nhắc cloudflare trong một mô hình kiểm toàn vẹn; cảnh báo duy nhất của commit nằm ở một route Next.js mẫu (examples/playground15), không ở worker"
+  },
+  {
+   "case": "openstack__swift@75b050fdb1d1",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "B. Framework nhận yêu cầu (swob của Swift) không có mô hình nguồn",
+   "status": "đã xác minh",
+   "evidence": "proxy/server.py dùng swob.Request; gói Python không nhắc swob"
+  },
+  {
+   "case": "johannschopplich__nuxt-api-party@72762a200fc1",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "B+C. h3 (Nuxt) không có mô hình nguồn; $fetch (ofetch) không có mô hình lời gọi",
+   "status": "đã xác minh",
+   "evidence": "handler.ts: defineEventHandler, readBody của h3; gói JS không nhắc h3 hay ofetch"
+  },
+  {
+   "case": "nuxt-modules__og-image@243cac222867",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "B. h3 (Nuxt) không có mô hình nguồn",
+   "status": "đã xác minh",
+   "evidence": "điểm cuối /_og/d/** là defineEventHandler của h3; gói JS không nhắc h3"
+  },
+  {
+   "case": "pipeboard-co__meta-ads-mcp@7d9926336bbd",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "B. Đối số công cụ MCP (mcp.server.fastmcp) không có mô hình nguồn",
+   "status": "đã xác minh",
+   "evidence": "upload_ad_image là @mcp_server.tool(); gói Python không nhắc mcp hay fastmcp"
+  },
+  {
+   "case": "ondata__ckan-mcp-server@bb7439b553b9",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "B. Đối số công cụ MCP (@modelcontextprotocol/sdk) không có mô hình nguồn",
+   "status": "đã xác minh",
+   "evidence": "các công cụ đăng ký trên McpServer của @modelcontextprotocol/sdk; gói JS không nhắc modelcontextprotocol"
+  },
+  {
+   "case": "PrefectHQ__fastmcp@40bdfb6b1de0",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "B. Đối số công cụ MCP do chính FastMCP nhận, không có mô hình nguồn",
+   "status": "đã xác minh",
+   "evidence": "giá trị tham số đường dẫn đến từ lời gọi công cụ MCP; gói Python không nhắc mcp hay fastmcp"
+  },
+  {
+   "case": "GeoNode__geonode@a9eebae80cb3",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "D. Lời gọi qua getattr động không được nhận là lời gọi gửi yêu cầu",
+   "status": "đã xác minh",
+   "evidence": "dòng 1230 action(url=url, ...) với action = getattr(session, method.lower()); cùng hàm, nhánh session.get(url) ở dòng 1242 có cảnh báo py/partial-ssrf, nên luồng tới url được theo dõi"
+  },
+  {
+   "case": "ManoManoTech__firefighter-incident@2586679e6f32",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Lời gọi qua getattr động",
+   "status": "giả thuyết",
+   "evidence": "getattr(self._client, method)(url) với tên phương thức là biến; không có cảnh báo đối chứng"
+  },
+  {
+   "case": "vllm-project__vllm@f46d576c54fb",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Luồng qua mô hình pydantic, dispatch bất đồng bộ, client lưu trong thuộc tính",
+   "status": "giả thuyết",
+   "evidence": "FastAPI và requests có mô hình; URL đi qua đối tượng yêu cầu và MediaConnector, client là self.get_sync_client()"
+  },
+  {
+   "case": "InternLM__lmdeploy@71d64a339edb",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Như vLLM: luồng qua mô hình yêu cầu, client lưu trong thuộc tính",
+   "status": "giả thuyết",
+   "evidence": "FastAPI và requests có mô hình; client = self.get_sync_client() dạng tương tự"
+  },
+  {
+   "case": "MISP__misp-modules@52cda9caa003",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Mô-đun được nạp và gọi động",
+   "status": "giả thuyết",
+   "evidence": "handler(q) của mô-đun nhận chuỗi JSON từ máy chủ misp-modules; mô-đun được nạp động"
+  },
+  {
+   "case": "LearningCircuit__local-deep-research@b79089ff30c5",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Dispatch đa hình qua danh sách downloader",
+   "status": "giả thuyết",
+   "evidence": "Flask có mô hình; downloader được chọn trong vòng lặp qua self.downloaders"
+  },
+  {
+   "case": "inventree__InvenTree@5759b60a48e7",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Validator của trường DRF do framework gọi ngầm",
+   "status": "giả thuyết",
+   "evidence": "DRF có mô hình; URL vào qua validate_remote_image của serializer"
+  },
+  {
+   "case": "janeczku__calibre-web@965352c8d96c",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Chưa rõ",
+   "status": "giả thuyết",
+   "evidence": "Flask và requests có mô hình; cùng commit có cảnh báo py/partial-ssrf ở cps/kobo.py:94, nên nguồn Flask được theo ở chỗ khác; URL của advisory đi request.form.to_dict() rồi to_save['cover_url'] rồi save_cover_from_url; không có hiện vật chỉ ra chỗ đứt"
+  },
+  {
+   "case": "Chainlit__chainlit@ffc3cce648b3",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. Luồng qua đối tượng Element và tác vụ nền asyncio",
+   "status": "giả thuyết",
+   "evidence": "FastAPI và aiohttp có mô hình; url đi Element.from_dict rồi tác vụ của data layer"
+  },
+  {
+   "case": "ethereum__web3.py@b1c57bb0a124",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. URL lấy từ dữ liệu hợp đồng qua JSON-RPC",
+   "status": "giả thuyết",
+   "evidence": "phản hồi thuộc mô hình đe dọa response, nhưng URL đi qua giải mã ABI của thư viện"
+  },
+  {
+   "case": "mvantellingen__python-zeep@83eb07bc6c84",
+   "language": "python",
+   "stratum": "complete",
+   "cause": "E. URL lấy từ tham chiếu trong WSDL/XSD đã phân tích bằng lxml",
+   "status": "giả thuyết",
+   "evidence": "luồng qua phân tích XML"
+  },
+  {
+   "case": "acacode__swagger-typescript-api@306d59acb8ff",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "E. URL lấy từ $ref trong đặc tả đã tải",
+   "status": "giả thuyết",
+   "evidence": "luồng qua duyệt cây JSON của đặc tả"
+  },
+  {
+   "case": "directus__directus@f75b25fa44b0",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "E. Instance axios tạo ở mô-đun khác (getAxios())",
+   "status": "giả thuyết",
+   "evidence": "Express và axios có mô hình; lời gọi trên instance trả về từ một hàm bất đồng bộ"
+  },
+  {
+   "case": "steipete__summarize@ecbb2c414255",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "E. Hàm gửi yêu cầu được tiêm (fetchImpl)",
+   "status": "giả thuyết",
+   "evidence": "fetchImpl(url) là tham số, không xác định được là fetch"
+  },
+  {
+   "case": "isomorphic-git__cors-proxy@1b1c91e71d94",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "E. Middleware xuất ra không được nhận là trình xử lý yêu cầu",
+   "status": "giả thuyết",
+   "evidence": "middleware(req, res) được xuất và gắn ở bin.js"
+  },
+  {
+   "case": "decolua__9router@126aa244c5b5",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "E. Chưa rõ",
+   "status": "giả thuyết",
+   "evidence": "Next.js App Router có mô hình (NextAppRouteHandler); cùng commit có 12 cảnh báo js/request-forgery ở các route App Router khác, nên nguồn và fetch được nhận trong kho này; đường của advisory đi region từ request.json() qua kiroService (mô-đun dịch vụ) rồi fetch"
+  },
+  {
+   "case": "cypress-io__request@c5bcf21d40fb",
+   "language": "javascript",
+   "stratum": "complete",
+   "cause": "E. Đích lấy từ header Location của phản hồi, xử lý trong chính thư viện",
+   "status": "giả thuyết",
+   "evidence": "nguồn ban đầu là tham số thư viện; redirect.js đọc response.headers.location"
+  },
+  {
+   "case": "MagicMirrorOrg__MagicMirror@58c2a5e675a7",
+   "language": "javascript",
+   "stratum": "partial",
+   "cause": "E. Lượt partial (lỗi cú pháp ở tệp cấu hình kiểm thử); dispatch qua NodeHelper, fetchFn chọn lúc chạy",
+   "status": "giả thuyết",
+   "evidence": "socket.io có mô hình; payload đi qua socketNotificationReceived của lớp con; fetchFn là undici.fetch hay globalThis.fetch"
+  },
+  {
+   "case": "czlonkowski__n8n-mcp@d9d847f23092",
+   "language": "javascript",
+   "stratum": "partial",
+   "cause": "E. Lượt partial (lỗi cú pháp ở scripts/); URL là baseURL của instance axios.create",
+   "status": "giả thuyết",
+   "evidence": "Express có mô hình; header x-n8n-url thành baseURL, các lời gọi dùng đường dẫn tương đối"
+  }
+ ],
+ "other_inconsistent": [
+  {
+   "case": "TerriaJS__terriajs-server@3aaa5d971716",
+   "kind": "vị trí An toàn vẫn bị báo",
+   "status": "đã xác minh",
+   "cause": "bản vá sửa phép so khớp miền (proxyAllowedHost); hàm kiểm tự viết không thuộc các barrier của js/request-forgery (UriEncodingSanitizer, SanitizerFromModel, tiền tố có ? hay #)"
+  },
+  {
+   "case": "man-group__dtale@954f6be1a06f",
+   "kind": "vị trí An toàn vẫn bị báo",
+   "status": "đã xác minh",
+   "cause": "bản vá thêm phép kiểm cờ enable_web_uploads; nhánh theo cấu hình không phải barrier của py/full-ssrf (ConstCompare, StringRestriction, FullUrlControl, mô hình)"
+  },
+  {
+   "case": "FlowiseAI__Flowise@0fc769208395",
+   "kind": "vị trí An toàn vẫn bị báo; vị trí 147 không bị báo",
+   "status": "đã xác minh",
+   "cause": "bản vá đổi bên trong isDeniedIP; secureFetch vẫn gửi URL của người dùng, hàm kiểm không phải barrier. Vị trí 147 (secureAxiosRequest, đường HTTP Node của PoC) không có cảnh báo; lý do là giả thuyết: URL của nút HTTP đến từ cấu hình chatflow đã lưu"
+  },
+  {
+   "case": "angular__angular-cli@5271547c8066",
+   "kind": "lượt failed (validator, ngoài mẫu số)",
+   "status": "đã xác minh",
+   "cause": "codeql-create.stderr.log: CodeQL is out of memory, Dataset import failed with code 99 (2048 MB), cả hai commit; lỗi công cụ, không chạy lại theo giao thức"
+  },
+  {
+   "case": "capricorn86__happy-dom@0a99c7525a1d",
+   "kind": "lượt partial (other, ngoài mẫu số)",
+   "status": "đã xác minh",
+   "cause": "SARIF: một lỗi cú pháp ở tệp kiểm thử modules-with-compilation-error/utilities/stringUtility.js"
+  },
+  {
+   "case": "sveltejs__kit@ba436c6685e7",
+   "kind": "lượt partial (chưa xác định, ngoài mẫu số)",
+   "status": "đã xác minh",
+   "cause": "SARIF: một lỗi cú pháp ở packages/kit/src/runtime/client/client.js"
+  },
+  {
+   "case": "inventree__InvenTree@5759b60a48e7",
+   "kind": "lượt JavaScript partial (ngôn ngữ phụ)",
+   "status": "đã xác minh",
+   "cause": "SARIF: 32 lỗi cú pháp ở templates/js/dynamic/*.js; lượt Python của ca hoàn tất"
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+[
+ {
+  "case": "man-group__dtale@954f6be1a06f",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "labeler": "main-agent-first-label",
+  "locations": [
+   {
+    "file": "dtale/cli/clickutils.py",
+    "start": 244,
+    "end": 244,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "requests.get(path, **req_kwargs)",
+    "evidence_advisory": "D-Tale server-side request forgery through Web uploads ... the Load From the Web input is turned off by default",
+    "evidence_patch": "views.py web_upload: returns an error unless app setting enable_web_uploads is set (default False)",
+    "reasoning": "web_upload reads url from the request and calls load_csv/load_json/load_excel(path=url), which call handle_path -> requests.get(path)"
+   },
+   {
+    "file": "dtale/cli/loaders/parquet_loader.py",
+    "start": 34,
+    "end": 36,
+    "pre": "Có lỗi",
+    "certainty": "trung bình",
+    "post": "An toàn",
+    "call": "pd.read_parquet(path, ...)",
+    "evidence_advisory": "same",
+    "evidence_patch": "same gate in web_upload",
+    "reasoning": "for type parquet, web_upload passes the URL to load_parquet, and pandas fetches the URL itself"
+   }
+  ],
+  "notes": "post: the feature is off by default after the fix (opt-in setting), labeled An toàn for the default configuration, as for happy-dom"
+ }
+]

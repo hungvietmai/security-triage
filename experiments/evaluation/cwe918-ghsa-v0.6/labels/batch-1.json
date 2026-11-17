@@ -1,0 +1,984 @@
+[
+  {
+    "case": "nuxt-modules__og-image@243cac222867",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/runtime/server/og-image/bindings/font-assets/node.ts",
+        "start": 15,
+        "end": 15,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "fetch(new URL(fullPath, origin).href, { signal: AbortSignal.timeout(timeout) })",
+        "evidence_advisory": "dist/runtime/server/og-image/bindings/font-assets/node.js : 6-21 <- SINK ... const res = await fetch(new URL(fullPath, origin).href, ...) // <- when fullPath is absolute, origin is ignored -> fetch(attacker-URL)",
+        "evidence_patch": "node.ts: removes `const res = await fetch(new URL(fullPath, origin).href, ...)`; adds `if (path && (isDataFontUrl(path) || isExternalFontUrl(path))) return fetchSpecialFontUrl(path, getSiteConfig(event).url, timeout)` and replaces the raw fetch with fetchWithRedirectValidation(target.href, { timeout, trustedHost: target.host })",
+        "reasoning": "fonts[i].path from the base64url/JSON `fonts` URL segment flows via loadDefinedFonts -> resolve(event.e, fontConfig) into font.src; withBase leaves absolute URLs unchanged and new URL(fullPath, origin) ignores the origin, so this fetch goes to the attacker URL. On the fix commit every authority-bearing or non-http path returns through fetchSpecialFontUrl (same-origin only, SSRF guard) before reaching the same-origin fetch."
+      },
+      {
+        "file": "src/runtime/server/og-image/bindings/font-assets/node.ts",
+        "start": 22,
+        "end": 25,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "fetchArrayBuffer(fullPath, { responseType: 'arrayBuffer', timeout })  // fetchArrayBuffer = event.$fetch",
+        "evidence_advisory": "passes each `fonts[i].path` value directly into `fetch()` server-side without any URL validation",
+        "evidence_patch": "cloudflare.ts comment: 'fetchLocalAsset would otherwise fall back to an unvalidated $fetch against the absolute URL'; dev-prerender.ts comment: 'without this gate they fall through to an unvalidated fetch/$fetch'; node.ts: the external-URL early return now precedes this fallback",
+        "reasoning": "Same function and same attacker value: when the first fetch fails or is non-2xx, the pre-patch code falls back to event.$fetch(fullPath) with the absolute attacker URL, which the maintainers' own patch comments describe as an unvalidated $fetch against the absolute URL. On the fix commit the isExternalFontUrl early return exits before this call, so only same-origin relative paths reach it. Marked trung bình because the outbound behaviour of event.$fetch for absolute URLs comes from the patch comments, not from code in this repository."
+      }
+    ],
+    "notes": "The advisory quotes only the production node binding (node.ts:15) as the sink; node.ts:22-25 is a second call on the same path, so the 'only this call sends the request' clause of cao is read as applying to the quoted call. The fix also gates other bindings outside the advisory's production path (advisory: node binding is 'selected for every non-dev / non-prerender preset'): dev-prerender.ts:105 `fetch(url, ...)` (import.meta.dev only) and dev-prerender.ts:112-115 event.$fetch, and cloudflare.ts via fetchLocalAsset (src/runtime/server/util/fetchLocalAsset.ts:58-66 event.$fetch). These are patch-only evidence and are listed here, not as locations.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "czlonkowski__n8n-mcp@d9d847f23092",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 177,
+        "end": 177,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/workflows', { params: { limit: 1 } })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 197,
+        "end": 197,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/workflows', cleanedWorkflow)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 206,
+        "end": 206,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get(`/workflows/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 235,
+        "end": 235,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.put(`/workflows/${id}`, cleanedWorkflow)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 241,
+        "end": 241,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.patch(`/workflows/${id}`, cleanedWorkflow)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 253,
+        "end": 253,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.delete(`/workflows/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 262,
+        "end": 262,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.put(`/workflows/${id}/transfer`, { destinationProjectId })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 270,
+        "end": 270,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post(`/workflows/${id}/activate`, {})",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 279,
+        "end": 279,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post(`/workflows/${id}/deactivate`, {})",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 301,
+        "end": 301,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/workflows', { params })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 316,
+        "end": 316,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/audit', body)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 345,
+        "end": 347,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get(`/executions/${id}`, { params: { includeData } })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 369,
+        "end": 369,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/executions', { params })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 378,
+        "end": 378,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.delete(`/executions/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 452,
+        "end": 452,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/credentials', { params })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 461,
+        "end": 461,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get(`/credentials/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 470,
+        "end": 470,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/credentials', credential)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 479,
+        "end": 479,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.patch(`/credentials/${id}`, credential)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 488,
+        "end": 488,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.delete(`/credentials/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 496,
+        "end": 496,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get(`/credentials/schema/${typeName}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 519,
+        "end": 519,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/tags', { params })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 528,
+        "end": 528,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/tags', tag)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 537,
+        "end": 537,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.patch(`/tags/${id}`, tag)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 546,
+        "end": 546,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.delete(`/tags/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 554,
+        "end": 554,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.put(`/workflows/${workflowId}/tags`, tagIds...)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 564,
+        "end": 564,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/source-control/status')",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 573,
+        "end": 573,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/source-control/pull', { force })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 585,
+        "end": 588,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/source-control/push', { message, fileNames })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 598,
+        "end": 598,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/variables')",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 609,
+        "end": 609,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/variables', variable)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 618,
+        "end": 618,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.patch(`/variables/${id}`, variable)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 627,
+        "end": 627,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.delete(`/variables/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 635,
+        "end": 635,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post('/data-tables', params)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 644,
+        "end": 644,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get('/data-tables', { params })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 653,
+        "end": 653,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get(`/data-tables/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 662,
+        "end": 662,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.patch(`/data-tables/${id}`, params)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 671,
+        "end": 671,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.delete(`/data-tables/${id}`)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 679,
+        "end": 682,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.get(`/data-tables/${id}/rows`, { params, paramsSerializer })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 691,
+        "end": 691,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post(`/data-tables/${id}/rows`, params)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 700,
+        "end": 700,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.patch(`/data-tables/${id}/rows/update`, params)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 709,
+        "end": 709,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.post(`/data-tables/${id}/rows/upsert`, params)",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 718,
+        "end": 721,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "this.client.delete(`/data-tables/${id}/rows/delete`, { params, paramsSerializer })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "x-n8n-url header -> instanceContext.n8nApiUrl -> getN8nApiClient -> new N8nApiClient({ baseUrl }) -> this.client = axios.create({ baseURL: apiUrl }); this call sends a request through that instance, so its host is attacker-chosen and the response is returned to the caller. On the fix commit the header value is validated (DNS-resolving check in handleRequest, sync check in getN8nApiClient) before any client is built."
+      },
+      {
+        "file": "src/services/n8n-api-client.ts",
+        "start": 155,
+        "end": 158,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "axios.get(healthzUrl, { timeout: 5000, validateStatus })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "healthCheck() builds healthzUrl from this.client.defaults.baseURL, i.e. the attacker base URL from the x-n8n-url header; reached from the health-check tool handlers (handlers-n8n-manager.ts:1682, 1995). Post-fix the base URL is validated before the client exists."
+      },
+      {
+        "file": "src/services/n8n-version.ts",
+        "start": 137,
+        "end": 140,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "axios.get<N8nSettingsResponse>(settingsUrl, { timeout: 5000, validateStatus })",
+        "evidence_advisory": "cause the server to issue HTTP requests to arbitrary URLs supplied through multi-tenant HTTP headers. Response bodies are reflected back through JSON-RPC ... the fix adds validation at the URL entry points and normalizes URLs at the API client layer.",
+        "evidence_patch": "http-server-single-session.ts: header context now fails closed on validateInstanceContext and handleRequest awaits SSRFProtection.validateWebhookUrl(instanceContext.n8nApiUrl); instance-context.ts: validateInstanceContext adds SSRFProtection.validateUrlSync (checked in getN8nApiClient before new N8nApiClient); n8n-api-client.ts: baseUrl normalized (hash, username, password stripped) before axios.create({ baseURL: apiUrl }).",
+        "reasoning": "fetchN8nVersion(this.baseUrl) is called from N8nApiClient.getVersion() (healthCheck, updateWorkflow); settingsUrl = `${cleanBaseUrl}/rest/settings` is built from the attacker base URL. Post-fix the base URL is validated before the client exists."
+      }
+    ],
+    "notes": "44 locations: every request-sending call on the per-instance N8nApiClient (42 this.client.<verb> calls) plus the two direct axios.get calls fed by the same base URL. The advisory names no single call; the attacker value is bound once as the axios instance baseURL (n8n-api-client.ts:68-75 axios.create, which sends nothing and is not a location). Per-method reachability from an MCP tool handler was not proven one by one. Excluded: webhookClient.request (n8n-api-client.ts:423) and axios.request in triggers/handlers/chat-handler.ts:118 and form-handler.ts:411, whose URLs are already checked with SSRFProtection.validateWebhookUrl on the pre-patch commit; handlers-n8n-manager.ts:3200 only puts the URL in a report. Post 'An toàn' assumes the default WEBHOOK_SECURITY_MODE=strict; 'moderate' allows localhost and 'permissive' allows private IPs (metadata hosts always blocked), and the check is a denylist validated before the request (no pinning of the resolved address). Owner may want case-level weighting for this case because of the location count. On the fix commit validateInstanceContext runs validateUrlSync only in the branch where isValidUrl accepts the URL; an http(s) URL that isValidUrl rejects gets no SSRF check there, so for the header path the An toàn label rests on the DNS-resolving validateWebhookUrl check added to handleRequest.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "vllm-project__vllm@f46d576c54fb",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "vllm/connections.py",
+        "start": 64,
+        "end": 70,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "client.get(url, headers=..., stream=stream, timeout=timeout, allow_redirects=allow_redirects)  # requests.Session",
+        "evidence_advisory": "The load_from_url and load_from_url_async methods obtain and process media from URLs provided by users, using different Python parsing libraries when restricting the target host ... The URL validation uses the `urlparse` function from Python's `urllib` module, while the request is made using the `request` function from Python's `requests` module.",
+        "evidence_patch": "vllm/multimodal/utils.py load_from_url: `url_spec = urlparse(url)` -> `url_spec = parse_url(url)` (urllib3) before `_assert_url_in_allowed_media_domains(url_spec)`; connections.py _validate_http_url: urlparse -> parse_url",
+        "reasoning": "MediaConnector.load_from_url (multimodal/utils.py:147-166) checks the host with urllib.parse.urlparse, then calls connection.get_bytes(url) -> HTTPConnection.get_response -> this requests.Session.get with the raw user URL, which requests parses differently (backslash), so the allowlisted host check is bypassed and the request goes to an internal host. Post 'Chưa xác định': the fix aligns the parser with requests (urllib3 parse_url), but the host restriction only exists when --allowed-media-domains is configured (empty list = every host allowed), so at this call the destination is constrained only under a non-default option."
+      },
+      {
+        "file": "vllm/connections.py",
+        "start": 85,
+        "end": 90,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "client.get(url, headers=..., timeout=timeout, allow_redirects=allow_redirects)  # aiohttp.ClientSession",
+        "evidence_advisory": "The load_from_url and load_from_url_async methods obtain and process media from URLs provided by users, using different Python parsing libraries when restricting the target host.",
+        "evidence_patch": "vllm/multimodal/utils.py load_from_url_async: `url_spec = urlparse(url)` -> `url_spec = parse_url(url)` before `_assert_url_in_allowed_media_domains(url_spec)`",
+        "reasoning": "MediaConnector.load_from_url_async (multimodal/utils.py:177-197) checks the host with urlparse, then connection.async_get_bytes(url) -> get_async_response -> this aiohttp ClientSession.get with the raw user URL. Post 'Chưa xác định': the fix switches the check to urllib3 parse_url, but this call is made by aiohttp (its own URL parser), so parser agreement here is not shown by the patch, and the restriction applies only when --allowed-media-domains is configured."
+      }
+    ],
+    "notes": "The vulnerability is a parser-differential bypass of an optional host allowlist (`allowed_media_domains`); without that option every http(s) URL is fetched by design. The sink is the library call inside the project wrapper HTTPConnection (connections.py), one per path (sync/async). envs.py and network_utils.py changes are parser swaps unrelated to the request path.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "capricorn86__happy-dom@0a99c7525a1d",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "packages/happy-dom/src/fetch/Fetch.ts",
+        "start": 598,
+        "end": 617,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "send(this.request[PropertySymbol.url].href, { method, headers, agent: false, rejectUnauthorized, key, cert })  // send = (protocol === 'https:' ? HTTPS : HTTP).request",
+        "evidence_advisory": "happy-dom v20.8.9 makes real server-side HTTP requests to arbitrary URLs when parsing HTML containing `<iframe>` or `<link rel=\"stylesheet\">` elements ... `disableIframePageLoading: false` — iframes fetch their `src` URL via real HTTP requests; `disableCSSFileLoading: false` — `<link>` stylesheets fetch their `href` URL via real HTTP requests",
+        "evidence_patch": "HTMLIFrameElement.ts: `if (settings.disableIframePageLoading)` -> `if (settings.disableIframePageLoading || !settings.enableIframePageLoading)` (return before goto); HTMLLinkElement.ts #loadStyleSheet: `if (browserSettings && browserSettings.disableCSSFileLoading)` -> `... (browserSettings.disableCSSFileLoading || !browserSettings.enableCSSFileLoading)` (return before resourceFetch.fetch); DefaultBrowserSettings.ts adds enableIframePageLoading: false, enableCSSFileLoading: false",
+        "reasoning": "Both advisory paths end at this Node http/https request inside happy-dom's own Fetch.sendRequest: iframe src -> HTMLIFrameElement (targetURL from this.src) -> this.#iframe.goto(targetURL.href) (HTMLIFrameElement.ts:434-437) -> BrowserFrame.goto -> BrowserFrameNavigator.navigate -> new Fetch({ url: targetURL.href, disableSameOriginPolicy: true }).send() (BrowserFrameNavigator.ts:240-256) -> Fetch.send -> sendRequest -> this call; link href -> HTMLLinkElement #loadStyleSheet -> resourceFetch.fetch(absoluteURL, 'style') (HTMLLinkElement.ts:477-479) -> ResourceFetch new Fetch({ url, disableSameOriginPolicy: true }).send() (ResourceFetch.ts:81-93) -> same call. Post 'Chưa xác định': the fix leaves this call unchanged and does not constrain the destination; it makes iframe and stylesheet loading opt-in via new settings (default false). Enabled, any src/href is still requested."
+      }
+    ],
+    "notes": "Attacker HTML parsed by happy-dom (a browser implementation) makes the package's own code send the request; the library call is the http/https.request in Fetch.ts, reached from both elements, so this is recorded as request_sink (same test as udecode__plate). The element-level calls that trigger the loads are HTMLIFrameElement.ts:434-437 `this.#iframe.goto(...)` and HTMLLinkElement.ts:477-479 `resourceFetch.fetch(absoluteURL, 'style', ...)`. The fix also gates `<link rel=preload as=style>` (HTMLLinkElement.ts #preloadResource, check at line 370; Fetch built at 391-400, sent at 403), which the advisory does not mention. Fetch.ts:598-617 is a generic sink used by happy-dom's asynchronous resource loads (synchronous loads go through SyncFetch, e.g. ResourceFetch.ts:164). The fix is a default change (opt-in settings), not destination validation.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "udecode__plate@21aa59926f4b",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "packages/docx-io/src/lib/internal/utils/image-to-base64.ts",
+        "start": 21,
+        "end": 21,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "Chưa xác định",
+        "call": "fetch(imageUrl)",
+        "evidence_advisory": "`@platejs/docx-io` can fetch remote image URLs while converting HTML to DOCX. When an application converts attacker-controlled HTML in a server-side or privileged environment, this can cause the application environment to make unintended outbound requests and include fetched image data in the generated DOCX.",
+        "evidence_patch": "render-document-file.ts buildImage and xml-builder.ts buildParagraph (two sites): `if (imageSource && isValidUrl(imageSource))` -> `if (docxDocumentInstance.allowRemoteImages && imageSource && isValidUrl(imageSource))` before `imageToBase64(imageSource)`; constants.ts adds `allowRemoteImages: false` default",
+        "reasoning": "The img src from the converted HTML (vNode.properties.src) is passed by buildImage (render-document-file.ts:181) and buildParagraph (xml-builder.ts:1467, 1601) to the project wrapper imageToBase64, whose only request is this fetch of the raw URL (only an http/https scheme check); the response bytes are embedded in the DOCX. Post 'Chưa xác định': the fix leaves this call unchanged and gates its callers behind a new allowRemoteImages option (default false); when enabled, any http(s) destination is still fetched."
+      }
+    ],
+    "notes": "Single request call inside the project wrapper imageToBase64 (file not changed by the fix); all three call sites are gated by the patch. The fix is a default change (opt-in option), not destination validation. Certainty trung bình: the advisory names the feature (remote image URLs in DOCX conversion) but no function, parameter or file; the call was identified by reading the code.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "GeoNode__geonode@a9eebae80cb3",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "geonode/utils.py",
+        "start": 1230,
+        "end": 1230,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "action(url=url, data=data, headers=headers, timeout=_req_tout, stream=stream, verify=verify)  # action = getattr(requests.Session(), method.lower())",
+        "evidence_advisory": "The endpoint /proxy/?url= does not properly protect against SSRF. when using the following format you can request internal hosts and display data. /proxy/?url=http://169.254.169.254\\@whitelistedIPhere.",
+        "evidence_patch": "geonode/proxy/views.py: `if not validate_host(url.hostname, PROXY_ALLOWED_HOSTS):` -> `if not validate_host(extract_ip_or_domain(raw_url), PROXY_ALLOWED_HOSTS):`; utils.py adds extract_ip_or_domain (regex on the text after the scheme)",
+        "reasoning": "proxy() takes request.GET['url'], checks urlsplit(raw_url).hostname against PROXY_ALLOWED_HOSTS (urlsplit treats the backslash differently from requests), then calls http_client.request(_url, method=request.method, ...) (views.py:187-189); inside the project wrapper HttpClient.request the library call is this requests.Session method call with the attacker URL, and the response body is returned to the caller. Post 'Chưa xác định': the new check is a regex that takes the text right after the scheme up to the first character outside [a-zA-Z0-9.-], so a userinfo form such as http://<allowed-host>@<internal-host>/ yields the allowed host while requests connects to the internal host; the unchanged OWS GetCapabilities branch (views.py:113-124) still adds any url.hostname to the allowed list; and the host check runs only when DEBUG is False."
+      }
+    ],
+    "notes": "Single path: /proxy/?url= -> proxy() -> http_client.request -> HttpClient.request (geonode/utils.py:1177-1249). The same wrapper has a second library call, session.get(url, ...) at geonode/utils.py:1242, reached only when request.method is not a requests.Session attribute; it is not on the GET path the advisory describes and is listed here, not as a location.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "novuhq__novu@87d965eb8834",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "libs/application-generic/src/usecases/conditions-filter/conditions-filter.usecase.ts",
+        "start": 261,
+        "end": 261,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "axios.post(child.webhookUrl, payload, config)",
+        "evidence_advisory": "The conditions filter webhook at `libs/application-generic/src/usecases/conditions-filter/conditions-filter.usecase.ts` line 261 sends POST requests to user-configured URLs using raw `axios.post()` with no SSRF validation.",
+        "evidence_patch": "conditions-filter.usecase.ts getWebhookResponse: adds `const ssrfError = await validateUrlSsrf(child.webhookUrl); if (ssrfError) { throw new Error(...) }` before `axios.post(child.webhookUrl, payload, config)`; validateUrlSsrf moved to libs/application-generic/src/utils/ssrf-url-validation.ts",
+        "reasoning": "child.webhookUrl comes from the workflow condition configuration and is posted to directly; the response body is returned for condition evaluation and stored in execution details. The fix validates exactly child.webhookUrl (http/https only, DNS resolution, private and link-local ranges blocked) immediately before this call."
+      }
+    ],
+    "notes": "The execute-http-request-step.usecase.ts change only moves the existing validateUrlSsrf into the shared utility (that path was already protected pre-patch). Post 'An toàn' is read per §5 (check applied to the value used for the request); residual gaps not addressed by the patch: axios follows redirects by default and the address is re-resolved after validation (no pinning).",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "HKUDS__nanobot@545294c62c09",
+    "case_label": "chưa xác định",
+    "weakness_kind": "request_sink",
+    "locations": [],
+    "notes": "Commit does not match the advisory. The advisory describes web_fetch following 3xx redirects automatically (httpx) to private hosts after only the initial URL was validated. On the pre-patch commit 25d00b1 that weakness is already absent: both web_fetch request paths (the image pre-fetch at nanobot/agent/tools/web.py:524-529 and _fetch_readability at 591-599) go through _get_with_safe_redirects (web.py:85-115), which calls client.get(current_url, follow_redirects=False) at line 97 and runs _validate_url_safe on the initial URL and on every redirect target before requesting it. The fix commit 545294c ('fix(web): keep safe fetch preflight streaming') only replaces the image pre-fetch with a streamed variant (_stream_with_safe_redirects) that keeps the same per-hop validation, and moves an import; its new test asserts the already-present redirect blocking. The parent commit's message ('fix(web): support redirect handling in fake responses') suggests the redirect fix landed in earlier commits of the same PR, which are not in this snapshot pair (the local history is shallow). If a reviewer takes a different snapshot, the sink on that path would be the httpx client GET used by web_fetch.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "yuna0x0__hackmd-mcp@43936c78a5bb",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "tools/history.ts",
+        "start": 17,
+        "end": 17,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.getHistory()",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/profile.ts",
+        "start": 17,
+        "end": 17,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.getMe()",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/teamNotes.ts",
+        "start": 24,
+        "end": 24,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.getTeamNotes(teamPath)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/teamNotes.ts",
+        "start": 59,
+        "end": 59,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.createTeamNote(teamPath, payload)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/teamNotes.ts",
+        "start": 95,
+        "end": 95,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.updateTeamNote(teamPath, noteId, options)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/teamNotes.ts",
+        "start": 130,
+        "end": 130,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.deleteTeamNote(teamPath, noteId)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/teams.ts",
+        "start": 17,
+        "end": 17,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.getTeams()",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/userNotes.ts",
+        "start": 22,
+        "end": 22,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.getNoteList()",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/userNotes.ts",
+        "start": 54,
+        "end": 54,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.getNote(noteId)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/userNotes.ts",
+        "start": 88,
+        "end": 88,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.createNote(payload)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/userNotes.ts",
+        "start": 123,
+        "end": 123,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.updateNote(noteId, payload)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      },
+      {
+        "file": "tools/userNotes.ts",
+        "start": 157,
+        "end": 157,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "client.deleteNote(noteId)",
+        "evidence_advisory": "Attackers could exploit this vulnerability by passing arbitrary `hackmdApiUrl` values through HTTP headers (`Hackmd-Api-Url`) or base64-encoded JSON query parameters. This allows malicious users to: Redirect API calls to internal network services",
+        "evidence_patch": "index.ts POST /mcp: adds `if (!isAllowedApiUrl(hackmdApiUrl)) return res.status(400)...` before `ConfigSchema.parse({ hackmdApiToken, hackmdApiUrl })` and createServer; isAllowedApiUrl is an exact match against ALLOWED_HACKMD_API_URLS (default [DEFAULT_HACKMD_API_URL]).",
+        "reasoning": "Hackmd-Api-Url header or the base64 `config` query parameter -> parseConfig -> config.hackmdApiUrl -> createServer -> `new API(config.hackmdApiToken, config.hackmdApiUrl)` (index.ts:92) -> registerAllTools; this @hackmd/api client method sends an HTTP request to that attacker-chosen base URL and the result is returned to the MCP caller. On the fix commit the URL must exactly equal an allowlisted API URL before the client is built."
+      }
+    ],
+    "notes": "12 locations: every request-sending method call on the per-request @hackmd/api client in tools/*.ts (same rule as other cases where a header value becomes a client's base URL). The HTTP library call itself is inside the third-party @hackmd/api package, not in this repository; the recorded calls are the repository's calls into that SDK, which perform the requests. The destination is bound at index.ts:92 `new API(config.hackmdApiToken, config.hackmdApiUrl)`, which sends nothing and is not a location. Per-tool reachability was not traced one by one beyond registerAllTools. Owner may want case-level weighting or to treat SDK-method sinks separately.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "steipete__summarize@ecbb2c414255",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "packages/core/src/content/link-preview/content/fetcher.ts",
+        "start": 58,
+        "end": 62,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "Chưa xác định",
+        "call": "fetchImpl(url, { headers, redirect: \"follow\", signal: controller.signal })",
+        "evidence_advisory": "causing the extension to make authenticated daemon requests using stored tokens without verifying event trustworthiness. Attackers can place local or private-network URLs behind hoverable links to route authenticated requests through the daemon, potentially accessing sensitive internal endpoints",
+        "evidence_patch": "hover-controller.ts: adds isHoverSummarizeUrlAllowed(msg.url) (http/https only; rejects localhost, *.localhost, *.local, private/loopback/link-local IPv4 literals and private IPv6 literals) before the daemon request; hover.content.ts: mouseover handler returns unless event.isTrusted",
+        "reasoning": "Path: synthetic mouseover over an attacker link -> hover.content.ts -> background hover-controller.ts sends msg.url as body.url with mode 'url' to the local daemon (fetch to the constant http://127.0.0.1:8787/v1/summarize, lines 126-134) -> src/daemon/server.ts:225 -> parseSummarizeRequest reads obj.url as pageUrl (server-summarize-request.ts:105) -> executeSummarizeSession -> streamSummaryForUrl -> runUrlFlow -> client.fetchLinkContent -> fetchHtmlDocument(deps.fetch, url) (link-preview/content/index.ts:552) -> fetchHtmlOnce -> this fetch of the attacker URL, following redirects. Post 'Chưa xác định': the fix changes only the extension; the daemon call is unchanged, the new filter checks hostname literals only (no DNS resolution, so a public name resolving to a private address passes) and this call follows redirects."
+      }
+    ],
+    "notes": "The path crosses a process boundary: the browser extension relays the hovered URL over HTTP to the local summarize daemon (same repository), which makes the outbound request. The extension's own fetch calls (hover-controller.ts:126-134 and 145-148) go to the constant daemon address and are not locations. Other branches of fetchLinkContent (packages/core/src/content/link-preview/content/index.ts) read before the HTML fetch: Spotify, Apple Podcasts, X broadcast and X status (nitter) branches are gated on fixed hosts; the direct-media branch at line 259 needs mediaTranscript 'prefer', which src/run/flows/url/fetch-options.ts:53-59 sets only for videoMode 'transcript' or when slides are requested (the hover body sets neither); Firecrawl sends to the Firecrawl API. Requests derived from the fetched page's content were not traced. The fix commit changes nothing under src/daemon or packages/core.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "cjvnjde__google-translate-api-browser@33c2eac4a21c",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/translate.server.ts",
+        "start": 16,
+        "end": 32,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "https.request(url, { method: 'POST', headers }, (resp) => { ... })  // url = generateRequestUrl(translateOptions)",
+        "evidence_advisory": "The `translateOptions.tld` field is not properly sanitized before being placed in the Google translate URL. This can allow an attacker with control over the `translateOptions` to set the `tld` to a payload such as `@127.0.0.1`. This causes the full URL to become `https://translate.google.@127.0.0.1/...`",
+        "evidence_patch": "src/generateRequestUrl.ts: adds `validateTLD(tld)` (`/^[a-zA-Z]{2,63}$/`) and `throw new Error(\"Invalid TLD: Must be 2-63 letters only\")` before building `https://translate.google.${translateOptions.tld}/...`",
+        "reasoning": "The package's server entry translate(text, options) merges caller options into translateOptions, builds url = generateRequestUrl(translateOptions) (`https://translate.google.${tld}/_/TranslateWebserverUi/...`) and sends it with this node https.request; tld '@127.0.0.1' turns 'translate.google.' into userinfo and the host into 127.0.0.1. On the fix commit generateRequestUrl throws unless tld is 2-63 letters, so the host is always translate.google.<letters>."
+      }
+    ],
+    "notes": "The advisory's PoC sends the URL from application code (https.get(generateRequestUrl(...))); the repository's own request call on the same tainted URL is translate() in src/translate.server.ts, so the case is request_sink rather than validator, with certainty trung bình because the advisory does not name translate(). The browser variant src/translate.browser.ts:14 `fetch(`${options.corsUrl || ''}${url}`, ...)` uses the same URL but runs in the browser (client side) and is not recorded.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "angular__angular-cli@5271547c8066",
+    "case_label": "labeled",
+    "weakness_kind": "validator",
+    "locations": [
+      {
+        "file": "packages/angular/ssr/node/src/request.ts",
+        "start": 104,
+        "end": 104,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "new URL(originalUrl ?? url, `${protocol}://${hostnameWithPort}`)",
+        "evidence_advisory": "The function `createRequestUrl` uses the native `URL` constructor. When an incoming request path (e.g., `originalUrl` or `url`) begins with a double forward slash (`//`) or backslash (`\\`), the `URL` constructor treats it as a schema-relative URL. ... Any subsequent relative HTTP requests made during the SSR process (e.g., using `HttpClient.get('assets/data.json')`) will be incorrectly resolved against the attacker's domain",
+        "evidence_patch": "request.ts createRequestUrl: `return new URL(originalUrl ?? url, `${protocol}://${hostnameWithPort}`);` -> `return new URL(`${protocol}://${hostnameWithPort}${originalUrl ?? url}`);`",
+        "reasoning": "createRequestUrl resolves the raw request path against the intended base, so a path starting with // or \\ replaces the host; the result becomes the SSR request URL and page location, and relative HttpClient requests made by the application during rendering go to the attacker host. The outbound request is made by application/framework code (HttpClient in the user's app), not by a call in this repository, so the location is the faulty URL construction the patch fixes. On the fix commit the path is appended after the authority, so a leading // or \\ stays in the path."
+      }
+    ],
+    "notes": "No request call to the controlled destination exists in packages/angular/ssr (only the documentation comment in node/src/handler.ts:46 mentions app.fetch); hence weakness_kind validator (wrong URL derivation, request in the library user's code). The host part itself is still taken from the Host / X-Forwarded-Host headers on the fix commit; that is a different vector from the path-based one in this advisory.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "jpadilla__pyjwt@0a795b8e1f6e",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "jwt/jwks_client.py",
+        "start": 118,
+        "end": 120,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "urllib.request.urlopen(r, timeout=self.timeout, context=self.ssl_context)  # r = urllib.request.Request(url=self.uri, headers=self.headers)",
+        "evidence_advisory": "PyJWT 2.13.0 `PyJWKClient` followed HTTP redirects while fetching a JWKS, without validating the redirect destination. A configured trusted endpoint could therefore redirect the client to a different host.",
+        "evidence_patch": "jwks_client.py fetch_data: `urllib.request.urlopen(r, timeout=self.timeout, context=self.ssl_context)` -> `opener = urllib.request.build_opener(_NoRedirectHandler(), [HTTPSHandler(context=...)])` and `opener.open(r, timeout=self.timeout)`; _NoRedirectHandler.redirect_request returns None",
+        "reasoning": "PyJWKClient.fetch_data sends the JWKS request with urlopen, whose default opener follows 3xx redirects, so a redirect from the configured endpoint makes the server send a second request (with the caller-supplied headers) to a host chosen by whoever controls that response, and the redirected body is used as the key set. On the fix commit the same request goes through an opener whose redirect handler refuses every redirect, so only the configured URI is contacted."
+      }
+    ],
+    "notes": "SSRF here is via redirect following from the configured, normally trusted JWKS endpoint; the destination is attacker-influenced only when the attacker can influence that endpoint's response, and the advisory frames the impact as header exposure and JWKS trust poisoning (CWE-200/345) rather than internal network access. Labeled request_sink because the server's request is sent to an attacker-chosen host; a reviewer who reads it as not server-side request forgery may set the case to chưa xác định.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "cypress-io__request@c5bcf21d40fb",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "request.js",
+        "start": 743,
+        "end": 743,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "Chưa xác định",
+        "call": "self.httpModule.request(reqOptions)",
+        "evidence_advisory": "The `request` package through 2.88.2 for Node.js and the `@cypress/request` package prior to 3.0.0 allow a bypass of SSRF mitigations via an attacker-controller server that does a cross-protocol redirect (HTTP to HTTPS, or HTTPS to HTTP).",
+        "evidence_patch": "lib/redirect.js onResponse: `if (request.uri.protocol !== uriPrev.protocol) { delete request.agent }` -> `if (request.uri.protocol !== uriPrev.protocol && self.allowInsecureRedirect) { delete request.agent }`; new option allowInsecureRedirect (default false)",
+        "reasoning": "On a 3xx from the attacker's server, Redirect.onResponse sets request.uri to the Location target, deletes the caller's agent (the usual place an SSRF filter is installed) when the protocol changes, and calls request.init(); init then finds no agent (request.js:457) and builds one from agentClass = self.httpModule.Agent or options.agentClass via getNewAgent (request.js:462-482, 577-682, which can return the module's globalAgent), and Request.start sends the redirected request with this Node http/https request, so the attacker-chosen destination bypasses the caller's mitigation. Post 'Chưa xác định': on the fix commit the caller's agent is kept on a protocol change unless allowInsecureRedirect is true, but the library itself still does not check the redirect destination; blocking depends on the agent the caller supplies (how Node handles an agent of the other protocol was not read from this repository), and allowInsecureRedirect: true restores the old behavior."
+      }
+    ],
+    "notes": "The repository is the HTTP client itself; its own call sends the redirected request, so this is recorded as request_sink at the library's http/https request call (a generic sink used for every request). The line the patch changes is lib/redirect.js:116-118 (`delete request.agent` on protocol change). Certainty trung bình: the advisory names no function or file in the packet text and the call was identified by reading the redirect flow (redirect.js:112-153 -> request.init() -> Request.start).",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "codingjoe__django-select2@e5f41e6edba0",
+    "case_label": "chưa xác định",
+    "weakness_kind": "other",
+    "locations": [],
+    "notes": "Not server-side request forgery despite the CWE-918 tag. The advisory ('Widget Instance Secret Cache Key Leaking', CWE-402) describes HeavySelect2Mixin widget instances created at app load sharing one signed field_id/uuid across requests, letting users reach restricted querysets. The fix only moves `self.uuid = str(uuid.uuid4())` and `self.field_id = signing.dumps(self.uuid)` from __init__ to build_attrs in django_select2/forms.py. No outbound request, URL or connection is involved; weakness_kind 'other' is only the catch-all value here, not an indirect-SSRF reading.",
+    "labeler": "subagent-batch-1"
+  },
+  {
+    "case": "welefen__ssrf-agent@9607175acd06",
+    "case_label": "labeled",
+    "weakness_kind": "validator",
+    "locations": [
+      {
+        "file": "index.js",
+        "start": 13,
+        "end": 19,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "const defaultIpChecker = ip => { if (isV4Format(ip)) { return !isPrivate(ip); } return true; }",
+        "evidence_advisory": "The package ssrf-agent before 1.0.5 are vulnerable to Server-side Request Forgery (SSRF) via the defaultIpChecker function. It fails to properly validate if the IP requested is private.",
+        "evidence_patch": "index.js defaultIpChecker: `if (isV4Format(ip)) {` -> `if (isV4Format(ip) || isV6Format(ip)) {` (and isV6Format imported from 'ip')",
+        "reasoning": "defaultIpChecker treats every non-IPv4 string as allowed, so IPv6 private/loopback addresses (e.g. ::1, fc00::/7, fe80::/10) pass both the pre-connect host check (line 38) and the post-lookup check (line 44), and the caller's request reaches internal hosts. The repository only wraps the agent's createConnection; the outbound request is made by the library user's HTTP code, so the location is the check the patch fixes (patched line 14). Post 'Chưa xác định': the fix routes IPv6 strings to ip.isPrivate from the external 'ip' package, whose coverage of IPv6 forms (for example IPv4-mapped addresses written in hex, ::ffff:7f00:1, which as an IP literal also skips the 'lookup' re-check) cannot be read from this repository."
+      }
+    ],
+    "notes": "The guard library's own wrapped call createConnection.call(this, options, fn) (index.js:42) opens the connection on behalf of the user's request; it is not recorded as a request_sink because the destination and the request come from the library user's code and the weakness is the check.",
+    "labeler": "subagent-batch-1"
+  }
+]

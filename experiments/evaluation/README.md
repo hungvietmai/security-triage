@@ -26,6 +26,8 @@ Results and what they do and do not show: [docs/thesis/chapter-3-results.md](../
 | `pairs-v1/` | The frozen CVE pairs under Amendments 06 to 08: label builder, run and freeze scripts, the development-split run with v0.2, the rehearsal of v0.3 and the **held-out run with v0.3** (16 pairs scanned once from the locked bytes after the configuration was frozen and committed) |
 | `js-matching-v0.3/` | Development experiment for profile v0.3: 84 npm sources rescanned, compared with their saved v0.2 exports (unmatched candidates, newly merged alerts, wrong-merge check, filter rule G4) |
 | `js-labels-v0.3/` | Labels for every JavaScript candidate of those 84 sources (62 CVE sites; 84 labels proposed by an AI assistant and each reviewed by the project owner), the criteria fixed beforehand and the scoring of the saved v0.3 exports |
+| `cwe918-ghsa-v0.6/` | CWE-918 of `multi-cwe-v0.6` (member `ssrf-v0.1`) on 64 GitHub advisories, measured once on 2026-11-17: byte copies of the frozen measurement files that hold no third-party code (protocol, amendment, deviation D1, labels, scripts, scoring outputs), checked against the two hash lists `PROTOCOL-GHSA-SSRF.sha256` and `PROTOCOL-GHSA-SSRF-AMENDMENT-1.sha256`, and `rebuild_tables.py`. The snapshots and CodeQL runs stay outside Git |
+| `multi-cwe-extension/` | Byte copies of the result summaries behind the CWE-89, CWE-79 and five-family figures of thesis section 3.3.4 (`multi-cwe-v0.3` to `v0.6`), the SHA-256 of each original (`SOURCES.sha256`), and `check_figures.py`, which recomputes the 43 cited figures. Scans, SARIF files and snapshots stay outside Git |
 | `PIPELINE_CHANGES.json` | Pipeline code files that changed after the registered scans of `independent*/`, with the reason. Protocols, labels, scoring scripts and exports are never listed there |
 
 `experiments/tests/test_evaluation.py` recomputes every file in `results/` from `inputs/` and
@@ -64,6 +66,12 @@ for wave in independent-secbench independent-python; do
     experiments/evaluation/$wave/labels.json experiments/evaluation/$wave/inputs \
     --json experiments/evaluation/$wave/results/configurations.json
 done
+
+# CWE-918 on GitHub advisories: tables.json and tables.md from the stored score.json
+python -X utf8 -I experiments/evaluation/cwe918-ghsa-v0.6/rebuild_tables.py
+
+# CWE-89, CWE-79 and the five-family acceptance: recompute the figures the thesis cites
+python -X utf8 -I experiments/evaluation/multi-cwe-extension/check_figures.py
 ```
 
 ## Collect the inputs again (needs the stack)

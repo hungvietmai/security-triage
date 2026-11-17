@@ -1,0 +1,351 @@
+[
+  {
+    "case": "LearningCircuit__local-deep-research@b79089ff30c5",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/local_deep_research/research_library/downloaders/base.py",
+        "start": 197,
+        "end": 202,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "self.session.get(url, headers=request_headers, timeout=self.timeout, allow_redirects=True)",
+        "evidence_advisory": "Attacker submits a malicious URL via `POST /api/resources/<research_id>` ... Download is triggered via `/library/api/download/<resource_id>` ... fetches the URL using raw `requests.get()`, bypassing SSRF protection",
+        "evidence_patch": "base.py: -        self.session = requests.Session()  +        self.session = SafeSession()",
+        "reasoning": "Trên commit trước bản vá, route POST /library/api/download/<resource_id> gọi DownloadService.download_resource -> _download_pdf, hàm này lặp qua self.downloaders; với URL tùy ý (không khớp miền học thuật) GenericDownloader.download_with_result gọi BaseDownloader._download_pdf(url) với url = resource.url do người dùng lưu qua POST /api/resources. Lời gọi self.session.get(url, ...) ở base.py:197 là lời gọi requests thực sự gửi yêu cầu trên đường đi advisory mô tả (session là requests.Session()). Bản vá đổi session thành SafeSession, mà request() gọi validate_url (chặn scheme khác http/https, IP loopback/private/link-local, phân giải DNS) trên đúng URL được gửi -> An toàn tại lời gọi này (còn lại: allow_redirects=True, đích chuyển hướng không được kiểm lại). Mức trung bình vì advisory chỉ dòng của download_service.py chứ không chỉ dòng này, và trên đường đi có nhiều lời gọi gửi yêu cầu."
+      },
+      {
+        "file": "src/local_deep_research/research_library/downloaders/generic.py",
+        "start": 83,
+        "end": 85,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "self.session.get(url, timeout=5, allow_redirects=True, stream=True)",
+        "evidence_advisory": "Download is triggered via `/library/api/download/<resource_id>` ... fetches the URL ... bypassing SSRF protection",
+        "evidence_patch": "base.py: -        self.session = requests.Session()  +        self.session = SafeSession()",
+        "reasoning": "Cùng đường đi: khi BaseDownloader._download_pdf không trả về PDF, GenericDownloader.download_with_result gửi thêm self.session.get(url, ...) tới chính resource.url do kẻ tấn công cung cấp để xác định lý do lỗi. session kế thừa từ BaseDownloader nên bản vá (SafeSession) áp validate_url lên đúng URL này."
+      },
+      {
+        "file": "src/local_deep_research/research_library/downloaders/direct_pdf.py",
+        "start": 91,
+        "end": 93,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "self.session.head(url, timeout=5, allow_redirects=True)",
+        "evidence_advisory": "Download is triggered via `/library/api/download/<resource_id>` ... fetches the URL ... bypassing SSRF protection",
+        "evidence_patch": "base.py: -        self.session = requests.Session()  +        self.session = SafeSession()",
+        "reasoning": "DirectPDFDownloader là downloader đầu tiên trong danh sách và nhận mọi URL có đường dẫn kết thúc .pdf hay chứa /pdf/ (không kiểm máy chủ); kẻ tấn công chọn được URL như vậy. Ngoài lời gọi qua BaseDownloader._download_pdf, khi tải thất bại nó gửi self.session.head(url, ...) tới URL do kẻ tấn công cung cấp. SafeSession của bản vá kiểm đúng URL này."
+      }
+    ],
+    "notes": "Advisory trích các dòng requests.get trong download_service.py (1038, 1075, 1100, 1144, 1187, 1207, 1236, 1276, 1298) và bản vá đổi chúng sang safe_get, nhưng trên commit trước bản vá các phương thức chứa chúng (DownloadService._download_generic/_download_arxiv/_download_pubmed/_download_biorxiv/_download_medrxiv/_download_semantic_scholar/_try_europe_pmc) không có nơi gọi nào ngoài chính nhau (git grep toàn kho) nên là mã chết; các dòng còn lại dùng máy chủ hằng (ebi.ac.uk, europepmc.org, eutils.ncbi.nlm.nih.gov). Vì vậy nhãn ghi các lời gọi thật sự gửi resource.url trên đường đi /library/api/download -> download_resource -> downloaders, được bản vá bảo vệ qua SafeSession trong base.py. Nếu người duyệt muốn bám sát dòng advisory nêu thì download_service.py:1038 (requests.get(url, headers=headers, timeout=30)) và 1276-1278 là ứng viên, nhưng không có nguồn dữ liệu nào tới được chúng. Các bản vá khác trong commit (LLM provider, search engine, api client) là gia cố chung, không thuộc đường đi advisory.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "starman69__mcp-sanitizer@200685889b07",
+    "case_label": "labeled",
+    "weakness_kind": "validator",
+    "locations": [
+      {
+        "file": "src/utils/validation-utils.js",
+        "start": 272,
+        "end": 277,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "const hostname = parsedUrl.hostname.toLowerCase(); if ((hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') && !parsedUrl.port) { throw ... }",
+        "evidence_advisory": "Bug 1 — Port-guarded localhost check (line 274–276) ... The `&& !parsedUrl.port` guard means that any localhost URL that includes a port number is *not* thrown. ... Bug 2 — Bracketed IPv6 hostname mismatch (lines 272, 293–295)",
+        "evidence_patch": "-  const hostname = parsedUrl.hostname.toLowerCase(); +  const hostname = parsedUrl.hostname.toLowerCase().replace(/^\\[|\\]$/g, '').replace(/\\.$/, ''); -  if ((hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') && !parsedUrl.port) { +  if (hostname === 'localhost' || hostname.endsWith('.localhost')) {",
+        "reasoning": "validateURLLocation là phép kiểm SSRF mà _secureSanitizeURL (mcp-sanitizer.js:699) dùng để duyệt URL trước khi trả về cho ứng dụng gửi yêu cầu. Dòng 272 lấy hostname không bỏ ngoặc vuông nên '[::1]' không bao giờ bằng '::1'; điều kiện dòng 275 bỏ qua localhost khi URL có cổng. Bản vá bỏ ngoặc, chặn localhost/*.localhost bất kể cổng và phân loại IPv6 loopback/unspecified theo dạng chuẩn -> phép kiểm áp lên đúng hostname, chặn các đích advisory nêu."
+      },
+      {
+        "file": "src/utils/validation-utils.js",
+        "start": 294,
+        "end": 296,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "if (hostname.startsWith('169.254.') || hostname.startsWith('fe80:')) { throw new Error(`URL points to link-local address: ${hostname}`); }",
+        "evidence_advisory": "The string comparison `hostname === '::1'` (line 274) and `hostname.startsWith('fe80:')` (line 293) therefore never match, because the actual string starts with `[`.",
+        "evidence_patch": "+      // Link-local fe80::/10 (fe80–febf). +      if (firstGroup >= 'fe80' && firstGroup <= 'febf') { +        throw new Error(`URL points to link-local address: ${hostname}`); (cùng việc bỏ ngoặc ở hostname)",
+        "reasoning": "Phép kiểm link-local so chuỗi với hostname còn ngoặc vuông nên http://[fe80::1]:8080/ lọt qua. Bản vá thay bằng phân loại theo dạng IPv6 mở rộng (fe80::/10, fc00::/7, IPv4-mapped) trên hostname đã bỏ ngoặc -> chặn đích advisory nêu."
+      }
+    ],
+    "notes": "Thư viện chỉ kiểm/làm sạch URL; trong src/ của commit trước bản vá không có lời gọi gửi yêu cầu HTTP nào (git grep fetch/axios/http(s).get/request chỉ thấy dns.lookup trong validators/url.js, không dùng URL bị điều khiển để kết nối). Yêu cầu nằm ở mã của người dùng thư viện (web_fetch/web_scraper), nên loại validator. Số dòng advisory lệch 1 so với commit trước bản vá (if ở dòng 275, link-local ở 294). Phần sửa validateFilePath (GHSA-7w82-6f9j-v9jp) trong cùng commit không thuộc ca này. Bản vá vẫn không phân giải DNS (tên miền trỏ về IP nội bộ không bị chặn tại hàm này), ngoài phạm vi advisory.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "papra-hq__papra@086dccbfda18",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "packages/webhooks/src/webhooks.services.ts",
+        "start": 16,
+        "end": 19,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "ofetch.raw<unknown>(url, { ...options, ignoreResponseError: true })",
+        "evidence_advisory": "The webhook HTTP client in `packages/webhooks/src/webhooks.services.ts` (lines 16–19) calls `ofetch.raw()` without specifying a `redirect` option ... the redirect target is never checked against the blocklist.",
+        "evidence_patch": "Thêm apps/papra-server/src/modules/webhooks/webhooks.http-client.ts: ofetch.raw(url, { ...options, dispatcher /* undici Agent connect.blockList */, ignoreResponseError: true, redirect: 'manual' }); webhooks.trigger.services.ts truyền httpClient này vào triggerWebhook; lời gọi ofetch.raw trong packages/webhooks/src/webhooks.services.ts giữ nguyên (chỉ đổi kiểu).",
+        "reasoning": "URL webhook do thành viên tổ chức đăng ký (POST /api/organizations/{orgId}/webhooks) chỉ được kiểm lúc đăng ký và lúc gửi (filterOutSsrfUnsafeWebhooks) trên URL ban đầu; triggerWebhook (usecases.ts:202) gọi triggerWebhook của @papra/webhooks, httpClient mặc định webhookHttpClient gửi POST bằng ofetch.raw(url) ở dòng 16-19 và tự theo chuyển hướng 3xx tới đích nội bộ không được kiểm. Đây là lời gọi duy nhất gửi yêu cầu trên đường đi. Sau bản vá, lời gọi này không đổi (vẫn theo chuyển hướng, không blockList) và vẫn là mặc định của gói @papra/webhooks; papra-server thôi dùng nó vì truyền httpClient mới. Vì bản vá không áp lên chính lời gọi này nên post = Chưa xác định."
+      }
+    ],
+    "notes": "Gói bị ảnh hưởng theo advisory là @papra/webhooks nhưng bản vá nằm ở papra-server (client mới với redirect: 'manual' và undici Agent dùng blockList; client này chỉ bật blockList khi isSsrfProtectionEnabled). Lời gọi tương ứng trên commit bản vá ở packages/webhooks/src/webhooks.services.ts không đổi; lời gọi mới an toàn hơn nằm ở apps/papra-server/src/modules/webhooks/webhooks.http-client.ts (không có trên commit trước bản vá).",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "mvantellingen__python-zeep@83eb07bc6c84",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/zeep/transports.py",
+        "start": 144,
+        "end": 144,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "Chưa xác định",
+        "call": "self.session.get(url, timeout=self.load_timeout)",
+        "evidence_advisory": "When parsing a WSDL or XSD document, python-zeep follows transitive references — xsd:import, xsd:include, wsdl:import, and lxml entity/DTD resolution — and will fetch http/https URLs found in those references. ... When zeep parses the document it transitively fetches that URL using the configured transport",
+        "evidence_patch": "loader.py load_external: +        if not _initial and settings.forbid_external: +            if urlparse(str(url)).scheme in (\"http\", \"https\"): +                raise ExternalReferenceForbidden(url); ImportResolver.resolve: +            if self.settings.forbid_external: +                raise ExternalReferenceForbidden(url); settings.py: -    forbid_external = attr.ib(default=True) +    forbid_external = attr.ib(default=False)",
+        "reasoning": "URL trong xsd:import/xsd:include/wsdl:import (visitor.py:1198, wsdl.py:282 -> load_external) và trong entity/DTD (ImportResolver.resolve) đi tới transport.load(url) -> Transport._load_remote_data, nơi requests.Session.get(url) ở dòng 144 thực sự gửi yêu cầu (hàm bọc của dự án, ghi lời gọi thư viện bên trong). Đích lấy từ nội dung WSDL/XSD do kẻ tấn công điều khiển. Bản vá chỉ thêm kiểm forbid_external trước transport.load, và đổi mặc định thành False, nên với cấu hình mặc định yêu cầu vẫn được gửi -> post = Chưa xác định (phụ thuộc cấu hình tắt theo mặc định)."
+      },
+      {
+        "file": "src/zeep/transports.py",
+        "start": 223,
+        "end": 223,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "Chưa xác định",
+        "call": "self.wsdl_client.get(url)",
+        "evidence_advisory": "it transitively fetches that URL using the configured transport, causing the application to issue outbound requests to attacker-chosen destinations",
+        "evidence_patch": "Như trên: kiểm settings.forbid_external trong load_external/load_external_async/ImportResolver.resolve, mặc định False.",
+        "reasoning": "AsyncTransport ghi đè _load_remote_data và tải WSDL/XSD (kể cả import bắc cầu) bằng httpx.Client.get(url) ở dòng 223; cùng đường đi transport.load(url) như Transport đồng bộ. Bản vá không đổi lời gọi này, chỉ thêm chặn tùy chọn (mặc định tắt) phía trước."
+      }
+    ],
+    "notes": "Thư viện SOAP phía client; yêu cầu bị điều khiển là các tham chiếu bắc cầu trong WSDL/XSD không tin cậy. Điểm yếu advisory nêu là tùy chọn forbid_external không có tác dụng; bản vá nối tùy chọn này nhưng đổi mặc định từ True (vô hiệu) sang False, nên mặc định vẫn tải. Lời gọi transport.load ở loader.py:20 và :89/:109 là các điểm gọi hàm bọc; lời gọi thư viện thực sự là transports.py:144 (requests) và :223 (httpx). URL WSDL gốc do người dùng thư viện truyền vào cũng đi qua cùng lời gọi nhưng nằm ngoài advisory.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "opennextjs__opennextjs-cloudflare@f5bd138fd3c7",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "packages/cloudflare/src/cli/templates/worker.ts",
+        "start": 36,
+        "end": 36,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "fetch(imageUrl, { cf: { cacheEverything: true } })",
+        "evidence_advisory": "The JavaScript URL class then normalizes the backslash to a forward slash, causing the request to match the handler and trigger an unvalidated fetch of arbitrary remote URLs. For example: https://victim-site.com/cdn-cgi\\image/aaaa/https://attacker.com",
+        "evidence_patch": "- const imageUrl = m.groups!.url!; - return imageUrl.match(/^https?:\\/\\//) - ? fetch(imageUrl, { cf: { cacheEverything: true } }) + return handleCdnCgiImageRequest(url, env); (images.ts mới: imageResponse = await fetch(parseResult.url); chỉ từ chối URL //..., kiểm kiểu nội dung ảnh của phản hồi)",
+        "reasoning": "Trong handler /cdn-cgi/image/ của worker template, imageUrl lấy thẳng từ url.pathname của yêu cầu đến (phần sau /cdn-cgi/image/<options>/) và nếu bắt đầu bằng http(s):// thì được fetch không kiểm tra -> đích do kẻ tấn công điều khiển. Đây là lời gọi duy nhất gửi yêu cầu tới URL tuyệt đối trên đường đi advisory nêu. Bản vá chuyển sang handleCdnCgiImageRequest nhưng vẫn fetch(parseResult.url) với mọi URL http(s) tùy ý; chỉ chặn URL protocol-relative và chỉ trả phản hồi khi là kiểu ảnh hỗ trợ. Đích vẫn không bị giới hạn -> post = Chưa xác định."
+      }
+    ],
+    "notes": "Advisory có hai phần: SSRF qua /cdn-cgi\\image/ (CWE-918) và lộ asset dưới /cdn-cgi/ (CWE-706, env.ASSETS.fetch ở dòng 37, không phải đích bên ngoài nên không ghi). Biện pháp chính là sửa phía nền tảng Cloudflare (chặn backslash); bản vá trong kho chỉ giới hạn nội dung phản hồi, không giới hạn đích. Lời gọi tương ứng sau bản vá nằm ở packages/cloudflare/src/cli/templates/images.ts (handleCdnCgiImageRequest).",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "openclaw__openclaw@2ce44ca6a130",
+    "case_label": "chưa xác định",
+    "weakness_kind": "request_sink",
+    "locations": [],
+    "notes": "Commit không khớp advisory. Advisory nói marketplace.ts dùng fetch 'bare redirect-following' không có bảo vệ SSRF cho tải archive plugin. Nhưng trên commit trước bản vá (607076d), downloadUrlToTempFile (src/plugins/marketplace.ts:593-596) đã gọi fetchWithSsrFGuard, hàm này (src/infra/net/fetch-guard.ts:113-215) dùng redirect: 'manual', kiểm và ghim DNS (resolvePinnedHostnameWithPolicy) cho từng bước chuyển hướng; marketplace.ts không có lời gọi fetch nào khác. Diff của commit vá 2ce44ca chỉ thêm timeout, giới hạn kích thước, kiểm tên tệp đích (path traversal) và định dạng lỗi; không đổi gì về đích của yêu cầu. Thay đổi từ fetch thường sang fetchWithSsrFGuard hẳn nằm ở commit trước đó, không có trong cặp commit này. Không có lời gọi nào trên commit trước bản vá gửi tới đích bị điều khiển mà bản vá chặn.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "Netflix__lemur@edca0390f930",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "lemur/plugins/lemur_acme/acme_handlers.py",
+        "start": 188,
+        "end": 188,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "ClientV2.get_directory(directory_url, net)",
+        "evidence_advisory": "Where the SSRF sink is: `lemur/plugins/lemur_acme/acme_handlers.py` lines 157-188 ... directory_url = options.get(\"acme_url\", ...) ... directory = ClientV2.get_directory(directory_url, net)   # outbound HTTP to stored URL",
+        "evidence_patch": "service.py update(): +        from lemur.plugins.lemur_acme.plugin import validate_acme_url +        for option in json.loads(options): +            if option.get(\"name\") == \"acme_url\": +                validate_acme_url(option.get(\"value\", \"\"))",
+        "reasoning": "PUT /api/1/authorities/<id> -> service.update lưu options (gồm acme_url) không kiểm; khi cấp chứng chỉ, setup_acme_client_no_retry đọc acme_url thành directory_url và gọi ClientV2.get_directory(directory_url, net) của thư viện acme, lời gọi gửi HTTP GET tới URL đã lưu (nhánh dùng lại tài khoản ACME có sẵn). Bản vá gọi validate_acme_url (scheme https và hostname thuộc ACME_DIRECTORY_HOST_ALLOWLIST) trên đúng giá trị acme_url ở đường cập nhật, cùng với đường tạo đã có -> đích thuộc danh sách cho phép."
+      },
+      {
+        "file": "lemur/plugins/lemur_acme/acme_handlers.py",
+        "start": 201,
+        "end": 201,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "ClientV2.get_directory(directory_url, net)",
+        "evidence_advisory": "Lemur's celery worker calls `AcmeHandler.setup_acme_client()`, which executes: directory_url = options.get(\"acme_url\", ...) ... directory = ClientV2.get_directory(directory_url, net)  # outbound request",
+        "evidence_patch": "service.py update(): + for option in json.loads(options): if option.get(\"name\") == \"acme_url\": validate_acme_url(option.get(\"value\", \"\"))",
+        "reasoning": "Cùng biểu thức ở nhánh tạo tài khoản ACME mới (khi options không có acme_private_key/acme_regr và cấu hình không đặt chúng, như trong PoC nơi options bị ghi đè chỉ còn acme_url). directory_url cùng nguồn; bản vá kiểm allowlist trên giá trị được lưu."
+      }
+    ],
+    "notes": "Hai lời gọi là hai nhánh loại trừ nhau của setup_acme_client_no_retry; mỗi lần chạy chỉ một nhánh gửi yêu cầu. update_options (service.py) chỉ được gọi nội bộ từ acme_handlers với options suy từ giá trị cũ. Lời gọi thư viện acme (ClientV2.get_directory) là điểm gửi yêu cầu trong mã của kho; các yêu cầu tiếp theo của ClientV2 đi tới URL lấy từ phản hồi directory, không ghi.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "MagicMirrorOrg__MagicMirror@58c2a5e675a7",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "js/http_fetcher.js",
+        "start": 291,
+        "end": 294,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "fetchFn(this.url, { ...requestOptions, signal: controller.signal })",
+        "evidence_advisory": "The `ADD_CALENDAR` handler in `calendar/node_helper.js` performs a **server-side** HTTP request to a URL that is **fully attacker-controlled**, with no SSRF protection whatsoever",
+        "evidence_patch": "server.js: +    allowRequest: socketIpAccessControl(config.ipWhitelist), (ip_access_control.js thêm socketIpAccessControl áp ipWhitelist cho bắt tay Socket.IO)",
+        "reasoning": "Socket.IO namespace /calendar nhận ADD_CALENDAR không xác thực; node_helper.js:16 -> createFetcher(payload.url, ..., payload.auth, ..., payload.selfSignedCert) -> new CalendarFetcher(url) -> new HTTPFetcher(url) (#http_fetcher = js/http_fetcher.js); HTTPFetcher.fetch() gọi fetchFn(this.url, ...) (globalThis.fetch hoặc undici.fetch) ở dòng 291-294, lời gọi duy nhất gửi yêu cầu tới URL do kẻ tấn công cung cấp. Bản vá chỉ áp danh sách IP cho phép (ipWhitelist) lên kết nối Socket.IO; không kiểm đích của yêu cầu. Máy khách được phép (mặc định localhost, hoặc mọi IP khi ipWhitelist = []) vẫn chọn được URL tùy ý -> post = Chưa xác định."
+      }
+    ],
+    "notes": "Bản vá là kiểm soát truy cập kênh Socket.IO (thiếu xác thực, CWE-306/CWE-441), phụ thuộc cấu hình ipWhitelist (mặc định chỉ loopback, config mẫu ghi 'Set [] to allow all'); không có kiểm URL/IP đích tại lời gọi fetch. Lời gọi nằm trong lớp bọc HTTPFetcher của dự án, ghi lời gọi fetch bên trong theo hướng dẫn.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "nicolargo__glances@d6808be66728",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "glances/globals.py",
+        "start": 362,
+        "end": 368,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "urlopen(Request(url, headers={'Authorization': 'Basic ' + ...}), timeout=timeout)",
+        "evidence_advisory": "The issue arises because public_api is passed directly to the HTTP client (urlopen_auth) without validation, allowing unrestricted outbound connections ... The request is executed via urlopen_auth() in glances/globals.py",
+        "evidence_patch": "ip/__init__.py: +        if not self.public_disabled and self.public_api: +            parsed = urlparse(self.public_api) +            if parsed.scheme not in ('http', 'https'): ... self.public_disabled = True; _fetch_public_ip_info: +            if self.username and self.password: urlopen_auth(...) +            else: response = urlopen(Request(self.url), timeout=self.timeout).read()",
+        "reasoning": "public_api đọc từ cấu hình (ip/__init__.py) được truyền làm url cho ThreadPublicIpAddress; _fetch_public_ip_info (dòng 261) gọi hàm bọc urlopen_auth, và lời gọi thư viện thực sự gửi yêu cầu (kèm Basic auth) là urllib.request.urlopen ở globals.py:362-368. Đây là lời gọi duy nhất trên đường đi advisory nêu. Bản vá chỉ giới hạn scheme http/https (chặn file:// v.v.) và chỉ gửi Basic auth khi có username/password; không chặn localhost, IP nội bộ hay 169.254.169.254 -> chặn một phần, post = Chưa xác định."
+      }
+    ],
+    "notes": "Nguồn của URL là tệp cấu hình glances.conf (khóa public_api), không phải đầu vào mạng; advisory giả định kẻ tấn công sửa được cấu hình. Người phân tích có thể cần tách ca này khỏi các ca có nguồn từ xa. Sau bản vá, khi có username/password vẫn đi qua cùng lời gọi urlopen ở globals.py; khi không có thì dùng lời gọi urlopen mới trong ip/__init__.py.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "IncludeSecurity__safeurl-python@42dd0c8e5fc8",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "safeurl/safeurl.py",
+        "start": 661,
+        "end": 667,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "self._handle.setopt(pycurl.URL, url[\"cleanUrl\"]) ... self._handle.perform()",
+        "evidence_advisory": "In SafeURL it is possible to specify a list of domains that should be matched before a request is sent out. The regex used to compare domains did not work as intended. ... an allowlist of [\"victim.com\"] could allow the domain \"victimacomattacker.com\" to be requested.",
+        "evidence_patch": "Options.isInList: -                if re.match(\"(?i)^%s\" % domain, value) is not None: +                if domain.lower() == value.lower():",
+        "reasoning": "SafeURL.execute(url) kiểm URL bằng Url.validateUrl -> validateHostname -> options.isInList(\"whitelist\", \"domain\", hostname) (dòng 447), rồi chính thư viện gửi yêu cầu bằng pycurl: setopt(pycurl.URL, url[\"cleanUrl\"]) ở dòng 661 đặt đích và perform() ở dòng 667 thực hiện yêu cầu. Với regex chỉ neo đầu và dấu chấm không thoát (isInList dòng 210), đích ngoài allowlist vượt qua phép kiểm và được gửi tại lời gọi này. Với pycurl, đích nằm ở setopt(URL) còn perform() gửi đi nên khoảng dòng gồm cả hai. Bản vá đổi thành so sánh bằng nhau không phân biệt hoa thường trên đúng hostname được gửi -> chỉ đích thuộc allowlist mới tới được lời gọi (các bước chuyển hướng cũng đi lại validateUrl) -> An toàn."
+      }
+    ],
+    "notes": "Thư viện vừa kiểm vừa tự gửi yêu cầu (SafeURL.execute dùng pycurl), nên ghi request_sink theo định nghĩa của hướng dẫn (validator chỉ khi kho không có lời gọi gửi yêu cầu). Phép kiểm sai mà bản vá sửa là safeurl/safeurl.py:208-212 (isInList, re.match(\"(?i)^%s\" % domain, value)); nếu người duyệt xếp ca này vào validator thì đó là vị trí cần ghi. Khoảng 661-667 gồm hai lời gọi pycurl (setopt URL và perform) vì pycurl không có một lời gọi nhận URL và gửi cùng lúc. URL đến từ tham số của API thư viện (execute), không có nguồn từ mạng trong kho. Các tệp examples/tests chỉ chuyển sang Python 3.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "asymmetric-effort__specifyjs@25d1fb491d99",
+    "case_label": "chưa xác định",
+    "weakness_kind": null,
+    "locations": [],
+    "notes": "Advisory không phải SSRF phía máy chủ dù có nhãn CWE-918: nội dung chỉ nói assertSecureUrl (core/src/shared/secure-fetch.ts:33-35) cho phép URI data: không giới hạn kích thước, có thể gây cạn bộ nhớ, và tự ghi rõ 'data: URIs don't make network requests'. Bản vá liên quan chỉ thêm giới hạn 1MB cho data:. Commit gộp nhiều sửa khác (gql ném lỗi khi có ký tự meta GraphQL, renderStyle, mở rộng loopback, fetch(input, { redirect: 'error', ...init }) trong secureFetch) không thuộc advisory này; secureFetch là hàm phía trình duyệt/thư viện (fetch thay window.fetch) và advisory không nêu đích bị điều khiển.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "frenchbread__private-ip@840664c4b9ba",
+    "case_label": "labeled",
+    "weakness_kind": "validator",
+    "locations": [
+      {
+        "file": "src/index.js",
+        "start": 1,
+        "end": 11,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "export default (ip) => ( /^(::f{4}:)?10\\.(...)$/i.test(ip) || ... || /^::1$/.test(ip) || /^::$/.test(ip) )",
+        "evidence_advisory": "Insufficient RegEx in private-ip npm package v1.0.5 and below insufficiently filters reserved IP ranges resulting in indeterminate SSRF.",
+        "evidence_patch": "+function netmaskCheck (params) { let privateRanges = ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', ... '240.0.0.0/4', '255.255.255.255/32'].map(b => new Netmask(b)) ... } -  /^(::f{4}:)?10\\.([0-9]{1,3})... (toàn bộ các regex bị thay) +  netmaskCheck(ip)",
+        "reasoning": "Gói chỉ có một hàm: phép kiểm IP riêng tư bằng các regex ở src/index.js:1-11, bỏ sót các dải dành riêng như 0.0.0.0/8, 100.64.0.0/10, 192.0.0.0/24, 198.18.0.0/15, 240.0.0.0/4... Trong kho không có lời gọi gửi yêu cầu; ứng dụng dùng kết quả để quyết định có gửi yêu cầu hay không, nên đây là validator. Bản vá thay bằng kiểm Netmask trên danh sách dải IPv4 dành riêng, nhưng bỏ hẳn các nhánh IPv6 (::1, ::, fe80::, fc00::/7, ::ffff:<IPv4>) mà Netmask (chỉ IPv4) không xử lý, nên chặn chỉ một phần -> post = Chưa xác định."
+      }
+    ],
+    "notes": "Kho không có mã gửi yêu cầu; SSRF nằm ở mã người dùng thư viện. Vị trí ghi toàn bộ biểu thức kiểm mà bản vá thay (dòng 1-11). Phép kiểm sau bản vá vẫn phụ thuộc cách netmask phân tích chuỗi IP (dạng không chuẩn) và không còn nhận diện IPv6 loopback/link-local/ULA.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "recurly__recurly-client-python@049c74699ce9",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "recurly/resource.py",
+        "start": 279,
+        "end": 279,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "connection.request(method, url, body, headers)",
+        "evidence_advisory": "The Recurly Client Python Library before 2.0.5, ... is vulnerable to a Server-Side Request Forgery vulnerability in the `Resource.get` method that could result in compromise of API keys or other critical resources.",
+        "evidence_patch": "Resource.get: -        url = urljoin(recurly.base_uri(), cls.member_path % (uuid,)) +        uuid = quote(str(uuid)) +        url = recurly.base_uri() + (cls.member_path % (uuid,))",
+        "reasoning": "Resource.get(uuid) ghép uuid (thường là mã tài khoản/hóa đơn... do ứng dụng nhận từ người dùng) vào member_path ('accounts/%s'...) rồi urljoin với base_uri; element_for_url -> http_request mở HTTP(S)Connection tới netloc của URL và gửi yêu cầu kèm header Authorization chứa API key bằng connection.request(method, url, body, headers) ở dòng 279 - lời gọi duy nhất gửi yêu cầu trên đường đi. Vì member_path luôn có tiền tố 'xxx/', uuid điều khiển phần đường dẫn (vd '../' và các ký tự ?, #) của yêu cầu tới API Recurly. Bản vá quote(str(uuid)) nhưng quote giữ nguyên '/' và '.', nên chuỗi '../' vẫn đi nguyên vào URL (chỉ bỏ việc urljoin chuẩn hóa phía client) -> không rõ đích bị chặn hoàn toàn, post = Chưa xác định."
+      }
+    ],
+    "notes": "Máy chủ đích cố định (recurly.base_uri() từ SUBDOMAIN); đầu vào kẻ tấn công điều khiển đường dẫn/truy vấn của yêu cầu có kèm API key, không đổi được máy chủ (mọi member_path đều dạng 'xxx/%s'). Hướng dẫn tính cả đường dẫn là đích. HTTPConnection/HTTPSConnection(urlparts.netloc) ở dòng 245-250 chỉ nhận máy chủ cố định nên không ghi. Các thay đổi urljoin -> nối chuỗi ở all/count/_create dùng collection_path hằng.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "inventree__InvenTree@5759b60a48e7",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/backend/InvenTree/InvenTree/helpers_model.py",
+        "start": 120,
+        "end": 126,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "requests.get(remote_url, timeout=timeout, allow_redirects=True, stream=True, headers=headers)",
+        "evidence_advisory": "The \"download image from remote URL\" feature can be abused by a malicious actor to potentially extract information about server side resources. Submitting a crafted URL (in place of a valid image) can raise a server side error, which is reported back to the user.",
+        "evidence_patch": "serializers.py RemoteImageMixin.validate_remote_image: -        except Exception as exc: +        except Exception: ... -            raise ValidationError(str(exc)) +            raise ValidationError(_('Failed to download image from remote URL'))",
+        "reasoning": "Trường remote_image (URLField) của các serializer dùng RemoteImageMixin do người dùng gửi; validate_remote_image gọi download_image_from_url(url), hàm này chỉ kiểm URLValidator (cú pháp) rồi gửi requests.get(remote_url, ..., allow_redirects=True) ở helpers_model.py:120-126, lời gọi duy nhất gửi yêu cầu tới URL do người dùng chọn. Bản vá chỉ thay thông báo lỗi chi tiết bằng thông báo chung (giảm lộ thông tin), không giới hạn đích -> yêu cầu tới địa chỉ nội bộ vẫn được gửi, post = Chưa xác định."
+      }
+    ],
+    "notes": "Tính năng tải ảnh từ URL phụ thuộc thiết lập INVENTREE_DOWNLOAD_FROM_URL. Bản vá là giảm thiểu rò rỉ thông tin (blind SSRF vẫn còn), không có kiểm IP/máy đích.",
+    "labeler": "subagent-batch-0"
+  },
+  {
+    "case": "janeczku__calibre-web@965352c8d96c",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "cps/helper.py",
+        "start": 740,
+        "end": 740,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "requests.get(url, timeout=(10, 200))",
+        "evidence_advisory": "This is due to an incomplete fix for CVE-2022-0339. The blacklist does not check for `0.0.0.0`, which would result in a payload of `0.0.0.0` resolving to `localhost`.",
+        "evidence_patch": "-            if ip.startswith(\"127.\") or ip.startswith('::ffff:7f') or ip == \"::1\": +            if ip.startswith(\"127.\") or ip.startswith('::ffff:7f') or ip == \"::1\" or ip == \"0.0.0.0\" or ip == \"::\": ... -        img = requests.get(url, timeout=(10, 200)) +        img = requests.get(url, timeout=(10, 200), allow_redirects=False)",
+        "reasoning": "editbooks.py:808 truyền to_save[\"cover_url\"] (người dùng nhập khi sửa sách) vào save_cover_from_url; danh sách chặn ở dòng 737 chỉ kiểm 127.x, ::ffff:7f.., ::1 trên địa chỉ phân giải đầu tiên, nên http://0.0.0.0/ lọt qua và requests.get(url) ở dòng 740 gửi yêu cầu tới máy cục bộ. Đây là lời gọi duy nhất gửi yêu cầu trên đường đi. Bản vá thêm 0.0.0.0 và :: vào danh sách chặn và tắt theo chuyển hướng, nhưng vẫn chỉ chặn loopback (không chặn 10/8, 172.16/12, 192.168/16, 169.254.169.254), vẫn kiểm trên kết quả getaddrinfo riêng rẽ (TOCTOU/DNS rebinding) -> chặn một phần, post = Chưa xác định."
+      }
+    ],
+    "notes": "Phép kiểm chỉ nhắm localhost theo thiết kế (tùy chọn cli.allow_localhost); bản vá sửa đúng lỗ hổng advisory nêu (0.0.0.0) nhưng không thành danh sách cho phép hay chặn đầy đủ địa chỉ nội bộ.",
+    "labeler": "subagent-batch-0"
+  }
+]

@@ -1,0 +1,3726 @@
+{
+ "cases": 60,
+ "states": {
+  "pre": {
+   "{\"codeql\": \"completed\", \"semgrep\": \"completed\"}": 37,
+   "{\"codeql\": \"partial\", \"semgrep\": \"partial\"}": 4,
+   "{\"codeql\": \"completed\", \"semgrep\": \"partial\"}": 18,
+   "{\"codeql\": \"partial\", \"semgrep\": \"completed\"}": 1
+  },
+  "post": {
+   "{\"codeql\": \"completed\", \"semgrep\": \"completed\"}": 37,
+   "{\"codeql\": \"partial\", \"semgrep\": \"partial\"}": 4,
+   "{\"codeql\": \"completed\", \"semgrep\": \"partial\"}": 18,
+   "{\"codeql\": \"partial\", \"semgrep\": \"completed\"}": 1
+  }
+ },
+ "every_alert_in_exactly_one_unit": true,
+ "merged_units_on_pre_commits": 104,
+ "seconds": {
+  "codeql": {
+   "runs": 120,
+   "median": 30.799999999999997,
+   "total": 5412.1
+  },
+  "semgrep": {
+   "runs": 120,
+   "median": 9.65,
+   "total": 2013.7
+  }
+ },
+ "review_units_all_commits": {
+  "codeql_alerts": 247,
+  "semgrep_alerts": 11687,
+  "codeql_units": 243,
+  "semgrep_units": 10564,
+  "units_before_merge": 10807,
+  "units_after_merge": 10544,
+  "units_after_merge_vuln_only": 404,
+  "codeql_unlabeled": 244,
+  "semgrep_unlabeled": 11624,
+  "commits": 120
+ },
+ "main_neither_failed": {
+  "positives_reported": {
+   "cases": 60,
+   "codeql_only": 1,
+   "semgrep_only": 10,
+   "both": 1,
+   "neither": 48,
+   "codeql": 2,
+   "codeql_plus_semgrep": 12,
+   "semgrep_only_cases": [
+    "GHSA-2qjp-fg8c-g878",
+    "GHSA-59r9-6jp6-jcm7",
+    "GHSA-f962-v9hr-pfg5",
+    "GHSA-hg2p-2cvq-4ppv",
+    "GHSA-hv6q-5g4f-8897",
+    "GHSA-pgjx-7f9g-9463",
+    "GHSA-rrj2-ph5q-jxw2",
+    "GHSA-wcm2-9c89-wmfm",
+    "GHSA-wv8v-rmw2-25wc",
+    "GHSA-xf94-h87h-g9wr"
+   ]
+  },
+  "positives_reported_vuln_rules_only": {
+   "cases": 60,
+   "codeql_only": 2,
+   "semgrep_only": 1,
+   "both": 0,
+   "neither": 57,
+   "codeql": 2,
+   "codeql_plus_semgrep": 3,
+   "semgrep_only_cases": [
+    "GHSA-hv6q-5g4f-8897"
+   ]
+  },
+  "negatives": {
+   "cases": 60,
+   "reported_by_codeql": 0,
+   "reported_by_semgrep": 6,
+   "reported_by_semgrep_not_codeql": 6,
+   "reported_by_codeql_plus_semgrep": 6,
+   "codeql_after_its_detected_positive": {
+    "cases": 2,
+    "reported": 0
+   },
+   "codeql_plus_semgrep_after_its_detected_positive": {
+    "cases": 12,
+    "reported": 5
+   }
+  },
+  "negatives_vuln_rules_only": {
+   "cases": 60,
+   "reported_by_codeql": 0,
+   "reported_by_semgrep": 0,
+   "reported_by_semgrep_not_codeql": 0,
+   "reported_by_codeql_plus_semgrep": 0,
+   "codeql_after_its_detected_positive": {
+    "cases": 2,
+    "reported": 0
+   },
+   "codeql_plus_semgrep_after_its_detected_positive": {
+    "cases": 3,
+    "reported": 0
+   }
+  },
+  "review_units_pre_commits": {
+   "codeql_alerts": 125,
+   "semgrep_alerts": 5855,
+   "codeql_units": 123,
+   "semgrep_units": 5288,
+   "units_before_merge": 5411,
+   "units_after_merge": 5280,
+   "units_after_merge_vuln_only": 204,
+   "codeql_unlabeled": 122,
+   "semgrep_unlabeled": 5813,
+   "commits": 60
+  },
+  "decision_on_reported_hits": {
+   "basis": "pre_codeql_hits / pre_semgrep_hits",
+   "cases": 60,
+   "gain": 10,
+   "codeql_detected": 2,
+   "codeql_units": 123,
+   "units_after_merge": 5280,
+   "added_units": 5157,
+   "baseline_cost_per_detected_case": 61.5,
+   "threshold": 20,
+   "added_units_per_added_case": 515.7,
+   "c1_gain": true,
+   "c2_cost": false,
+   "integrate": false
+  },
+  "positives_confirmed": {
+   "cases": 60,
+   "codeql_only": 1,
+   "semgrep_only": 9,
+   "both": 1,
+   "neither": 49,
+   "codeql": 2,
+   "codeql_plus_semgrep": 11,
+   "semgrep_only_cases": [
+    "GHSA-2qjp-fg8c-g878",
+    "GHSA-59r9-6jp6-jcm7",
+    "GHSA-f962-v9hr-pfg5",
+    "GHSA-hg2p-2cvq-4ppv",
+    "GHSA-hv6q-5g4f-8897",
+    "GHSA-rrj2-ph5q-jxw2",
+    "GHSA-wcm2-9c89-wmfm",
+    "GHSA-wv8v-rmw2-25wc",
+    "GHSA-xf94-h87h-g9wr"
+   ]
+  },
+  "positives_confirmed_vuln_rules_only": {
+   "cases": 60,
+   "codeql_only": 2,
+   "semgrep_only": 1,
+   "both": 0,
+   "neither": 57,
+   "codeql": 2,
+   "codeql_plus_semgrep": 3,
+   "semgrep_only_cases": [
+    "GHSA-hv6q-5g4f-8897"
+   ]
+  },
+  "decision": {
+   "basis": "pre_codeql_confirmed / pre_semgrep_confirmed",
+   "cases": 60,
+   "gain": 9,
+   "codeql_detected": 2,
+   "codeql_units": 123,
+   "units_after_merge": 5280,
+   "added_units": 5157,
+   "baseline_cost_per_detected_case": 61.5,
+   "threshold": 20,
+   "added_units_per_added_case": 573.0,
+   "c1_gain": true,
+   "c2_cost": false,
+   "integrate": false
+  },
+  "decision_vuln_rules_only_not_decisive": {
+   "basis": "pre_codeql_confirmed / pre_semgrep_vuln_confirmed",
+   "cases": 60,
+   "gain": 1,
+   "codeql_detected": 2,
+   "codeql_units": 123,
+   "units_after_merge": 204,
+   "added_units": 81,
+   "baseline_cost_per_detected_case": 61.5,
+   "threshold": 20,
+   "added_units_per_added_case": 81.0,
+   "c1_gain": false,
+   "c2_cost": false,
+   "integrate": false
+  }
+ },
+ "sensitivity_both_completed": {
+  "positives_reported": {
+   "cases": 37,
+   "codeql_only": 1,
+   "semgrep_only": 7,
+   "both": 1,
+   "neither": 28,
+   "codeql": 2,
+   "codeql_plus_semgrep": 9,
+   "semgrep_only_cases": [
+    "GHSA-2qjp-fg8c-g878",
+    "GHSA-59r9-6jp6-jcm7",
+    "GHSA-f962-v9hr-pfg5",
+    "GHSA-hg2p-2cvq-4ppv",
+    "GHSA-rrj2-ph5q-jxw2",
+    "GHSA-wcm2-9c89-wmfm",
+    "GHSA-xf94-h87h-g9wr"
+   ]
+  },
+  "positives_reported_vuln_rules_only": {
+   "cases": 37,
+   "codeql_only": 2,
+   "semgrep_only": 0,
+   "both": 0,
+   "neither": 35,
+   "codeql": 2,
+   "codeql_plus_semgrep": 2,
+   "semgrep_only_cases": []
+  },
+  "negatives": {
+   "cases": 37,
+   "reported_by_codeql": 0,
+   "reported_by_semgrep": 5,
+   "reported_by_semgrep_not_codeql": 5,
+   "reported_by_codeql_plus_semgrep": 5,
+   "codeql_after_its_detected_positive": {
+    "cases": 2,
+    "reported": 0
+   },
+   "codeql_plus_semgrep_after_its_detected_positive": {
+    "cases": 9,
+    "reported": 4
+   }
+  },
+  "negatives_vuln_rules_only": {
+   "cases": 37,
+   "reported_by_codeql": 0,
+   "reported_by_semgrep": 0,
+   "reported_by_semgrep_not_codeql": 0,
+   "reported_by_codeql_plus_semgrep": 0,
+   "codeql_after_its_detected_positive": {
+    "cases": 2,
+    "reported": 0
+   },
+   "codeql_plus_semgrep_after_its_detected_positive": {
+    "cases": 2,
+    "reported": 0
+   }
+  },
+  "review_units_pre_commits": {
+   "codeql_alerts": 61,
+   "semgrep_alerts": 3068,
+   "codeql_units": 59,
+   "semgrep_units": 2791,
+   "units_before_merge": 2850,
+   "units_after_merge": 2792,
+   "units_after_merge_vuln_only": 68,
+   "codeql_unlabeled": 58,
+   "semgrep_unlabeled": 3032,
+   "commits": 37
+  },
+  "decision_on_reported_hits": {
+   "basis": "pre_codeql_hits / pre_semgrep_hits",
+   "cases": 37,
+   "gain": 7,
+   "codeql_detected": 2,
+   "codeql_units": 59,
+   "units_after_merge": 2792,
+   "added_units": 2733,
+   "baseline_cost_per_detected_case": 29.5,
+   "threshold": 20,
+   "added_units_per_added_case": 390.43,
+   "c1_gain": true,
+   "c2_cost": false,
+   "integrate": false
+  },
+  "positives_confirmed": {
+   "cases": 37,
+   "codeql_only": 1,
+   "semgrep_only": 7,
+   "both": 1,
+   "neither": 28,
+   "codeql": 2,
+   "codeql_plus_semgrep": 9,
+   "semgrep_only_cases": [
+    "GHSA-2qjp-fg8c-g878",
+    "GHSA-59r9-6jp6-jcm7",
+    "GHSA-f962-v9hr-pfg5",
+    "GHSA-hg2p-2cvq-4ppv",
+    "GHSA-rrj2-ph5q-jxw2",
+    "GHSA-wcm2-9c89-wmfm",
+    "GHSA-xf94-h87h-g9wr"
+   ]
+  },
+  "positives_confirmed_vuln_rules_only": {
+   "cases": 37,
+   "codeql_only": 2,
+   "semgrep_only": 0,
+   "both": 0,
+   "neither": 35,
+   "codeql": 2,
+   "codeql_plus_semgrep": 2,
+   "semgrep_only_cases": []
+  },
+  "decision": {
+   "basis": "pre_codeql_confirmed / pre_semgrep_confirmed",
+   "cases": 37,
+   "gain": 7,
+   "codeql_detected": 2,
+   "codeql_units": 59,
+   "units_after_merge": 2792,
+   "added_units": 2733,
+   "baseline_cost_per_detected_case": 29.5,
+   "threshold": 20,
+   "added_units_per_added_case": 390.43,
+   "c1_gain": true,
+   "c2_cost": false,
+   "integrate": false
+  },
+  "decision_vuln_rules_only_not_decisive": {
+   "basis": "pre_codeql_confirmed / pre_semgrep_vuln_confirmed",
+   "cases": 37,
+   "gain": 0,
+   "codeql_detected": 2,
+   "codeql_units": 59,
+   "units_after_merge": 68,
+   "added_units": 9,
+   "baseline_cost_per_detected_case": 29.5,
+   "threshold": 20,
+   "added_units_per_added_case": null,
+   "c1_gain": false,
+   "c2_cost": false,
+   "integrate": false
+  }
+ },
+ "partial_or_failed": [
+  {
+   "ghsa_id": "GHSA-f48w-9m4c-m7f5",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-33vc-wfww-vjfv",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-7jh9-6cpf-h4m7",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "completed"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-pf56-h9qf-rxq4",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-3cgp-3xvw-98x8",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-8266-84wp-wv5c",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-7f6v-3gx7-27q8",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-855c-r2vq-c292",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-2gx6-7gx2-wwcf",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-2jp7-wwpg-3p9w",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-j82m-pc2v-2484",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-hv6q-5g4f-8897",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-pq96-jpmf-w254",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-3gg2-335m-rxc6",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-hq75-ggc3-8h3q",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-g2v6-rqmx-r4w6",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-xfq5-w38q-pc2x",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-pgjx-7f9g-9463",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-mp7w-mhcv-673j",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-c9vx-2g7w-rp65",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-wv8v-rmw2-25wc",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-3cgg-c5pp-57h6",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  },
+  {
+   "ghsa_id": "GHSA-9x4v-xfq5-m8x5",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   }
+  }
+ ],
+ "rows": [
+  {
+   "ghsa_id": "GHSA-g9jg-w8vm-g96v",
+   "repository": "basecamp/trix",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-vhv4-fh94-jm5x",
+   "repository": "jitbit/HtmlSanitizer",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-jpp7-7chh-cf67",
+   "repository": "ionicabizau/parse-url",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-f48w-9m4c-m7f5",
+   "repository": "withastro/astro",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-q54r-r9pr-w7qv",
+   "repository": "hexojs/hexo",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-m6fv-jmcg-4jfg",
+   "repository": "pillarjs/send",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-33vc-wfww-vjfv",
+   "repository": "benjamine/jsondiffpatch",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-7jh9-6cpf-h4m7",
+   "repository": "MrSwitch/hello.js",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-pf56-h9qf-rxq4",
+   "repository": "saltcorn/saltcorn",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-3cgp-3xvw-98x8",
+   "repository": "remix-run/react-router",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-2qjp-fg8c-g878",
+   "repository": "x-extends/vxe-table",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "packages/textarea/src/textarea.js",
+     191
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "packages/textarea/src/textarea.js",
+     191
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-f962-v9hr-pfg5",
+   "repository": "jupyterlab/jupyterlab-git",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "src/components/diff/NotebookDiff.ts",
+     397
+    ],
+    [
+     "src/components/diff/PlainTextDiff.ts",
+     221
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "src/components/diff/NotebookDiff.ts",
+     397
+    ],
+    [
+     "src/components/diff/PlainTextDiff.ts",
+     221
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-xf94-h87h-g9wr",
+   "repository": "questdb/ui",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "src/js/console/grid.js",
+     966
+    ],
+    [
+     "src/js/console/grid.js",
+     968
+    ],
+    [
+     "src/js/console/grid.js",
+     980
+    ],
+    [
+     "src/js/console/grid.js",
+     985
+    ],
+    [
+     "src/js/console/grid.js",
+     1169
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "src/js/console/grid.js",
+     966
+    ],
+    [
+     "src/js/console/grid.js",
+     968
+    ],
+    [
+     "src/js/console/grid.js",
+     980
+    ],
+    [
+     "src/js/console/grid.js",
+     985
+    ],
+    [
+     "src/js/console/grid.js",
+     1169
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-h5jc-78hr-3pc9",
+   "repository": "sveltia/sveltia-cms",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-8266-84wp-wv5c",
+   "repository": "sveltejs/svelte",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-hg2p-2cvq-4ppv",
+   "repository": "aFarkas/lazysizes",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "plugins/video-embed/ls.video-embed.js",
+     98
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [
+    [
+     "plugins/video-embed/ls.video-embed.js",
+     80
+    ],
+    [
+     "plugins/video-embed/ls.video-embed.js",
+     110
+    ]
+   ],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "plugins/video-embed/ls.video-embed.js",
+     98
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-7f6v-3gx7-27q8",
+   "repository": "middleapi/orpc",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-wfv2-pwc8-crg5",
+   "repository": "parallax/jsPDF",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-9jmq-xgjm-p8c2",
+   "repository": "Sync-in/server",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-8wp9-x25p-8794",
+   "repository": "AmauriC/tarteaucitron.js",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-wcm2-9c89-wmfm",
+   "repository": "jquery/jquery-ui",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "ui/jquery.ui.dialog.js",
+     352
+    ],
+    [
+     "ui/jquery.ui.dialog.js",
+     604
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "ui/jquery.ui.dialog.js",
+     352
+    ],
+    [
+     "ui/jquery.ui.dialog.js",
+     604
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-855c-r2vq-c292",
+   "repository": "apostrophecms/apostrophe",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-2gx6-7gx2-wwcf",
+   "repository": "TryGhost/Ghost",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-v8jm-5vwx-cfxm",
+   "repository": "cure53/DOMPurify",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-2jp7-wwpg-3p9w",
+   "repository": "ether/etherpad",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-2wqw-hr4f-xrhh",
+   "repository": "DIYgod/RSSHub",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [
+    [
+     "lib/routes/weibo/timeline.ts",
+     148
+    ]
+   ],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-j82m-pc2v-2484",
+   "repository": "nuxt-modules/mdc",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-vrv9-3x3w-ffxw",
+   "repository": "node-red/node-red-dashboard",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-w3w8-37jv-2c58",
+   "repository": "janl/mustache.js",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-hv6q-5g4f-8897",
+   "repository": "nocodb/nocodb",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "packages/nocodb/src/lib/meta/api/auditApis.ts",
+     28
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [
+    [
+     "packages/nocodb/src/lib/meta/api/auditApis.ts",
+     28
+    ]
+   ],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "packages/nocodb/src/lib/meta/api/auditApis.ts",
+     28
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": [
+    [
+     "packages/nocodb/src/lib/meta/api/auditApis.ts",
+     28
+    ]
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-pq96-jpmf-w254",
+   "repository": "quasarframework/quasar",
+   "pre": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "partial",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-c7pp-g2v2-2766",
+   "repository": "KartikTalwar/gmail.js",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-3gg2-335m-rxc6",
+   "repository": "honojs/hono",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-rg3q-jxmp-pvjj",
+   "repository": "samschurter/materialize",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [
+    [
+     "js/autocomplete.js",
+     296
+    ],
+    [
+     "js/autocomplete.js",
+     383
+    ]
+   ],
+   "pre_semgrep_hits": [
+    [
+     "js/autocomplete.js",
+     295
+    ],
+    [
+     "js/autocomplete.js",
+     382
+    ],
+    [
+     "js/autocomplete.js",
+     386
+    ],
+    [
+     "js/autocomplete.js",
+     389
+    ],
+    [
+     "js/toasts.js",
+     205
+    ],
+    [
+     "js/toasts.js",
+     209
+    ],
+    [
+     "js/tooltip.js",
+     71
+    ],
+    [
+     "js/tooltip.js",
+     77
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [
+    [
+     "js/autocomplete.js",
+     384
+    ],
+    [
+     "js/autocomplete.js",
+     397
+    ],
+    [
+     "js/toasts.js",
+     211
+    ],
+    [
+     "js/toasts.js",
+     214
+    ],
+    [
+     "js/tooltip.js",
+     82
+    ],
+    [
+     "js/tooltip.js",
+     85
+    ]
+   ],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [
+    [
+     "js/autocomplete.js",
+     296
+    ],
+    [
+     "js/autocomplete.js",
+     383
+    ]
+   ],
+   "pre_semgrep_confirmed": [
+    [
+     "js/autocomplete.js",
+     295
+    ],
+    [
+     "js/autocomplete.js",
+     382
+    ],
+    [
+     "js/autocomplete.js",
+     386
+    ],
+    [
+     "js/toasts.js",
+     209
+    ],
+    [
+     "js/tooltip.js",
+     71
+    ],
+    [
+     "js/tooltip.js",
+     77
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-j8r4-32c5-33rc",
+   "repository": "cstigler/node-xhtml-purifier",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-hq75-ggc3-8h3q",
+   "repository": "AntSwordProject/antSword",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-9q5w-79cv-947m",
+   "repository": "remarkjs/remark-html",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-rrj2-ph5q-jxw2",
+   "repository": "jquery-validation/jquery-validation",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "src/core.js",
+     948
+    ],
+    [
+     "src/core.js",
+     952
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [
+    [
+     "src/core.js",
+     951
+    ],
+    [
+     "src/core.js",
+     963
+    ]
+   ],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "src/core.js",
+     948
+    ],
+    [
+     "src/core.js",
+     952
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-j2xj-h7w5-r7vp",
+   "repository": "eladnava/mailgen",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-6rf4-v2fh-m6p4",
+   "repository": "JiHong88/suneditor",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-cgmm-x5ww-q5cr",
+   "repository": "lukilabs/beautiful-mermaid",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-g2v6-rqmx-r4w6",
+   "repository": "vuejs/core",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-j636-crp3-m584",
+   "repository": "hhurz/tableexport.jquery.plugin",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-xfq5-w38q-pc2x",
+   "repository": "nuxt/nuxt",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-2qv6-9wx5-cwv4",
+   "repository": "harttle/liquidjs",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-4852-vrh7-28rf",
+   "repository": "prisma-labs/graphql-playground",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-pgjx-7f9g-9463",
+   "repository": "nextauthjs/next-auth",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "packages/next-auth/src/core/routes/signin.ts",
+     44
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-hw2p-xqhq-3mjf",
+   "repository": "bustle/mobiledoc-kit",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-mp7w-mhcv-673j",
+   "repository": "vega/vega",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-c9vx-2g7w-rp65",
+   "repository": "matrix-org/matrix-react-sdk",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-2hw3-h8qx-hqqp",
+   "repository": "OpenListTeam/OpenList-Frontend",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-59r9-6jp6-jcm7",
+   "repository": "graphql/graphql-playground",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "packages/graphql-playground-react/src/components/Playground/onHasCompletion.tsx",
+     122
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [
+    [
+     "packages/graphql-playground-react/src/components/Playground/onHasCompletion.tsx",
+     125
+    ]
+   ],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "packages/graphql-playground-react/src/components/Playground/onHasCompletion.tsx",
+     122
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-r54g-4qq6-chxg",
+   "repository": "plaidweb/webmention.js",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-fm8c-6m29-rp6j",
+   "repository": "denpiligrim/repostat",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [
+    [
+     "src/RepoCard.tsx",
+     58
+    ]
+   ],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [
+    [
+     "src/RepoCard.tsx",
+     58
+    ]
+   ],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-wv8v-rmw2-25wc",
+   "repository": "umbraco/Umbraco-CMS",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [
+    [
+     "src/Umbraco.Web.UI.Client/src/packages/dictionary/workspace/views/workspace-view-dictionary-editor.element.ts",
+     90
+    ]
+   ],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [
+    [
+     "src/Umbraco.Web.UI.Client/src/packages/dictionary/workspace/views/workspace-view-dictionary-editor.element.ts",
+     85
+    ]
+   ],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [
+    [
+     "src/Umbraco.Web.UI.Client/src/packages/dictionary/workspace/views/workspace-view-dictionary-editor.element.ts",
+     90
+    ]
+   ],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-vvhj-v88f-5gxr",
+   "repository": "gurgunday/ghtml",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-3cgg-c5pp-57h6",
+   "repository": "GitHubNewbie0/odf-kit",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-9x4v-xfq5-m8x5",
+   "repository": "better-auth/better-auth",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "partial"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-wm65-ph3w-587c",
+   "repository": "quasarframework/quasar-ui-qmarkdown",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  },
+  {
+   "ghsa_id": "GHSA-997g-27x8-43rf",
+   "repository": "TanStack/query",
+   "pre": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "post": {
+    "codeql": "completed",
+    "semgrep": "completed"
+   },
+   "pre_codeql_hits": [],
+   "pre_semgrep_hits": [],
+   "pre_semgrep_vuln_hits": [],
+   "post_codeql_hits": [],
+   "post_semgrep_hits": [],
+   "post_semgrep_vuln_hits": [],
+   "pre_codeql_confirmed": [],
+   "pre_semgrep_confirmed": [],
+   "pre_semgrep_vuln_confirmed": []
+  }
+ ],
+ "unit_rows": [
+  {
+   "ghsa_id": "GHSA-g9jg-w8vm-g96v",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 20,
+   "codeql_units": 0,
+   "semgrep_units": 10,
+   "units_before_merge": 10,
+   "units_after_merge": 10,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 20
+  },
+  {
+   "ghsa_id": "GHSA-g9jg-w8vm-g96v",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 20,
+   "codeql_units": 0,
+   "semgrep_units": 10,
+   "units_before_merge": 10,
+   "units_after_merge": 10,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 20
+  },
+  {
+   "ghsa_id": "GHSA-vhv4-fh94-jm5x",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-vhv4-fh94-jm5x",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-jpp7-7chh-cf67",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-jpp7-7chh-cf67",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-f48w-9m4c-m7f5",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 76,
+   "codeql_units": 0,
+   "semgrep_units": 39,
+   "units_before_merge": 39,
+   "units_after_merge": 39,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 76
+  },
+  {
+   "ghsa_id": "GHSA-f48w-9m4c-m7f5",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 76,
+   "codeql_units": 0,
+   "semgrep_units": 39,
+   "units_before_merge": 39,
+   "units_after_merge": 39,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 76
+  },
+  {
+   "ghsa_id": "GHSA-q54r-r9pr-w7qv",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-q54r-r9pr-w7qv",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-m6fv-jmcg-4jfg",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-m6fv-jmcg-4jfg",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-33vc-wfww-vjfv",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 8,
+   "codeql_units": 1,
+   "semgrep_units": 4,
+   "units_before_merge": 5,
+   "units_after_merge": 4,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 8
+  },
+  {
+   "ghsa_id": "GHSA-33vc-wfww-vjfv",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 8,
+   "codeql_units": 1,
+   "semgrep_units": 4,
+   "units_before_merge": 5,
+   "units_after_merge": 4,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 8
+  },
+  {
+   "ghsa_id": "GHSA-7jh9-6cpf-h4m7",
+   "side": "pre",
+   "codeql_alerts": 5,
+   "semgrep_alerts": 54,
+   "codeql_units": 5,
+   "semgrep_units": 34,
+   "units_before_merge": 39,
+   "units_after_merge": 36,
+   "units_after_merge_vuln_only": 5,
+   "codeql_unlabeled": 5,
+   "semgrep_unlabeled": 54
+  },
+  {
+   "ghsa_id": "GHSA-7jh9-6cpf-h4m7",
+   "side": "post",
+   "codeql_alerts": 5,
+   "semgrep_alerts": 54,
+   "codeql_units": 5,
+   "semgrep_units": 34,
+   "units_before_merge": 39,
+   "units_after_merge": 36,
+   "units_after_merge_vuln_only": 5,
+   "codeql_unlabeled": 5,
+   "semgrep_unlabeled": 54
+  },
+  {
+   "ghsa_id": "GHSA-pf56-h9qf-rxq4",
+   "side": "pre",
+   "codeql_alerts": 27,
+   "semgrep_alerts": 314,
+   "codeql_units": 27,
+   "semgrep_units": 263,
+   "units_before_merge": 290,
+   "units_after_merge": 259,
+   "units_after_merge_vuln_only": 48,
+   "codeql_unlabeled": 27,
+   "semgrep_unlabeled": 314
+  },
+  {
+   "ghsa_id": "GHSA-pf56-h9qf-rxq4",
+   "side": "post",
+   "codeql_alerts": 27,
+   "semgrep_alerts": 314,
+   "codeql_units": 27,
+   "semgrep_units": 263,
+   "units_before_merge": 290,
+   "units_after_merge": 259,
+   "units_after_merge_vuln_only": 48,
+   "codeql_unlabeled": 27,
+   "semgrep_unlabeled": 314
+  },
+  {
+   "ghsa_id": "GHSA-3cgp-3xvw-98x8",
+   "side": "pre",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 12,
+   "codeql_units": 3,
+   "semgrep_units": 11,
+   "units_before_merge": 14,
+   "units_after_merge": 14,
+   "units_after_merge_vuln_only": 4,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 12
+  },
+  {
+   "ghsa_id": "GHSA-3cgp-3xvw-98x8",
+   "side": "post",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 12,
+   "codeql_units": 3,
+   "semgrep_units": 11,
+   "units_before_merge": 14,
+   "units_after_merge": 14,
+   "units_after_merge_vuln_only": 4,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 12
+  },
+  {
+   "ghsa_id": "GHSA-2qjp-fg8c-g878",
+   "side": "pre",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 6,
+   "codeql_units": 3,
+   "semgrep_units": 3,
+   "units_before_merge": 6,
+   "units_after_merge": 6,
+   "units_after_merge_vuln_only": 3,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 4
+  },
+  {
+   "ghsa_id": "GHSA-2qjp-fg8c-g878",
+   "side": "post",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 4,
+   "codeql_units": 3,
+   "semgrep_units": 2,
+   "units_before_merge": 5,
+   "units_after_merge": 5,
+   "units_after_merge_vuln_only": 3,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 4
+  },
+  {
+   "ghsa_id": "GHSA-f962-v9hr-pfg5",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 10,
+   "codeql_units": 0,
+   "semgrep_units": 5,
+   "units_before_merge": 5,
+   "units_after_merge": 5,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-f962-v9hr-pfg5",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-xf94-h87h-g9wr",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 17,
+   "codeql_units": 0,
+   "semgrep_units": 9,
+   "units_before_merge": 9,
+   "units_after_merge": 9,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 7
+  },
+  {
+   "ghsa_id": "GHSA-xf94-h87h-g9wr",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 7,
+   "codeql_units": 0,
+   "semgrep_units": 4,
+   "units_before_merge": 4,
+   "units_after_merge": 4,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 7
+  },
+  {
+   "ghsa_id": "GHSA-h5jc-78hr-3pc9",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 1,
+   "codeql_units": 0,
+   "semgrep_units": 1,
+   "units_before_merge": 1,
+   "units_after_merge": 1,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 1
+  },
+  {
+   "ghsa_id": "GHSA-h5jc-78hr-3pc9",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 1,
+   "codeql_units": 0,
+   "semgrep_units": 1,
+   "units_before_merge": 1,
+   "units_after_merge": 1,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 1
+  },
+  {
+   "ghsa_id": "GHSA-8266-84wp-wv5c",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 3,
+   "codeql_units": 0,
+   "semgrep_units": 2,
+   "units_before_merge": 2,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 3
+  },
+  {
+   "ghsa_id": "GHSA-8266-84wp-wv5c",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 3,
+   "codeql_units": 0,
+   "semgrep_units": 2,
+   "units_before_merge": 2,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 3
+  },
+  {
+   "ghsa_id": "GHSA-hg2p-2cvq-4ppv",
+   "side": "pre",
+   "codeql_alerts": 5,
+   "semgrep_alerts": 14,
+   "codeql_units": 5,
+   "semgrep_units": 10,
+   "units_before_merge": 15,
+   "units_after_merge": 12,
+   "units_after_merge_vuln_only": 5,
+   "codeql_unlabeled": 5,
+   "semgrep_unlabeled": 12
+  },
+  {
+   "ghsa_id": "GHSA-hg2p-2cvq-4ppv",
+   "side": "post",
+   "codeql_alerts": 5,
+   "semgrep_alerts": 14,
+   "codeql_units": 5,
+   "semgrep_units": 10,
+   "units_before_merge": 15,
+   "units_after_merge": 12,
+   "units_after_merge_vuln_only": 5,
+   "codeql_unlabeled": 5,
+   "semgrep_unlabeled": 10
+  },
+  {
+   "ghsa_id": "GHSA-7f6v-3gx7-27q8",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 5,
+   "codeql_units": 0,
+   "semgrep_units": 5,
+   "units_before_merge": 5,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 5
+  },
+  {
+   "ghsa_id": "GHSA-7f6v-3gx7-27q8",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 5,
+   "codeql_units": 0,
+   "semgrep_units": 5,
+   "units_before_merge": 5,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 5
+  },
+  {
+   "ghsa_id": "GHSA-wfv2-pwc8-crg5",
+   "side": "pre",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 34,
+   "codeql_units": 3,
+   "semgrep_units": 18,
+   "units_before_merge": 21,
+   "units_after_merge": 19,
+   "units_after_merge_vuln_only": 3,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 34
+  },
+  {
+   "ghsa_id": "GHSA-wfv2-pwc8-crg5",
+   "side": "post",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 34,
+   "codeql_units": 3,
+   "semgrep_units": 18,
+   "units_before_merge": 21,
+   "units_after_merge": 19,
+   "units_after_merge_vuln_only": 3,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 34
+  },
+  {
+   "ghsa_id": "GHSA-9jmq-xgjm-p8c2",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 1,
+   "codeql_units": 1,
+   "semgrep_units": 1,
+   "units_before_merge": 2,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 2,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 1
+  },
+  {
+   "ghsa_id": "GHSA-9jmq-xgjm-p8c2",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 1,
+   "codeql_units": 1,
+   "semgrep_units": 1,
+   "units_before_merge": 2,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 2,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 1
+  },
+  {
+   "ghsa_id": "GHSA-8wp9-x25p-8794",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 48,
+   "codeql_units": 1,
+   "semgrep_units": 24,
+   "units_before_merge": 25,
+   "units_after_merge": 24,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 48
+  },
+  {
+   "ghsa_id": "GHSA-8wp9-x25p-8794",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 48,
+   "codeql_units": 1,
+   "semgrep_units": 24,
+   "units_before_merge": 25,
+   "units_after_merge": 24,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 48
+  },
+  {
+   "ghsa_id": "GHSA-wcm2-9c89-wmfm",
+   "side": "pre",
+   "codeql_alerts": 10,
+   "semgrep_alerts": 178,
+   "codeql_units": 10,
+   "semgrep_units": 161,
+   "units_before_merge": 171,
+   "units_after_merge": 157,
+   "units_after_merge_vuln_only": 14,
+   "codeql_unlabeled": 10,
+   "semgrep_unlabeled": 175
+  },
+  {
+   "ghsa_id": "GHSA-wcm2-9c89-wmfm",
+   "side": "post",
+   "codeql_alerts": 10,
+   "semgrep_alerts": 175,
+   "codeql_units": 10,
+   "semgrep_units": 159,
+   "units_before_merge": 169,
+   "units_after_merge": 155,
+   "units_after_merge_vuln_only": 14,
+   "codeql_unlabeled": 10,
+   "semgrep_unlabeled": 175
+  },
+  {
+   "ghsa_id": "GHSA-855c-r2vq-c292",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 12,
+   "codeql_units": 1,
+   "semgrep_units": 11,
+   "units_before_merge": 12,
+   "units_after_merge": 8,
+   "units_after_merge_vuln_only": 2,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 12
+  },
+  {
+   "ghsa_id": "GHSA-855c-r2vq-c292",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 12,
+   "codeql_units": 1,
+   "semgrep_units": 11,
+   "units_before_merge": 12,
+   "units_after_merge": 8,
+   "units_after_merge_vuln_only": 2,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 12
+  },
+  {
+   "ghsa_id": "GHSA-2gx6-7gx2-wwcf",
+   "side": "pre",
+   "codeql_alerts": 6,
+   "semgrep_alerts": 192,
+   "codeql_units": 6,
+   "semgrep_units": 126,
+   "units_before_merge": 132,
+   "units_after_merge": 122,
+   "units_after_merge_vuln_only": 31,
+   "codeql_unlabeled": 6,
+   "semgrep_unlabeled": 192
+  },
+  {
+   "ghsa_id": "GHSA-2gx6-7gx2-wwcf",
+   "side": "post",
+   "codeql_alerts": 6,
+   "semgrep_alerts": 192,
+   "codeql_units": 6,
+   "semgrep_units": 126,
+   "units_before_merge": 132,
+   "units_after_merge": 122,
+   "units_after_merge_vuln_only": 31,
+   "codeql_unlabeled": 6,
+   "semgrep_unlabeled": 192
+  },
+  {
+   "ghsa_id": "GHSA-v8jm-5vwx-cfxm",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 4,
+   "codeql_units": 1,
+   "semgrep_units": 2,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 4
+  },
+  {
+   "ghsa_id": "GHSA-v8jm-5vwx-cfxm",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 4,
+   "codeql_units": 1,
+   "semgrep_units": 2,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 4
+  },
+  {
+   "ghsa_id": "GHSA-2jp7-wwpg-3p9w",
+   "side": "pre",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 90,
+   "codeql_units": 3,
+   "semgrep_units": 76,
+   "units_before_merge": 79,
+   "units_after_merge": 77,
+   "units_after_merge_vuln_only": 8,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 90
+  },
+  {
+   "ghsa_id": "GHSA-2jp7-wwpg-3p9w",
+   "side": "post",
+   "codeql_alerts": 3,
+   "semgrep_alerts": 90,
+   "codeql_units": 3,
+   "semgrep_units": 76,
+   "units_before_merge": 79,
+   "units_after_merge": 77,
+   "units_after_merge_vuln_only": 8,
+   "codeql_unlabeled": 3,
+   "semgrep_unlabeled": 90
+  },
+  {
+   "ghsa_id": "GHSA-2wqw-hr4f-xrhh",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 2050,
+   "codeql_units": 0,
+   "semgrep_units": 2043,
+   "units_before_merge": 2043,
+   "units_after_merge": 2031,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 2050
+  },
+  {
+   "ghsa_id": "GHSA-2wqw-hr4f-xrhh",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 2053,
+   "codeql_units": 0,
+   "semgrep_units": 2046,
+   "units_before_merge": 2046,
+   "units_after_merge": 2032,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 2050
+  },
+  {
+   "ghsa_id": "GHSA-j82m-pc2v-2484",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-j82m-pc2v-2484",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-vrv9-3x3w-ffxw",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 4,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 4
+  },
+  {
+   "ghsa_id": "GHSA-vrv9-3x3w-ffxw",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 4,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 4
+  },
+  {
+   "ghsa_id": "GHSA-w3w8-37jv-2c58",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-w3w8-37jv-2c58",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-hv6q-5g4f-8897",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 6,
+   "units_before_merge": 6,
+   "units_after_merge": 6,
+   "units_after_merge_vuln_only": 6,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 5
+  },
+  {
+   "ghsa_id": "GHSA-hv6q-5g4f-8897",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 5,
+   "codeql_units": 0,
+   "semgrep_units": 5,
+   "units_before_merge": 5,
+   "units_after_merge": 5,
+   "units_after_merge_vuln_only": 5,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 5
+  },
+  {
+   "ghsa_id": "GHSA-pq96-jpmf-w254",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 15,
+   "codeql_units": 0,
+   "semgrep_units": 12,
+   "units_before_merge": 12,
+   "units_after_merge": 12,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 15
+  },
+  {
+   "ghsa_id": "GHSA-pq96-jpmf-w254",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 15,
+   "codeql_units": 0,
+   "semgrep_units": 12,
+   "units_before_merge": 12,
+   "units_after_merge": 12,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 15
+  },
+  {
+   "ghsa_id": "GHSA-c7pp-g2v2-2766",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 34,
+   "codeql_units": 0,
+   "semgrep_units": 28,
+   "units_before_merge": 28,
+   "units_after_merge": 28,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 34
+  },
+  {
+   "ghsa_id": "GHSA-c7pp-g2v2-2766",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 34,
+   "codeql_units": 0,
+   "semgrep_units": 28,
+   "units_before_merge": 28,
+   "units_after_merge": 28,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 34
+  },
+  {
+   "ghsa_id": "GHSA-3gg2-335m-rxc6",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 46,
+   "codeql_units": 0,
+   "semgrep_units": 45,
+   "units_before_merge": 45,
+   "units_after_merge": 44,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 46
+  },
+  {
+   "ghsa_id": "GHSA-3gg2-335m-rxc6",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 46,
+   "codeql_units": 0,
+   "semgrep_units": 45,
+   "units_before_merge": 45,
+   "units_after_merge": 44,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 46
+  },
+  {
+   "ghsa_id": "GHSA-rg3q-jxmp-pvjj",
+   "side": "pre",
+   "codeql_alerts": 6,
+   "semgrep_alerts": 166,
+   "codeql_units": 6,
+   "semgrep_units": 143,
+   "units_before_merge": 149,
+   "units_after_merge": 139,
+   "units_after_merge_vuln_only": 6,
+   "codeql_unlabeled": 4,
+   "semgrep_unlabeled": 155
+  },
+  {
+   "ghsa_id": "GHSA-rg3q-jxmp-pvjj",
+   "side": "post",
+   "codeql_alerts": 4,
+   "semgrep_alerts": 164,
+   "codeql_units": 4,
+   "semgrep_units": 143,
+   "units_before_merge": 147,
+   "units_after_merge": 137,
+   "units_after_merge_vuln_only": 4,
+   "codeql_unlabeled": 4,
+   "semgrep_unlabeled": 155
+  },
+  {
+   "ghsa_id": "GHSA-j8r4-32c5-33rc",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-j8r4-32c5-33rc",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-hq75-ggc3-8h3q",
+   "side": "pre",
+   "codeql_alerts": 12,
+   "semgrep_alerts": 256,
+   "codeql_units": 12,
+   "semgrep_units": 213,
+   "units_before_merge": 225,
+   "units_after_merge": 213,
+   "units_after_merge_vuln_only": 12,
+   "codeql_unlabeled": 12,
+   "semgrep_unlabeled": 256
+  },
+  {
+   "ghsa_id": "GHSA-hq75-ggc3-8h3q",
+   "side": "post",
+   "codeql_alerts": 12,
+   "semgrep_alerts": 256,
+   "codeql_units": 12,
+   "semgrep_units": 213,
+   "units_before_merge": 225,
+   "units_after_merge": 213,
+   "units_after_merge_vuln_only": 12,
+   "codeql_unlabeled": 12,
+   "semgrep_unlabeled": 256
+  },
+  {
+   "ghsa_id": "GHSA-9q5w-79cv-947m",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-9q5w-79cv-947m",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-rrj2-ph5q-jxw2",
+   "side": "pre",
+   "codeql_alerts": 7,
+   "semgrep_alerts": 188,
+   "codeql_units": 5,
+   "semgrep_units": 156,
+   "units_before_merge": 161,
+   "units_after_merge": 152,
+   "units_after_merge_vuln_only": 7,
+   "codeql_unlabeled": 7,
+   "semgrep_unlabeled": 186
+  },
+  {
+   "ghsa_id": "GHSA-rrj2-ph5q-jxw2",
+   "side": "post",
+   "codeql_alerts": 7,
+   "semgrep_alerts": 188,
+   "codeql_units": 5,
+   "semgrep_units": 156,
+   "units_before_merge": 161,
+   "units_after_merge": 152,
+   "units_after_merge_vuln_only": 7,
+   "codeql_unlabeled": 7,
+   "semgrep_unlabeled": 186
+  },
+  {
+   "ghsa_id": "GHSA-j2xj-h7w5-r7vp",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-j2xj-h7w5-r7vp",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-6rf4-v2fh-m6p4",
+   "side": "pre",
+   "codeql_alerts": 15,
+   "semgrep_alerts": 166,
+   "codeql_units": 15,
+   "semgrep_units": 83,
+   "units_before_merge": 98,
+   "units_after_merge": 95,
+   "units_after_merge_vuln_only": 15,
+   "codeql_unlabeled": 15,
+   "semgrep_unlabeled": 166
+  },
+  {
+   "ghsa_id": "GHSA-6rf4-v2fh-m6p4",
+   "side": "post",
+   "codeql_alerts": 15,
+   "semgrep_alerts": 166,
+   "codeql_units": 15,
+   "semgrep_units": 83,
+   "units_before_merge": 98,
+   "units_after_merge": 95,
+   "units_after_merge_vuln_only": 15,
+   "codeql_unlabeled": 15,
+   "semgrep_unlabeled": 166
+  },
+  {
+   "ghsa_id": "GHSA-cgmm-x5ww-q5cr",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-cgmm-x5ww-q5cr",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-g2v6-rqmx-r4w6",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 64,
+   "codeql_units": 0,
+   "semgrep_units": 36,
+   "units_before_merge": 36,
+   "units_after_merge": 36,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 64
+  },
+  {
+   "ghsa_id": "GHSA-g2v6-rqmx-r4w6",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 64,
+   "codeql_units": 0,
+   "semgrep_units": 36,
+   "units_before_merge": 36,
+   "units_after_merge": 36,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 64
+  },
+  {
+   "ghsa_id": "GHSA-j636-crp3-m584",
+   "side": "pre",
+   "codeql_alerts": 6,
+   "semgrep_alerts": 40,
+   "codeql_units": 6,
+   "semgrep_units": 39,
+   "units_before_merge": 45,
+   "units_after_merge": 44,
+   "units_after_merge_vuln_only": 6,
+   "codeql_unlabeled": 6,
+   "semgrep_unlabeled": 40
+  },
+  {
+   "ghsa_id": "GHSA-j636-crp3-m584",
+   "side": "post",
+   "codeql_alerts": 6,
+   "semgrep_alerts": 40,
+   "codeql_units": 6,
+   "semgrep_units": 39,
+   "units_before_merge": 45,
+   "units_after_merge": 44,
+   "units_after_merge_vuln_only": 6,
+   "codeql_unlabeled": 6,
+   "semgrep_unlabeled": 40
+  },
+  {
+   "ghsa_id": "GHSA-xfq5-w38q-pc2x",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 13,
+   "codeql_units": 0,
+   "semgrep_units": 11,
+   "units_before_merge": 11,
+   "units_after_merge": 11,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 13
+  },
+  {
+   "ghsa_id": "GHSA-xfq5-w38q-pc2x",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 13,
+   "codeql_units": 0,
+   "semgrep_units": 11,
+   "units_before_merge": 11,
+   "units_after_merge": 11,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 13
+  },
+  {
+   "ghsa_id": "GHSA-2qv6-9wx5-cwv4",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 2,
+   "codeql_units": 1,
+   "semgrep_units": 1,
+   "units_before_merge": 2,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 2
+  },
+  {
+   "ghsa_id": "GHSA-2qv6-9wx5-cwv4",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 2,
+   "codeql_units": 1,
+   "semgrep_units": 1,
+   "units_before_merge": 2,
+   "units_after_merge": 2,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 2
+  },
+  {
+   "ghsa_id": "GHSA-4852-vrh7-28rf",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-4852-vrh7-28rf",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-pgjx-7f9g-9463",
+   "side": "pre",
+   "codeql_alerts": 5,
+   "semgrep_alerts": 7,
+   "codeql_units": 5,
+   "semgrep_units": 6,
+   "units_before_merge": 11,
+   "units_after_merge": 10,
+   "units_after_merge_vuln_only": 6,
+   "codeql_unlabeled": 5,
+   "semgrep_unlabeled": 3
+  },
+  {
+   "ghsa_id": "GHSA-pgjx-7f9g-9463",
+   "side": "post",
+   "codeql_alerts": 5,
+   "semgrep_alerts": 3,
+   "codeql_units": 5,
+   "semgrep_units": 2,
+   "units_before_merge": 7,
+   "units_after_merge": 7,
+   "units_after_merge_vuln_only": 6,
+   "codeql_unlabeled": 5,
+   "semgrep_unlabeled": 3
+  },
+  {
+   "ghsa_id": "GHSA-hw2p-xqhq-3mjf",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 42,
+   "codeql_units": 1,
+   "semgrep_units": 21,
+   "units_before_merge": 22,
+   "units_after_merge": 21,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 42
+  },
+  {
+   "ghsa_id": "GHSA-hw2p-xqhq-3mjf",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 42,
+   "codeql_units": 1,
+   "semgrep_units": 21,
+   "units_before_merge": 22,
+   "units_after_merge": 21,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 42
+  },
+  {
+   "ghsa_id": "GHSA-mp7w-mhcv-673j",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 48,
+   "codeql_units": 0,
+   "semgrep_units": 48,
+   "units_before_merge": 48,
+   "units_after_merge": 48,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 48
+  },
+  {
+   "ghsa_id": "GHSA-mp7w-mhcv-673j",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 48,
+   "codeql_units": 0,
+   "semgrep_units": 48,
+   "units_before_merge": 48,
+   "units_after_merge": 48,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 48
+  },
+  {
+   "ghsa_id": "GHSA-c9vx-2g7w-rp65",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 18,
+   "codeql_units": 0,
+   "semgrep_units": 12,
+   "units_before_merge": 12,
+   "units_after_merge": 12,
+   "units_after_merge_vuln_only": 4,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 18
+  },
+  {
+   "ghsa_id": "GHSA-c9vx-2g7w-rp65",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 18,
+   "codeql_units": 0,
+   "semgrep_units": 12,
+   "units_before_merge": 12,
+   "units_after_merge": 12,
+   "units_after_merge_vuln_only": 4,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 18
+  },
+  {
+   "ghsa_id": "GHSA-2hw3-h8qx-hqqp",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 6,
+   "units_before_merge": 6,
+   "units_after_merge": 6,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-2hw3-h8qx-hqqp",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 6,
+   "units_before_merge": 6,
+   "units_after_merge": 6,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-59r9-6jp6-jcm7",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 8,
+   "codeql_units": 0,
+   "semgrep_units": 5,
+   "units_before_merge": 5,
+   "units_after_merge": 5,
+   "units_after_merge_vuln_only": 2,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-59r9-6jp6-jcm7",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 8,
+   "codeql_units": 0,
+   "semgrep_units": 5,
+   "units_before_merge": 5,
+   "units_after_merge": 5,
+   "units_after_merge_vuln_only": 2,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-r54g-4qq6-chxg",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 2,
+   "codeql_units": 0,
+   "semgrep_units": 1,
+   "units_before_merge": 1,
+   "units_after_merge": 1,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 2
+  },
+  {
+   "ghsa_id": "GHSA-r54g-4qq6-chxg",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 2,
+   "codeql_units": 0,
+   "semgrep_units": 1,
+   "units_before_merge": 1,
+   "units_after_merge": 1,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 2
+  },
+  {
+   "ghsa_id": "GHSA-fm8c-6m29-rp6j",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 0,
+   "codeql_units": 1,
+   "semgrep_units": 0,
+   "units_before_merge": 1,
+   "units_after_merge": 1,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-fm8c-6m29-rp6j",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-wv8v-rmw2-25wc",
+   "side": "pre",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 1528,
+   "codeql_units": 1,
+   "semgrep_units": 1522,
+   "units_before_merge": 1523,
+   "units_after_merge": 1518,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 1527
+  },
+  {
+   "ghsa_id": "GHSA-wv8v-rmw2-25wc",
+   "side": "post",
+   "codeql_alerts": 1,
+   "semgrep_alerts": 1528,
+   "codeql_units": 1,
+   "semgrep_units": 1522,
+   "units_before_merge": 1523,
+   "units_after_merge": 1518,
+   "units_after_merge_vuln_only": 1,
+   "codeql_unlabeled": 1,
+   "semgrep_unlabeled": 1527
+  },
+  {
+   "ghsa_id": "GHSA-vvhj-v88f-5gxr",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 9,
+   "codeql_units": 0,
+   "semgrep_units": 9,
+   "units_before_merge": 9,
+   "units_after_merge": 7,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 9
+  },
+  {
+   "ghsa_id": "GHSA-vvhj-v88f-5gxr",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 9,
+   "codeql_units": 0,
+   "semgrep_units": 9,
+   "units_before_merge": 9,
+   "units_after_merge": 7,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 9
+  },
+  {
+   "ghsa_id": "GHSA-3cgg-c5pp-57h6",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 20,
+   "codeql_units": 0,
+   "semgrep_units": 15,
+   "units_before_merge": 15,
+   "units_after_merge": 15,
+   "units_after_merge_vuln_only": 7,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 20
+  },
+  {
+   "ghsa_id": "GHSA-3cgg-c5pp-57h6",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 20,
+   "codeql_units": 0,
+   "semgrep_units": 15,
+   "units_before_merge": 15,
+   "units_after_merge": 15,
+   "units_after_merge_vuln_only": 7,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 20
+  },
+  {
+   "ghsa_id": "GHSA-9x4v-xfq5-m8x5",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-9x4v-xfq5-m8x5",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 0,
+   "codeql_units": 0,
+   "semgrep_units": 0,
+   "units_before_merge": 0,
+   "units_after_merge": 0,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 0
+  },
+  {
+   "ghsa_id": "GHSA-wm65-ph3w-587c",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-wm65-ph3w-587c",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-997g-27x8-43rf",
+   "side": "pre",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  },
+  {
+   "ghsa_id": "GHSA-997g-27x8-43rf",
+   "side": "post",
+   "codeql_alerts": 0,
+   "semgrep_alerts": 6,
+   "codeql_units": 0,
+   "semgrep_units": 3,
+   "units_before_merge": 3,
+   "units_after_merge": 3,
+   "units_after_merge_vuln_only": 0,
+   "codeql_unlabeled": 0,
+   "semgrep_unlabeled": 6
+  }
+ ]
+}

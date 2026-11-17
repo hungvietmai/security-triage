@@ -1,0 +1,20 @@
+[
+ {
+  "case": "TerriaJS__terriajs-server@3aaa5d971716",
+  "pre": "khớp",
+  "post": "khớp",
+  "basis": "all 4 recorded paths start at req.url.substring(1) (proxy.js:108) of the /proxy/<url> route the advisory names and end at request({url: url.format(remoteUrl)}); after the fix the same paths pass the corrected allowlist check, which CodeQL does not treat as a barrier"
+ },
+ {
+  "case": "man-group__dtale@954f6be1a06f",
+  "pre": "khớp",
+  "post": "khớp",
+  "basis": "recorded paths go from request.args url of web_upload (views.py get_str_arg(request, 'url')) through load_csv/load_json/load_excel to handle_path requests.get; this is the Load From the Web input of the advisory; after the fix the same path runs behind the enable_web_uploads setting check, which is not a barrier for CodeQL"
+ },
+ {
+  "case": "FlowiseAI__Flowise@0fc769208395",
+  "pre": "khớp",
+  "post": "khớp",
+  "basis": "recorded paths go from req.query.url of the fetch-links controller through webCrawl/xmlScrape to secureFetch's fetch (httpSecurity.ts:207); the advisory states all code paths using the SSRF protection functions are vulnerable and lists both secureFetch and the fetch-links service; the PoC's HTTP-node path through secureAxiosRequest (httpSecurity.ts:147) is not reported"
+ }
+]

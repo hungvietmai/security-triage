@@ -1,0 +1,36 @@
+[
+ {
+  "case": "rehearsal-python",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "fetch_app.py",
+    "start": 22,
+    "end": 22,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "urllib.request.urlopen(request.args[\"feed\"])",
+    "evidence": "hand-written fix: the URL becomes a constant"
+   }
+  ]
+ },
+ {
+  "case": "rehearsal-javascript",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "fetcher.js",
+    "start": 14,
+    "end": 14,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "axios.get(req.query.url)",
+    "evidence": "hand-written fix: an allowlist check before the request"
+   }
+  ]
+ }
+]

@@ -1,0 +1,9623 @@
+[
+ {
+  "case": "microsoft__TaskWeaver@d635599f0348",
+  "ghsa_id": "GHSA-gpx9-96j6-pp87",
+  "cve_id": null,
+  "ecosystem": "pip",
+  "repository": "microsoft/TaskWeaver",
+  "fix_commit": "d635599f03488c857e1919fcc8303cc5a09e9a0a",
+  "cwes": [
+   "CWE-693",
+   "CWE-918"
+  ],
+  "packages": [
+   "agentos-taskweaver"
+  ],
+  "summary": "TaskWeaver has Protection Mechanism Failure and Server-Side Request Forgery (SSRF)",
+  "published_at": "2026-01-28T15:49:40Z",
+  "html_url": "https://github.com/advisories/GHSA-gpx9-96j6-pp87",
+  "order": "008975bfc7c4eb1984de3d2067c9688092c906bb236dadfceeecaac49745c94d",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "a8f2bc1dd57a2471b1a832a407f5328b481f513f",
+  "post_commit": "d635599f03488c857e1919fcc8303cc5a09e9a0a",
+  "snapshots": {
+   "pre": {
+    "commit": "a8f2bc1dd57a2471b1a832a407f5328b481f513f",
+    "archive_bytes": 4992839,
+    "entries": 539,
+    "unpacked_bytes": 7332364,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "11ae89b1071f5595fbfe4e217d9ad399a7bf1d1d62a19b5df757995d4b9fb6ea"
+   },
+   "post": {
+    "commit": "d635599f03488c857e1919fcc8303cc5a09e9a0a",
+    "archive_bytes": 4992928,
+    "entries": 539,
+    "unpacked_bytes": 7332763,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "62145fec2b1ad694ebea73e980dc076514659a387533a0ffafff380e898d2be2"
+   }
+  },
+  "eligible_files": [
+   "taskweaver/ces/environment.py"
+  ],
+  "changed_lines": 7,
+  "patch_regions": [
+   {
+    "file": "taskweaver/ces/environment.py",
+    "pre": [
+     [
+      268,
+      274
+     ]
+    ],
+    "post": [
+     [
+      269,
+      281
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "codingjoe__django-select2@e5f41e6edba0",
+  "ghsa_id": "GHSA-wjrh-hj83-3wh7",
+  "cve_id": "CVE-2025-48383",
+  "ecosystem": "pip",
+  "repository": "codingjoe/django-select2",
+  "fix_commit": "e5f41e6edba004d35f94915ff5e2559f44853412",
+  "cwes": [
+   "CWE-402",
+   "CWE-918"
+  ],
+  "packages": [
+   "django-select2"
+  ],
+  "summary": "Django-Select2 Vulnerable to Widget Instance Secret Cache Key Leaking",
+  "published_at": "2025-05-27T18:03:19Z",
+  "html_url": "https://github.com/advisories/GHSA-wjrh-hj83-3wh7",
+  "order": "024ec423e3b184a14cf13b7bded0f85f2b57afa54c9759f24d778a1779652f09",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "e92e0902caa5976a6132b6d2fc5efbc2eeb0b48c",
+  "post_commit": "e5f41e6edba004d35f94915ff5e2559f44853412",
+  "snapshots": {
+   "pre": {
+    "commit": "e92e0902caa5976a6132b6d2fc5efbc2eeb0b48c",
+    "archive_bytes": 32492,
+    "entries": 79,
+    "unpacked_bytes": 123114,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "5fbc4845d82561c5f4e869d709def643a240de748bf19a2af0d0df046f7160e4"
+   },
+   "post": {
+    "commit": "e5f41e6edba004d35f94915ff5e2559f44853412",
+    "archive_bytes": 32569,
+    "entries": 79,
+    "unpacked_bytes": 123574,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "774582cfbd3f88c4a349562e2e08c317d5672568471aee4dc46c7e8056cffc4a"
+   }
+  },
+  "eligible_files": [
+   "django_select2/forms.py"
+  ],
+  "changed_lines": 4,
+  "patch_regions": [
+   {
+    "file": "django_select2/forms.py",
+    "pre": [
+     [
+      255,
+      262
+     ],
+     [
+      274,
+      280
+     ]
+    ],
+    "post": [
+     [
+      254,
+      260
+     ],
+     [
+      273,
+      280
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "Netflix__lemur@edca0390f930",
+  "ghsa_id": "GHSA-v5rc-cpwc-cfpr",
+  "cve_id": "CVE-2026-71303",
+  "ecosystem": "pip",
+  "repository": "Netflix/lemur",
+  "fix_commit": "edca0390f930344d65ff4ca37a669c2320e3dfad",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "lemur"
+  ],
+  "summary": "Lemur: Incomplete fix for GHSA-v2wp-frmc-5q3v -- ACME authority update endpoint allows non-admin to replace `acme_url` with internal IP, bypassing allowlist",
+  "published_at": "2026-08-18T20:51:21Z",
+  "html_url": "https://github.com/advisories/GHSA-v5rc-cpwc-cfpr",
+  "order": "068c7057c2d705f903ab6ea336f5e18eacf12409ed01ac79edf0e5600764987b",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "e9ade7dad5c9bc1369a831554ed6df3277c9cbae",
+  "post_commit": "edca0390f930344d65ff4ca37a669c2320e3dfad",
+  "snapshots": {
+   "pre": {
+    "commit": "e9ade7dad5c9bc1369a831554ed6df3277c9cbae",
+    "archive_bytes": 1421351,
+    "entries": 715,
+    "unpacked_bytes": 3760418,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "61282963c866d207a1dfe03baaf5f4582b3f82f6eb932b0ffd7855f01fb42f3b"
+   },
+   "post": {
+    "commit": "edca0390f930344d65ff4ca37a669c2320e3dfad",
+    "archive_bytes": 1421986,
+    "entries": 715,
+    "unpacked_bytes": 3763341,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "45cd9c099c62ef8af118832925a94458719e64b601143ce72afb2dcb96135414"
+   }
+  },
+  "eligible_files": [
+   "lemur/authorities/service.py",
+   "lemur/plugins/lemur_acme/plugin.py"
+  ],
+  "changed_lines": 13,
+  "patch_regions": [
+   {
+    "file": "lemur/authorities/service.py",
+    "pre": [
+     [
+      39,
+      45
+     ]
+    ],
+    "post": [
+     [
+      40,
+      52
+     ]
+    ]
+   },
+   {
+    "file": "lemur/plugins/lemur_acme/plugin.py",
+    "pre": [
+     [
+      32,
+      38
+     ],
+     [
+      334,
+      340
+     ],
+     [
+      478,
+      484
+     ]
+    ],
+    "post": [
+     [
+      32,
+      38
+     ],
+     [
+      334,
+      340
+     ],
+     [
+      478,
+      484
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "openclaw__openclaw@2ce44ca6a130",
+  "ghsa_id": "GHSA-vjx8-8p7h-82gr",
+  "cve_id": "CVE-2026-41297",
+  "ecosystem": "npm",
+  "repository": "openclaw/openclaw",
+  "fix_commit": "2ce44ca6a1302b166a128abbd78f72114f2f4f52",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "openclaw"
+  ],
+  "summary": "OpenClaw: Marketplace Plugin Download Follows Redirects Without SSRF Protection",
+  "published_at": "2026-04-07T18:10:45Z",
+  "html_url": "https://github.com/advisories/GHSA-vjx8-8p7h-82gr",
+  "order": "069ddd63b56d6521171844be5fb3a18ec1197ce5eb7b592e5d1ffd9ff5851d5c",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "607076d16480c56efc493d79c1be0d88fe610d06",
+  "post_commit": "2ce44ca6a1302b166a128abbd78f72114f2f4f52",
+  "snapshots": {
+   "pre": {
+    "commit": "607076d16480c56efc493d79c1be0d88fe610d06",
+    "archive_bytes": 37198281,
+    "entries": 12072,
+    "unpacked_bytes": 105858851,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "7194fb6cf34109771abd2a46e9f604d0521a3d4fa48e4afaab6e85a84ba9bbe9"
+   },
+   "post": {
+    "commit": "2ce44ca6a1302b166a128abbd78f72114f2f4f52",
+    "archive_bytes": 37200144,
+    "entries": 12072,
+    "unpacked_bytes": 105876702,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "5726b9487526e86bcf4f5a5646c1207070b4b272b04b12ea70ecbd8cf63c44c0"
+   }
+  },
+  "eligible_files": [
+   "src/plugins/marketplace.ts"
+  ],
+  "changed_lines": 235,
+  "patch_regions": [
+   {
+    "file": "src/plugins/marketplace.ts",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      579,
+      585
+     ],
+     [
+      590,
+      599
+     ],
+     [
+      595,
+      602
+     ],
+     [
+      598,
+      605
+     ],
+     [
+      601,
+      613
+     ],
+     [
+      609,
+      619
+     ],
+     [
+      615,
+      622
+     ],
+     [
+      704,
+      710
+     ],
+     [
+      754,
+      760
+     ]
+    ],
+    "post": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      6,
+      13
+     ],
+     [
+      12,
+      19
+     ],
+     [
+      582,
+      719
+     ],
+     [
+      724,
+      731
+     ],
+     [
+      727,
+      794
+     ],
+     [
+      790,
+      798
+     ],
+     [
+      793,
+      799
+     ],
+     [
+      795,
+      802
+     ],
+     [
+      797,
+      803
+     ],
+     [
+      885,
+      891
+     ],
+     [
+      935,
+      941
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "MagicMirrorOrg__MagicMirror@58c2a5e675a7",
+  "ghsa_id": "GHSA-w6x9-28jw-hq7j",
+  "cve_id": "CVE-2026-63643",
+  "ecosystem": "npm",
+  "repository": "MagicMirrorOrg/MagicMirror",
+  "fix_commit": "58c2a5e675a7d367b64d72e1d35680d202ff5c9f",
+  "cwes": [
+   "CWE-441",
+   "CWE-918"
+  ],
+  "packages": [
+   "magicmirror"
+  ],
+  "summary": "MagicMirror: ssrf calendar .js",
+  "published_at": "2026-08-18T17:26:51Z",
+  "html_url": "https://github.com/advisories/GHSA-w6x9-28jw-hq7j",
+  "order": "0a63f7a485a0e8371f8842f6bc5116dc6006e63effa76fc1282de25aab40f469",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "d203fefed18ebe2827bcda7fc0b35072056ab769",
+  "post_commit": "58c2a5e675a7d367b64d72e1d35680d202ff5c9f",
+  "snapshots": {
+   "pre": {
+    "commit": "d203fefed18ebe2827bcda7fc0b35072056ab769",
+    "archive_bytes": 485606,
+    "entries": 503,
+    "unpacked_bytes": 2446318,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "c3cd9da7d52c9398f3b9ac2325f272e89660f544d1a83d332c8d861679ac5250"
+   },
+   "post": {
+    "commit": "58c2a5e675a7d367b64d72e1d35680d202ff5c9f",
+    "archive_bytes": 486812,
+    "entries": 504,
+    "unpacked_bytes": 2451162,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "f1839c81954db1b2cf64c85a71b4facdd990a5f90c9dbb46dfdb46f644fe5cf8"
+   }
+  },
+  "eligible_files": [
+   "js/ip_access_control.js",
+   "js/server.js"
+  ],
+  "changed_lines": 55,
+  "patch_regions": [
+   {
+    "file": "js/ip_access_control.js",
+    "pre": [
+     [
+      32,
+      38
+     ],
+     [
+      48,
+      54
+     ],
+     [
+      54,
+      60
+     ],
+     [
+      60,
+      66
+     ]
+    ],
+    "post": [
+     [
+      33,
+      59
+     ],
+     [
+      69,
+      75
+     ],
+     [
+      75,
+      81
+     ],
+     [
+      81,
+      112
+     ]
+    ]
+   },
+   {
+    "file": "js/server.js",
+    "pre": [
+     [
+      7,
+      13
+     ],
+     [
+      40,
+      46
+     ]
+    ],
+    "post": [
+     [
+      7,
+      13
+     ],
+     [
+      41,
+      47
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "silverbucket__webfinger.js@b5f2f2c95729",
+  "ghsa_id": "GHSA-8xq3-w9fx-74rv",
+  "cve_id": "CVE-2025-54590",
+  "ecosystem": "npm",
+  "repository": "silverbucket/webfinger.js",
+  "fix_commit": "b5f2f2c957297d25f4d76072963fccaee2e3095a",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "webfinger.js"
+  ],
+  "summary": "webfinger.js Blind SSRF Vulnerability",
+  "published_at": "2025-07-28T16:41:06Z",
+  "html_url": "https://github.com/advisories/GHSA-8xq3-w9fx-74rv",
+  "order": "0b7fbb7318738507f44b2c4bc14dfd4c4296df9b1a5878874694c332cf6adbf8",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "d5951c3cf2dc9c502917492014d7ed42f28b1077",
+  "post_commit": "b5f2f2c957297d25f4d76072963fccaee2e3095a",
+  "snapshots": {
+   "pre": {
+    "commit": "d5951c3cf2dc9c502917492014d7ed42f28b1077",
+    "archive_bytes": 90818,
+    "entries": 52,
+    "unpacked_bytes": 262401,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "8a92d451f8b3d04716c8be8130891059ec2b62537873725abadb5f0149340305"
+   },
+   "post": {
+    "commit": "b5f2f2c957297d25f4d76072963fccaee2e3095a",
+    "archive_bytes": 99195,
+    "entries": 53,
+    "unpacked_bytes": 304790,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "ed96ac45029c573e030ddd65b6ce11c1d97c7b1293016794ed1bd620a44cc76e"
+   }
+  },
+  "eligible_files": [
+   "src/webfinger.ts"
+  ],
+  "changed_lines": 368,
+  "patch_regions": [
+   {
+    "file": "src/webfinger.ts",
+    "pre": [
+     [
+      46,
+      52
+     ],
+     [
+      58,
+      64
+     ],
+     [
+      99,
+      105
+     ],
+     [
+      101,
+      107
+     ],
+     [
+      103,
+      109
+     ],
+     [
+      113,
+      119
+     ],
+     [
+      120,
+      126
+     ],
+     [
+      130,
+      136
+     ],
+     [
+      134,
+      140
+     ],
+     [
+      135,
+      141
+     ],
+     [
+      142,
+      148
+     ],
+     [
+      147,
+      154
+     ],
+     [
+      150,
+      156
+     ],
+     [
+      152,
+      158
+     ],
+     [
+      155,
+      161
+     ],
+     [
+      162,
+      168
+     ],
+     [
+      165,
+      171
+     ],
+     [
+      196,
+      202
+     ],
+     [
+      198,
+      205
+     ],
+     [
+      259,
+      266
+     ],
+     [
+      263,
+      270
+     ],
+     [
+      274,
+      280
+     ],
+     [
+      280,
+      286
+     ],
+     [
+      297,
+      303
+     ],
+     [
+      300,
+      306
+     ],
+     [
+      365,
+      371
+     ],
+     [
+      371,
+      377
+     ]
+    ],
+    "post": [
+     [
+      47,
+      64
+     ],
+     [
+      70,
+      78
+     ],
+     [
+      113,
+      138
+     ],
+     [
+      135,
+      141
+     ],
+     [
+      137,
+      149
+     ],
+     [
+      153,
+      159
+     ],
+     [
+      160,
+      166
+     ],
+     [
+      170,
+      176
+     ],
+     [
+      174,
+      180
+     ],
+     [
+      176,
+      182
+     ],
+     [
+      183,
+      190
+     ],
+     [
+      189,
+      201
+     ],
+     [
+      198,
+      204
+     ],
+     [
+      201,
+      233
+     ],
+     [
+      230,
+      236
+     ],
+     [
+      237,
+      243
+     ],
+     [
+      240,
+      246
+     ],
+     [
+      272,
+      284
+     ],
+     [
+      280,
+      426
+     ],
+     [
+      480,
+      563
+     ],
+     [
+      560,
+      567
+     ],
+     [
+      572,
+      587
+     ],
+     [
+      587,
+      593
+     ],
+     [
+      604,
+      610
+     ],
+     [
+      608,
+      628
+     ],
+     [
+      687,
+      693
+     ],
+     [
+      693,
+      699
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "vllm-project__vllm@f46d576c54fb",
+  "ghsa_id": "GHSA-qh4c-xf7m-gxfc",
+  "cve_id": "CVE-2026-24779",
+  "ecosystem": "pip",
+  "repository": "vllm-project/vllm",
+  "fix_commit": "f46d576c54fb8aeec5fc70560e850bed38ef17d7",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "vllm"
+  ],
+  "summary": "vLLM vulnerable to Server-Side Request Forgery (SSRF) through MediaConnector",
+  "published_at": "2026-01-28T16:14:28Z",
+  "html_url": "https://github.com/advisories/GHSA-qh4c-xf7m-gxfc",
+  "order": "1397a863f9f619a09153620bbd4d8395539eef6efebb1f5313e6b913d463e5b2",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "d68209402ddab3f54a09bc1f4de9a9495a283b60",
+  "post_commit": "f46d576c54fb8aeec5fc70560e850bed38ef17d7",
+  "snapshots": {
+   "pre": {
+    "commit": "d68209402ddab3f54a09bc1f4de9a9495a283b60",
+    "archive_bytes": 19608050,
+    "entries": 4175,
+    "unpacked_bytes": 48646517,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "b765e5667178860da3c92add69bc0ee866121fafb59237e1d5d21af4bf0a49e8"
+   },
+   "post": {
+    "commit": "f46d576c54fb8aeec5fc70560e850bed38ef17d7",
+    "archive_bytes": 19607899,
+    "entries": 4175,
+    "unpacked_bytes": 48646897,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "eafc4c1f7994fcf15893d2e2f5519965639f7fdbf21ceb76385b0f709bcef884"
+   }
+  },
+  "eligible_files": [
+   "vllm/connections.py",
+   "vllm/envs.py",
+   "vllm/multimodal/utils.py",
+   "vllm/utils/network_utils.py"
+  ],
+  "changed_lines": 39,
+  "patch_regions": [
+   {
+    "file": "vllm/connections.py",
+    "pre": [
+     [
+      3,
+      9
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      37,
+      43
+     ]
+    ],
+    "post": [
+     [
+      2,
+      8
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      37,
+      43
+     ]
+    ]
+   },
+   {
+    "file": "vllm/envs.py",
+    "pre": [
+     [
+      442,
+      448
+     ],
+     [
+      444,
+      450
+     ]
+    ],
+    "post": [
+     [
+      442,
+      448
+     ],
+     [
+      444,
+      450
+     ]
+    ]
+   },
+   {
+    "file": "vllm/multimodal/utils.py",
+    "pre": [
+     [
+      9,
+      15
+     ],
+     [
+      15,
+      21
+     ],
+     [
+      101,
+      107
+     ],
+     [
+      104,
+      110
+     ],
+     [
+      105,
+      111
+     ],
+     [
+      115,
+      121
+     ],
+     [
+      124,
+      130
+     ],
+     [
+      133,
+      139
+     ],
+     [
+      151,
+      157
+     ],
+     [
+      153,
+      159
+     ],
+     [
+      181,
+      187
+     ],
+     [
+      184,
+      190
+     ]
+    ],
+    "post": [
+     [
+      8,
+      14
+     ],
+     [
+      15,
+      21
+     ],
+     [
+      101,
+      107
+     ],
+     [
+      104,
+      111
+     ],
+     [
+      107,
+      114
+     ],
+     [
+      118,
+      124
+     ],
+     [
+      127,
+      135
+     ],
+     [
+      138,
+      144
+     ],
+     [
+      156,
+      162
+     ],
+     [
+      158,
+      164
+     ],
+     [
+      186,
+      192
+     ],
+     [
+      189,
+      195
+     ]
+    ]
+   },
+   {
+    "file": "vllm/utils/network_utils.py",
+    "pre": [
+     [
+      11,
+      17
+     ],
+     [
+      16,
+      22
+     ],
+     [
+      217,
+      223
+     ],
+     [
+      223,
+      229
+     ]
+    ],
+    "post": [
+     [
+      10,
+      16
+     ],
+     [
+      16,
+      22
+     ],
+     [
+      217,
+      223
+     ],
+     [
+      224,
+      231
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "directus__directus@f75b25fa44b0",
+  "ghsa_id": "GHSA-j5h6-vqc3-phqh",
+  "cve_id": "CVE-2026-61835",
+  "ecosystem": "npm",
+  "repository": "directus/directus",
+  "fix_commit": "f75b25fa44b05c6022b20f231c20bc6e50f021d7",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "directus"
+  ],
+  "summary": "Directus: SSRF Protection Bypass via 0.0.0.0 in File Import",
+  "published_at": "2026-07-20T21:47:17Z",
+  "html_url": "https://github.com/advisories/GHSA-j5h6-vqc3-phqh",
+  "order": "13db7c697e8bda43e623f7f9665ca63f3c4bf6f037254949cc863399d70eb28f",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "fc9ca4f00e430f96c4f41afc7f1955282f8878ff",
+  "post_commit": "f75b25fa44b05c6022b20f231c20bc6e50f021d7",
+  "snapshots": {
+   "pre": {
+    "commit": "fc9ca4f00e430f96c4f41afc7f1955282f8878ff",
+    "archive_bytes": 8145811,
+    "entries": 5223,
+    "unpacked_bytes": 24024086,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "748099b747f6e6a6d4e6df6a0e75a8555fc0ef047ec24e5269ef4ddf147ca88a"
+   },
+   "post": {
+    "commit": "f75b25fa44b05c6022b20f231c20bc6e50f021d7",
+    "archive_bytes": 8145890,
+    "entries": 5224,
+    "unpacked_bytes": 24024212,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "7b581f9c920c05ac7304eb63751a128c18d68f3a39fa64839b11f9b0a50e2c28"
+   }
+  },
+  "eligible_files": [
+   "api/src/request/is-denied-ip.ts"
+  ],
+  "changed_lines": 2,
+  "patch_regions": [
+   {
+    "file": "api/src/request/is-denied-ip.ts",
+    "pre": [
+     [
+      17,
+      23
+     ]
+    ],
+    "post": [
+     [
+      18,
+      25
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "asymmetric-effort__specifyjs@25d1fb491d99",
+  "ghsa_id": "GHSA-2944-57xv-2682",
+  "cve_id": null,
+  "ecosystem": "npm",
+  "repository": "asymmetric-effort/specifyjs",
+  "fix_commit": "25d1fb491d99479efdf501f5f75e0bb80c908f0a",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@asymmetric-effort/specifyjs"
+  ],
+  "summary": "@asymmetric-effort/specifyjs: `data:` URI allowed without size restriction",
+  "published_at": "2026-07-02T19:07:44Z",
+  "html_url": "https://github.com/advisories/GHSA-2944-57xv-2682",
+  "order": "13f01992c43a45fa5312c2d5b3aeec63c6bcd4f60def4b67d7ea7c5b378ccccb",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "a84103e7dc3e3283279058d8f7e5a3c01a79fa3d",
+  "post_commit": "25d1fb491d99479efdf501f5f75e0bb80c908f0a",
+  "snapshots": {
+   "pre": {
+    "commit": "a84103e7dc3e3283279058d8f7e5a3c01a79fa3d",
+    "archive_bytes": 4159950,
+    "entries": 2447,
+    "unpacked_bytes": 9411920,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "3aea41630714b8ec32f398801e8f9e6cc766c10947e30fd7aba8e3d4bf06e539"
+   },
+   "post": {
+    "commit": "25d1fb491d99479efdf501f5f75e0bb80c908f0a",
+    "archive_bytes": 4168082,
+    "entries": 2448,
+    "unpacked_bytes": 9429280,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "2a8afc1408770ae3e2fa56e0b5afb0bfb2450215137a220bbbc9ff63bdf64981"
+   }
+  },
+  "eligible_files": [
+   "core/src/client/graphql.ts",
+   "core/src/server/render-to-string.ts",
+   "core/src/shared/secure-fetch.ts"
+  ],
+  "changed_lines": 51,
+  "patch_regions": [
+   {
+    "file": "core/src/client/graphql.ts",
+    "pre": [
+     [
+      65,
+      71
+     ],
+     [
+      67,
+      77
+     ]
+    ],
+    "post": [
+     [
+      65,
+      71
+     ],
+     [
+      67,
+      76
+     ]
+    ]
+   },
+   {
+    "file": "core/src/server/render-to-string.ts",
+    "pre": [
+     [
+      304,
+      313
+     ]
+    ],
+    "post": [
+     [
+      304,
+      318
+     ]
+    ]
+   },
+   {
+    "file": "core/src/shared/secure-fetch.ts",
+    "pre": [
+     [
+      30,
+      36
+     ],
+     [
+      31,
+      37
+     ],
+     [
+      35,
+      41
+     ],
+     [
+      40,
+      47
+     ],
+     [
+      49,
+      56
+     ],
+     [
+      70,
+      76
+     ]
+    ],
+    "post": [
+     [
+      30,
+      36
+     ],
+     [
+      32,
+      40
+     ],
+     [
+      38,
+      44
+     ],
+     [
+      43,
+      52
+     ],
+     [
+      54,
+      67
+     ],
+     [
+      81,
+      89
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "pipeboard-co__meta-ads-mcp@7d9926336bbd",
+  "ghsa_id": "GHSA-45gf-fjxp-cjpq",
+  "cve_id": "CVE-2026-54549",
+  "ecosystem": "pip",
+  "repository": "pipeboard-co/meta-ads-mcp",
+  "fix_commit": "7d9926336bbdac6285a988d043c4ccfe126c94c5",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "meta-ads-mcp"
+  ],
+  "summary": "meta-ads-mcp: Server-Side Request Forgery (SSRF) in `upload_ad_image` via Unrestricted `image_url` Fetch",
+  "published_at": "2026-07-17T18:47:31Z",
+  "html_url": "https://github.com/advisories/GHSA-45gf-fjxp-cjpq",
+  "order": "178fbaf7eb910c6cbd30c8c41cf09ef513a52fe773e0542dadf4b1fabae22b1b",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "95e852793b7ff8604a8132e85d5facd08c91a36e",
+  "post_commit": "7d9926336bbdac6285a988d043c4ccfe126c94c5",
+  "snapshots": {
+   "pre": {
+    "commit": "95e852793b7ff8604a8132e85d5facd08c91a36e",
+    "archive_bytes": 332270,
+    "entries": 117,
+    "unpacked_bytes": 1479453,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "21b2686de468f919031a263470166bd76cef9d01dc5924f710afe27a5c95f37f"
+   },
+   "post": {
+    "commit": "7d9926336bbdac6285a988d043c4ccfe126c94c5",
+    "archive_bytes": 336401,
+    "entries": 118,
+    "unpacked_bytes": 1492553,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "2ad4189324c6bc47fff3ae6c1ce7d8570b3e1f06ca44cf80e7a2220e55469350"
+   }
+  },
+  "eligible_files": [
+   "meta_ads_mcp/__init__.py",
+   "meta_ads_mcp/core/utils.py"
+  ],
+  "changed_lines": 164,
+  "patch_regions": [
+   {
+    "file": "meta_ads_mcp/__init__.py",
+    "pre": [
+     [
+      6,
+      12
+     ]
+    ],
+    "post": [
+     [
+      6,
+      12
+     ]
+    ]
+   },
+   {
+    "file": "meta_ads_mcp/core/utils.py",
+    "pre": [
+     [
+      11,
+      17
+     ],
+     [
+      143,
+      149
+     ],
+     [
+      147,
+      153
+     ],
+     [
+      150,
+      156
+     ],
+     [
+      153,
+      159
+     ],
+     [
+      156,
+      162
+     ],
+     [
+      162,
+      169
+     ],
+     [
+      166,
+      172
+     ],
+     [
+      174,
+      180
+     ],
+     [
+      194,
+      200
+     ],
+     [
+      195,
+      201
+     ],
+     [
+      200,
+      206
+     ],
+     [
+      202,
+      208
+     ],
+     [
+      210,
+      217
+     ],
+     [
+      218,
+      224
+     ],
+     [
+      221,
+      227
+     ],
+     [
+      231,
+      237
+     ]
+    ],
+    "post": [
+     [
+      12,
+      20
+     ],
+     [
+      147,
+      251
+     ],
+     [
+      249,
+      255
+     ],
+     [
+      252,
+      258
+     ],
+     [
+      256,
+      269
+     ],
+     [
+      266,
+      272
+     ],
+     [
+      272,
+      283
+     ],
+     [
+      280,
+      286
+     ],
+     [
+      288,
+      299
+     ],
+     [
+      314,
+      323
+     ],
+     [
+      319,
+      329
+     ],
+     [
+      328,
+      334
+     ],
+     [
+      330,
+      336
+     ],
+     [
+      338,
+      348
+     ],
+     [
+      349,
+      355
+     ],
+     [
+      352,
+      361
+     ],
+     [
+      365,
+      371
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "Lookyloo__PlaywrightCapture@49e289eba756",
+  "ghsa_id": "GHSA-687h-xw6f-q2qw",
+  "cve_id": "CVE-2026-44439",
+  "ecosystem": "pip",
+  "repository": "Lookyloo/PlaywrightCapture",
+  "fix_commit": "49e289eba756e4fbac1322c33cfd111411562405",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "playwrightcapture"
+  ],
+  "summary": "Playwright Capture permits access to local files and internal network resources during page capture",
+  "published_at": "2026-05-06T23:43:36Z",
+  "html_url": "https://github.com/advisories/GHSA-687h-xw6f-q2qw",
+  "order": "1791b1caa3ebe817e794c048d7e617f2be5c3b85076c488c9f93041359274735",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "796845642e15d4583721431a250249430fead2c5",
+  "post_commit": "49e289eba756e4fbac1322c33cfd111411562405",
+  "snapshots": {
+   "pre": {
+    "commit": "796845642e15d4583721431a250249430fead2c5",
+    "archive_bytes": 149179,
+    "entries": 24,
+    "unpacked_bytes": 522001,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "b7358b02c4ecc5fdd29e4bb1abe0bffa0d9b7680d6d2d37d8e1889add7aa07e8"
+   },
+   "post": {
+    "commit": "49e289eba756e4fbac1322c33cfd111411562405",
+    "archive_bytes": 149959,
+    "entries": 24,
+    "unpacked_bytes": 525098,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "c41defcf3ac51315291ed0aafdb633a8a8125ce695d4f5a629ee8a54dbdb7ac4"
+   }
+  },
+  "eligible_files": [
+   "playwrightcapture/capture.py"
+  ],
+  "changed_lines": 64,
+  "patch_regions": [
+   {
+    "file": "playwrightcapture/capture.py",
+    "pre": [
+     [
+      5,
+      11
+     ],
+     [
+      33,
+      39
+     ],
+     [
+      160,
+      166
+     ],
+     [
+      167,
+      173
+     ],
+     [
+      172,
+      178
+     ],
+     [
+      262,
+      268
+     ],
+     [
+      407,
+      413
+     ],
+     [
+      1277,
+      1283
+     ]
+    ],
+    "post": [
+     [
+      6,
+      12
+     ],
+     [
+      35,
+      41
+     ],
+     [
+      162,
+      169
+     ],
+     [
+      171,
+      177
+     ],
+     [
+      177,
+      183
+     ],
+     [
+      268,
+      274
+     ],
+     [
+      414,
+      421
+     ],
+     [
+      1286,
+      1345
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "openstack__swift@75b050fdb1d1",
+  "ghsa_id": "GHSA-h8rc-w822-q8vq",
+  "cve_id": "CVE-2026-50221",
+  "ecosystem": "pip",
+  "repository": "openstack/swift",
+  "fix_commit": "75b050fdb1d1a6096f3765faa3b2059e28065d13",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "swift"
+  ],
+  "summary": "OpenStack Swift vulnerable to authenticated server-side request forgery",
+  "published_at": "2026-06-23T18:31:44Z",
+  "html_url": "https://github.com/advisories/GHSA-h8rc-w822-q8vq",
+  "order": "196151e9c9e1826d7f82b5e99934ac7d042084bc8994fe3b7c5f39708408eb42",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "486233a5a58c0294a2e6cee271cc48101ae8220b",
+  "post_commit": "75b050fdb1d1a6096f3765faa3b2059e28065d13",
+  "snapshots": {
+   "pre": {
+    "commit": "486233a5a58c0294a2e6cee271cc48101ae8220b",
+    "archive_bytes": 3928620,
+    "entries": 1039,
+    "unpacked_bytes": 20785556,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "fdc8cfb717f2ce0f57f6b3556dad06f424fa98ee569ed46888d7bc098754571f"
+   },
+   "post": {
+    "commit": "75b050fdb1d1a6096f3765faa3b2059e28065d13",
+    "archive_bytes": 3928763,
+    "entries": 1039,
+    "unpacked_bytes": 20786362,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "bce81814b0effeae8cf7f1f1db7b8c1ad4013b86bb2bb8b415673a07e8b2849f"
+   }
+  },
+  "eligible_files": [
+   "swift/common/middleware/gatekeeper.py"
+  ],
+  "changed_lines": 16,
+  "patch_regions": [
+   {
+    "file": "swift/common/middleware/gatekeeper.py",
+    "pre": [
+     [
+      48,
+      58
+     ]
+    ],
+    "post": [
+     [
+      48,
+      64
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "agentfront__frontmcp@077201e109bf",
+  "ghsa_id": "GHSA-8q49-2h5h-434x",
+  "cve_id": null,
+  "ecosystem": "npm",
+  "repository": "agentfront/frontmcp",
+  "fix_commit": "077201e109bf6f45dbc85c36d6bd77ded18ab13e",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@frontmcp/adapters"
+  ],
+  "summary": "FrontMCP: Server-Side Request Forgery (SSRF) in the OpenAPI adapter spec-change poller",
+  "published_at": "2026-07-24T22:40:00Z",
+  "html_url": "https://github.com/advisories/GHSA-8q49-2h5h-434x",
+  "order": "19f052d9003f1ee4b3e956abdce4d19ffcca00213a5ef09c91bb679a152a89aa",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "d0337a416d199aaacacefdfecfa9b60a6c1db0ba",
+  "post_commit": "077201e109bf6f45dbc85c36d6bd77ded18ab13e",
+  "snapshots": {
+   "pre": {
+    "commit": "d0337a416d199aaacacefdfecfa9b60a6c1db0ba",
+    "archive_bytes": 23490063,
+    "entries": 5892,
+    "unpacked_bytes": 46757710,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "ee9189ae93fd9d7bc06d5e9a37e45c920a04a6eaf248bd443c909ba0aa2c7ce6"
+   },
+   "post": {
+    "commit": "077201e109bf6f45dbc85c36d6bd77ded18ab13e",
+    "archive_bytes": 23491675,
+    "entries": 5892,
+    "unpacked_bytes": 46767235,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "78de1eed514c212c040deda2b508786821c6da956f6b57dc04dcdb609b55c24f"
+   }
+  },
+  "eligible_files": [
+   "libs/adapters/src/openapi/openapi-spec-poller.ts",
+   "libs/adapters/src/openapi/openapi-spec-poller.types.ts",
+   "libs/adapters/src/openapi/openapi.adapter.ts"
+  ],
+  "changed_lines": 100,
+  "patch_regions": [
+   {
+    "file": "libs/adapters/src/openapi/openapi-spec-poller.ts",
+    "pre": [
+     [
+      7,
+      13
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      12,
+      18
+     ],
+     [
+      14,
+      20
+     ],
+     [
+      36,
+      42
+     ],
+     [
+      55,
+      61
+     ],
+     [
+      158,
+      181
+     ],
+     [
+      177,
+      187
+     ],
+     [
+      183,
+      190
+     ],
+     [
+      186,
+      195
+     ],
+     [
+      191,
+      200
+     ],
+     [
+      195,
+      201
+     ]
+    ],
+    "post": [
+     [
+      8,
+      15
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      13,
+      19
+     ],
+     [
+      15,
+      21
+     ],
+     [
+      17,
+      23
+     ],
+     [
+      40,
+      47
+     ],
+     [
+      61,
+      68
+     ],
+     [
+      165,
+      183
+     ],
+     [
+      179,
+      187
+     ],
+     [
+      183,
+      193
+     ],
+     [
+      189,
+      196
+     ],
+     [
+      192,
+      200
+     ],
+     [
+      196,
+      204
+     ]
+    ]
+   },
+   {
+    "file": "libs/adapters/src/openapi/openapi-spec-poller.types.ts",
+    "pre": [
+     [
+      5,
+      11
+     ],
+     [
+      45,
+      51
+     ]
+    ],
+    "post": [
+     [
+      6,
+      13
+     ],
+     [
+      48,
+      65
+     ]
+    ]
+   },
+   {
+    "file": "libs/adapters/src/openapi/openapi.adapter.ts",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      914,
+      920
+     ]
+    ],
+    "post": [
+     [
+      1,
+      4
+     ],
+     [
+      914,
+      927
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "novuhq__novu@87d965eb8834",
+  "ghsa_id": "GHSA-4x48-cgf9-q33f",
+  "cve_id": "CVE-2026-125114",
+  "ecosystem": "npm",
+  "repository": "novuhq/novu",
+  "fix_commit": "87d965eb88340ac7cd262dd52c8015acd092dc68",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@novu/api"
+  ],
+  "summary": "Novu has SSRF via conditions filter webhook bypasses validateUrlSsrf() protection",
+  "published_at": "2026-04-14T23:22:48Z",
+  "html_url": "https://github.com/advisories/GHSA-4x48-cgf9-q33f",
+  "order": "1b8c70b76dbb75aad89fa8f003459a8d8ff7d13d0207a4fd09e46807b937e9a3",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "7e467d9104d4921a5ac2461a252f12987f4f91f6",
+  "post_commit": "87d965eb88340ac7cd262dd52c8015acd092dc68",
+  "snapshots": {
+   "pre": {
+    "commit": "7e467d9104d4921a5ac2461a252f12987f4f91f6",
+    "archive_bytes": 8498777,
+    "entries": 8285,
+    "unpacked_bytes": 30310665,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "50fe747351f2035276e3a8a2c98eae7eba24ac0f2d8e7785c67a22862046da40"
+   },
+   "post": {
+    "commit": "87d965eb88340ac7cd262dd52c8015acd092dc68",
+    "archive_bytes": 8499053,
+    "entries": 8286,
+    "unpacked_bytes": 30311361,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "433c637af5093996c976cbc9bdf340bdef49273b0915da3b9c954df96c15ec35"
+   }
+  },
+  "eligible_files": [
+   "apps/worker/src/app/workflow/usecases/send-message/execute-http-request-step.usecase.ts",
+   "libs/application-generic/src/usecases/conditions-filter/conditions-filter.usecase.ts",
+   "libs/application-generic/src/utils/index.ts",
+   "libs/application-generic/src/utils/ssrf-url-validation.ts"
+  ],
+  "changed_lines": 158,
+  "patch_regions": [
+   {
+    "file": "apps/worker/src/app/workflow/usecases/send-message/execute-http-request-step.usecase.ts",
+    "pre": [
+     [
+      14,
+      20
+     ],
+     [
+      28,
+      34
+     ],
+     [
+      30,
+      36
+     ],
+     [
+      35,
+      45
+     ],
+     [
+      381,
+      442
+     ]
+    ],
+    "post": [
+     [
+      15,
+      21
+     ],
+     [
+      28,
+      34
+     ],
+     [
+      29,
+      35
+     ],
+     [
+      33,
+      39
+     ],
+     [
+      374,
+      380
+     ]
+    ]
+   },
+   {
+    "file": "libs/application-generic/src/usecases/conditions-filter/conditions-filter.usecase.ts",
+    "pre": [
+     [
+      30,
+      36
+     ],
+     [
+      256,
+      262
+     ]
+    ],
+    "post": [
+     [
+      30,
+      43
+     ],
+     [
+      264,
+      280
+     ]
+    ]
+   },
+   {
+    "file": "libs/application-generic/src/utils/index.ts",
+    "pre": [
+     [
+      27,
+      33
+     ]
+    ],
+    "post": [
+     [
+      28,
+      34
+     ]
+    ]
+   },
+   {
+    "file": "libs/application-generic/src/utils/ssrf-url-validation.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      76
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "contentful__contentful-mcp-server@fa7477ee4851",
+  "ghsa_id": "GHSA-2xhg-73j7-rrgx",
+  "cve_id": "CVE-2026-53957",
+  "ecosystem": "npm",
+  "repository": "contentful/contentful-mcp-server",
+  "fix_commit": "fa7477ee48515f4248bc91a025eab0ca83423fe0",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@contentful/mcp-server",
+   "@contentful/mcp-tools"
+  ],
+  "summary": "Contentful MCP Server: export_space/import_space tools pass LLM-controlled `host`/`proxy` args to CMA client, redirecting server PAT to attacker-controlled endpoint",
+  "published_at": "2026-08-19T19:17:00Z",
+  "html_url": "https://github.com/advisories/GHSA-2xhg-73j7-rrgx",
+  "order": "204c89a050729510b23d785cc3bb7d27aa243c7dc6b7a3256b9972f364913df7",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "6e0038494a09c435f6a0a9a76fde2dc077f18b18",
+  "post_commit": "fa7477ee48515f4248bc91a025eab0ca83423fe0",
+  "snapshots": {
+   "pre": {
+    "commit": "6e0038494a09c435f6a0a9a76fde2dc077f18b18",
+    "archive_bytes": 326842,
+    "entries": 331,
+    "unpacked_bytes": 1539681,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "15fbbdc4d3e2c287ba30ecfb055b5c6527a97c14b16b5d1f210e2bbd878dc036"
+   },
+   "post": {
+    "commit": "fa7477ee48515f4248bc91a025eab0ca83423fe0",
+    "archive_bytes": 327177,
+    "entries": 331,
+    "unpacked_bytes": 1540909,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "a47364f9710261db885ab950c3feb9ebc2b4cf63c05077c722c67f8685d2f91a"
+   }
+  },
+  "eligible_files": [
+   "packages/mcp-server/src/config/env.ts",
+   "packages/mcp-server/src/tools/register.ts",
+   "packages/mcp-tools/src/config/types.ts",
+   "packages/mcp-tools/src/tools/jobs/space-to-space-migration/exportSpace.ts",
+   "packages/mcp-tools/src/tools/jobs/space-to-space-migration/importSpace.ts",
+   "packages/mcp-tools/src/tools/jobs/space-to-space-migration/mockClient.ts"
+  ],
+  "changed_lines": 67,
+  "patch_regions": [
+   {
+    "file": "packages/mcp-server/src/config/env.ts",
+    "pre": [
+     [
+      18,
+      24
+     ]
+    ],
+    "post": [
+     [
+      19,
+      36
+     ]
+    ]
+   },
+   {
+    "file": "packages/mcp-server/src/tools/register.ts",
+    "pre": [
+     [
+      24,
+      30
+     ]
+    ],
+    "post": [
+     [
+      25,
+      32
+     ]
+    ]
+   },
+   {
+    "file": "packages/mcp-tools/src/config/types.ts",
+    "pre": [
+     [
+      15,
+      21
+     ]
+    ],
+    "post": [
+     [
+      16,
+      25
+     ]
+    ]
+   },
+   {
+    "file": "packages/mcp-tools/src/tools/jobs/space-to-space-migration/exportSpace.ts",
+    "pre": [
+     [
+      92,
+      112
+     ],
+     [
+      112,
+      121
+     ],
+     [
+      130,
+      136
+     ],
+     [
+      133,
+      139
+     ]
+    ],
+    "post": [
+     [
+      91,
+      97
+     ],
+     [
+      96,
+      102
+     ],
+     [
+      111,
+      119
+     ],
+     [
+      117,
+      125
+     ]
+    ]
+   },
+   {
+    "file": "packages/mcp-tools/src/tools/jobs/space-to-space-migration/importSpace.ts",
+    "pre": [
+     [
+      66,
+      80
+     ],
+     [
+      80,
+      89
+     ],
+     [
+      89,
+      98
+     ],
+     [
+      107,
+      113
+     ],
+     [
+      110,
+      116
+     ]
+    ],
+    "post": [
+     [
+      65,
+      71
+     ],
+     [
+      70,
+      76
+     ],
+     [
+      75,
+      81
+     ],
+     [
+      90,
+      98
+     ],
+     [
+      96,
+      102
+     ]
+    ]
+   },
+   {
+    "file": "packages/mcp-tools/src/tools/jobs/space-to-space-migration/mockClient.ts",
+    "pre": [
+     [
+      135,
+      141
+     ]
+    ],
+    "post": [
+     [
+      134,
+      140
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "beaugunderson__ip-address@4a1f613f4c1b",
+  "ghsa_id": "GHSA-22jq-vg5j-6vgg",
+  "cve_id": "CVE-2026-54272",
+  "ecosystem": "npm",
+  "repository": "beaugunderson/ip-address",
+  "fix_commit": "4a1f613f4c1bec915677dea923c10aaa09361ef9",
+  "cwes": [
+   "CWE-20",
+   "CWE-918"
+  ],
+  "packages": [
+   "ip-address"
+  ],
+  "summary": "ip-address: misclassification of IPv4-mapped/NAT64 IPv6 addresses can bypass SSRF and trust-boundary checks",
+  "published_at": "2026-08-03T19:52:33Z",
+  "html_url": "https://github.com/advisories/GHSA-22jq-vg5j-6vgg",
+  "order": "21e327af453c32298d31901d497d164c9d2bb79b1b21d7342aa026e055a30c1f",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "e82a6812ac9d16f1300d3c2051fe2cc88c5d9161",
+  "post_commit": "4a1f613f4c1bec915677dea923c10aaa09361ef9",
+  "snapshots": {
+   "pre": {
+    "commit": "e82a6812ac9d16f1300d3c2051fe2cc88c5d9161",
+    "archive_bytes": 104290,
+    "entries": 48,
+    "unpacked_bytes": 512789,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "89a334f40050d546a36b021f795f5236aef13d56c3aacbf31b34ec81bcd71bc1"
+   },
+   "post": {
+    "commit": "4a1f613f4c1bec915677dea923c10aaa09361ef9",
+    "archive_bytes": 106948,
+    "entries": 48,
+    "unpacked_bytes": 525139,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "dbfacb51cbc62b020fcef9c53226b8991e33748cf9c5c13bb1da917dfae8e385"
+   }
+  },
+  "eligible_files": [
+   "src/ipv6.ts",
+   "src/v6/constants.ts"
+  ],
+  "changed_lines": 100,
+  "patch_regions": [
+   {
+    "file": "src/ipv6.ts",
+    "pre": [
+     [
+      1200,
+      1206
+     ],
+     [
+      1216,
+      1222
+     ],
+     [
+      1243,
+      1249
+     ],
+     [
+      1264,
+      1270
+     ],
+     [
+      1275,
+      1281
+     ],
+     [
+      1280,
+      1286
+     ],
+     [
+      1477,
+      1483
+     ]
+    ],
+    "post": [
+     [
+      1201,
+      1211
+     ],
+     [
+      1222,
+      1232
+     ],
+     [
+      1254,
+      1284
+     ],
+     [
+      1300,
+      1310
+     ],
+     [
+      1316,
+      1374
+     ],
+     [
+      1374,
+      1384
+     ],
+     [
+      1576,
+      1582
+     ]
+    ]
+   },
+   {
+    "file": "src/v6/constants.ts",
+    "pre": [
+     [
+      42,
+      48
+     ]
+    ],
+    "post": [
+     [
+      43,
+      49
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "MISP__misp-modules@52cda9caa003",
+  "ghsa_id": "GHSA-fhq3-2gf3-8f3j",
+  "cve_id": "CVE-2026-44363",
+  "ecosystem": "pip",
+  "repository": "MISP/misp-modules",
+  "fix_commit": "52cda9caa003cafe87e14ae3721db5e16f6f111a",
+  "cwes": [
+   "CWE-295",
+   "CWE-918"
+  ],
+  "packages": [
+   "misp-modules"
+  ],
+  "summary": "misp-modules has unsafe remote resource fetching in expansion",
+  "published_at": "2026-05-06T22:31:03Z",
+  "html_url": "https://github.com/advisories/GHSA-fhq3-2gf3-8f3j",
+  "order": "2854fe7ff240d3a3dba90f4646ac47dc301f1a58e2f8b3c2924c6aacce21efdf",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "89abdc6855c84084c2d412205c0deff6b82bc593",
+  "post_commit": "52cda9caa003cafe87e14ae3721db5e16f6f111a",
+  "snapshots": {
+   "pre": {
+    "commit": "89abdc6855c84084c2d412205c0deff6b82bc593",
+    "archive_bytes": 6146603,
+    "entries": 539,
+    "unpacked_bytes": 15056659,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "74651fdba8aaad0e787e1e7321889feba1093ac4ef3e59cb520f2489a86e6242"
+   },
+   "post": {
+    "commit": "52cda9caa003cafe87e14ae3721db5e16f6f111a",
+    "archive_bytes": 6146656,
+    "entries": 539,
+    "unpacked_bytes": 15057759,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "1c8d02b278a4203866190fb2bc9778aedc2199eb45e3bb448b0199a4171ad69b"
+   }
+  },
+  "eligible_files": [
+   "misp_modules/modules/expansion/html_to_markdown.py",
+   "misp_modules/modules/expansion/jinja_template_rendering.py",
+   "misp_modules/modules/expansion/qrcode.py",
+   "website/app/__init__.py",
+   "website/app/home.py"
+  ],
+  "changed_lines": 51,
+  "patch_regions": [
+   {
+    "file": "misp_modules/modules/expansion/html_to_markdown.py",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      23,
+      29
+     ],
+     [
+      25,
+      31
+     ],
+     [
+      28,
+      34
+     ]
+    ],
+    "post": [
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      9
+     ],
+     [
+      27,
+      64
+     ],
+     [
+      60,
+      68
+     ],
+     [
+      64,
+      70
+     ]
+    ]
+   },
+   {
+    "file": "misp_modules/modules/expansion/jinja_template_rendering.py",
+    "pre": [
+     [
+      1,
+      6
+     ],
+     [
+      41,
+      47
+     ]
+    ],
+    "post": [
+     [
+      1,
+      7
+     ],
+     [
+      42,
+      49
+     ]
+    ]
+   },
+   {
+    "file": "misp_modules/modules/expansion/qrcode.py",
+    "pre": [
+     [
+      100,
+      107
+     ]
+    ],
+    "post": [
+     [
+      100,
+      106
+     ]
+    ]
+   },
+   {
+    "file": "website/app/__init__.py",
+    "pre": [
+     [
+      58,
+      64
+     ]
+    ],
+    "post": [
+     [
+      57,
+      63
+     ]
+    ]
+   },
+   {
+    "file": "website/app/home.py",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      23,
+      29
+     ]
+    ],
+    "post": [
+     [
+      1,
+      3
+     ],
+     [
+      22,
+      28
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "jpadilla__pyjwt@0a795b8e1f6e",
+  "ghsa_id": "GHSA-9v7f-9g4p-ffgj",
+  "cve_id": "CVE-2026-102267",
+  "ecosystem": "pip",
+  "repository": "jpadilla/pyjwt",
+  "fix_commit": "0a795b8e1f6ef08f634aa7086fc41cc6d5ce3e56",
+  "cwes": [
+   "CWE-200",
+   "CWE-345",
+   "CWE-918"
+  ],
+  "packages": [
+   "pyjwt"
+  ],
+  "summary": "PyJWT: PyJWKClient follows redirects when fetching JWKS",
+  "published_at": "2026-09-29T23:15:00Z",
+  "html_url": "https://github.com/advisories/GHSA-9v7f-9g4p-ffgj",
+  "order": "2d613c8f778001f8a0e784574c6a8f2411712daebf0f5f0ebc91726abfbc4a7f",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "f91ed44dd65baaf457f4b3353ed35e98a753934c",
+  "post_commit": "0a795b8e1f6ef08f634aa7086fc41cc6d5ce3e56",
+  "snapshots": {
+   "pre": {
+    "commit": "f91ed44dd65baaf457f4b3353ed35e98a753934c",
+    "archive_bytes": 109257,
+    "entries": 101,
+    "unpacked_bytes": 435450,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "91d3605265619e6a4e67b10a51ec5b0cd50095bea8a42e36e909a31a3fd77fa4"
+   },
+   "post": {
+    "commit": "0a795b8e1f6ef08f634aa7086fc41cc6d5ce3e56",
+    "archive_bytes": 109975,
+    "entries": 101,
+    "unpacked_bytes": 438752,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "e024d1c1e7aba26742d306f7b250f30b235c736e851c7b1a42c5fff34c20b266"
+   }
+  },
+  "eligible_files": [
+   "jwt/jwks_client.py"
+  ],
+  "changed_lines": 21,
+  "patch_regions": [
+   {
+    "file": "jwt/jwks_client.py",
+    "pre": [
+     [
+      13,
+      19
+     ],
+     [
+      115,
+      123
+     ]
+    ],
+    "post": [
+     [
+      14,
+      32
+     ],
+     [
+      128,
+      138
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "welefen__ssrf-agent@9607175acd06",
+  "ghsa_id": "GHSA-6gww-qpm6-mc2g",
+  "cve_id": "CVE-2021-23718",
+  "ecosystem": "npm",
+  "repository": "welefen/ssrf-agent",
+  "fix_commit": "9607175acd0647d821bae4e8fcc3b712aca3fd2d",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "ssrf-agent"
+  ],
+  "summary": "Server-Side Request Forgery in ssrf-agent",
+  "published_at": "2021-12-02T17:51:51Z",
+  "html_url": "https://github.com/advisories/GHSA-6gww-qpm6-mc2g",
+  "order": "33fe0028e66e1295d1eaa20b8fea5ff983d4def348e6fd2259d9b8fd8c78c216",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "cec2b85fe8886ad6926a247a3e059d8369ec022b",
+  "post_commit": "9607175acd0647d821bae4e8fcc3b712aca3fd2d",
+  "snapshots": {
+   "pre": {
+    "commit": "cec2b85fe8886ad6926a247a3e059d8369ec022b",
+    "archive_bytes": 3188,
+    "entries": 9,
+    "unpacked_bytes": 6837,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "69dbf0c1d238d0dbf6fd2209af209f98d59a3624582742e8758f52ea78794c72"
+   },
+   "post": {
+    "commit": "9607175acd0647d821bae4e8fcc3b712aca3fd2d",
+    "archive_bytes": 3194,
+    "entries": 9,
+    "unpacked_bytes": 6869,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "8ccd1fa5b1870873fa969ae60cd3fac930e9a73d9e05ae16e704e893b86babd5"
+   }
+  },
+  "eligible_files": [
+   "index.js"
+  ],
+  "changed_lines": 8,
+  "patch_regions": [
+   {
+    "file": "index.js",
+    "pre": [
+     [
+      1,
+      6
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      33,
+      39
+     ]
+    ],
+    "post": [
+     [
+      1,
+      6
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      33,
+      39
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "LearningCircuit__local-deep-research@b79089ff30c5",
+  "ghsa_id": "GHSA-9c54-gxh7-ppjc",
+  "cve_id": "CVE-2025-67743",
+  "ecosystem": "pip",
+  "repository": "LearningCircuit/local-deep-research",
+  "fix_commit": "b79089ff30c5d9ae77e6b903c408e1c26ad5c055",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "local-deep-research"
+  ],
+  "summary": "Local Deep Research is Vulnerable to Server-Side Request Forgery (SSRF) in Download Service",
+  "published_at": "2025-12-23T18:17:27Z",
+  "html_url": "https://github.com/advisories/GHSA-9c54-gxh7-ppjc",
+  "order": "3750a7dbb042afbcb01bb615b5e47c5d6735d6c952151b0129392c8bb06d1264",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "efa556c6ae808fc69ce1ee96a3a7de662333444a",
+  "post_commit": "b79089ff30c5d9ae77e6b903c408e1c26ad5c055",
+  "snapshots": {
+   "pre": {
+    "commit": "efa556c6ae808fc69ce1ee96a3a7de662333444a",
+    "archive_bytes": 2770364,
+    "entries": 1411,
+    "unpacked_bytes": 12504901,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "23ff1e4fdad6286290567a55f118370b7a6d3716ec614e126249c89d92162e17"
+   },
+   "post": {
+    "commit": "b79089ff30c5d9ae77e6b903c408e1c26ad5c055",
+    "archive_bytes": 2773357,
+    "entries": 1414,
+    "unpacked_bytes": 12524358,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "3fdcdf204d5719391063ef51f770b4c5188b8594a3d3ec665d89c4351e81935c"
+   }
+  },
+  "eligible_files": [
+   ".pre-commit-hooks/check-safe-requests.py",
+   "src/local_deep_research/api/client.py",
+   "src/local_deep_research/config/llm_config.py",
+   "src/local_deep_research/embeddings/providers/implementations/ollama.py",
+   "src/local_deep_research/llm/providers/implementations/google.py",
+   "src/local_deep_research/llm/providers/implementations/lmstudio.py",
+   "src/local_deep_research/llm/providers/implementations/ollama.py",
+   "src/local_deep_research/news/flask_api.py",
+   "src/local_deep_research/research_library/downloaders/base.py",
+   "src/local_deep_research/research_library/services/download_service.py",
+   "src/local_deep_research/utilities/llm_utils.py",
+   "src/local_deep_research/web/routes/api_routes.py",
+   "src/local_deep_research/web/routes/settings_routes.py",
+   "src/local_deep_research/web_search_engines/engines/search_engine_paperless.py",
+   "src/local_deep_research/web_search_engines/engines/search_engine_scaleserp.py",
+   "src/local_deep_research/web_search_engines/engines/search_engine_semantic_scholar.py",
+   "src/local_deep_research/web_search_engines/engines/search_engine_serper.py",
+   "src/local_deep_research/web_search_engines/engines/search_engine_wikinews.py"
+  ],
+  "changed_lines": 338,
+  "patch_regions": [
+   {
+    "file": ".pre-commit-hooks/check-safe-requests.py",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      159
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/api/client.py",
+    "pre": [
+     [
+      55,
+      61
+     ],
+     [
+      59,
+      65
+     ],
+     [
+      81,
+      87
+     ]
+    ],
+    "post": [
+     [
+      54,
+      60
+     ],
+     [
+      59,
+      65
+     ],
+     [
+      81,
+      88
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/config/llm_config.py",
+    "pre": [
+     [
+      9,
+      15
+     ],
+     [
+      106,
+      112
+     ],
+     [
+      152,
+      159
+     ],
+     [
+      160,
+      166
+     ],
+     [
+      710,
+      717
+     ],
+     [
+      716,
+      722
+     ]
+    ],
+    "post": [
+     [
+      10,
+      16
+     ],
+     [
+      107,
+      118
+     ],
+     [
+      157,
+      163
+     ],
+     [
+      164,
+      175
+     ],
+     [
+      718,
+      724
+     ],
+     [
+      723,
+      734
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/embeddings/providers/implementations/ollama.py",
+    "pre": [
+     [
+      8,
+      14
+     ],
+     [
+      78,
+      84
+     ]
+    ],
+    "post": [
+     [
+      9,
+      15
+     ],
+     [
+      79,
+      90
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/llm/providers/implementations/google.py",
+    "pre": [
+     [
+      48,
+      54
+     ],
+     [
+      55,
+      61
+     ]
+    ],
+    "post": [
+     [
+      48,
+      54
+     ],
+     [
+      55,
+      61
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/llm/providers/implementations/lmstudio.py",
+    "pre": [
+     [
+      52,
+      58
+     ],
+     [
+      53,
+      59
+     ],
+     [
+      61,
+      67
+     ]
+    ],
+    "post": [
+     [
+      51,
+      57
+     ],
+     [
+      53,
+      59
+     ],
+     [
+      61,
+      72
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/llm/providers/implementations/ollama.py",
+    "pre": [
+     [
+      8,
+      14
+     ],
+     [
+      155,
+      162
+     ],
+     [
+      267,
+      274
+     ]
+    ],
+    "post": [
+     [
+      9,
+      15
+     ],
+     [
+      156,
+      167
+     ],
+     [
+      272,
+      283
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/news/flask_api.py",
+    "pre": [
+     [
+      12,
+      18
+     ],
+     [
+      556,
+      563
+     ],
+     [
+      563,
+      569
+     ],
+     [
+      566,
+      572
+     ],
+     [
+      1044,
+      1050
+     ],
+     [
+      1055,
+      1061
+     ],
+     [
+      1064,
+      1070
+     ]
+    ],
+    "post": [
+     [
+      13,
+      19
+     ],
+     [
+      556,
+      562
+     ],
+     [
+      562,
+      568
+     ],
+     [
+      566,
+      572
+     ],
+     [
+      1043,
+      1049
+     ],
+     [
+      1054,
+      1060
+     ],
+     [
+      1064,
+      1070
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/research_library/downloaders/base.py",
+    "pre": [
+     [
+      12,
+      18
+     ],
+     [
+      44,
+      50
+     ]
+    ],
+    "post": [
+     [
+      13,
+      19
+     ],
+     [
+      45,
+      51
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/research_library/services/download_service.py",
+    "pre": [
+     [
+      27,
+      33
+     ],
+     [
+      1035,
+      1041
+     ],
+     [
+      1072,
+      1078
+     ],
+     [
+      1097,
+      1104
+     ],
+     [
+      1141,
+      1148
+     ],
+     [
+      1184,
+      1190
+     ],
+     [
+      1204,
+      1210
+     ],
+     [
+      1233,
+      1239
+     ],
+     [
+      1236,
+      1242
+     ],
+     [
+      1273,
+      1281
+     ],
+     [
+      1295,
+      1302
+     ]
+    ],
+    "post": [
+     [
+      27,
+      33
+     ],
+     [
+      1035,
+      1043
+     ],
+     [
+      1074,
+      1080
+     ],
+     [
+      1099,
+      1109
+     ],
+     [
+      1146,
+      1156
+     ],
+     [
+      1192,
+      1198
+     ],
+     [
+      1212,
+      1218
+     ],
+     [
+      1241,
+      1247
+     ],
+     [
+      1245,
+      1251
+     ],
+     [
+      1282,
+      1288
+     ],
+     [
+      1302,
+      1312
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/utilities/llm_utils.py",
+    "pre": [
+     [
+      121,
+      127
+     ],
+     [
+      126,
+      132
+     ],
+     [
+      129,
+      135
+     ]
+    ],
+    "post": [
+     [
+      121,
+      127
+     ],
+     [
+      126,
+      132
+     ],
+     [
+      130,
+      137
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/web/routes/api_routes.py",
+    "pre": [
+     [
+      23,
+      29
+     ],
+     [
+      352,
+      358
+     ],
+     [
+      479,
+      485
+     ]
+    ],
+    "post": [
+     [
+      24,
+      30
+     ],
+     [
+      353,
+      364
+     ],
+     [
+      485,
+      496
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/web/routes/settings_routes.py",
+    "pre": [
+     [
+      71,
+      77
+     ],
+     [
+      1112,
+      1119
+     ],
+     [
+      2111,
+      2117
+     ]
+    ],
+    "post": [
+     [
+      72,
+      78
+     ],
+     [
+      1113,
+      1123
+     ],
+     [
+      2115,
+      2126
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/web_search_engines/engines/search_engine_paperless.py",
+    "pre": [
+     [
+      14,
+      20
+     ],
+     [
+      126,
+      132
+     ],
+     [
+      131,
+      137
+     ]
+    ],
+    "post": [
+     [
+      15,
+      21
+     ],
+     [
+      127,
+      134
+     ],
+     [
+      134,
+      141
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/web_search_engines/engines/search_engine_scaleserp.py",
+    "pre": [
+     [
+      6,
+      12
+     ],
+     [
+      145,
+      151
+     ]
+    ],
+    "post": [
+     [
+      7,
+      13
+     ],
+     [
+      146,
+      152
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/web_search_engines/engines/search_engine_semantic_scholar.py",
+    "pre": [
+     [
+      8,
+      14
+     ],
+     [
+      122,
+      128
+     ],
+     [
+      124,
+      130
+     ]
+    ],
+    "post": [
+     [
+      9,
+      15
+     ],
+     [
+      123,
+      129
+     ],
+     [
+      125,
+      131
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/web_search_engines/engines/search_engine_serper.py",
+    "pre": [
+     [
+      6,
+      12
+     ],
+     [
+      149,
+      155
+     ]
+    ],
+    "post": [
+     [
+      7,
+      13
+     ],
+     [
+      150,
+      156
+     ]
+    ]
+   },
+   {
+    "file": "src/local_deep_research/web_search_engines/engines/search_engine_wikinews.py",
+    "pre": [
+     [
+      1,
+      7
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      293,
+      299
+     ],
+     [
+      406,
+      412
+     ]
+    ],
+    "post": [
+     [
+      1,
+      6
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      294,
+      300
+     ],
+     [
+      407,
+      413
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "opennextjs__opennextjs-cloudflare@f5bd138fd3c7",
+  "ghsa_id": "GHSA-c7mq-gh6q-6q7c",
+  "cve_id": "CVE-2026-3125",
+  "ecosystem": "npm",
+  "repository": "opennextjs/opennextjs-cloudflare",
+  "fix_commit": "f5bd138fd3c77e02f2aa4b9c76d55681e59e98b4",
+  "cwes": [
+   "CWE-706",
+   "CWE-918"
+  ],
+  "packages": [
+   "@opennextjs/cloudflare"
+  ],
+  "summary": "opennextjs-cloudflare has SSRF vulnerability via /cdn-cgi/ path normalization bypass",
+  "published_at": "2026-03-05T00:57:07Z",
+  "html_url": "https://github.com/advisories/GHSA-c7mq-gh6q-6q7c",
+  "order": "3cbff9247c39c3de3fcd18ee0d0febde81724ccf7170b2333d1e1be1b145f1ff",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "e965e4d486cb12c5195c826d849f723761d91a55",
+  "post_commit": "f5bd138fd3c77e02f2aa4b9c76d55681e59e98b4",
+  "snapshots": {
+   "pre": {
+    "commit": "e965e4d486cb12c5195c826d849f723761d91a55",
+    "archive_bytes": 2782393,
+    "entries": 1191,
+    "unpacked_bytes": 5002409,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "aac0f2ee2bdc577ce03d37e0ef6352f4ac8bdc49eec0815ec65e08b55385ff7e"
+   },
+   "post": {
+    "commit": "f5bd138fd3c77e02f2aa4b9c76d55681e59e98b4",
+    "archive_bytes": 2783816,
+    "entries": 1191,
+    "unpacked_bytes": 5011645,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "0d2f0de428c9837998cf8fb86695d3c38f3baa3415a8754ead4c7fc08f9a8823"
+   }
+  },
+  "eligible_files": [
+   "packages/cloudflare/src/cli/templates/images.ts",
+   "packages/cloudflare/src/cli/templates/worker.ts"
+  ],
+  "changed_lines": 175,
+  "patch_regions": [
+   {
+    "file": "packages/cloudflare/src/cli/templates/images.ts",
+    "pre": [
+     [
+      89,
+      106
+     ],
+     [
+      102,
+      108
+     ],
+     [
+      182,
+      188
+     ],
+     [
+      351,
+      357
+     ],
+     [
+      372,
+      378
+     ],
+     [
+      373,
+      379
+     ],
+     [
+      630,
+      636
+     ]
+    ],
+    "post": [
+     [
+      89,
+      97
+     ],
+     [
+      93,
+      99
+     ],
+     [
+      174,
+      314
+     ],
+     [
+      478,
+      486
+     ],
+     [
+      500,
+      506
+     ],
+     [
+      502,
+      508
+     ],
+     [
+      760,
+      772
+     ]
+    ]
+   },
+   {
+    "file": "packages/cloudflare/src/cli/templates/worker.ts",
+    "pre": [
+     [
+      1,
+      5
+     ],
+     [
+      27,
+      40
+     ]
+    ],
+    "post": [
+     [
+      1,
+      5
+     ],
+     [
+      27,
+      33
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "TerriaJS__terriajs-server@3aaa5d971716",
+  "ghsa_id": "GHSA-w789-49fc-v8hr",
+  "cve_id": "CVE-2026-27818",
+  "ecosystem": "npm",
+  "repository": "TerriaJS/terriajs-server",
+  "fix_commit": "3aaa5d9717162b245ae4569232bbe7d8673c913f",
+  "cwes": [
+   "CWE-20",
+   "CWE-918"
+  ],
+  "packages": [
+   "terriajs-server"
+  ],
+  "summary": "TerriaJS-Server has a domain validation bypass vulnerability in its proxy allowlist",
+  "published_at": "2026-02-26T15:22:11Z",
+  "html_url": "https://github.com/advisories/GHSA-w789-49fc-v8hr",
+  "order": "3d0a2895e6f5c0ce697892f4b563017c05d05261158e7aa256d8d1fa14195cf0",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "56eba45d786c51419d305c300c26b414f3f92bce",
+  "post_commit": "3aaa5d9717162b245ae4569232bbe7d8673c913f",
+  "snapshots": {
+   "pre": {
+    "commit": "56eba45d786c51419d305c300c26b414f3f92bce",
+    "archive_bytes": 64701,
+    "entries": 47,
+    "unpacked_bytes": 186897,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "2c351f5113c19ed7abe0b004999968857899b223300e0420045128bd433ad3e4"
+   },
+   "post": {
+    "commit": "3aaa5d9717162b245ae4569232bbe7d8673c913f",
+    "archive_bytes": 64724,
+    "entries": 47,
+    "unpacked_bytes": 186928,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "ad5e105b531feff2526efb92c6d62c690d4580c995a37a4b000eab879f4ef2cb"
+   }
+  },
+  "eligible_files": [
+   "lib/controllers/proxy.js"
+  ],
+  "changed_lines": 4,
+  "patch_regions": [
+   {
+    "file": "lib/controllers/proxy.js",
+    "pre": [
+     [
+      93,
+      99
+     ],
+     [
+      95,
+      102
+     ]
+    ],
+    "post": [
+     [
+      94,
+      100
+     ],
+     [
+      96,
+      102
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "sveltejs__kit@ba436c6685e7",
+  "ghsa_id": "GHSA-gv7g-x59x-wf8f",
+  "cve_id": "CVE-2023-29008",
+  "ecosystem": "npm",
+  "repository": "sveltejs/kit",
+  "fix_commit": "ba436c6685e751d968a960fbda65f24cf7a82e9f",
+  "cwes": [
+   "CWE-352",
+   "CWE-918"
+  ],
+  "packages": [
+   "@sveltejs/kit"
+  ],
+  "summary": "SvelteKit framework has Insufficient CSRF protection for CORS requests",
+  "published_at": "2023-04-07T19:23:31Z",
+  "html_url": "https://github.com/advisories/GHSA-gv7g-x59x-wf8f",
+  "order": "40e09debf99ae719656b7a64cdf80e928071b81107360175ebff1bff09f5b73a",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "23d8327e2559cd43f996ee61e10e99bd62f1002b",
+  "post_commit": "ba436c6685e751d968a960fbda65f24cf7a82e9f",
+  "snapshots": {
+   "pre": {
+    "commit": "23d8327e2559cd43f996ee61e10e99bd62f1002b",
+    "archive_bytes": 5805183,
+    "entries": 2877,
+    "unpacked_bytes": 7554855,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "8d5d4e8d42f53fe9a4460c764ea7c6657fc05bc0bedeb98471aa3aa6589c6f67"
+   },
+   "post": {
+    "commit": "ba436c6685e751d968a960fbda65f24cf7a82e9f",
+    "archive_bytes": 5805365,
+    "entries": 2878,
+    "unpacked_bytes": 7555023,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "bf7e3f53527bd4f6e02a90b928ad2b0eff7ea11adcc1fe70672f47aba23e5e46"
+   }
+  },
+  "eligible_files": [
+   "packages/kit/src/utils/http.js"
+  ],
+  "changed_lines": 4,
+  "patch_regions": [
+   {
+    "file": "packages/kit/src/utils/http.js",
+    "pre": [
+     [
+      59,
+      65
+     ],
+     [
+      61,
+      67
+     ]
+    ],
+    "post": [
+     [
+      59,
+      65
+     ],
+     [
+      61,
+      67
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "lobehub__lobe-chat@e960a23b0c69",
+  "ghsa_id": "GHSA-2xcc-vm3f-m8rw",
+  "cve_id": "CVE-2024-32965",
+  "ecosystem": "npm",
+  "repository": "lobehub/lobe-chat",
+  "fix_commit": "e960a23b0c69a5762eb27d776d33dac443058faf",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@lobehub/chat"
+  ],
+  "summary": "@lobehub/chat Server Side Request Forgery vulnerability",
+  "published_at": "2024-11-26T15:39:38Z",
+  "html_url": "https://github.com/advisories/GHSA-2xcc-vm3f-m8rw",
+  "order": "4868d32aa71295e55e5ba9f557b36bc9557ab808cb4afda37349b22942dab5a1",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "4e3b71b85b8b4cbf816a0a90ea491df3cb20c619",
+  "post_commit": "e960a23b0c69a5762eb27d776d33dac443058faf",
+  "snapshots": {
+   "pre": {
+    "commit": "4e3b71b85b8b4cbf816a0a90ea491df3cb20c619",
+    "archive_bytes": 6526889,
+    "entries": 3382,
+    "unpacked_bytes": 15832682,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "7b9b334e8d3b92c8ebeb779496bd783a5bb8e77c2ff4623209ec041efec782b9"
+   },
+   "post": {
+    "commit": "e960a23b0c69a5762eb27d776d33dac443058faf",
+    "archive_bytes": 6527076,
+    "entries": 3382,
+    "unpacked_bytes": 15832533,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "785e548f43a62ddc6ad0d176995b9d66725f5cdbd9446141ffdf65bba3cec532"
+   }
+  },
+  "eligible_files": [
+   "src/app/api/proxy/route.ts",
+   "src/app/webapi/proxy/route.ts",
+   "src/server/routers/lambda/user.ts",
+   "src/services/_url.ts",
+   "src/services/user/client.ts"
+  ],
+  "changed_lines": 61,
+  "patch_regions": [
+   {
+    "file": "src/app/webapi/proxy/route.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      22
+     ]
+    ]
+   },
+   {
+    "file": "src/server/routers/lambda/user.ts",
+    "pre": [
+     [
+      63,
+      69
+     ]
+    ],
+    "post": [
+     [
+      63,
+      69
+     ]
+    ]
+   },
+   {
+    "file": "src/services/_url.ts",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      17,
+      23
+     ]
+    ],
+    "post": [
+     [
+      1,
+      4
+     ],
+     [
+      17,
+      23
+     ]
+    ]
+   },
+   {
+    "file": "src/services/user/client.ts",
+    "pre": [
+     [
+      23,
+      29
+     ]
+    ],
+    "post": [
+     [
+      23,
+      29
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "steipete__summarize@ecbb2c414255",
+  "ghsa_id": "GHSA-2r69-qgv3-hr65",
+  "cve_id": "CVE-2026-45245",
+  "ecosystem": "npm",
+  "repository": "steipete/summarize",
+  "fix_commit": "ecbb2c414255aa480a15d0d8b205224c14cfdbcb",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@steipete/summarize"
+  ],
+  "summary": "Summarize's hover summary feature allows malicious pages to dispatch synthetic mouseover events over attacker-controlled links",
+  "published_at": "2026-05-18T21:31:51Z",
+  "html_url": "https://github.com/advisories/GHSA-2r69-qgv3-hr65",
+  "order": "4f0fd4b72782ef23b7f3f51896bb44d4534c987318b9f8fc4c79ae91fd3bbfdd",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "4eaf0e2c1a8e8e5dd92779f4aba6428dc630d20d",
+  "post_commit": "ecbb2c414255aa480a15d0d8b205224c14cfdbcb",
+  "snapshots": {
+   "pre": {
+    "commit": "4eaf0e2c1a8e8e5dd92779f4aba6428dc630d20d",
+    "archive_bytes": 8103919,
+    "entries": 1014,
+    "unpacked_bytes": 12343797,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "668da786bef8266791d60ff6460262b07f00dc70348abf627350b8cee67d59f7"
+   },
+   "post": {
+    "commit": "ecbb2c414255aa480a15d0d8b205224c14cfdbcb",
+    "archive_bytes": 8105076,
+    "entries": 1015,
+    "unpacked_bytes": 12347735,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "4c5c3259019ce85db622dc3800ee273254b98ab3c8971b1b8618033c0d86d032"
+   }
+  },
+  "eligible_files": [
+   "apps/chrome-extension/src/entrypoints/background/hover-controller.ts",
+   "apps/chrome-extension/src/entrypoints/hover.content.ts"
+  ],
+  "changed_lines": 72,
+  "patch_regions": [
+   {
+    "file": "apps/chrome-extension/src/entrypoints/background/hover-controller.ts",
+    "pre": [
+     [
+      46,
+      52
+     ],
+     [
+      108,
+      114
+     ]
+    ],
+    "post": [
+     [
+      47,
+      107
+     ],
+     [
+      164,
+      181
+     ]
+    ]
+   },
+   {
+    "file": "apps/chrome-extension/src/entrypoints/hover.content.ts",
+    "pre": [
+     [
+      113,
+      119
+     ],
+     [
+      393,
+      399
+     ]
+    ],
+    "post": [
+     [
+      114,
+      123
+     ],
+     [
+      398,
+      404
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "inventree__InvenTree@5759b60a48e7",
+  "ghsa_id": "GHSA-vx3h-qwqw-r2wq",
+  "cve_id": null,
+  "ecosystem": "pip",
+  "repository": "inventree/InvenTree",
+  "fix_commit": "5759b60a48e7e178fb417a900ed543f29dc5dc86",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "inventree"
+  ],
+  "summary": "Inventree Server-Side Request Forgery vulnerability exposes server port/internal IP",
+  "published_at": "2024-10-02T17:58:44Z",
+  "html_url": "https://github.com/advisories/GHSA-vx3h-qwqw-r2wq",
+  "order": "581816ac3933e2407d48e788db28f64425cd597d2dc22c4d510951f3d6a65c46",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "7bffa49f3cdd44dffdcf14e11e57db6295273b36",
+  "post_commit": "5759b60a48e7e178fb417a900ed543f29dc5dc86",
+  "snapshots": {
+   "pre": {
+    "commit": "7bffa49f3cdd44dffdcf14e11e57db6295273b36",
+    "archive_bytes": 49238269,
+    "entries": 4851,
+    "unpacked_bytes": 111258405,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "995dd95417f4cc5c0089090d7473c11990193a144c03d40fbbfe939f14b1410a"
+   },
+   "post": {
+    "commit": "5759b60a48e7e178fb417a900ed543f29dc5dc86",
+    "archive_bytes": 49238240,
+    "entries": 4851,
+    "unpacked_bytes": 111258435,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "fde06bc58774c5fe0edc3071de735c715af139777a6d42727b34d41a1e68c096"
+   }
+  },
+  "eligible_files": [
+   "src/backend/InvenTree/InvenTree/serializers.py"
+  ],
+  "changed_lines": 4,
+  "patch_regions": [
+   {
+    "file": "src/backend/InvenTree/InvenTree/serializers.py",
+    "pre": [
+     [
+      907,
+      913
+     ],
+     [
+      909,
+      915
+     ]
+    ],
+    "post": [
+     [
+      907,
+      913
+     ],
+     [
+      909,
+      915
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "janeczku__calibre-web@965352c8d96c",
+  "ghsa_id": "GHSA-2647-c639-qv2j",
+  "cve_id": "CVE-2022-0766",
+  "ecosystem": "pip",
+  "repository": "janeczku/calibre-web",
+  "fix_commit": "965352c8d96c9eae7a6867ff76b0db137d04b0b8",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "calibreweb"
+  ],
+  "summary": "Server-Side Request Forgery in calibreweb",
+  "published_at": "2022-03-08T00:00:31Z",
+  "html_url": "https://github.com/advisories/GHSA-2647-c639-qv2j",
+  "order": "59023a7b4b035dc0b6229c7b83ecf7620e58dbe3ef906b8b07bcf4738cae3728",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "8007e450b3178f517b83b0989744c6df38867932",
+  "post_commit": "965352c8d96c9eae7a6867ff76b0db137d04b0b8",
+  "snapshots": {
+   "pre": {
+    "commit": "8007e450b3178f517b83b0989744c6df38867932",
+    "archive_bytes": 5729158,
+    "entries": 1045,
+    "unpacked_bytes": 18388292,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "766d79553d31bc41e1820577389f3d0a3cb2bfcc868a88dfa4ede2c57704eadf"
+   },
+   "post": {
+    "commit": "965352c8d96c9eae7a6867ff76b0db137d04b0b8",
+    "archive_bytes": 5729333,
+    "entries": 1045,
+    "unpacked_bytes": 18388348,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "7cc6b9e0d285d5340b9f69c99e11220c664a6064d4c4bb74ceaff0d669729498"
+   }
+  },
+  "eligible_files": [
+   "cps/helper.py"
+  ],
+  "changed_lines": 4,
+  "patch_regions": [
+   {
+    "file": "cps/helper.py",
+    "pre": [
+     [
+      734,
+      740
+     ],
+     [
+      737,
+      743
+     ]
+    ],
+    "post": [
+     [
+      734,
+      740
+     ],
+     [
+      737,
+      743
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "papra-hq__papra@086dccbfda18",
+  "ghsa_id": "GHSA-5g86-85rp-f9hx",
+  "cve_id": "CVE-2026-48051",
+  "ecosystem": "npm",
+  "repository": "papra-hq/papra",
+  "fix_commit": "086dccbfda18c850bee50b94c48f5f110be6935c",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@papra/webhooks"
+  ],
+  "summary": "Papra HTTP redirect bypass can lead to SSRF via webhook delivery system",
+  "published_at": "2026-06-10T13:39:10Z",
+  "html_url": "https://github.com/advisories/GHSA-5g86-85rp-f9hx",
+  "order": "5b886df45edd729c9eb192aa40927eea151b9bd3d0a63fa55d4b872ab166fd23",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "2d9ebe1d7e9c691374475168ad27829edfaf7358",
+  "post_commit": "086dccbfda18c850bee50b94c48f5f110be6935c",
+  "snapshots": {
+   "pre": {
+    "commit": "2d9ebe1d7e9c691374475168ad27829edfaf7358",
+    "archive_bytes": 23255525,
+    "entries": 1777,
+    "unpacked_bytes": 28151824,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "ec935bcd3dc72532104b03cd8e1e6eb8b43a62cd64e9b7ddc205b9466222cea7"
+   },
+   "post": {
+    "commit": "086dccbfda18c850bee50b94c48f5f110be6935c",
+    "archive_bytes": 23247372,
+    "entries": 1781,
+    "unpacked_bytes": 28119620,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "e7c12301cb0cf7ec17f4cdc45f32770a41783569aa7618edc978b548259e406a"
+   }
+  },
+  "eligible_files": [
+   "apps/papra-server/src/modules/webhooks/webhooks.http-client.ts",
+   "apps/papra-server/src/modules/webhooks/webhooks.trigger.services.ts",
+   "apps/papra-server/src/modules/webhooks/webhooks.usecases.ts",
+   "packages/webhooks/src/index.ts",
+   "packages/webhooks/src/webhooks.services.ts"
+  ],
+  "changed_lines": 187,
+  "patch_regions": [
+   {
+    "file": "apps/papra-server/src/modules/webhooks/webhooks.http-client.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      64
+     ]
+    ]
+   },
+   {
+    "file": "apps/papra-server/src/modules/webhooks/webhooks.trigger.services.ts",
+    "pre": [
+     [
+      1,
+      6
+     ],
+     [
+      11,
+      17
+     ],
+     [
+      16,
+      22
+     ],
+     [
+      17,
+      23
+     ]
+    ],
+    "post": [
+     [
+      1,
+      7
+     ],
+     [
+      13,
+      23
+     ],
+     [
+      21,
+      27
+     ],
+     [
+      23,
+      29
+     ]
+    ]
+   },
+   {
+    "file": "apps/papra-server/src/modules/webhooks/webhooks.usecases.ts",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      103,
+      110
+     ],
+     [
+      111,
+      118
+     ],
+     [
+      121,
+      128
+     ],
+     [
+      126,
+      132
+     ],
+     [
+      129,
+      135
+     ],
+     [
+      136,
+      179
+     ],
+     [
+      185,
+      191
+     ],
+     [
+      189,
+      195
+     ],
+     [
+      192,
+      198
+     ],
+     [
+      199,
+      210
+     ],
+     [
+      206,
+      212
+     ],
+     [
+      208,
+      220
+     ]
+    ],
+    "post": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      9,
+      15
+     ],
+     [
+      104,
+      110
+     ],
+     [
+      111,
+      117
+     ],
+     [
+      119,
+      125
+     ],
+     [
+      123,
+      129
+     ],
+     [
+      126,
+      132
+     ],
+     [
+      132,
+      138
+     ],
+     [
+      144,
+      150
+     ],
+     [
+      149,
+      155
+     ],
+     [
+      151,
+      157
+     ],
+     [
+      158,
+      171
+     ],
+     [
+      167,
+      173
+     ],
+     [
+      169,
+      190
+     ]
+    ]
+   },
+   {
+    "file": "packages/webhooks/src/index.ts",
+    "pre": [
+     [
+      1,
+      6
+     ]
+    ],
+    "post": [
+     [
+      1,
+      6
+     ]
+    ]
+   },
+   {
+    "file": "packages/webhooks/src/webhooks.services.ts",
+    "pre": [
+     [
+      4,
+      13
+     ],
+     [
+      12,
+      18
+     ],
+     [
+      22,
+      28
+     ],
+     [
+      35,
+      41
+     ]
+    ],
+    "post": [
+     [
+      4,
+      10
+     ],
+     [
+      9,
+      20
+     ],
+     [
+      24,
+      30
+     ],
+     [
+      37,
+      43
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "kysely-org__kysely@0a602bff2f44",
+  "ghsa_id": "GHSA-3xm7-qw7j-qc8v",
+  "cve_id": "CVE-2026-33060",
+  "ecosystem": "npm",
+  "repository": "kysely-org/kysely",
+  "fix_commit": "0a602bff2f442f6c26d5e047ca8f8715179f6d24",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@aborruso/ckan-mcp-server"
+  ],
+  "summary": "SSRF in @aborruso/ckan-mcp-server via base_url allows access to internal networks",
+  "published_at": "2026-03-18T12:59:42Z",
+  "html_url": "https://github.com/advisories/GHSA-3xm7-qw7j-qc8v",
+  "order": "5fbe95d71df3615c3338846e1c3460f5db2afdc259c01e00fba46a747e2d7010",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "4f43c7d2280eabb586d1db4b4ae1361aa99eca3f",
+  "post_commit": "0a602bff2f442f6c26d5e047ca8f8715179f6d24",
+  "snapshots": {
+   "pre": {
+    "commit": "4f43c7d2280eabb586d1db4b4ae1361aa99eca3f",
+    "archive_bytes": 14939758,
+    "entries": 782,
+    "unpacked_bytes": 18057256,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "68eb52834f692e369f8397c416ff72b01a78392eba40ef13ce3baceabe84602b"
+   },
+   "post": {
+    "commit": "0a602bff2f442f6c26d5e047ca8f8715179f6d24",
+    "archive_bytes": 14940032,
+    "entries": 782,
+    "unpacked_bytes": 18058840,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "c652902d6756f666f33265c653cf4886dd4688183c1a78ff68845c0b062b012b"
+   }
+  },
+  "eligible_files": [
+   "src/query-compiler/default-query-compiler.ts"
+  ],
+  "changed_lines": 6,
+  "patch_regions": [
+   {
+    "file": "src/query-compiler/default-query-compiler.ts",
+    "pre": [
+     [
+      1625,
+      1631
+     ]
+    ],
+    "post": [
+     [
+      1625,
+      1635
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "starman69__mcp-sanitizer@200685889b07",
+  "ghsa_id": "GHSA-4mfg-r38w-w8fg",
+  "cve_id": null,
+  "ecosystem": "npm",
+  "repository": "starman69/mcp-sanitizer",
+  "fix_commit": "200685889b073f7470859b0941b67b7f46255f09",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "mcp-sanitizer"
+  ],
+  "summary": "mcp-sanitizer: URL sanitizer allows localhost/IPv6 loopback SSRF bypass via explicit port or bracketed IPv6",
+  "published_at": "2026-10-28T19:51:39Z",
+  "html_url": "https://github.com/advisories/GHSA-4mfg-r38w-w8fg",
+  "order": "640a1d5f466d6113169a45b4009481d3e8dcf33cece1847ce918275b15172c04",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "4a1a7595ce18c7708fd85e697628e328220fe615",
+  "post_commit": "200685889b073f7470859b0941b67b7f46255f09",
+  "snapshots": {
+   "pre": {
+    "commit": "4a1a7595ce18c7708fd85e697628e328220fe615",
+    "archive_bytes": 289928,
+    "entries": 132,
+    "unpacked_bytes": 1363269,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "5e341a6b635b2ea7d1fcb77c76cec0e112d94b1fc4ac23fa63abd4c639fd2f9a"
+   },
+   "post": {
+    "commit": "200685889b073f7470859b0941b67b7f46255f09",
+    "archive_bytes": 293303,
+    "entries": 134,
+    "unpacked_bytes": 1372206,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "9a6a3810f8de3123a8fbdddfb63e49b608e31835004d7c9e55d5a2313f1fa1e3"
+   }
+  },
+  "eligible_files": [
+   "src/config/default-config.js",
+   "src/config/security-policies.js",
+   "src/utils/validation-utils.js"
+  ],
+  "changed_lines": 161,
+  "patch_regions": [
+   {
+    "file": "src/config/default-config.js",
+    "pre": [
+     [
+      149,
+      155
+     ]
+    ],
+    "post": [
+     [
+      148,
+      154
+     ]
+    ]
+   },
+   {
+    "file": "src/config/security-policies.js",
+    "pre": [
+     [
+      111,
+      117
+     ],
+     [
+      204,
+      210
+     ],
+     [
+      288,
+      294
+     ],
+     [
+      350,
+      356
+     ],
+     [
+      424,
+      430
+     ]
+    ],
+    "post": [
+     [
+      110,
+      116
+     ],
+     [
+      202,
+      208
+     ],
+     [
+      285,
+      291
+     ],
+     [
+      346,
+      352
+     ],
+     [
+      419,
+      425
+     ]
+    ]
+   },
+   {
+    "file": "src/utils/validation-utils.js",
+    "pre": [
+     [
+      8,
+      14
+     ],
+     [
+      148,
+      154
+     ],
+     [
+      186,
+      193
+     ],
+     [
+      256,
+      262
+     ],
+     [
+      269,
+      275
+     ],
+     [
+      271,
+      279
+     ],
+     [
+      276,
+      288
+     ],
+     [
+      284,
+      292
+     ],
+     [
+      288,
+      294
+     ],
+     [
+      290,
+      297
+     ]
+    ],
+    "post": [
+     [
+      9,
+      15
+     ],
+     [
+      150,
+      169
+     ],
+     [
+      201,
+      211
+     ],
+     [
+      274,
+      331
+     ],
+     [
+      338,
+      348
+     ],
+     [
+      344,
+      352
+     ],
+     [
+      349,
+      360
+     ],
+     [
+      356,
+      390
+     ],
+     [
+      387,
+      393
+     ],
+     [
+      389,
+      414
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "isomorphic-git__cors-proxy@1b1c91e71d94",
+  "ghsa_id": "GHSA-v82v-rq72-phq9",
+  "cve_id": "CVE-2021-23664",
+  "ecosystem": "npm",
+  "repository": "isomorphic-git/cors-proxy",
+  "fix_commit": "1b1c91e71d946544d97ccc7cf0ac62b859e03311",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@isomorphic-git/cors-proxy"
+  ],
+  "summary": "Server side request forgery in @isomorphic-git/cors-proxy",
+  "published_at": "2022-01-26T22:13:05Z",
+  "html_url": "https://github.com/advisories/GHSA-v82v-rq72-phq9",
+  "order": "66fa3549888770aba339416e15f3873a435fecedf40d8ce0b3179516221b0e47",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "617b73f43e6cbb2cd24f5964da1587caed9b5ac4",
+  "post_commit": "1b1c91e71d946544d97ccc7cf0ac62b859e03311",
+  "snapshots": {
+   "pre": {
+    "commit": "617b73f43e6cbb2cd24f5964da1587caed9b5ac4",
+    "archive_bytes": 66285,
+    "entries": 15,
+    "unpacked_bytes": 310688,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "bba679a1855d38b55f418921e061fa49a3b645af7ec24417843acbb0ca0b1d3d"
+   },
+   "post": {
+    "commit": "1b1c91e71d946544d97ccc7cf0ac62b859e03311",
+    "archive_bytes": 66384,
+    "entries": 15,
+    "unpacked_bytes": 310965,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "7367a0dff62f5669acbbf252eb86e6e2ec739ad4b937a8aab4ec60167c9cfc01"
+   }
+  },
+  "eligible_files": [
+   "bin.js",
+   "middleware.js"
+  ],
+  "changed_lines": 7,
+  "patch_regions": [
+   {
+    "file": "middleware.js",
+    "pre": [
+     [
+      34,
+      40
+     ],
+     [
+      124,
+      130
+     ],
+     [
+      128,
+      134
+     ]
+    ],
+    "post": [
+     [
+      35,
+      41
+     ],
+     [
+      126,
+      132
+     ],
+     [
+      131,
+      141
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "czlonkowski__n8n-mcp@d9d847f23092",
+  "ghsa_id": "GHSA-4ggg-h7ph-26qr",
+  "cve_id": "CVE-2026-39974",
+  "ecosystem": "npm",
+  "repository": "czlonkowski/n8n-mcp",
+  "fix_commit": "d9d847f230923d96e0857ccecf3a4dedcc9b0096",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "n8n-mcp"
+  ],
+  "summary": "n8n-mcp has authenticated SSRF via instance-URL header in multi-tenant HTTP mode",
+  "published_at": "2026-04-08T19:53:48Z",
+  "html_url": "https://github.com/advisories/GHSA-4ggg-h7ph-26qr",
+  "order": "6c5cd6774dada4b8965b7b9bd119dca3949fce5958feaa877ce1c1bda32e00a0",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "643c98bcf7663fe8f08f6dfd21d2ddeb56634387",
+  "post_commit": "d9d847f230923d96e0857ccecf3a4dedcc9b0096",
+  "snapshots": {
+   "pre": {
+    "commit": "643c98bcf7663fe8f08f6dfd21d2ddeb56634387",
+    "archive_bytes": 32644702,
+    "entries": 1596,
+    "unpacked_bytes": 97814704,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "071e29332b0e2e31153c68c99dca408c85de4c64a142cf89c89d589e1b676855"
+   },
+   "post": {
+    "commit": "d9d847f230923d96e0857ccecf3a4dedcc9b0096",
+    "archive_bytes": 32654472,
+    "entries": 1597,
+    "unpacked_bytes": 97853363,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "c91274234b8071da616190ede54db280184c05ee14f92ff099a7371c0d2ea92f"
+   }
+  },
+  "eligible_files": [
+   "src/http-server-single-session.ts",
+   "src/services/n8n-api-client.ts",
+   "src/types/instance-context.ts",
+   "src/utils/ssrf-protection.ts"
+  ],
+  "changed_lines": 188,
+  "patch_regions": [
+   {
+    "file": "src/http-server-single-session.ts",
+    "pre": [
+     [
+      530,
+      536
+     ],
+     [
+      533,
+      539
+     ],
+     [
+      1354,
+      1360
+     ],
+     [
+      1360,
+      1366
+     ],
+     [
+      1362,
+      1374
+     ],
+     [
+      1370,
+      1382
+     ],
+     [
+      1378,
+      1392
+     ],
+     [
+      1388,
+      1396
+     ],
+     [
+      1660,
+      1666
+     ]
+    ],
+    "post": [
+     [
+      531,
+      559
+     ],
+     [
+      556,
+      562
+     ],
+     [
+      1377,
+      1384
+     ],
+     [
+      1384,
+      1397
+     ],
+     [
+      1393,
+      1405
+     ],
+     [
+      1401,
+      1424
+     ],
+     [
+      1420,
+      1426
+     ],
+     [
+      1422,
+      1428
+     ],
+     [
+      1693,
+      1702
+     ]
+    ]
+   },
+   {
+    "file": "src/services/n8n-api-client.ts",
+    "pre": [
+     [
+      58,
+      64
+     ],
+     [
+      61,
+      69
+     ]
+    ],
+    "post": [
+     [
+      58,
+      80
+     ],
+     [
+      77,
+      85
+     ]
+    ]
+   },
+   {
+    "file": "src/types/instance-context.ts",
+    "pre": [
+     [
+      5,
+      11
+     ],
+     [
+      146,
+      152
+     ]
+    ],
+    "post": [
+     [
+      6,
+      13
+     ],
+     [
+      149,
+      160
+     ]
+    ]
+   },
+   {
+    "file": "src/utils/ssrf-protection.ts",
+    "pre": [
+     [
+      183,
+      189
+     ]
+    ],
+    "post": [
+     [
+      184,
+      251
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "i18next__i18next-http-backend@07e028862b25",
+  "ghsa_id": "GHSA-xvq9-wjp8-hwqf",
+  "cve_id": "CVE-2026-105800",
+  "ecosystem": "npm",
+  "repository": "i18next/i18next-http-backend",
+  "fix_commit": "07e028862b25d0b9251bf3cafb92be2d35285f85",
+  "cwes": [
+   "CWE-74",
+   "CWE-918"
+  ],
+  "packages": [
+   "i18next-http-backend"
+  ],
+  "summary": "i18next-http-backend incomplete URL validation permits SSRF",
+  "published_at": "2026-10-06T15:33:33Z",
+  "html_url": "https://github.com/advisories/GHSA-xvq9-wjp8-hwqf",
+  "order": "73dc93b175b5fea9492b11d96b37dac69f814e8d3775a4d516c698176baf55eb",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "08cb05d3ef8396cb74ab9d6885f4c3ddb43bfbf3",
+  "post_commit": "07e028862b25d0b9251bf3cafb92be2d35285f85",
+  "snapshots": {
+   "pre": {
+    "commit": "08cb05d3ef8396cb74ab9d6885f4c3ddb43bfbf3",
+    "archive_bytes": 76531,
+    "entries": 203,
+    "unpacked_bytes": 202003,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "f0855a8f03f021703b71d53764cd330d0ac4f2295d3fad73e9a4612140ef8686"
+   },
+   "post": {
+    "commit": "07e028862b25d0b9251bf3cafb92be2d35285f85",
+    "archive_bytes": 77568,
+    "entries": 203,
+    "unpacked_bytes": 205476,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "aa17d54f16e9cb50f3455e04e5381e1a7e08dc6a031a2113c2e5a6c0a02c2261"
+   }
+  },
+  "eligible_files": [
+   "i18nextHttpBackend.js",
+   "lib/utils.js"
+  ],
+  "changed_lines": 28,
+  "patch_regions": [
+   {
+    "file": "i18nextHttpBackend.js",
+    "pre": [
+     [
+      14,
+      20
+     ],
+     [
+      24,
+      30
+     ]
+    ],
+    "post": [
+     [
+      14,
+      20
+     ],
+     [
+      24,
+      32
+     ]
+    ]
+   },
+   {
+    "file": "lib/utils.js",
+    "pre": [
+     [
+      20,
+      28
+     ],
+     [
+      31,
+      38
+     ],
+     [
+      60,
+      66
+     ]
+    ],
+    "post": [
+     [
+      20,
+      28
+     ],
+     [
+      31,
+      43
+     ],
+     [
+      65,
+      76
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "johannschopplich__nuxt-api-party@72762a200fc1",
+  "ghsa_id": "GHSA-3wfp-253j-5jxv",
+  "cve_id": "CVE-2023-49799",
+  "ecosystem": "npm",
+  "repository": "johannschopplich/nuxt-api-party",
+  "fix_commit": "72762a200fc19d997a0f84bce578c28698dc5270",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "nuxt-api-party"
+  ],
+  "summary": "SSRF & Credentials Leak ",
+  "published_at": "2023-12-12T00:49:44Z",
+  "html_url": "https://github.com/advisories/GHSA-3wfp-253j-5jxv",
+  "order": "7b9c9056fcbb5a17df62206a9b1b1a0002c28fc6753331f0e23de46f90b2b605",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "8c26a7a2834f4ed630160c9ff3e5d127af5a5bd8",
+  "post_commit": "72762a200fc19d997a0f84bce578c28698dc5270",
+  "snapshots": {
+   "pre": {
+    "commit": "8c26a7a2834f4ed630160c9ff3e5d127af5a5bd8",
+    "archive_bytes": 602587,
+    "entries": 120,
+    "unpacked_bytes": 925496,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "074700485fbe431e8c51db6c2966836d1d6fbb489f11800d1ed72545b380f0df"
+   },
+   "post": {
+    "commit": "72762a200fc19d997a0f84bce578c28698dc5270",
+    "archive_bytes": 602622,
+    "entries": 120,
+    "unpacked_bytes": 925534,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "6f01c8a1e4aae936f669c278c5f41f8a162d5ad310a4c3d3ac733da897732e6e"
+   }
+  },
+  "eligible_files": [
+   "src/runtime/server/handler.ts"
+  ],
+  "changed_lines": 2,
+  "patch_regions": [
+   {
+    "file": "src/runtime/server/handler.ts",
+    "pre": [
+     [
+      28,
+      34
+     ]
+    ],
+    "post": [
+     [
+      28,
+      34
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "GeoNode__geonode@a9eebae80cb3",
+  "ghsa_id": "GHSA-rmxg-6qqf-x8mr",
+  "cve_id": "CVE-2023-40017",
+  "ecosystem": "pip",
+  "repository": "GeoNode/geonode",
+  "fix_commit": "a9eebae80cb362009660a1fd49e105e7cdb499b9",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "geonode"
+  ],
+  "summary": "GeoNode Server Side Request forgery",
+  "published_at": "2024-11-21T22:22:03Z",
+  "html_url": "https://github.com/advisories/GHSA-rmxg-6qqf-x8mr",
+  "order": "7c215e300dadc13dfe59d4199ed069b903fce66cd170abd4232e64f9ab8086e6",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "618776ef8f4146ffc9fc785b17abac9bba22a409",
+  "post_commit": "a9eebae80cb362009660a1fd49e105e7cdb499b9",
+  "snapshots": {
+   "pre": {
+    "commit": "618776ef8f4146ffc9fc785b17abac9bba22a409",
+    "archive_bytes": 35865336,
+    "entries": 3471,
+    "unpacked_bytes": 82696012,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "7ab0907cfcf6c87e1b124aa785a12bb0a53abd5236019229092067fdea612b84"
+   },
+   "post": {
+    "commit": "a9eebae80cb362009660a1fd49e105e7cdb499b9",
+    "archive_bytes": 35865734,
+    "entries": 3471,
+    "unpacked_bytes": 82698528,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "8fa59d1ccafecf65fc570aae909c3cca4ecf507ff98c5831df93bedba0bfb28d"
+   }
+  },
+  "eligible_files": [
+   "geonode/proxy/tests.py",
+   "geonode/proxy/views.py",
+   "geonode/utils.py"
+  ],
+  "changed_lines": 78,
+  "patch_regions": [
+   {
+    "file": "geonode/proxy/tests.py",
+    "pre": [
+     [
+      177,
+      183
+     ]
+    ],
+    "post": [
+     [
+      178,
+      229
+     ]
+    ]
+   },
+   {
+    "file": "geonode/proxy/views.py",
+    "pre": [
+     [
+      40,
+      46
+     ],
+     [
+      130,
+      136
+     ]
+    ],
+    "post": [
+     [
+      40,
+      53
+     ],
+     [
+      137,
+      143
+     ]
+    ]
+   },
+   {
+    "file": "geonode/utils.py",
+    "pre": [
+     [
+      33,
+      39
+     ],
+     [
+      1929,
+      1935
+     ]
+    ],
+    "post": [
+     [
+      34,
+      40
+     ],
+     [
+      1931,
+      1956
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "acacode__swagger-typescript-api@306d59acb8ff",
+  "ghsa_id": "GHSA-h754-fxp7-88wx",
+  "cve_id": "CVE-2026-54660",
+  "ecosystem": "npm",
+  "repository": "acacode/swagger-typescript-api",
+  "fix_commit": "306d59acb8ffbb00f953f807b97234b21f51d9de",
+  "cwes": [
+   "CWE-200",
+   "CWE-201",
+   "CWE-522",
+   "CWE-918"
+  ],
+  "packages": [
+   "swagger-typescript-api"
+  ],
+  "summary": "swagger-typescript-api vulnerable to authorization-token exfiltration via spec `$ref`",
+  "published_at": "2026-07-29T14:22:46Z",
+  "html_url": "https://github.com/advisories/GHSA-h754-fxp7-88wx",
+  "order": "8004c299d75a745f20bb1311d711b5ba3f533462e0db75d87eb57e21d6541bc7",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "de76b586072c1723c6749b177d648e11363ef19a",
+  "post_commit": "306d59acb8ffbb00f953f807b97234b21f51d9de",
+  "snapshots": {
+   "pre": {
+    "commit": "de76b586072c1723c6749b177d648e11363ef19a",
+    "archive_bytes": 1705904,
+    "entries": 576,
+    "unpacked_bytes": 18016161,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "bba7839c85765aa8203702bf45d712a104212e8c3462fc30471598d58be6936a"
+   },
+   "post": {
+    "commit": "306d59acb8ffbb00f953f807b97234b21f51d9de",
+    "archive_bytes": 1714161,
+    "entries": 591,
+    "unpacked_bytes": 18053049,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "5f3e4a788c60343c86f1dacf748370e448a63efd2a0b6749e513ef8881b63d0a"
+   }
+  },
+  "eligible_files": [
+   "src/code-gen-process.ts",
+   "src/configuration.ts",
+   "src/resolved-swagger-schema.ts",
+   "src/schema-routes/schema-routes.ts",
+   "src/util/escape-js-string-literal.ts",
+   "src/util/escape-js-template-literal-with-path-params.ts",
+   "src/util/remote-schema-fetch.ts"
+  ],
+  "changed_lines": 350,
+  "patch_regions": [
+   {
+    "file": "src/code-gen-process.ts",
+    "pre": [
+     [
+      16,
+      22
+     ],
+     [
+      588,
+      594
+     ]
+    ],
+    "post": [
+     [
+      17,
+      23
+     ],
+     [
+      589,
+      595
+     ]
+    ]
+   },
+   {
+    "file": "src/configuration.ts",
+    "pre": [
+     [
+      13,
+      19
+     ],
+     [
+      247,
+      253
+     ]
+    ],
+    "post": [
+     [
+      14,
+      20
+     ],
+     [
+      248,
+      255
+     ]
+    ]
+   },
+   {
+    "file": "src/resolved-swagger-schema.ts",
+    "pre": [
+     [
+      6,
+      12
+     ],
+     [
+      78,
+      84
+     ],
+     [
+      80,
+      91
+     ],
+     [
+      371,
+      379
+     ],
+     [
+      375,
+      381
+     ],
+     [
+      437,
+      443
+     ],
+     [
+      921,
+      935
+     ]
+    ],
+    "post": [
+     [
+      7,
+      17
+     ],
+     [
+      83,
+      107
+     ],
+     [
+      103,
+      109
+     ],
+     [
+      389,
+      405
+     ],
+     [
+      401,
+      407
+     ],
+     [
+      463,
+      475
+     ],
+     [
+      953,
+      959
+     ]
+    ]
+   },
+   {
+    "file": "src/schema-routes/schema-routes.ts",
+    "pre": [
+     [
+      26,
+      32
+     ],
+     [
+      176,
+      182
+     ],
+     [
+      186,
+      192
+     ]
+    ],
+    "post": [
+     [
+      27,
+      33
+     ],
+     [
+      178,
+      185
+     ],
+     [
+      189,
+      195
+     ]
+    ]
+   },
+   {
+    "file": "src/util/escape-js-string-literal.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   {
+    "file": "src/util/escape-js-template-literal-with-path-params.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      49
+     ]
+    ]
+   },
+   {
+    "file": "src/util/remote-schema-fetch.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      225
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "ethereum__web3.py@b1c57bb0a124",
+  "ghsa_id": "GHSA-5hr4-253g-cpx2",
+  "cve_id": "CVE-2026-40072",
+  "ecosystem": "pip",
+  "repository": "ethereum/web3.py",
+  "fix_commit": "b1c57bb0a124359c9902daaefab4d8af7c3c4c1e",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "web3"
+  ],
+  "summary": "web3.py: SSRF via CCIP Read (EIP-3668) OffchainLookup URL handling",
+  "published_at": "2026-04-04T06:38:11Z",
+  "html_url": "https://github.com/advisories/GHSA-5hr4-253g-cpx2",
+  "order": "88ad3072ab0b6a17448eb5ab1d0209bd330a8cc472482dba4096ce01e28d2539",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "5cdfa8900d6992bd46b33b72ca8458636f800be4",
+  "post_commit": "b1c57bb0a124359c9902daaefab4d8af7c3c4c1e",
+  "snapshots": {
+   "pre": {
+    "commit": "5cdfa8900d6992bd46b33b72ca8458636f800be4",
+    "archive_bytes": 2784512,
+    "entries": 517,
+    "unpacked_bytes": 10209418,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "9836f373ed62fcf285865d537e4378918f73b998eaf6d725d209c2eaf4bac8d4"
+   },
+   "post": {
+    "commit": "b1c57bb0a124359c9902daaefab4d8af7c3c4c1e",
+    "archive_bytes": 2788138,
+    "entries": 519,
+    "unpacked_bytes": 10226778,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "944410f02eba1ccaec00bd7dd361188fa2d4dc688261ae72bbd586cff62ced7b"
+   }
+  },
+  "eligible_files": [
+   "web3/_utils/module_testing/module_testing_utils.py",
+   "web3/eth/async_eth.py",
+   "web3/eth/eth.py",
+   "web3/providers/async_base.py",
+   "web3/providers/base.py",
+   "web3/utils/__init__.py",
+   "web3/utils/async_exception_handling.py",
+   "web3/utils/ccip_url_validation.py",
+   "web3/utils/exception_handling.py"
+  ],
+  "changed_lines": 191,
+  "patch_regions": [
+   {
+    "file": "web3/_utils/module_testing/module_testing_utils.py",
+    "pre": [
+     [
+      63,
+      69
+     ],
+     [
+      74,
+      80
+     ],
+     [
+      93,
+      99
+     ],
+     [
+      120,
+      126
+     ],
+     [
+      143,
+      149
+     ]
+    ],
+    "post": [
+     [
+      64,
+      87
+     ],
+     [
+      93,
+      100
+     ],
+     [
+      114,
+      120
+     ],
+     [
+      142,
+      149
+     ],
+     [
+      167,
+      173
+     ]
+    ]
+   },
+   {
+    "file": "web3/eth/async_eth.py",
+    "pre": [
+     [
+      280,
+      286
+     ]
+    ],
+    "post": [
+     [
+      281,
+      288
+     ]
+    ]
+   },
+   {
+    "file": "web3/eth/eth.py",
+    "pre": [
+     [
+      259,
+      265
+     ]
+    ],
+    "post": [
+     [
+      260,
+      267
+     ]
+    ]
+   },
+   {
+    "file": "web3/providers/async_base.py",
+    "pre": [
+     [
+      62,
+      68
+     ],
+     [
+      77,
+      83
+     ]
+    ],
+    "post": [
+     [
+      63,
+      71
+     ],
+     [
+      81,
+      88
+     ]
+    ]
+   },
+   {
+    "file": "web3/providers/base.py",
+    "pre": [
+     [
+      49,
+      55
+     ],
+     [
+      64,
+      70
+     ]
+    ],
+    "post": [
+     [
+      50,
+      58
+     ],
+     [
+      68,
+      75
+     ]
+    ]
+   },
+   {
+    "file": "web3/utils/__init__.py",
+    "pre": [
+     [
+      38,
+      44
+     ],
+     [
+      72,
+      78
+     ]
+    ],
+    "post": [
+     [
+      39,
+      48
+     ],
+     [
+      77,
+      84
+     ]
+    ]
+   },
+   {
+    "file": "web3/utils/async_exception_handling.py",
+    "pre": [
+     [
+      26,
+      32
+     ],
+     [
+      31,
+      37
+     ],
+     [
+      49,
+      55
+     ],
+     [
+      53,
+      59
+     ],
+     [
+      59,
+      65
+     ]
+    ],
+    "post": [
+     [
+      27,
+      37
+     ],
+     [
+      37,
+      44
+     ],
+     [
+      57,
+      70
+     ],
+     [
+      68,
+      76
+     ],
+     [
+      77,
+      83
+     ]
+    ]
+   },
+   {
+    "file": "web3/utils/ccip_url_validation.py",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      108
+     ]
+    ]
+   },
+   {
+    "file": "web3/utils/exception_handling.py",
+    "pre": [
+     [
+      23,
+      29
+     ],
+     [
+      28,
+      34
+     ],
+     [
+      46,
+      52
+     ],
+     [
+      49,
+      55
+     ],
+     [
+      54,
+      60
+     ]
+    ],
+    "post": [
+     [
+      24,
+      34
+     ],
+     [
+      34,
+      41
+     ],
+     [
+      54,
+      67
+     ],
+     [
+      64,
+      74
+     ],
+     [
+      74,
+      80
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "HackingRepo__dssrf-js@668c21792cd1",
+  "ghsa_id": "GHSA-5846-7qm3-r52j",
+  "cve_id": "CVE-2026-54729",
+  "ecosystem": "npm",
+  "repository": "HackingRepo/dssrf-js",
+  "fix_commit": "668c21792cd1252baf779a176aa652e2b4c0067d",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "dssrf"
+  ],
+  "summary": "dssrf: any users using 1.1.1.1 DNS is impacted by SSRF",
+  "published_at": "2026-07-31T16:58:42Z",
+  "html_url": "https://github.com/advisories/GHSA-5846-7qm3-r52j",
+  "order": "8948fa46729b042dfb0f366c5ddfe20c66e9894df1d74824e31780c3dea74e56",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "2eef49dc0fc3a864e566f44bf6cf9c95e4410798",
+  "post_commit": "668c21792cd1252baf779a176aa652e2b4c0067d",
+  "snapshots": {
+   "pre": {
+    "commit": "2eef49dc0fc3a864e566f44bf6cf9c95e4410798",
+    "archive_bytes": 42399,
+    "entries": 43,
+    "unpacked_bytes": 151864,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "2f6eba0503b58ef1fd99eb33f1084846a1e29c78e1627304327efab8ad642e1c"
+   },
+   "post": {
+    "commit": "668c21792cd1252baf779a176aa652e2b4c0067d",
+    "archive_bytes": 42513,
+    "entries": 43,
+    "unpacked_bytes": 152223,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "41749d78b125ed69fa59399cc4295e5a592fd2b8f582b9677bcc6c99f8d62a67"
+   }
+  },
+  "eligible_files": [
+   "src/helpers.ts"
+  ],
+  "changed_lines": 28,
+  "patch_regions": [
+   {
+    "file": "src/helpers.ts",
+    "pre": [
+     [
+      270,
+      285
+     ],
+     [
+      280,
+      286
+     ],
+     [
+      524,
+      530
+     ]
+    ],
+    "post": [
+     [
+      270,
+      290
+     ],
+     [
+      286,
+      293
+     ],
+     [
+      530,
+      536
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "chocobozzz__peertube@f33e515991a3",
+  "ghsa_id": "GHSA-mv26-cx23-vrfg",
+  "cve_id": "CVE-2022-0508",
+  "ecosystem": "npm",
+  "repository": "chocobozzz/peertube",
+  "fix_commit": "f33e515991a32885622b217bf2ed1d1b0d9d6832",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@peertube/embed-api"
+  ],
+  "summary": "Server-Side Request Forgery in @peertube/embed-api",
+  "published_at": "2022-02-09T00:00:31Z",
+  "html_url": "https://github.com/advisories/GHSA-mv26-cx23-vrfg",
+  "order": "8aa9e35e657e028652a7f85dab179d11fde352a8da03df35308264f0938f5478",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "4afec7357129590b0e0f3558ecb9ac20e0903600",
+  "post_commit": "f33e515991a32885622b217bf2ed1d1b0d9d6832",
+  "snapshots": {
+   "pre": {
+    "commit": "4afec7357129590b0e0f3558ecb9ac20e0903600",
+    "archive_bytes": 13571243,
+    "entries": 3243,
+    "unpacked_bytes": 71114978,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "6b67d3a6b0f1320b9c3eeb6aef994266f8493c68ff0b3fe325a40c783f9ae3c1"
+   },
+   "post": {
+    "commit": "f33e515991a32885622b217bf2ed1d1b0d9d6832",
+    "archive_bytes": 13571617,
+    "entries": 3245,
+    "unpacked_bytes": 71116232,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "9cfbc53d917bae086c5a0e8933336b4e2db7004f4d6fc5eeeb555c54a6520677"
+   }
+  },
+  "eligible_files": [
+   "client/src/app/+videos/+video-edit/video-add-components/video-upload.component.ts",
+   "server/helpers/dns.ts",
+   "server/middlewares/validators/videos/video-imports.ts"
+  ],
+  "changed_lines": 49,
+  "patch_regions": [
+   {
+    "file": "client/src/app/+videos/+video-edit/video-add-components/video-upload.component.ts",
+    "pre": [
+     [
+      9,
+      15
+     ]
+    ],
+    "post": [
+     [
+      9,
+      15
+     ]
+    ]
+   },
+   {
+    "file": "server/helpers/dns.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      32
+     ]
+    ]
+   },
+   {
+    "file": "server/middlewares/validators/videos/video-imports.ts",
+    "pre": [
+     [
+      1,
+      6
+     ],
+     [
+      76,
+      83
+     ],
+     [
+      79,
+      92
+     ]
+    ],
+    "post": [
+     [
+      1,
+      6
+     ],
+     [
+      76,
+      83
+     ],
+     [
+      79,
+      88
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "angular__angular-cli@5271547c8066",
+  "ghsa_id": "GHSA-q63q-pgmf-mxhr",
+  "cve_id": "CVE-2025-62427",
+  "ecosystem": "npm",
+  "repository": "angular/angular-cli",
+  "fix_commit": "5271547c80662de10cb3bcb648779a83f6efedfb",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@angular/ssr"
+  ],
+  "summary": "Angular SSR has a Server-Side Request Forgery (SSRF) flaw",
+  "published_at": "2025-10-16T21:28:19Z",
+  "html_url": "https://github.com/advisories/GHSA-q63q-pgmf-mxhr",
+  "order": "8efd2c99b852a2149431942402da8e2dad2a4d9f441d5fd4e939fd9ad143a91b",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "16656a153113899ccdcaa28f442a690b5e0aee6b",
+  "post_commit": "5271547c80662de10cb3bcb648779a83f6efedfb",
+  "snapshots": {
+   "pre": {
+    "commit": "16656a153113899ccdcaa28f442a690b5e0aee6b",
+    "archive_bytes": 3837231,
+    "entries": 2429,
+    "unpacked_bytes": 18088158,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "a06984762174db807f7e6c7c54a08f94e05fd1a9aa9e09828a725aa870851f72"
+   },
+   "post": {
+    "commit": "5271547c80662de10cb3bcb648779a83f6efedfb",
+    "archive_bytes": 3837934,
+    "entries": 2430,
+    "unpacked_bytes": 18092746,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "a382ea2ed0fc0605d2fdc417fb8bad80fac01e2c682fc60e631fa7266a3b577a"
+   }
+  },
+  "eligible_files": [
+   "packages/angular/ssr/node/src/request.ts"
+  ],
+  "changed_lines": 4,
+  "patch_regions": [
+   {
+    "file": "packages/angular/ssr/node/src/request.ts",
+    "pre": [
+     [
+      76,
+      82
+     ],
+     [
+      101,
+      107
+     ]
+    ],
+    "post": [
+     [
+      76,
+      82
+     ],
+     [
+      101,
+      107
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "nuxt-modules__og-image@243cac222867",
+  "ghsa_id": "GHSA-q8hw-4fvp-9rwv",
+  "cve_id": "CVE-2026-61793",
+  "ecosystem": "npm",
+  "repository": "nuxt-modules/og-image",
+  "fix_commit": "243cac2228671d3711c2bd65e300c278fcdf5a4e",
+  "cwes": [
+   "CWE-1188",
+   "CWE-20",
+   "CWE-441",
+   "CWE-749",
+   "CWE-918"
+  ],
+  "packages": [
+   "nuxt-og-image"
+  ],
+  "summary": "Nuxt OG Image has unauthenticated SSRF via `fonts[].path` URL parameter",
+  "published_at": "2026-09-17T14:48:55Z",
+  "html_url": "https://github.com/advisories/GHSA-q8hw-4fvp-9rwv",
+  "order": "938ce1b9ef5224b28b29161f3e1b2157fb33d70ec1c2c563ee7aa2a8d323d871",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "5aa6dbf0b3848b578a87144032cfb6b734454b56",
+  "post_commit": "243cac2228671d3711c2bd65e300c278fcdf5a4e",
+  "snapshots": {
+   "pre": {
+    "commit": "5aa6dbf0b3848b578a87144032cfb6b734454b56",
+    "archive_bytes": 5144015,
+    "entries": 1078,
+    "unpacked_bytes": 8480879,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "bfaf08c66866ce7ddd8e8434466374246295efb806dffaeb25f841dbb8447670"
+   },
+   "post": {
+    "commit": "243cac2228671d3711c2bd65e300c278fcdf5a4e",
+    "archive_bytes": 5148824,
+    "entries": 1080,
+    "unpacked_bytes": 8498180,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "d3aa9cac3753e839e1d03bd51ba8c926867450958f404ac74d2bfdd63e299441"
+   }
+  },
+  "eligible_files": [
+   "src/runtime/server/og-image/bindings/font-assets/cloudflare.ts",
+   "src/runtime/server/og-image/bindings/font-assets/dev-prerender.ts",
+   "src/runtime/server/og-image/bindings/font-assets/external-url.ts",
+   "src/runtime/server/og-image/bindings/font-assets/node.ts",
+   "src/runtime/server/og-image/fonts.ts",
+   "src/runtime/server/util/ssrf.ts"
+  ],
+  "changed_lines": 226,
+  "patch_regions": [
+   {
+    "file": "src/runtime/server/og-image/bindings/font-assets/cloudflare.ts",
+    "pre": [
+     [
+      1,
+      7
+     ],
+     [
+      5,
+      11
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      11,
+      17
+     ]
+    ],
+    "post": [
+     [
+      2,
+      8
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      11,
+      18
+     ],
+     [
+      15,
+      28
+     ]
+    ]
+   },
+   {
+    "file": "src/runtime/server/og-image/bindings/font-assets/dev-prerender.ts",
+    "pre": [
+     [
+      5,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      21,
+      27
+     ],
+     [
+      29,
+      35
+     ],
+     [
+      101,
+      110
+     ]
+    ],
+    "post": [
+     [
+      6,
+      12
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      24,
+      31
+     ],
+     [
+      34,
+      47
+     ],
+     [
+      113,
+      125
+     ]
+    ]
+   },
+   {
+    "file": "src/runtime/server/og-image/bindings/font-assets/external-url.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      98
+     ]
+    ]
+   },
+   {
+    "file": "src/runtime/server/og-image/bindings/font-assets/node.ts",
+    "pre": [
+     [
+      2,
+      8
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      9,
+      15
+     ],
+     [
+      11,
+      20
+     ]
+    ],
+    "post": [
+     [
+      2,
+      8
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      10,
+      17
+     ],
+     [
+      12,
+      18
+     ],
+     [
+      14,
+      37
+     ]
+    ]
+   },
+   {
+    "file": "src/runtime/server/og-image/fonts.ts",
+    "pre": [
+     [
+      247,
+      253
+     ],
+     [
+      250,
+      256
+     ],
+     [
+      254,
+      261
+     ],
+     [
+      258,
+      265
+     ],
+     [
+      261,
+      267
+     ]
+    ],
+    "post": [
+     [
+      248,
+      274
+     ],
+     [
+      272,
+      281
+     ],
+     [
+      279,
+      294
+     ],
+     [
+      291,
+      297
+     ],
+     [
+      292,
+      298
+     ]
+    ]
+   },
+   {
+    "file": "src/runtime/server/util/ssrf.ts",
+    "pre": [
+     [
+      226,
+      232
+     ],
+     [
+      232,
+      238
+     ],
+     [
+      255,
+      261
+     ]
+    ],
+    "post": [
+     [
+      227,
+      240
+     ],
+     [
+      241,
+      248
+     ],
+     [
+      265,
+      282
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "ondata__ckan-mcp-server@bb7439b553b9",
+  "ghsa_id": "GHSA-798p-78g2-v556",
+  "cve_id": "CVE-2026-61612",
+  "ecosystem": "npm",
+  "repository": "ondata/ckan-mcp-server",
+  "fix_commit": "bb7439b553b9f965adc3d43bcd415c42eebe2f40",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@aborruso/ckan-mcp-server"
+  ],
+  "summary": "@aborruso/ckan-mcp-server has SSRF via DNS-name \u2192 internal IP \u2014 incomplete fix of CVE-2026-53509",
+  "published_at": "2026-09-22T14:51:20Z",
+  "html_url": "https://github.com/advisories/GHSA-798p-78g2-v556",
+  "order": "94483d5b9b977486b6b17f693fdc0260997fb1f68e4c2bf37497b91c8c580980",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "129ba172ec15429347ea1faf5c919af730720370",
+  "post_commit": "bb7439b553b9f965adc3d43bcd415c42eebe2f40",
+  "snapshots": {
+   "pre": {
+    "commit": "129ba172ec15429347ea1faf5c919af730720370",
+    "archive_bytes": 4649847,
+    "entries": 598,
+    "unpacked_bytes": 8098826,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "389242eca7f1e3b12b1aa5adb80f3ef0f9ffd95214c54f726b46109a34a02044"
+   },
+   "post": {
+    "commit": "bb7439b553b9f965adc3d43bcd415c42eebe2f40",
+    "archive_bytes": 4654224,
+    "entries": 598,
+    "unpacked_bytes": 8110758,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "4dda1699cc438f816dfa13adb5eba7223d196beabb342bdf1ba82580b571e88c"
+   }
+  },
+  "eligible_files": [
+   "src/server.ts",
+   "src/tools/sparql.ts",
+   "src/transport/http.ts",
+   "src/utils/http.ts",
+   "src/worker.ts"
+  ],
+  "changed_lines": 228,
+  "patch_regions": [
+   {
+    "file": "src/server.ts",
+    "pre": [
+     [
+      19,
+      25
+     ]
+    ],
+    "post": [
+     [
+      19,
+      25
+     ]
+    ]
+   },
+   {
+    "file": "src/tools/sparql.ts",
+    "pre": [
+     [
+      6,
+      12
+     ],
+     [
+      49,
+      55
+     ]
+    ],
+    "post": [
+     [
+      6,
+      12
+     ],
+     [
+      50,
+      57
+     ]
+    ]
+   },
+   {
+    "file": "src/transport/http.ts",
+    "pre": [
+     [
+      4,
+      10
+     ],
+     [
+      6,
+      12
+     ]
+    ],
+    "post": [
+     [
+      5,
+      11
+     ],
+     [
+      8,
+      17
+     ]
+    ]
+   },
+   {
+    "file": "src/utils/http.ts",
+    "pre": [
+     [
+      237,
+      243
+     ],
+     [
+      240,
+      246
+     ],
+     [
+      265,
+      286
+     ],
+     [
+      283,
+      302
+     ],
+     [
+      306,
+      312
+     ],
+     [
+      383,
+      389
+     ],
+     [
+      387,
+      393
+     ]
+    ],
+    "post": [
+     [
+      238,
+      278
+     ],
+     [
+      275,
+      283
+     ],
+     [
+      302,
+      310
+     ],
+     [
+      307,
+      315
+     ],
+     [
+      320,
+      460
+     ],
+     [
+      532,
+      538
+     ],
+     [
+      537,
+      546
+     ]
+    ]
+   },
+   {
+    "file": "src/worker.ts",
+    "pre": [
+     [
+      220,
+      226
+     ]
+    ],
+    "post": [
+     [
+      220,
+      226
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "decolua__9router@126aa244c5b5",
+  "ghsa_id": "GHSA-6mwv-4mrm-5p3m",
+  "cve_id": "CVE-2026-56678",
+  "ecosystem": "npm",
+  "repository": "decolua/9router",
+  "fix_commit": "126aa244c5b51b74ab8c7594e3418fcf4437bf6f",
+  "cwes": [
+   "CWE-20",
+   "CWE-918"
+  ],
+  "packages": [
+   "9router"
+  ],
+  "summary": "9router: Kiro region injection allows authenticated SSRF with Authorization header forwarding",
+  "published_at": "2026-09-23T18:12:30Z",
+  "html_url": "https://github.com/advisories/GHSA-6mwv-4mrm-5p3m",
+  "order": "96f51d53a15f8927bae73bd1aba3186bd7947ec1d60031b362a484435753d447",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "f2a7ae20309b4af55023eb11d1c02f63be1b80d1",
+  "post_commit": "126aa244c5b51b74ab8c7594e3418fcf4437bf6f",
+  "snapshots": {
+   "pre": {
+    "commit": "f2a7ae20309b4af55023eb11d1c02f63be1b80d1",
+    "archive_bytes": 3013319,
+    "entries": 1529,
+    "unpacked_bytes": 8371631,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "324c4ccfae793b6e8ee94ccd6eeb98ee8642725c53a9c6aa3257def41c10432d"
+   },
+   "post": {
+    "commit": "126aa244c5b51b74ab8c7594e3418fcf4437bf6f",
+    "archive_bytes": 3013656,
+    "entries": 1529,
+    "unpacked_bytes": 8372515,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "e40f3b89f51fe654289c2d364dfc88c864f27ec49f4f486670189c07fc2b0db9"
+   }
+  },
+  "eligible_files": [
+   "src/app/api/oauth/kiro/api-key/route.js",
+   "src/lib/oauth/constants/oauth.js",
+   "src/lib/oauth/providers.js",
+   "src/lib/oauth/services/kiro.js"
+  ],
+  "changed_lines": 30,
+  "patch_regions": [
+   {
+    "file": "src/app/api/oauth/kiro/api-key/route.js",
+    "pre": [
+     [
+      58,
+      64
+     ]
+    ],
+    "post": [
+     [
+      58,
+      68
+     ]
+    ]
+   },
+   {
+    "file": "src/lib/oauth/constants/oauth.js",
+    "pre": [
+     [
+      66,
+      72
+     ]
+    ],
+    "post": [
+     [
+      67,
+      83
+     ]
+    ]
+   },
+   {
+    "file": "src/lib/oauth/providers.js",
+    "pre": [
+     [
+      17,
+      23
+     ],
+     [
+      791,
+      797
+     ],
+     [
+      859,
+      865
+     ]
+    ],
+    "post": [
+     [
+      18,
+      24
+     ],
+     [
+      793,
+      799
+     ],
+     [
+      862,
+      868
+     ]
+    ]
+   },
+   {
+    "file": "src/lib/oauth/services/kiro.js",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      16,
+      22
+     ],
+     [
+      49,
+      55
+     ],
+     [
+      83,
+      89
+     ],
+     [
+      176,
+      182
+     ],
+     [
+      261,
+      267
+     ]
+    ],
+    "post": [
+     [
+      1,
+      4
+     ],
+     [
+      17,
+      23
+     ],
+     [
+      51,
+      57
+     ],
+     [
+      86,
+      92
+     ],
+     [
+      179,
+      187
+     ],
+     [
+      267,
+      273
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "ManoManoTech__firefighter-incident@2586679e6f32",
+  "ghsa_id": "GHSA-fqvv-jvhr-g5jc",
+  "cve_id": "CVE-2026-42864",
+  "ecosystem": "pip",
+  "repository": "ManoManoTech/firefighter-incident",
+  "fix_commit": "2586679e6f32c12d223668b73e98f4c4de7b771f",
+  "cwes": [
+   "CWE-306",
+   "CWE-918"
+  ],
+  "packages": [
+   "firefighter-incident"
+  ],
+  "summary": "FireFighter has unauthenticated SSRF in its Raid jira_bot endpoint that allows IAM credential theft",
+  "published_at": "2026-05-05T18:21:17Z",
+  "html_url": "https://github.com/advisories/GHSA-fqvv-jvhr-g5jc",
+  "order": "9eb49acf96013baf5e11064243e2b409e1e93884fc916720bd5ee0d7fa546610",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "59680ef1299b0169c18c81463db4a1ae7034b9b7",
+  "post_commit": "2586679e6f32c12d223668b73e98f4c4de7b771f",
+  "snapshots": {
+   "pre": {
+    "commit": "59680ef1299b0169c18c81463db4a1ae7034b9b7",
+    "archive_bytes": 1727745,
+    "entries": 753,
+    "unpacked_bytes": 4313935,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "b99ac88592bceb882a83eab97130a9ffa49c306ecd31134858af0823d6a93e28"
+   },
+   "post": {
+    "commit": "2586679e6f32c12d223668b73e98f4c4de7b771f",
+    "archive_bytes": 1729771,
+    "entries": 754,
+    "unpacked_bytes": 4320114,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "05ca1add79c61e99fe9e9f9548241d22e84dd06babb85e5d16460aea31a62bee"
+   }
+  },
+  "eligible_files": [
+   "src/firefighter/raid/serializers.py",
+   "src/firefighter/raid/views/__init__.py"
+  ],
+  "changed_lines": 83,
+  "patch_regions": [
+   {
+    "file": "src/firefighter/raid/serializers.py",
+    "pre": [
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      55,
+      61
+     ],
+     [
+      185,
+      191
+     ],
+     [
+      210,
+      216
+     ],
+     [
+      251,
+      267
+     ]
+    ],
+    "post": [
+     [
+      1,
+      6
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      59,
+      116
+     ],
+     [
+      241,
+      248
+     ],
+     [
+      268,
+      282
+     ],
+     [
+      317,
+      324
+     ]
+    ]
+   },
+   {
+    "file": "src/firefighter/raid/views/__init__.py",
+    "pre": [
+     [
+      8,
+      14
+     ],
+     [
+      73,
+      79
+     ]
+    ],
+    "post": [
+     [
+      9,
+      15
+     ],
+     [
+      74,
+      81
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "Chainlit__chainlit@ffc3cce648b3",
+  "ghsa_id": "GHSA-2g59-m95p-pgfq",
+  "cve_id": "CVE-2026-22219",
+  "ecosystem": "pip",
+  "repository": "Chainlit/chainlit",
+  "fix_commit": "ffc3cce648b343b933e10e85ee5805c7e02ab3bf",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "chainlit"
+  ],
+  "summary": "Chainlit contain a server-side request forgery (SSRF) vulnerability",
+  "published_at": "2026-01-20T00:30:28Z",
+  "html_url": "https://github.com/advisories/GHSA-2g59-m95p-pgfq",
+  "order": "9f8ed0289082346de6155da9e74d1166ac65f33f24bb78c54ee487b3fbcc0ab0",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "4a9492492a1a551fa8ae64412803410987a3d7a5",
+  "post_commit": "ffc3cce648b343b933e10e85ee5805c7e02ab3bf",
+  "snapshots": {
+   "pre": {
+    "commit": "4a9492492a1a551fa8ae64412803410987a3d7a5",
+    "archive_bytes": 3880401,
+    "entries": 744,
+    "unpacked_bytes": 7004090,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "aeb0132a49ea34f431f4b1c121e0db0e68dcd87aa2a72aca52b009c2a2a0ffec"
+   },
+   "post": {
+    "commit": "ffc3cce648b343b933e10e85ee5805c7e02ab3bf",
+    "archive_bytes": 3881758,
+    "entries": 748,
+    "unpacked_bytes": 7009112,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "f20ec0eeaab51ce040d94993fd7aabb177a86326f256b61604d8ec0366f37049"
+   }
+  },
+  "eligible_files": [
+   "backend/chainlit/server.py",
+   "cypress/e2e/custom_element_auth/main.py",
+   "cypress/e2e/data_layer/main.py"
+  ],
+  "changed_lines": 63,
+  "patch_regions": [
+   {
+    "file": "backend/chainlit/server.py",
+    "pre": [
+     [
+      10,
+      16
+     ],
+     [
+      78,
+      84
+     ],
+     [
+      1053,
+      1059
+     ],
+     [
+      1064,
+      1070
+     ],
+     [
+      1076,
+      1082
+     ],
+     [
+      1088,
+      1094
+     ],
+     [
+      1099,
+      1115
+     ],
+     [
+      1125,
+      1131
+     ]
+    ],
+    "post": [
+     [
+      10,
+      16
+     ],
+     [
+      79,
+      87
+     ],
+     [
+      1056,
+      1062
+     ],
+     [
+      1067,
+      1073
+     ],
+     [
+      1080,
+      1086
+     ],
+     [
+      1092,
+      1098
+     ],
+     [
+      1103,
+      1109
+     ],
+     [
+      1120,
+      1138
+     ]
+    ]
+   },
+   {
+    "file": "cypress/e2e/custom_element_auth/main.py",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      21
+     ]
+    ]
+   },
+   {
+    "file": "cypress/e2e/data_layer/main.py",
+    "pre": [
+     [
+      71,
+      77
+     ],
+     [
+      192,
+      198
+     ],
+     [
+      197,
+      203
+     ]
+    ],
+    "post": [
+     [
+      72,
+      78
+     ],
+     [
+      193,
+      202
+     ],
+     [
+      201,
+      207
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "yuna0x0__hackmd-mcp@43936c78a5bb",
+  "ghsa_id": "GHSA-g5cg-6c7v-mmpw",
+  "cve_id": "CVE-2025-59155",
+  "ecosystem": "npm",
+  "repository": "yuna0x0/hackmd-mcp",
+  "fix_commit": "43936c78a5bb3dedc74e8f080607a1125caa8c13",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "hackmd-mcp"
+  ],
+  "summary": "HackMD MCP Server has Server-Side Request Forgery (SSRF) vulnerability",
+  "published_at": "2025-09-15T20:37:46Z",
+  "html_url": "https://github.com/advisories/GHSA-g5cg-6c7v-mmpw",
+  "order": "a50043788f98cb40a50c3b041ac758302b28573dc8a3380538771430a5157439",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "35af63cdc8a1bc6a35c159686722722a81db94f7",
+  "post_commit": "43936c78a5bb3dedc74e8f080607a1125caa8c13",
+  "snapshots": {
+   "pre": {
+    "commit": "35af63cdc8a1bc6a35c159686722722a81db94f7",
+    "archive_bytes": 51498,
+    "entries": 28,
+    "unpacked_bytes": 161371,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "c3ea20b0337dbfe8a103cf0ba7b7267b3e36c377d7e31530dedae3ccac70e2bf"
+   },
+   "post": {
+    "commit": "43936c78a5bb3dedc74e8f080607a1125caa8c13",
+    "archive_bytes": 52118,
+    "entries": 28,
+    "unpacked_bytes": 163327,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "a86292ba2fc259413db06537ad6c37fa6fe58193f63189504d1bca9195e164d4"
+   }
+  },
+  "eligible_files": [
+   "index.ts"
+  ],
+  "changed_lines": 137,
+  "patch_regions": [
+   {
+    "file": "index.ts",
+    "pre": [
+     [
+      40,
+      46
+     ],
+     [
+      42,
+      48
+     ],
+     [
+      47,
+      53
+     ],
+     [
+      65,
+      71
+     ],
+     [
+      71,
+      80
+     ],
+     [
+      78,
+      84
+     ],
+     [
+      100,
+      107
+     ],
+     [
+      108,
+      121
+     ],
+     [
+      118,
+      124
+     ],
+     [
+      121,
+      130
+     ],
+     [
+      143,
+      153
+     ],
+     [
+      154,
+      169
+     ],
+     [
+      168,
+      183
+     ]
+    ],
+    "post": [
+     [
+      41,
+      73
+     ],
+     [
+      69,
+      75
+     ],
+     [
+      74,
+      80
+     ],
+     [
+      92,
+      98
+     ],
+     [
+      98,
+      117
+     ],
+     [
+      115,
+      121
+     ],
+     [
+      137,
+      151
+     ],
+     [
+      152,
+      183
+     ],
+     [
+      180,
+      186
+     ],
+     [
+      183,
+      189
+     ],
+     [
+      202,
+      208
+     ],
+     [
+      209,
+      217
+     ],
+     [
+      216,
+      224
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "HemmeligOrg__Hemmelig.app@6c909e571d07",
+  "ghsa_id": "GHSA-vvxf-wj5w-6gj5",
+  "cve_id": "CVE-2025-69206",
+  "ecosystem": "npm",
+  "repository": "HemmeligOrg/Hemmelig.app",
+  "fix_commit": "6c909e571d0797ee3bbd2c72e4eb767b57378228",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "hemmelig"
+  ],
+  "summary": "hemmelig allows SSRF Filter bypass via Secret Request functionality",
+  "published_at": "2025-12-29T21:31:04Z",
+  "html_url": "https://github.com/advisories/GHSA-vvxf-wj5w-6gj5",
+  "order": "a6e2b73b6a91b5fa65a40ea0fbb32032c0ca4655e04d0f75a3b4d32f4ab505ac",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "880f4c49460c9ade314792b73c314a787f1317d7",
+  "post_commit": "6c909e571d0797ee3bbd2c72e4eb767b57378228",
+  "snapshots": {
+   "pre": {
+    "commit": "880f4c49460c9ade314792b73c314a787f1317d7",
+    "archive_bytes": 731523,
+    "entries": 333,
+    "unpacked_bytes": 2242056,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "ef7778a4c5b410277cc16347adb6c7c92bdb6ef029d37c71fb5c73e426a975ad"
+   },
+   "post": {
+    "commit": "6c909e571d0797ee3bbd2c72e4eb767b57378228",
+    "archive_bytes": 731939,
+    "entries": 333,
+    "unpacked_bytes": 2243625,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "31fbd26048c610668515abf0817fc5cd978434219ecf766d06e6aeab6a30bffb"
+   }
+  },
+  "eligible_files": [
+   "api/lib/utils.ts",
+   "api/lib/webhook.ts",
+   "api/routes/secret-requests.ts",
+   "api/validations/instance.ts",
+   "api/validations/secret-requests.ts"
+  ],
+  "changed_lines": 105,
+  "patch_regions": [
+   {
+    "file": "api/lib/utils.ts",
+    "pre": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      43,
+      49
+     ],
+     [
+      45,
+      51
+     ],
+     [
+      47,
+      53
+     ],
+     [
+      49,
+      55
+     ],
+     [
+      54,
+      83
+     ],
+     [
+      79,
+      85
+     ]
+    ],
+    "post": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      46,
+      90
+     ],
+     [
+      87,
+      93
+     ],
+     [
+      89,
+      95
+     ],
+     [
+      91,
+      97
+     ],
+     [
+      96,
+      126
+     ],
+     [
+      122,
+      129
+     ]
+    ]
+   },
+   {
+    "file": "api/lib/webhook.ts",
+    "pre": [
+     [
+      72,
+      78
+     ]
+    ],
+    "post": [
+     [
+      73,
+      80
+     ]
+    ]
+   },
+   {
+    "file": "api/routes/secret-requests.ts",
+    "pre": [
+     [
+      59,
+      65
+     ]
+    ],
+    "post": [
+     [
+      60,
+      66
+     ]
+    ]
+   },
+   {
+    "file": "api/validations/instance.ts",
+    "pre": [
+     [
+      30,
+      36
+     ]
+    ],
+    "post": [
+     [
+      30,
+      36
+     ]
+    ]
+   },
+   {
+    "file": "api/validations/secret-requests.ts",
+    "pre": [
+     [
+      49,
+      55
+     ]
+    ],
+    "post": [
+     [
+      49,
+      55
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "capricorn86__happy-dom@0a99c7525a1d",
+  "ghsa_id": "GHSA-c8p4-j97h-3vg8",
+  "cve_id": "CVE-2026-118660",
+  "ecosystem": "npm",
+  "repository": "capricorn86/happy-dom",
+  "fix_commit": "0a99c7525a1d0043e3182843ae33466ab7b19e74",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "happy-dom"
+  ],
+  "summary": "Happy DOM: SSRF via iframe and link stylesheet when parsing untrusted HTML",
+  "published_at": "2026-10-28T21:06:42Z",
+  "html_url": "https://github.com/advisories/GHSA-c8p4-j97h-3vg8",
+  "order": "a87043f5309a2f3896476de240bd05a8feddec390c5474422c6890663a456c02",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "f21dbd7d0a0c63cdd41954ba5d0f05def4e0f2b3",
+  "post_commit": "0a99c7525a1d0043e3182843ae33466ab7b19e74",
+  "snapshots": {
+   "pre": {
+    "commit": "f21dbd7d0a0c63cdd41954ba5d0f05def4e0f2b3",
+    "archive_bytes": 1205373,
+    "entries": 1626,
+    "unpacked_bytes": 7119710,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "18630e4a41fc678060b89c67c21cdda586bea7cc372a61fbfc8e416049d8a768"
+   },
+   "post": {
+    "commit": "0a99c7525a1d0043e3182843ae33466ab7b19e74",
+    "archive_bytes": 1206221,
+    "entries": 1626,
+    "unpacked_bytes": 7124549,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "bb1004a1af19df1b17e1f86b76cf76fa4a12b4dd837878ee1c393e432627967c"
+   }
+  },
+  "eligible_files": [
+   "packages/@happy-dom/server-renderer/src/utilities/HelpPrinterRows.ts",
+   "packages/@happy-dom/server-renderer/src/utilities/ProcessArgumentsParser.ts",
+   "packages/happy-dom/src/browser/DefaultBrowserSettings.ts",
+   "packages/happy-dom/src/browser/types/IBrowserSettings.ts",
+   "packages/happy-dom/src/browser/types/IOptionalBrowserSettings.ts",
+   "packages/happy-dom/src/nodes/html-iframe-element/HTMLIFrameElement.ts",
+   "packages/happy-dom/src/nodes/html-link-element/HTMLLinkElement.ts"
+  ],
+  "changed_lines": 58,
+  "patch_regions": [
+   {
+    "file": "packages/@happy-dom/server-renderer/src/utilities/HelpPrinterRows.ts",
+    "pre": [
+     [
+      146,
+      152
+     ]
+    ],
+    "post": [
+     [
+      146,
+      153
+     ]
+    ]
+   },
+   {
+    "file": "packages/@happy-dom/server-renderer/src/utilities/ProcessArgumentsParser.ts",
+    "pre": [
+     [
+      84,
+      91
+     ]
+    ],
+    "post": [
+     [
+      84,
+      93
+     ]
+    ]
+   },
+   {
+    "file": "packages/happy-dom/src/browser/DefaultBrowserSettings.ts",
+    "pre": [
+     [
+      7,
+      13
+     ],
+     [
+      9,
+      15
+     ]
+    ],
+    "post": [
+     [
+      8,
+      14
+     ],
+     [
+      11,
+      17
+     ]
+    ]
+   },
+   {
+    "file": "packages/happy-dom/src/browser/types/IBrowserSettings.ts",
+    "pre": [
+     [
+      33,
+      39
+     ],
+     [
+      35,
+      41
+     ],
+     [
+      130,
+      136
+     ],
+     [
+      133,
+      139
+     ]
+    ],
+    "post": [
+     [
+      33,
+      43
+     ],
+     [
+      40,
+      48
+     ],
+     [
+      137,
+      145
+     ],
+     [
+      143,
+      151
+     ]
+    ]
+   },
+   {
+    "file": "packages/happy-dom/src/browser/types/IOptionalBrowserSettings.ts",
+    "pre": [
+     [
+      30,
+      36
+     ],
+     [
+      32,
+      38
+     ],
+     [
+      126,
+      132
+     ],
+     [
+      129,
+      135
+     ]
+    ],
+    "post": [
+     [
+      30,
+      40
+     ],
+     [
+      37,
+      45
+     ],
+     [
+      133,
+      141
+     ],
+     [
+      139,
+      147
+     ]
+    ]
+   },
+   {
+    "file": "packages/happy-dom/src/nodes/html-iframe-element/HTMLIFrameElement.ts",
+    "pre": [
+     [
+      411,
+      417
+     ]
+    ],
+    "post": [
+     [
+      411,
+      420
+     ]
+    ]
+   },
+   {
+    "file": "packages/happy-dom/src/nodes/html-link-element/HTMLLinkElement.ts",
+    "pre": [
+     [
+      367,
+      373
+     ],
+     [
+      448,
+      454
+     ]
+    ],
+    "post": [
+     [
+      367,
+      376
+     ],
+     [
+      451,
+      460
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "karakeep-app__karakeep@3dc321e7d49a",
+  "ghsa_id": "GHSA-7rx4-c5vx-g8w3",
+  "cve_id": null,
+  "ecosystem": "npm",
+  "repository": "karakeep-app/karakeep",
+  "fix_commit": "3dc321e7d49aa3a1a2493637fb2ee21616fe5fd9",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@karakeep/sdk"
+  ],
+  "summary": "Karakeep SDK has SSRF via metascraper-logo-favicon that bypasses validateUrl protections",
+  "published_at": "2026-05-14T18:26:02Z",
+  "html_url": "https://github.com/advisories/GHSA-7rx4-c5vx-g8w3",
+  "order": "a8b1af4f12ba6d574c39170465d3cab0566e1658816c88f0bd35a824991c2fb4",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "9db69a33f311c993e3503d32b5445a3157fd5328",
+  "post_commit": "3dc321e7d49aa3a1a2493637fb2ee21616fe5fd9",
+  "snapshots": {
+   "pre": {
+    "commit": "9db69a33f311c993e3503d32b5445a3157fd5328",
+    "archive_bytes": 41719645,
+    "entries": 2113,
+    "unpacked_bytes": 53531060,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "fab533efbdbcfe70d0d053dbc472000b0eb9f2612a1958f5e68dbe4dce8e6fe4"
+   },
+   "post": {
+    "commit": "3dc321e7d49aa3a1a2493637fb2ee21616fe5fd9",
+    "archive_bytes": 41720304,
+    "entries": 2115,
+    "unpacked_bytes": 53533259,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "8353752360d8958bd909f6341234af7f2f29c1693b33a650f7a84381967dab56"
+   }
+  },
+  "eligible_files": [
+   "apps/workers/metascraper-plugins/metascraper-safe-favicon.ts",
+   "apps/workers/scripts/parseHtmlSubprocess.ts"
+  ],
+  "changed_lines": 68,
+  "patch_regions": [
+   {
+    "file": "apps/workers/metascraper-plugins/metascraper-safe-favicon.ts",
+    "pre": [
+     [
+      1,
+      3
+     ]
+    ],
+    "post": [
+     [
+      1,
+      56
+     ]
+    ]
+   },
+   {
+    "file": "apps/workers/scripts/parseHtmlSubprocess.ts",
+    "pre": [
+     [
+      9,
+      15
+     ],
+     [
+      22,
+      28
+     ],
+     [
+      59,
+      76
+     ]
+    ],
+    "post": [
+     [
+      8,
+      14
+     ],
+     [
+      22,
+      28
+     ],
+     [
+      59,
+      65
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "InternLM__lmdeploy@71d64a339edb",
+  "ghsa_id": "GHSA-6w67-hwm5-92mq",
+  "cve_id": "CVE-2026-33626",
+  "ecosystem": "pip",
+  "repository": "InternLM/lmdeploy",
+  "fix_commit": "71d64a339edb901e9005358e0633fbbab367d626",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "lmdeploy"
+  ],
+  "summary": "LMDeploy has Server-Side Request Forgery (SSRF) via Vision-Language Image Loading",
+  "published_at": "2026-04-21T15:04:13Z",
+  "html_url": "https://github.com/advisories/GHSA-6w67-hwm5-92mq",
+  "order": "ade6f341bbb647fdda974d32f6b0b48d224eaf5eeaa70b12328590687d2c8c03",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "819a80836e991ca3f427b0e85faca159083d3d40",
+  "post_commit": "71d64a339edb901e9005358e0633fbbab367d626",
+  "snapshots": {
+   "pre": {
+    "commit": "819a80836e991ca3f427b0e85faca159083d3d40",
+    "archive_bytes": 1549015,
+    "entries": 1487,
+    "unpacked_bytes": 8244216,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "bc618b43b5c80881f777321cd0f918f479a555ed662f413c7637fd30703d4ae2"
+   },
+   "post": {
+    "commit": "71d64a339edb901e9005358e0633fbbab367d626",
+    "archive_bytes": 1550424,
+    "entries": 1488,
+    "unpacked_bytes": 8248011,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "7e99b6de3670ebc76617fb633230e3d8562ac6f2953e4055f21458e9f776830c"
+   }
+  },
+  "eligible_files": [
+   "docs/en/conf.py",
+   "lmdeploy/pytorch/config.py",
+   "lmdeploy/vl/media/connection.py"
+  ],
+  "changed_lines": 57,
+  "patch_regions": [
+   {
+    "file": "docs/en/conf.py",
+    "pre": [
+     [
+      164,
+      170
+     ]
+    ],
+    "post": [
+     [
+      164,
+      170
+     ]
+    ]
+   },
+   {
+    "file": "lmdeploy/pytorch/config.py",
+    "pre": [
+     [
+      57,
+      63
+     ],
+     [
+      629,
+      636
+     ]
+    ],
+    "post": [
+     [
+      57,
+      69
+     ],
+     [
+      635,
+      645
+     ]
+    ]
+   },
+   {
+    "file": "lmdeploy/vl/media/connection.py",
+    "pre": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      19,
+      25
+     ],
+     [
+      21,
+      28
+     ],
+     [
+      31,
+      37
+     ]
+    ],
+    "post": [
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      22,
+      56
+     ],
+     [
+      52,
+      61
+     ],
+     [
+      64,
+      71
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "cjvnjde__google-translate-api-browser@33c2eac4a21c",
+  "ghsa_id": "GHSA-4233-7q5q-m7p6",
+  "cve_id": "CVE-2023-48711",
+  "ecosystem": "npm",
+  "repository": "cjvnjde/google-translate-api-browser",
+  "fix_commit": "33c2eac4a21c6504409e7b06dd16e6346f93d34b",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "google-translate-api-browser"
+  ],
+  "summary": "google-translate-api-browser Server-Side Request Forgery (SSRF) Vulnerability",
+  "published_at": "2023-11-27T23:30:14Z",
+  "html_url": "https://github.com/advisories/GHSA-4233-7q5q-m7p6",
+  "order": "afc5a8c06f0c03fb15ee67d1cf0e151d32e8da302177419cd0c101b4e766b444",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "5c23fd4246f916548f1744fe9c3b694c76136932",
+  "post_commit": "33c2eac4a21c6504409e7b06dd16e6346f93d34b",
+  "snapshots": {
+   "pre": {
+    "commit": "5c23fd4246f916548f1744fe9c3b694c76136932",
+    "archive_bytes": 53233,
+    "entries": 45,
+    "unpacked_bytes": 138243,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "408a9ab32971fe67d5411bea511e39e300d0c9f709017f649bd7bd41ff977b9c"
+   },
+   "post": {
+    "commit": "33c2eac4a21c6504409e7b06dd16e6346f93d34b",
+    "archive_bytes": 53379,
+    "entries": 45,
+    "unpacked_bytes": 138615,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "fcfbd507985220870bb2d43d152803bbdf2de23dbbeec99a2e9579832bd1485a"
+   }
+  },
+  "eligible_files": [
+   "src/generateRequestUrl.ts",
+   "src/normaliseResponse.ts",
+   "src/translate.server.ts"
+  ],
+  "changed_lines": 23,
+  "patch_regions": [
+   {
+    "file": "src/generateRequestUrl.ts",
+    "pre": [
+     [
+      1,
+      6
+     ],
+     [
+      3,
+      9
+     ]
+    ],
+    "post": [
+     [
+      1,
+      10
+     ],
+     [
+      8,
+      17
+     ]
+    ]
+   },
+   {
+    "file": "src/normaliseResponse.ts",
+    "pre": [
+     [
+      29,
+      35
+     ]
+    ],
+    "post": [
+     [
+      29,
+      35
+     ]
+    ]
+   },
+   {
+    "file": "src/translate.server.ts",
+    "pre": [
+     [
+      3,
+      9
+     ],
+     [
+      8,
+      16
+     ],
+     [
+      29,
+      37
+     ]
+    ],
+    "post": [
+     [
+      4,
+      14
+     ],
+     [
+      13,
+      19
+     ],
+     [
+      32,
+      38
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "nodejs__undici@124f7ebf7053",
+  "ghsa_id": "GHSA-8qr4-xgw6-wmr3",
+  "cve_id": "CVE-2022-35949",
+  "ecosystem": "npm",
+  "repository": "nodejs/undici",
+  "fix_commit": "124f7ebf705366b2e1844dff721928d270f87895",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "undici"
+  ],
+  "summary": "`undici.request` vulnerable to SSRF using absolute URL on `pathname`",
+  "published_at": "2022-08-18T18:59:46Z",
+  "html_url": "https://github.com/advisories/GHSA-8qr4-xgw6-wmr3",
+  "order": "b2d7d83c5570ecd464c7bd6b0898ad522f11304b5b5d2594b421e9479af47127",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "aef314c7fd81a925b1c87217145a65ab6e6e895d",
+  "post_commit": "124f7ebf705366b2e1844dff721928d270f87895",
+  "snapshots": {
+   "pre": {
+    "commit": "aef314c7fd81a925b1c87217145a65ab6e6e895d",
+    "archive_bytes": 451943,
+    "entries": 344,
+    "unpacked_bytes": 2249089,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "b6759a7f9a6cb502c9d39cf7c4b5315850e5394d4966a22f013dbabc13d8a9f7"
+   },
+   "post": {
+    "commit": "124f7ebf705366b2e1844dff721928d270f87895",
+    "archive_bytes": 452583,
+    "entries": 345,
+    "unpacked_bytes": 2254572,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "a2050a018656d6b5c777734dfae9ceb9176cc5c81624328ae9764019ce9effa0"
+   }
+  },
+  "eligible_files": [
+   "index.js",
+   "lib/core/util.js"
+  ],
+  "changed_lines": 24,
+  "patch_regions": [
+   {
+    "file": "index.js",
+    "pre": [
+     [
+      53,
+      59
+     ]
+    ],
+    "post": [
+     [
+      53,
+      64
+     ]
+    ]
+   },
+   {
+    "file": "lib/core/util.js",
+    "pre": [
+     [
+      108,
+      114
+     ],
+     [
+      111,
+      117
+     ],
+     [
+      115,
+      121
+     ]
+    ],
+    "post": [
+     [
+      108,
+      114
+     ],
+     [
+      111,
+      117
+     ],
+     [
+      115,
+      132
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "frenchbread__private-ip@840664c4b9ba",
+  "ghsa_id": "GHSA-43ch-2h55-2vj7",
+  "cve_id": "CVE-2020-28360",
+  "ecosystem": "npm",
+  "repository": "frenchbread/private-ip",
+  "fix_commit": "840664c4b9ba7888c41cfee9666e9a593db133e9",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "private-ip"
+  ],
+  "summary": "Server-Side Request Forgery in private-ip",
+  "published_at": "2021-04-13T15:18:17Z",
+  "html_url": "https://github.com/advisories/GHSA-43ch-2h55-2vj7",
+  "order": "b6f3ff95a54c0030d414747dd2917f47b901603c0bb9a36f443e41645163949c",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "ce3d74586bbf3ee699854b4d58eff66c94b970f2",
+  "post_commit": "840664c4b9ba7888c41cfee9666e9a593db133e9",
+  "snapshots": {
+   "pre": {
+    "commit": "ce3d74586bbf3ee699854b4d58eff66c94b970f2",
+    "archive_bytes": 36546,
+    "entries": 13,
+    "unpacked_bytes": 134364,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "44aaa5481d9ec9ea6b7d885ad79a171011e6adbebdc31768141191e2ae7bdadc"
+   },
+   "post": {
+    "commit": "840664c4b9ba7888c41cfee9666e9a593db133e9",
+    "archive_bytes": 3217,
+    "entries": 13,
+    "unpacked_bytes": 7295,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "9ff730dd7bd4e35b4381c0ba391139a8ab809ea06c2da396f0646b9b65460a25"
+   }
+  },
+  "eligible_files": [
+   "src/index.js",
+   "test.js"
+  ],
+  "changed_lines": 141,
+  "patch_regions": [
+   {
+    "file": "src/index.js",
+    "pre": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      13
+     ]
+    ],
+    "post": [
+     [
+      1,
+      37
+     ],
+     [
+      33,
+      39
+     ]
+    ]
+   },
+   {
+    "file": "test.js",
+    "pre": [
+     [
+      4,
+      10
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      23,
+      29
+     ]
+    ],
+    "post": [
+     [
+      4,
+      10
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      23,
+      120
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "udecode__plate@21aa59926f4b",
+  "ghsa_id": "GHSA-4q39-2jhr-7qx8",
+  "cve_id": "CVE-2026-65842",
+  "ecosystem": "npm",
+  "repository": "udecode/plate",
+  "fix_commit": "21aa59926f4bbd421027354823cca09c6700ed73",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@platejs/docx-io"
+  ],
+  "summary": "Plate: SSRF with response disclosure in DOCX image embedding",
+  "published_at": "2026-09-02T22:14:54Z",
+  "html_url": "https://github.com/advisories/GHSA-4q39-2jhr-7qx8",
+  "order": "b84955911c5fa34ac21be19948c7401e6cf885907cc5164b08284691b7d30ba0",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "5be29c686430534d49a94244b0e7eeb98dc944f0",
+  "post_commit": "21aa59926f4bbd421027354823cca09c6700ed73",
+  "snapshots": {
+   "pre": {
+    "commit": "5be29c686430534d49a94244b0e7eeb98dc944f0",
+    "archive_bytes": 13611513,
+    "entries": 7944,
+    "unpacked_bytes": 57431916,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "c4c16ceba5581dc40a03eb3dbcf66e431a9a3f082f714bedcafbb79161ed7403"
+   },
+   "post": {
+    "commit": "21aa59926f4bbd421027354823cca09c6700ed73",
+    "archive_bytes": 13624076,
+    "entries": 7947,
+    "unpacked_bytes": 57483165,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "20c803af558073243e3fa3fd8ad9e9bfc74367c47e5327d14f2dbb1bd45af7cb"
+   }
+  },
+  "eligible_files": [
+   "packages/docx-io/src/lib/html-to-docx.ts",
+   "packages/docx-io/src/lib/internal/constants.ts",
+   "packages/docx-io/src/lib/internal/docx-document.ts",
+   "packages/docx-io/src/lib/internal/helpers/render-document-file.ts",
+   "packages/docx-io/src/lib/internal/helpers/xml-builder.ts",
+   "packages/docx-io/src/lib/internal/html-to-docx.ts",
+   "packages/docx-io/src/lib/internal/types.ts"
+  ],
+  "changed_lines": 45,
+  "patch_regions": [
+   {
+    "file": "packages/docx-io/src/lib/html-to-docx.ts",
+    "pre": [
+     [
+      30,
+      36
+     ]
+    ],
+    "post": [
+     [
+      30,
+      36
+     ]
+    ]
+   },
+   {
+    "file": "packages/docx-io/src/lib/internal/constants.ts",
+    "pre": [
+     [
+      62,
+      68
+     ],
+     [
+      117,
+      123
+     ]
+    ],
+    "post": [
+     [
+      63,
+      69
+     ],
+     [
+      119,
+      125
+     ]
+    ]
+   },
+   {
+    "file": "packages/docx-io/src/lib/internal/docx-document.ts",
+    "pre": [
+     [
+      184,
+      190
+     ],
+     [
+      332,
+      338
+     ],
+     [
+      379,
+      385
+     ]
+    ],
+    "post": [
+     [
+      185,
+      191
+     ],
+     [
+      334,
+      340
+     ],
+     [
+      382,
+      388
+     ]
+    ]
+   },
+   {
+    "file": "packages/docx-io/src/lib/internal/helpers/render-document-file.ts",
+    "pre": [
+     [
+      60,
+      66
+     ],
+     [
+      177,
+      183
+     ],
+     [
+      230,
+      236
+     ]
+    ],
+    "post": [
+     [
+      61,
+      67
+     ],
+     [
+      178,
+      188
+     ],
+     [
+      235,
+      241
+     ]
+    ]
+   },
+   {
+    "file": "packages/docx-io/src/lib/internal/helpers/xml-builder.ts",
+    "pre": [
+     [
+      92,
+      98
+     ],
+     [
+      1463,
+      1469
+     ],
+     [
+      1596,
+      1603
+     ],
+     [
+      1657,
+      1664
+     ]
+    ],
+    "post": [
+     [
+      93,
+      99
+     ],
+     [
+      1464,
+      1474
+     ],
+     [
+      1601,
+      1612
+     ],
+     [
+      1666,
+      1673
+     ]
+    ]
+   },
+   {
+    "file": "packages/docx-io/src/lib/internal/html-to-docx.ts",
+    "pre": [
+     [
+      48,
+      54
+     ],
+     [
+      196,
+      202
+     ]
+    ],
+    "post": [
+     [
+      49,
+      55
+     ],
+     [
+      198,
+      205
+     ]
+    ]
+   },
+   {
+    "file": "packages/docx-io/src/lib/internal/types.ts",
+    "pre": [
+     [
+      34,
+      40
+     ]
+    ],
+    "post": [
+     [
+      35,
+      47
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "cypress-io__request@c5bcf21d40fb",
+  "ghsa_id": "GHSA-p8p7-x288-28g6",
+  "cve_id": "CVE-2023-28155",
+  "ecosystem": "npm",
+  "repository": "cypress-io/request",
+  "fix_commit": "c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@cypress/request",
+   "request"
+  ],
+  "summary": "Server-Side Request Forgery in Request",
+  "published_at": "2023-03-16T15:30:19Z",
+  "html_url": "https://github.com/advisories/GHSA-p8p7-x288-28g6",
+  "order": "c425ef6c271df1b9159136e3fad78ae10b0d56e5588a5f1d1ab3d9507f15d51e",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "0664780557c95610eafeedff6067bacac6783705",
+  "post_commit": "c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+  "snapshots": {
+   "pre": {
+    "commit": "0664780557c95610eafeedff6067bacac6783705",
+    "archive_bytes": 150758,
+    "entries": 134,
+    "unpacked_bytes": 478341,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "05be47bc6bb0b7f619aca07aef25115eba6f9af797f995b1b3d3ebd39f72862c"
+   },
+   "post": {
+    "commit": "c5bcf21d40fb61feaff21a0e5a2b3934a440024f",
+    "archive_bytes": 151069,
+    "entries": 134,
+    "unpacked_bytes": 479303,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "cc6b9263df4486e224a3cdbd9280292d662317fbcb9798a59448827f1cf8307a"
+   }
+  },
+  "eligible_files": [
+   "lib/redirect.js"
+  ],
+  "changed_lines": 6,
+  "patch_regions": [
+   {
+    "file": "lib/redirect.js",
+    "pre": [
+     [
+      13,
+      19
+     ],
+     [
+      39,
+      45
+     ],
+     [
+      113,
+      119
+     ]
+    ],
+    "post": [
+     [
+      14,
+      20
+     ],
+     [
+      41,
+      49
+     ],
+     [
+      117,
+      123
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "nicolargo__glances@d6808be66728",
+  "ghsa_id": "GHSA-g5pq-48mj-jvw8",
+  "cve_id": "CVE-2026-35587",
+  "ecosystem": "pip",
+  "repository": "nicolargo/glances",
+  "fix_commit": "d6808be66728956477cc4b544bab1acd71ac65fb",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "glances"
+  ],
+  "summary": "Glances has SSRF in IP Plugin via public_api leading to credential leakage",
+  "published_at": "2026-04-21T15:17:52Z",
+  "html_url": "https://github.com/advisories/GHSA-g5pq-48mj-jvw8",
+  "order": "cb617bf1877a7ff39d2f8b3c31c5c506a2935afade47e6320da1c138a1760c5e",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "fdfb977b1d91b5e410bc06c4e19f8bedb0005ce9",
+  "post_commit": "d6808be66728956477cc4b544bab1acd71ac65fb",
+  "snapshots": {
+   "pre": {
+    "commit": "fdfb977b1d91b5e410bc06c4e19f8bedb0005ce9",
+    "archive_bytes": 7732130,
+    "entries": 692,
+    "unpacked_bytes": 14503716,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "2aacb34b7955e1f4895362b30881ba78fe5e80661a70fafc6acc63fb81ed1072"
+   },
+   "post": {
+    "commit": "d6808be66728956477cc4b544bab1acd71ac65fb",
+    "archive_bytes": 7732336,
+    "entries": 692,
+    "unpacked_bytes": 14504449,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "e05e2c124526d381945993294ba126e3e1eaa20d56a4c9e22e75252c12240b9e"
+   }
+  },
+  "eligible_files": [
+   "glances/plugins/ip/__init__.py"
+  ],
+  "changed_lines": 18,
+  "patch_regions": [
+   {
+    "file": "glances/plugins/ip/__init__.py",
+    "pre": [
+     [
+      8,
+      14
+     ],
+     [
+      70,
+      76
+     ],
+     [
+      258,
+      264
+     ]
+    ],
+    "post": [
+     [
+      9,
+      16
+     ],
+     [
+      73,
+      89
+     ],
+     [
+      271,
+      280
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "FlowiseAI__Flowise@0fc769208395",
+  "ghsa_id": "GHSA-c6xh-wv4j-ppv5",
+  "cve_id": "CVE-2026-69257",
+  "ecosystem": "npm",
+  "repository": "FlowiseAI/Flowise",
+  "fix_commit": "0fc769208395641c1411ccdb9c81416e54802155",
+  "cwes": [
+   "CWE-1389",
+   "CWE-918"
+  ],
+  "packages": [
+   "flowise"
+  ],
+  "summary": "Flowise: SSRF Protection Bypass via IPv4-Mapped IPv6 Addresses",
+  "published_at": "2026-08-04T15:51:58Z",
+  "html_url": "https://github.com/advisories/GHSA-c6xh-wv4j-ppv5",
+  "order": "cdb8914bdd4b27d3fa58a5939e3aa73654e3878513975dd15ac8cfd3ba26e45a",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "b7a2005fd7b394ba7874aded744fe3730d59ccb3",
+  "post_commit": "0fc769208395641c1411ccdb9c81416e54802155",
+  "snapshots": {
+   "pre": {
+    "commit": "b7a2005fd7b394ba7874aded744fe3730d59ccb3",
+    "archive_bytes": 23821702,
+    "entries": 3149,
+    "unpacked_bytes": 43878021,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "8333bea7bd12ffab739ce1805565ab47d0dc74b8975122f5906f78c6cb0adf9d"
+   },
+   "post": {
+    "commit": "0fc769208395641c1411ccdb9c81416e54802155",
+    "archive_bytes": 23825792,
+    "entries": 3150,
+    "unpacked_bytes": 43900852,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "42778a6baf96cfbbdb50c102c163a2c8f30cd06ce02a0f89bc7dda9656ce0da0"
+   }
+  },
+  "eligible_files": [
+   "packages/components/src/httpSecurity.ts"
+  ],
+  "changed_lines": 63,
+  "patch_regions": [
+   {
+    "file": "packages/components/src/httpSecurity.ts",
+    "pre": [
+     [
+      55,
+      61
+     ],
+     [
+      59,
+      66
+     ],
+     [
+      62,
+      68
+     ],
+     [
+      69,
+      76
+     ],
+     [
+      84,
+      90
+     ],
+     [
+      254,
+      260
+     ],
+     [
+      259,
+      265
+     ]
+    ],
+    "post": [
+     [
+      55,
+      71
+     ],
+     [
+      69,
+      85
+     ],
+     [
+      81,
+      87
+     ],
+     [
+      88,
+      114
+     ],
+     [
+      122,
+      132
+     ],
+     [
+      296,
+      306
+     ],
+     [
+      304,
+      310
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "mvantellingen__python-zeep@83eb07bc6c84",
+  "ghsa_id": "GHSA-4cc2-g9w2-fhf6",
+  "cve_id": null,
+  "ecosystem": "pip",
+  "repository": "mvantellingen/python-zeep",
+  "fix_commit": "83eb07bc6c84d841329d4f88856fecdba86f753e",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "zeep"
+  ],
+  "summary": "Zeep: Server-Side Request Forgery (SSRF)",
+  "published_at": "2026-06-19T22:10:26Z",
+  "html_url": "https://github.com/advisories/GHSA-4cc2-g9w2-fhf6",
+  "order": "ce68071c97fcde3372434b6a42d176fd2b2744a9862f5f8d5a673d5cf65b560e",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "c3dc60b05f6278f406eb0ab265dc06384363e2b3",
+  "post_commit": "83eb07bc6c84d841329d4f88856fecdba86f753e",
+  "snapshots": {
+   "pre": {
+    "commit": "c3dc60b05f6278f406eb0ab265dc06384363e2b3",
+    "archive_bytes": 192892,
+    "entries": 207,
+    "unpacked_bytes": 1164073,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "1b0105d790a05d43cc2b9847598e925df9cca2d47479c270103e62b63aef22ba"
+   },
+   "post": {
+    "commit": "83eb07bc6c84d841329d4f88856fecdba86f753e",
+    "archive_bytes": 194001,
+    "entries": 207,
+    "unpacked_bytes": 1168703,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "dfdf087588e79f5eddc4dd73bbeacab08cdb1ef54fcb3604100fb6c9c2d042d0"
+   }
+  },
+  "eligible_files": [
+   "src/zeep/exceptions.py",
+   "src/zeep/loader.py",
+   "src/zeep/settings.py",
+   "src/zeep/wsdl/wsdl.py",
+   "src/zeep/xsd/schema.py"
+  ],
+  "changed_lines": 84,
+  "patch_regions": [
+   {
+    "file": "src/zeep/exceptions.py",
+    "pre": [
+     [
+      113,
+      119
+     ]
+    ],
+    "post": [
+     [
+      114,
+      128
+     ]
+    ]
+   },
+   {
+    "file": "src/zeep/loader.py",
+    "pre": [
+     [
+      5,
+      11
+     ],
+     [
+      12,
+      18
+     ],
+     [
+      13,
+      19
+     ],
+     [
+      16,
+      22
+     ],
+     [
+      45,
+      51
+     ],
+     [
+      69,
+      75
+     ],
+     [
+      77,
+      83
+     ],
+     [
+      85,
+      91
+     ],
+     [
+      90,
+      96
+     ],
+     [
+      97,
+      103
+     ],
+     [
+      105,
+      111
+     ]
+    ],
+    "post": [
+     [
+      5,
+      16
+     ],
+     [
+      17,
+      23
+     ],
+     [
+      19,
+      25
+     ],
+     [
+      23,
+      30
+     ],
+     [
+      53,
+      59
+     ],
+     [
+      77,
+      88
+     ],
+     [
+      91,
+      99
+     ],
+     [
+      102,
+      110
+     ],
+     [
+      109,
+      122
+     ],
+     [
+      124,
+      132
+     ],
+     [
+      135,
+      143
+     ]
+    ]
+   },
+   {
+    "file": "src/zeep/settings.py",
+    "pre": [
+     [
+      19,
+      27
+     ],
+     [
+      51,
+      57
+     ]
+    ],
+    "post": [
+     [
+      19,
+      33
+     ],
+     [
+      57,
+      63
+     ]
+    ]
+   },
+   {
+    "file": "src/zeep/wsdl/wsdl.py",
+    "pre": [
+     [
+      86,
+      92
+     ],
+     [
+      138,
+      144
+     ],
+     [
+      143,
+      149
+     ],
+     [
+      147,
+      153
+     ]
+    ],
+    "post": [
+     [
+      86,
+      92
+     ],
+     [
+      138,
+      146
+     ],
+     [
+      146,
+      154
+     ],
+     [
+      152,
+      162
+     ]
+    ]
+   },
+   {
+    "file": "src/zeep/xsd/schema.py",
+    "pre": [
+     [
+      117,
+      123
+     ]
+    ],
+    "post": [
+     [
+      117,
+      125
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "IncludeSecurity__safeurl-python@42dd0c8e5fc8",
+  "ghsa_id": "GHSA-jgh8-vchw-q3g7",
+  "cve_id": "CVE-2023-24622",
+  "ecosystem": "pip",
+  "repository": "IncludeSecurity/safeurl-python",
+  "fix_commit": "42dd0c8e5fc84e17e1d3578d18aaea169eece474",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "safeurl-python"
+  ],
+  "summary": "safeurl-python contains Server-Side Request Forgery",
+  "published_at": "2023-01-27T01:04:27Z",
+  "html_url": "https://github.com/advisories/GHSA-jgh8-vchw-q3g7",
+  "order": "d11799635f3a82f7d4ce46032325a6c2b08d0e185c9dc34e81b38df883fb293d",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "7927cead10216ed45b1cc4a1afc1dd3893a2ce9d",
+  "post_commit": "42dd0c8e5fc84e17e1d3578d18aaea169eece474",
+  "snapshots": {
+   "pre": {
+    "commit": "7927cead10216ed45b1cc4a1afc1dd3893a2ce9d",
+    "archive_bytes": 6907,
+    "entries": 11,
+    "unpacked_bytes": 25379,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "54b6da791f56285dd3bea248efd6c5b42c7156582082e5920a1408a8836b640a"
+   },
+   "post": {
+    "commit": "42dd0c8e5fc84e17e1d3578d18aaea169eece474",
+    "archive_bytes": 6848,
+    "entries": 10,
+    "unpacked_bytes": 24513,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "e5ef19abccdb38e6c1f587c1121c34fc421eb00d27e0d11456f87ea6127c5bd8"
+   }
+  },
+  "eligible_files": [
+   "safeurl/safeurl.py",
+   "safeurl/safeurl_examples.py",
+   "safeurl/safeurl_tests.py"
+  ],
+  "changed_lines": 87,
+  "patch_regions": [
+   {
+    "file": "safeurl/safeurl.py",
+    "pre": [
+     [
+      12,
+      18
+     ],
+     [
+      16,
+      32
+     ],
+     [
+      204,
+      210
+     ],
+     [
+      207,
+      213
+     ],
+     [
+      661,
+      667
+     ]
+    ],
+    "post": [
+     [
+      11,
+      17
+     ],
+     [
+      15,
+      23
+     ],
+     [
+      194,
+      200
+     ],
+     [
+      197,
+      203
+     ],
+     [
+      651,
+      657
+     ]
+    ]
+   },
+   {
+    "file": "safeurl/safeurl_tests.py",
+    "pre": [
+     [
+      6,
+      12
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      26,
+      32
+     ],
+     [
+      38,
+      44
+     ],
+     [
+      51,
+      57
+     ]
+    ],
+    "post": [
+     [
+      6,
+      12
+     ],
+     [
+      20,
+      26
+     ],
+     [
+      26,
+      32
+     ],
+     [
+      38,
+      44
+     ],
+     [
+      51,
+      73
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "getsentry__sentry-javascript@ddbda3c02c35",
+  "ghsa_id": "GHSA-2rmr-xw8m-22q9",
+  "cve_id": "CVE-2023-46729",
+  "ecosystem": "npm",
+  "repository": "getsentry/sentry-javascript",
+  "fix_commit": "ddbda3c02c35aba8c5235e0cf07fc5bf656f81be",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "@sentry/nextjs"
+  ],
+  "summary": "Sentry Next.js vulnerable to SSRF via Next.js SDK tunnel endpoint",
+  "published_at": "2023-11-09T22:03:44Z",
+  "html_url": "https://github.com/advisories/GHSA-2rmr-xw8m-22q9",
+  "order": "d1ce9e2b27acbfdf130f898b8c2978657ce80246551c18d8c3e5afac621947b0",
+  "language": "javascript",
+  "scope": "repository",
+  "pre_commit": "4371b2c87f16f4f044847b7ebac49fff8a3ade21",
+  "post_commit": "ddbda3c02c35aba8c5235e0cf07fc5bf656f81be",
+  "snapshots": {
+   "pre": {
+    "commit": "4371b2c87f16f4f044847b7ebac49fff8a3ade21",
+    "archive_bytes": 2587731,
+    "entries": 3510,
+    "unpacked_bytes": 8668588,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "f1643f00a7756e3f4e8fc0fb8fa1847e4777fa9c9c8f106cfd3776105964412b"
+   },
+   "post": {
+    "commit": "ddbda3c02c35aba8c5235e0cf07fc5bf656f81be",
+    "archive_bytes": 2587667,
+    "entries": 3510,
+    "unpacked_bytes": 8668600,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript"
+    ],
+    "within_limits": true,
+    "sha256": "8800d2339e1f66f3a4fa5f5f2c63d9d18ba652c29ee60adea5de261e0e9c104b"
+   }
+  },
+  "eligible_files": [
+   "packages/nextjs/src/config/withSentryConfig.ts"
+  ],
+  "changed_lines": 4,
+  "patch_regions": [
+   {
+    "file": "packages/nextjs/src/config/withSentryConfig.ts",
+    "pre": [
+     [
+      104,
+      110
+     ],
+     [
+      109,
+      115
+     ]
+    ],
+    "post": [
+     [
+      104,
+      110
+     ],
+     [
+      109,
+      115
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "PrefectHQ__fastmcp@40bdfb6b1de0",
+  "ghsa_id": "GHSA-vv7q-7jx5-f767",
+  "cve_id": "CVE-2026-32871",
+  "ecosystem": "pip",
+  "repository": "PrefectHQ/fastmcp",
+  "fix_commit": "40bdfb6b1de0ce30609ee9ba5bb95ecd04a9fb71",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "fastmcp"
+  ],
+  "summary": "FastMCP OpenAPI Provider has an SSRF & Path Traversal Vulnerability",
+  "published_at": "2026-03-31T22:53:21Z",
+  "html_url": "https://github.com/advisories/GHSA-vv7q-7jx5-f767",
+  "order": "dbddeb3c63495ff8db9315e0f121558a7568f769d9a7231d7b2e64cd4fdf371a",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "c861862aededc7294cea5634d77e6926444ca101",
+  "post_commit": "40bdfb6b1de0ce30609ee9ba5bb95ecd04a9fb71",
+  "snapshots": {
+   "pre": {
+    "commit": "c861862aededc7294cea5634d77e6926444ca101",
+    "archive_bytes": 17444491,
+    "entries": 1510,
+    "unpacked_bytes": 27384179,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "db4488cd1c37a653ba6d38b4f9898249d2bfe4c0a273fe5c04a4f5400661ded3"
+   },
+   "post": {
+    "commit": "40bdfb6b1de0ce30609ee9ba5bb95ecd04a9fb71",
+    "archive_bytes": 17445432,
+    "entries": 1510,
+    "unpacked_bytes": 27389354,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "c8caf81425a3294a2252db1b95a26575f5b64ce5e76b85ad321c7eee0e1c4a16"
+   }
+  },
+  "eligible_files": [
+   "src/fastmcp/utilities/openapi/director.py"
+  ],
+  "changed_lines": 8,
+  "patch_regions": [
+   {
+    "file": "src/fastmcp/utilities/openapi/director.py",
+    "pre": [
+     [
+      1,
+      7
+     ],
+     [
+      205,
+      211
+     ],
+     [
+      210,
+      216
+     ]
+    ],
+    "post": [
+     [
+      1,
+      7
+     ],
+     [
+      205,
+      212
+     ],
+     [
+      211,
+      218
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "HKUDS__nanobot@545294c62c09",
+  "ghsa_id": "GHSA-434r-7c99-hwf3",
+  "cve_id": "CVE-2026-49138",
+  "ecosystem": "pip",
+  "repository": "HKUDS/nanobot",
+  "fix_commit": "545294c62c0947da40eb5b65288aaf02b5fdf632",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "nanobot-ai"
+  ],
+  "summary": "Nanobot contains a server-side request forgery vulnerability in the web_fetch tool",
+  "published_at": "2026-06-01T21:30:44Z",
+  "html_url": "https://github.com/advisories/GHSA-434r-7c99-hwf3",
+  "order": "fe786cca8ed20ffff1a67bd0e707a7f0723399f905e7042080649e37d16c3a37",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "25d00b1ea4648b14c28fa00027de286da27c604d",
+  "post_commit": "545294c62c0947da40eb5b65288aaf02b5fdf632",
+  "snapshots": {
+   "pre": {
+    "commit": "25d00b1ea4648b14c28fa00027de286da27c604d",
+    "archive_bytes": 33990954,
+    "entries": 628,
+    "unpacked_bytes": 38676199,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "4de9ccaebe7734b21e64db9295f4c7261c08ac7d5feaa102a9fa696baa860faa"
+   },
+   "post": {
+    "commit": "545294c62c0947da40eb5b65288aaf02b5fdf632",
+    "archive_bytes": 33991372,
+    "entries": 628,
+    "unpacked_bytes": 38680000,
+    "unsafe_entries": false,
+    "languages_present": [
+     "javascript",
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "966604fc9ea722605ceb7176b402fa19f659c677a56e83ac37f46aa0260c1305"
+   }
+  },
+  "eligible_files": [
+   "nanobot/agent/tools/web.py"
+  ],
+  "changed_lines": 60,
+  "patch_regions": [
+   {
+    "file": "nanobot/agent/tools/web.py",
+    "pre": [
+     [
+      113,
+      119
+     ],
+     [
+      522,
+      528
+     ],
+     [
+      532,
+      542
+     ],
+     [
+      585,
+      592
+     ],
+     [
+      609,
+      615
+     ]
+    ],
+    "post": [
+     [
+      114,
+      159
+     ],
+     [
+      562,
+      568
+     ],
+     [
+      572,
+      586
+     ],
+     [
+      628,
+      634
+     ],
+     [
+      652,
+      659
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "recurly__recurly-client-python@049c74699ce9",
+  "ghsa_id": "GHSA-38rv-5jqc-m2cv",
+  "cve_id": "CVE-2017-0906",
+  "ecosystem": "pip",
+  "repository": "recurly/recurly-client-python",
+  "fix_commit": "049c74699ce93cf126feff06d632ea63fba36742",
+  "cwes": [
+   "CWE-918"
+  ],
+  "packages": [
+   "recurly"
+  ],
+  "summary": "Recurly vulnerable to SSRF",
+  "published_at": "2019-01-04T17:48:09Z",
+  "html_url": "https://github.com/advisories/GHSA-38rv-5jqc-m2cv",
+  "order": "ff72081d40286ba7693d1e3b9bc4c769ef2ecc8cdcd0387666c9fd5db520b03c",
+  "language": "python",
+  "scope": "repository",
+  "pre_commit": "9db2d1a0268201571a567d73481d0d16c6fbc5e1",
+  "post_commit": "049c74699ce93cf126feff06d632ea63fba36742",
+  "snapshots": {
+   "pre": {
+    "commit": "9db2d1a0268201571a567d73481d0d16c6fbc5e1",
+    "archive_bytes": 58337,
+    "entries": 219,
+    "unpacked_bytes": 382751,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "cf323e8778e293c6fe4a363d121c6d18231bd6d031d617ec78c010d296d76683"
+   },
+   "post": {
+    "commit": "049c74699ce93cf126feff06d632ea63fba36742",
+    "archive_bytes": 58361,
+    "entries": 219,
+    "unpacked_bytes": 382750,
+    "unsafe_entries": false,
+    "languages_present": [
+     "python"
+    ],
+    "within_limits": true,
+    "sha256": "d442efee901e4a50a99ed71aa409ee7553b293a656b0d351fc9b33d81ee00575"
+   }
+  },
+  "eligible_files": [
+   "recurly/resource.py"
+  ],
+  "changed_lines": 12,
+  "patch_regions": [
+   {
+    "file": "recurly/resource.py",
+    "pre": [
+     [
+      12,
+      19
+     ],
+     [
+      338,
+      344
+     ],
+     [
+      606,
+      612
+     ],
+     [
+      616,
+      622
+     ],
+     [
+      638,
+      644
+     ]
+    ],
+    "post": [
+     [
+      12,
+      18
+     ],
+     [
+      337,
+      344
+     ],
+     [
+      606,
+      612
+     ],
+     [
+      616,
+      622
+     ],
+     [
+      638,
+      644
+     ]
+    ]
+   }
+  ]
+ }
+]

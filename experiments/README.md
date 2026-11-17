@@ -45,7 +45,7 @@ và CI (`experiments`, `scan-parity`) sử dụng.
 | `locators/`, `mappings/`, `policy/` | Định vị sink JS bằng Babel, rule-claims v1/v2, priority v0 và v0.1 ([PRIORITY_V0_1.md](policy/PRIORITY_V0_1.md) 🔒, được profile của ứng dụng ghim) |
 | [RECONCILIATION_V0.md](RECONCILIATION_V0.md), [REVIEW_WORKFLOW.md](REVIEW_WORKFLOW.md), `build_review.py`, `annotate_claims.py` | Đặc tả bộ gộp và quy trình rà |
 | `build_profile.py` | Sinh hash và policy đã biên dịch cho `profiles/command-injection-v0.1/` và `profiles/command-injection-v0.2/` |
-| [evaluation/](evaluation/README.md) | Đánh giá trước–sau của quy trình sản phẩm (phát hiện rộng, gộp, gạn) từ báo cáo do ứng dụng xuất: dữ liệu phát triển, ba đợt kiểm tra trên mã chưa từng xem (giao thức băm trước khi quét), và bộ chấm cho `pairs-v1` (chưa chạy) |
+| [evaluation/](evaluation/README.md) | Đánh giá trước–sau của quy trình sản phẩm (phát hiện rộng, gộp, gạn) từ báo cáo do ứng dụng xuất: dữ liệu phát triển, ba đợt kiểm tra trên mã chưa từng xem (giao thức băm trước khi quét), và bộ chấm cho `pairs-v1` (chưa chạy); đánh giá CWE-918 của `multi-cwe-v0.6` trên 64 advisory GHSA ([cwe918-ghsa-v0.6/](evaluation/cwe918-ghsa-v0.6/README.md)); bản chép tệp kết quả của CWE-89, CWE-79 và nghiệm thu năm nhóm ([multi-cwe-extension/](evaluation/multi-cwe-extension/README.md)) |
 | [reports/](reports/), `fixtures/`, `diagnostics/`, `labels/`, `taxonomy/` | Báo cáo từng đợt phát triển, fixture tổng hợp, script chẩn đoán, nhãn OWASP CWE-78, phân loại nguyên nhân gốc |
 | [inventory/](inventory/), [pairs/](pairs/), `schemas/`, `make_split*.py`, `make_pair_manifests.py`, `lock_pair_sources.py`, `patch_hunks.py`, `known_locations.py`, `fetch_cwe.py`, `audit_pair_inventory.py` | Kho cặp lỗi/vá, split, manifest, khóa nguồn, vị trí lỗi (pairs-v1; chưa quét) |
 | `Dockerfile` | Image thực nghiệm (Semgrep và CodeQL đã ghim) |
@@ -143,6 +143,7 @@ Một file bị coi là khóa khi SHA-256 hiện tại của nó xuất hiện t
 - `*.sha256`: `FREEZE_*`, `LOCK`, `EXECUTION_LOCK`, `LABELS_LOCK`, `RESULTS_LOCK`,
   `PATHS_LOCK`, `REVIEW_LOCK`, `SELF_REVIEW_LOCK`, `INPUTS_LOCK`, `EXPECTATIONS`;
 - `FREEZE_v0.3_dual.json`;
+- `evaluation/cwe918-ghsa-v0.6/PROTOCOL-GHSA-SSRF.sha256` và `PROTOCOL-GHSA-SSRF-AMENDMENT-1.sha256` (khóa các bản chép trong thư mục đó; đường dẫn ghi trong hai tệp là vị trí gốc `artifacts/cwe918-eval/ghsa/`);
 - `profiles/command-injection-v0.1/profile.json`, `profiles/command-injection-v0.2/profile.json`
   và `profiles/path-traversal-v0.2/profile.json`.
 

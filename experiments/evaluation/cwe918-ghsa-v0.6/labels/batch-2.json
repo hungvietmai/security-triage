@@ -1,0 +1,456 @@
+[
+  {
+    "case": "ethereum__web3.py@b1c57bb0a124",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "web3/utils/exception_handling.py",
+        "start": 52,
+        "end": 52,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "session.get(formatted_url, timeout=DEFAULT_HTTP_TIMEOUT)",
+        "evidence_advisory": "web3/utils/exception_handling.py (lines 42-58): Contract-controlled URLs are requested via `requests` with no destination validation ... response = session.get(formatted_url, timeout=DEFAULT_HTTP_TIMEOUT)",
+        "evidence_patch": "+ validate_ccip_url_scheme(formatted_url, allow_http=allow_http); validate_ccip_url_host(formatted_url); ... except Web3ValidationError: continue; session.get(..., allow_redirects=False)",
+        "reasoning": "handle_offchain_lookup sends a GET to the contract-supplied URL (after {sender}/{data} substitution) with requests.Session.get; the destination is attacker-controlled. The fix validates exactly formatted_url (https only by default, resolved IPs checked against loopback/RFC1918/link-local/reserved ranges) and disables redirects, on by default. Residual: it is a denylist with DNS resolution separate from the request (rebinding not addressed)."
+      },
+      {
+        "file": "web3/utils/exception_handling.py",
+        "start": 54,
+        "end": 58,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "session.post(formatted_url, json={...}, timeout=DEFAULT_HTTP_TIMEOUT)",
+        "evidence_advisory": "web3/utils/exception_handling.py (lines 42-58) ... response = session.post(formatted_url, json={\"data\": formatted_data, \"sender\": formatted_sender}, timeout=DEFAULT_HTTP_TIMEOUT)",
+        "evidence_patch": "+ validate_ccip_url_scheme/validate_ccip_url_host(formatted_url) before the request; session.post(..., allow_redirects=False)",
+        "reasoning": "POST branch of the same loop sends to the same contract-controlled formatted_url. Same default-on validation of the sent value plus redirects disabled. Residual denylist/DNS-rebinding caveat as above."
+      },
+      {
+        "file": "web3/utils/async_exception_handling.py",
+        "start": 55,
+        "end": 57,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "await session.get(formatted_url, timeout=ClientTimeout(DEFAULT_HTTP_TIMEOUT))",
+        "evidence_advisory": "web3/utils/async_exception_handling.py (lines 45-63): Same pattern with `aiohttp` ... response = await session.get(formatted_url, timeout=ClientTimeout(DEFAULT_HTTP_TIMEOUT))",
+        "evidence_patch": "+ validate_ccip_url_scheme(formatted_url, ...); await async_validate_ccip_url_host(formatted_url); session.get(..., allow_redirects=False)",
+        "reasoning": "async_handle_offchain_lookup sends aiohttp ClientSession.get to the contract-supplied URL. The fix validates the exact formatted_url (scheme + resolved-IP denylist) by default and disables redirects. Residual denylist/DNS-rebinding caveat."
+      },
+      {
+        "file": "web3/utils/async_exception_handling.py",
+        "start": 59,
+        "end": 63,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "await session.post(formatted_url, json={...}, timeout=ClientTimeout(DEFAULT_HTTP_TIMEOUT))",
+        "evidence_advisory": "web3/utils/async_exception_handling.py (lines 45-63) ... response = await session.post(formatted_url, json={...}, timeout=ClientTimeout(DEFAULT_HTTP_TIMEOUT))",
+        "evidence_patch": "+ validation of formatted_url before the request; session.post(..., allow_redirects=False)",
+        "reasoning": "POST branch of the async handler sends to the same contract-controlled URL; same default-on validation of the sent value and redirects disabled."
+      }
+    ],
+    "notes": "Test helper calls in web3/_utils/module_testing/module_testing_utils.py (session.request) are mocks, not on the advisory path, and are excluded.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "ondata__ckan-mcp-server@bb7439b553b9",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/utils/http.ts",
+        "start": 387,
+        "end": 402,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "axios.get(url, { params, timeout: 30000, responseType: \"arraybuffer\", headers: {...} })",
+        "evidence_advisory": "`server_url` is a caller-controlled argument (`z.string().url()`) on every tool, reaching `makeCkanRequest` (all CKAN tools) and `querySparqlEndpoint` (`sparql_query`). ... a hostname that RESOLVES to 127.0.0.1 / 169.254.169.254 / 10.x is allowed",
+        "evidence_patch": "+ const safeAgents = await getSafeAgents(); axios.get(url, { ..., maxRedirects: 5, ...(safeAgents ? { httpAgent: safeAgents.httpAgent, httpsAgent: safeAgents.httpsAgent } : {}) }) with createSsrfSafeLookup rejecting any resolved private/internal IP and pinning the connection",
+        "reasoning": "makeCkanRequest builds url from the caller-supplied server_url and, on Node (stdio and HTTP transports), sends it with axios.get; validateServerUrl only checks hostname strings, so a DNS name resolving to an internal IP reaches loopback/IMDS (the PoC via ckan_package_search). The fix attaches http/https agents with a lookup that rejects private resolved addresses at connect time (also applies to redirects), on by default on Node. Residual: getSafeAgents falls back to no agent if building them fails."
+      },
+      {
+        "file": "src/tools/sparql.ts",
+        "start": 70,
+        "end": 74,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "fetch(getUrl.toString(), { method: \"GET\", signal, headers: commonHeaders })",
+        "evidence_advisory": "reaching ... `querySparqlEndpoint` (`sparql_query`). The guard has never resolved DNS.",
+        "evidence_patch": "+ // SSRF: block hostnames that resolve to private/internal addresses (DNS-name bypass)\n+ await assertHostnameResolvesSafe(url.hostname);",
+        "reasoning": "querySparqlEndpoint (sparql_query tool) sends the caller-controlled endpointUrl (GET branch) with fetch after only validateServerUrl (hostname-string check) and an https check, so a DNS name resolving to an internal address is reached. The fix adds await assertHostnameResolvesSafe(url.hostname) before the fetches, which resolves only the initial hostname once. The global fetch here still follows redirects by default and no hop is re-checked (the https-only check also applies only to the initial URL), the connection is not pinned to the checked address although the advisory names DNS rebinding and recommends pinning, and the check returns silently when the lookup fails. The check therefore does not clearly cover the destination actually used by this call; post label Chưa xác định."
+      },
+      {
+        "file": "src/tools/sparql.ts",
+        "start": 76,
+        "end": 81,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "fetch(endpointUrl, { method: \"POST\", signal, headers, body: query })",
+        "evidence_advisory": "reaching ... `querySparqlEndpoint` (`sparql_query`).",
+        "evidence_patch": "+ await assertHostnameResolvesSafe(url.hostname); (url = new URL(endpointUrl))",
+        "reasoning": "Default POST branch of querySparqlEndpoint sends to the caller-controlled endpointUrl. The fix adds await assertHostnameResolvesSafe(url.hostname) before the fetches, which resolves only the initial hostname once. The global fetch here still follows redirects by default and no hop is re-checked (the https-only check also applies only to the initial URL), the connection is not pinned to the checked address although the advisory names DNS rebinding and recommends pinning, and the check returns silently when the lookup fails. The check therefore does not clearly cover the destination actually used by this call; post label Chưa xác định."
+      },
+      {
+        "file": "src/tools/sparql.ts",
+        "start": 86,
+        "end": 90,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "fetch(getUrl.toString(), { method: \"GET\", signal, headers: commonHeaders })",
+        "evidence_advisory": "reaching ... `querySparqlEndpoint` (`sparql_query`).",
+        "evidence_patch": "+ await assertHostnameResolvesSafe(url.hostname);",
+        "reasoning": "GET fallback after a 403/405 POST, to the same caller-controlled endpoint. The fix adds await assertHostnameResolvesSafe(url.hostname) before the fetches, which resolves only the initial hostname once. The global fetch here still follows redirects by default and no hop is re-checked (the https-only check also applies only to the initial URL), the connection is not pinned to the checked address although the advisory names DNS rebinding and recommends pinning, and the check returns silently when the lookup fails. The check therefore does not clearly cover the destination actually used by this call; post label Chưa xác định."
+      }
+    ],
+    "notes": "The fetch(fetchUrl, ...) branch in makeCkanRequest (src/utils/http.ts 423-432) runs only when not on Node (Cloudflare Workers build); the advisory states the Worker is CF-sandboxed and the fix does not change that branch, so it is not labeled. Post labels differ by call: the axios.get path gets a pinned, connection-time lookup agent (An toàn), while the SPARQL fetches only get a one-time resolution check of the initial hostname (Chưa xác định). Fix also makes the HTTP transport require CKAN_ALLOWED_DOMAINS (defense in depth).",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "pipeboard-co__meta-ads-mcp@7d9926336bbd",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "meta_ads_mcp/core/utils.py",
+        "start": 168,
+        "end": 168,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "client.get(url, headers=headers)  # httpx.AsyncClient(follow_redirects=True)",
+        "evidence_advisory": "meta_ads_mcp/core/utils.py contains three independent HTTP fetch paths ... 166: async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client: 168: response = await client.get(url, headers=headers)",
+        "evidence_patch": "+ validate_public_url(url) in download_image and try_multiple_download_methods; httpx.AsyncClient(..., event_hooks={\"request\": [_ssrf_guard_request_hook]}) re-validating every request including redirect hops",
+        "reasoning": "download_image (method 1, reached from upload_ad_image via try_multiple_download_methods) GETs the attacker-supplied image_url. The fix validates the same url (http/https only, every resolved address must be public; private, loopback, link-local, reserved, multicast, unspecified and IPv4-mapped blocked) before the request and on every request/redirect via an httpx event hook, on by default. Residual: DNS rebinding acknowledged in the fix comment."
+      },
+      {
+        "file": "meta_ads_mcp/core/utils.py",
+        "start": 215,
+        "end": 215,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "client.get(url, headers=headers, timeout=30.0)",
+        "evidence_advisory": "214: async with httpx.AsyncClient(follow_redirects=True) as client: 215: response = await client.get(url, headers=headers, timeout=30.0)",
+        "evidence_patch": "+ validate_public_url(url) at the top of try_multiple_download_methods; client created with event_hooks={\"request\": [_ssrf_guard_request_hook]}",
+        "reasoning": "Method 2 fallback in try_multiple_download_methods GETs the same attacker-controlled url with redirects followed. Covered by the up-front validation of url and the per-request hook."
+      },
+      {
+        "file": "meta_ads_mcp/core/utils.py",
+        "start": 228,
+        "end": 228,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "client.get(url, timeout=30.0)",
+        "evidence_advisory": "224: async with httpx.AsyncClient(follow_redirects=True) as client: 228: response = await client.get(url, timeout=30.0)",
+        "evidence_patch": "+ validate_public_url(url) up front; client created with event_hooks={\"request\": [_ssrf_guard_request_hook]}",
+        "reasoning": "Method 3 fallback GETs the attacker-controlled url after a constant facebook.com request (line 226, not a sink). Covered by the same up-front validation and per-request hook."
+      }
+    ],
+    "notes": "download_image is also called directly from other tools in meta_ads_mcp/core/ads.py (lines 840, 937, 1201); those calls reach the same sink at utils.py:168, which the fix now guards inside download_image.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "agentfront__frontmcp@077201e109bf",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "libs/adapters/src/openapi/openapi-spec-poller.ts",
+        "start": 165,
+        "end": 168,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "fetch(this.url, { headers, signal: controller.signal })",
+        "evidence_advisory": "libs/adapters/src/openapi/openapi-spec-poller.ts — doFetch() (vulnerable, <= 1.5.5) ... const response = await fetch(this.url, {   // <-- raw global fetch, no SSRF guard",
+        "evidence_patch": "- const response = await fetch(this.url, { headers, signal: controller.signal });\n+ const response = await safeFetch(this.url, { headers, timeoutMs: this.fetchTimeoutMs, followRedirects: this.followRedirects, ssrf: this.ssrf });",
+        "reasoning": "OpenApiSpecPoller.doFetch re-fetches the configured (possibly attacker-influenceable) spec URL with the raw global fetch, bypassing the SSRF guard used for the initial load. The fix removes this raw fetch and routes the same URL through safeFetch from mcp-from-openapi with the adapter's policy (default: internal/private targets blocked, resolved-IP validation and connection pinning per the advisory, redirects not followed); standalone poller use also defaults to the secure policy."
+      }
+    ],
+    "notes": "Precondition per advisory: polling.enabled is off by default and the spec url must be attacker-influenceable. The guard itself lives in the dependency mcp-from-openapi (safeFetch), not in this repository.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "beaugunderson__ip-address@4a1f613f4c1b",
+    "case_label": "labeled",
+    "weakness_kind": "validator",
+    "locations": [
+      {
+        "file": "src/ipv6.ts",
+        "start": 1203,
+        "end": 1213,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "isLinkLocal(): boolean { if (this.getBitsBase2(0, 64) === '1111111010...') return true; return false; }",
+        "evidence_advisory": "`isLoopback()`, `isLinkLocal()`, `isMulticast()`, and `isUnspecified()` all return `false` for literals such as `::ffff:127.0.0.1` or `::ffff:169.254.169.254` ... `isLinkLocal` and `isULA` checked only the native IPv6 ranges.",
+        "evidence_patch": "+ const embedded = this.embeddedIPv4(); if (embedded) { return embedded.isLinkLocal(); }",
+        "reasoning": "Classifier used by applications to build SSRF deny filters; it checks only fe80::/10 so ::ffff:169.254.169.254 (IMDS) is reported as not link-local. The fix normalizes IPv4-mapped and NAT64 well-known addresses to the embedded IPv4 and classifies that."
+      },
+      {
+        "file": "src/ipv6.ts",
+        "start": 1219,
+        "end": 1222,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "isMulticast(): boolean { const type = this.getType(); return type === 'Multicast' || type.startsWith('Multicast '); }",
+        "evidence_advisory": "The boolean checks `isLoopback`, `isUnspecified`, and `isMulticast` compared `getType()` against a fixed label and so returned `false`",
+        "evidence_patch": "+ const embedded = this.embeddedIPv4(); if (embedded) { return embedded.isMulticast(); }",
+        "reasoning": "Compares the IPv6 wrapper type label, so mapped/NAT64 forms of IPv4 multicast are misclassified; fix delegates to the embedded IPv4 address."
+      },
+      {
+        "file": "src/ipv6.ts",
+        "start": 1267,
+        "end": 1269,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "isLoopback(): boolean { return this.getType() === 'Loopback'; }",
+        "evidence_advisory": "| `::ffff:127.0.0.1` / `::ffff:7f00:1` | Global unicast | loopback (`127.0.0.0/8`) |",
+        "evidence_patch": "+ const embedded = this.embeddedIPv4(); if (embedded) { return embedded.isLoopback(); }",
+        "reasoning": "Only ::1 matches the 'Loopback' label, so ::ffff:127.0.0.1 and 64:ff9b::7f00:1 pass an SSRF loopback check (the PoC case). Fix classifies the embedded IPv4 address."
+      },
+      {
+        "file": "src/ipv6.ts",
+        "start": 1283,
+        "end": 1285,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "isUnspecified(): boolean { return this.getType() === 'Unspecified'; }",
+        "evidence_advisory": "| `::ffff:0.0.0.0` / `::ffff:255.255.255.255` | Global unicast | unspecified / broadcast |",
+        "evidence_patch": "+ const embedded = this.embeddedIPv4(); if (embedded) { return embedded.isUnspecified(); }",
+        "reasoning": "Only :: matches the 'Unspecified' label; ::ffff:0.0.0.0 is misclassified. Fix delegates to the embedded IPv4 address."
+      }
+    ],
+    "notes": "Pure address-classification library: git grep on the pre-patch src/ finds no outbound request or connection call, so the request is in user code (validator). The fix also adds the '::ffff:0:0/96': 'IPv4-mapped' label to src/v6/constants.ts TYPES (affects getType output only) and adds new Address6 methods isPrivate/isCGNAT/isBroadcast, which have no pre-patch lines to label. CWE-20 is also listed.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "ManoManoTech__firefighter-incident@2586679e6f32",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/firefighter/firefighter/http_client.py",
+        "start": 37,
+        "end": 37,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "getattr(self._client, method)(url, **kwargs)  # httpx.Client.get via HttpClient.get(url)",
+        "evidence_advisory": "Its `attachments` payload is fetched server-side via `httpx.get()` with no URL validation ... Affected code paths: ... `src/firefighter/raid/client.py` — `RaidJiraClient.add_attachments_to_issue`",
+        "evidence_patch": "+ def validate_attachments(self, value): urls = parse_attachment_urls(value); ... for url in urls: _validate_attachment_url(url)  (http/https only; every getaddrinfo result rejected if private/loopback/link-local/reserved/multicast/unspecified); create() now uses attachments = parse_attachment_urls(validated_data.get(\"attachments\"))",
+        "reasoning": "CreateJiraBotView (AllowAny) -> LandbotIssueRequestSerializer.create splits the attacker-supplied attachments string and calls RaidJiraClient.add_attachments_to_issue, which calls HttpClient().get(url) (src/firefighter/raid/client.py:150); the project wrapper HttpClient.call performs the actual httpx.Client request at this line. The fix validates each URL in validate_attachments with the same parse_attachment_urls used in create(), so the checked values are exactly the fetched ones; httpx.Client does not follow redirects by default; the endpoint now also requires Bearer authentication. Residual: DNS resolved separately from the request (rebinding)."
+      }
+    ],
+    "notes": "Per the guide the location is the library call inside the project wrapper (HttpClient.call); the wrapper call site on the advisory path is src/firefighter/raid/client.py:150 `response = http_client.get(url)`. The wrapper is also used by the Confluence client with configured URLs, which is not part of this advisory. CWE-306 (missing authentication) is fixed in the same commit.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "FlowiseAI__Flowise@0fc769208395",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "packages/components/src/httpSecurity.ts",
+        "start": 147,
+        "end": 147,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "axios(currentConfig)  // inside secureAxiosRequest, after resolveAndValidate(currentUrl)",
+        "evidence_advisory": "`resolveAndValidate()` calls `dns.lookup('evil.attacker.com', { all: true })` which returns `[{ address: '::ffff:169.254.169.254', family: 6 }]` ... `isDeniedIP(...)` is called — all IPv4 CIDR entries are skipped ... `secureAxiosRequest()` 8+ HTTP Node (Agentflow), ExecuteFlow, APILoader, ...",
+        "evidence_patch": "+ if (parsedIp.kind() === 'ipv6') { const ipv6Addr = parsedIp as ipaddr.IPv6; if (ipv6Addr.isIPv4MappedAddress()) { parsedIp = ipv6Addr.toIPv4Address() } }  (in isDeniedIP; plus IPv6 bracket stripping in resolveAndValidate)",
+        "reasoning": "secureAxiosRequest is the project wrapper used by the HTTP Node and other components to send a user-configured URL; each hop runs resolveAndValidate -> isDeniedIP and then this axios call connects to the pinned resolved IP. With an AAAA record ::ffff:<internal IPv4>, isDeniedIP skipped every IPv4 CIDR rule, so this call reached IMDS/loopback. The fix normalizes IPv4-mapped addresses before matching; since the agent pins the connection to the validated IP, the check now covers exactly the address used, on by default (HTTP_SECURITY_CHECK defaults to true)."
+      },
+      {
+        "file": "packages/components/src/httpSecurity.ts",
+        "start": 207,
+        "end": 207,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "fetch(currentUrl, { ...currentInit, agent: () => agent })  // node-fetch inside secureFetch",
+        "evidence_advisory": "`secureFetch()` 5+ ApiChain, Custom Function sandbox, Jira tool, MCP tool ... All code paths using the SSRF protection functions are vulnerable",
+        "evidence_patch": "+ IPv4-mapped IPv6 normalization in isDeniedIP (called by resolveAndValidate before this fetch)",
+        "reasoning": "secureFetch is the second project wrapper (ApiChain, web crawl/xmlScrape, MCP SSE, etc.); it validates each hop with resolveAndValidate -> isDeniedIP and sends with node-fetch pinned to the validated IP. Same bypass pre-patch and same fix applying to the pinned address."
+      }
+    ],
+    "notes": "The defect is in the shared deny-list check isDeniedIP (httpSecurity.ts 57-76), but the repository itself sends the requests through its wrappers secureAxiosRequest/secureFetch, so the case is request_sink and the locations are the library calls inside those wrappers (certainty trung bình: the advisory names the check and the wrappers, not a single call). Other paths using only checkDenyList (MCP StreamableHTTPClientTransport connect in packages/components/nodes/tools/MCP/core.ts:73, request made inside the MCP SDK; custom-mcp-servers service) are covered by the same fix but not labeled. NAT64 (64:ff9b::/96) is not addressed by the fix and not named by the advisory.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "karakeep-app__karakeep@3dc321e7d49a",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "locations": [
+      {
+        "file": "apps/workers/scripts/parseHtmlSubprocess.ts",
+        "start": 62,
+        "end": 73,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "metascraperLogo({ gotOpts: { agent: { http: ..., https: ... } } })",
+        "evidence_advisory": "apps/workers/scripts/parseHtmlSubprocess.ts, lines 62-73 metascraperLogo({ gotOpts: { agent: {...} } }) ... Plugin calls reachable-url → got.get(faviconUrl) → NO validateUrl() ✗",
+        "evidence_patch": "- metascraperLogo({ gotOpts: { agent: {...} } }),\n+ metascraperSafeFavicon(),  (new plugin passes resolveFaviconUrl: resolveSafeFaviconUrl, which only normalizes http(s) URLs and never fetches them); added test metascraper-safe-favicon.test.ts 'returns favicon candidates discovered by the upstream plugin without fetching them' expects meta.logo === 'https://example.com/icon-256.png' for an HTML-provided <link rel=\"apple-touch-icon\" href=\"/icon-256.png\">",
+        "reasoning": "Indirect SSRF: favicon URLs come from attacker-controlled HTML (<link rel=\"icon\" href=...>) of a bookmarked page and are requested by the third-party metascraper-logo-favicon plugin (reachable-url/got) inside the worker subprocess, outside validateUrl(). No HTTP call in the repository sends to that URL; this plugin construction is the repository's call that configures the fetching plugin (the fetch is triggered by metascraperParser({ url, html: htmlContent, validateUrl: false }) at lines 165-169). The fix removes this construction and passes a resolveFaviconUrl that returns the normalized http(s) URL without any request; the fix's own test shows the plugin returns an HTML-provided candidate unverified (a reachability check would not accept example.com/icon-256.png), i.e. the resolver replaces the got-based check for page-provided favicon URLs."
+      }
+    ],
+    "notes": "Classified as other (indirect SSRF through attacker HTML processed by a dependency), not request_sink: the request is made inside metascraper-logo-favicon/reachable-url/got, not by code in the repository. Post label An toàn rests on the fix's resolver (no request) and its added test; the dependency source itself is not in the repository, and the plugin's google: true fallback (Google favicon service, fixed host) is not attacker-directed. Advisory package is @karakeep/sdk but the affected code is the server-side worker in apps/workers.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "MISP__misp-modules@52cda9caa003",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "misp_modules/modules/expansion/html_to_markdown.py",
+        "start": 28,
+        "end": 28,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "requests.get(url)",
+        "evidence_advisory": "The html_to_markdown module accepted arbitrary HTTP(S) URLs without sufficient validation, which could allow Server-Side Request Forgery against loopback, private, or link-local network resources.",
+        "evidence_patch": "def fetchHTML(url):\n-    r = requests.get(url)\n+    if not is_safe_url(url):\n+        raise ValueError(f\"Blocked URL: {url}\")\n+    r = requests.get(url, timeout=10)",
+        "reasoning": "handler() takes request['url'] from the module query and fetchHTML sends it with requests.get without any check. The fix adds is_safe_url(url) before the request (http/https only; IP literal or resolved addresses rejected if in 127/8, 10/8, 172.16/12, 192.168/16, 169.254/16 or ::1). But requests.get(url, timeout=10) still follows redirects and no redirect hop is re-checked, so a public URL redirecting to an internal address still reaches it; the denylist also omits IPv6 private (fc00::/7) and link-local (fe80::/10), which fall in the classes the advisory names, plus 0.0.0.0/8 and IPv4-mapped IPv6. The check is therefore not applied to the destination actually used in all cases; post label Chưa xác định. DNS is also resolved separately from the request (note only)."
+      }
+    ],
+    "notes": "The qrcode module change (removing verify=False in fetch_url_image) addresses CWE-295 only; that function already had an SSRF check (is_safe_url) before the fix, so it is not labeled. The website/app changes (CSRF exemption removed, ast.literal_eval replaced) and jinja_template_rendering exception handling are unrelated to SSRF.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "lobehub__lobe-chat@e960a23b0c69",
+    "case_label": "chưa xác định",
+    "weakness_kind": "request_sink",
+    "locations": [],
+    "notes": "Commit does not match the advisory's described path. The advisory (CVE-2024-32965) describes SSRF through POST /api/chat/openai: the attacker sets the OpenAI 'proxy address' (endpoint) inside the X-Lobe-Chat-Auth JWT, e.g. http://127.0.0.1.xip.io or http://172.23.0.1:8000/#, and the server calls it. In the pre-patch commit that value flows as payload?.endpoint -> baseURL in src/app/api/chat/agentRuntime.ts (line 35 for OpenAI) into the provider SDK; the fix commit e960a23 does not touch the chat route or agentRuntime. Instead it deletes the generic proxy route src/app/api/proxy/route.ts (pre-patch fetch(url.toString()) at line 31, already guarded by dns.lookup + ip.isPrivate) and adds src/app/webapi/proxy/route.ts using request-filtering-agent; that route is used for tool manifests and upload-by-URL and is not mentioned in the advisory. Labeling either the chat path (unfixed by this commit) or the /api/proxy fetch (not described by the advisory) would be a guess.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "microsoft__TaskWeaver@d635599f0348",
+    "case_label": "chưa xác định",
+    "weakness_kind": "other",
+    "locations": [],
+    "notes": "Not server-side request forgery in the sense of this measurement despite the CWE-918 tag (primary CWE-693, protection mechanism failure). The outbound request is made by LLM-generated (attacker-steered) code running inside the code-interpreter container; TaskWeaver code never sends a request to an attacker-controlled destination. The weakness is the container network configuration on Docker Desktop/Podman/Lima (magic host.docker.internal / host.containers.internal / host.lima.internal names reaching the host's 127.0.0.1). The fix only adds extra_hosts mapping those names to 0.0.0.0 in self.docker_client.containers.run(...) (taskweaver/ces/environment.py, pre-patch lines 257-272). There is no request call or URL check to label.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "TerriaJS__terriajs-server@3aaa5d971716",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "lib/controllers/proxy.js",
+        "start": 273,
+        "end": 297,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "request({ method: httpVerb, url: url.format(remoteUrl), headers, encoding: null, proxy, body: req.body, followRedirect: function (response) {...} })",
+        "evidence_advisory": "A validation bug allows an attacker to proxy domains not explicitly allowed in the `proxyableDomains` configuration. The validation only checks if a hostname _ended_ with an allowed domain ... maliciousexample.com is allowed (incorrect)",
+        "evidence_patch": "+      const domainLower = proxyDomains[i].toLowerCase();\n       if (\n-        host.indexOf(proxyDomains[i], host.length - proxyDomains[i].length) !==\n-        -1\n+        host === domainLower || host.endsWith(\".\" + domainLower)",
+        "reasoning": "The /proxy/<url> route takes the target URL from the request path; doProxy checks proxyAllowedHost(remoteUrl.host) and then this request(...) call (the only request on the path) sends to url.format(remoteUrl). The pre-patch allowlist is a bare suffix match, so an attacker-registered maliciousexample.com passes when example.com is allowed. The fix requires an exact match or a dot-separated subdomain, applied to the same remoteUrl.host and also to redirect hosts (followRedirect calls proxyAllowedHost), so destinations are restricted to the allowlist."
+      }
+    ],
+    "notes": "The defect is in the allowlist check proxyAllowedHost (lib/controllers/proxy.js 96-103), but the request is sent by the repository itself, so the case is request_sink and the location is the request(...) call (span ends at the closing parenthesis before the .on(...) chain). Private IP ranges are additionally blocked by the existing blacklistedAddresses checks; the advisory impact is proxying attacker-registered domains.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "HackingRepo__dssrf-js@668c21792cd1",
+    "case_label": "labeled",
+    "weakness_kind": "validator",
+    "locations": [
+      {
+        "file": "src/helpers.ts",
+        "start": 272,
+        "end": 282,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "async function resolve_all_records(host) { const A = await dns.resolve4(host).catch(() => []); const AAAA = await dns.resolve6(host).catch(() => []); const CNAME = await dns.resolveCname(host).catch(() => []); return { A, AAAA, CNAME }; }",
+        "evidence_advisory": "is_url_safe can treat localhost as safe when DNS resolver 1.1.1.1 returns NXDOMAIN because dns.resolve4 yields no address and no dns.lookup fallback occurs, allowing server-side request forgery.",
+        "evidence_patch": "+    if (A.length === 0 && AAAA.length === 0) {\n+        try {\n+            const lookups = await dns.lookup(host, { all: true });\n+            for (const entry of lookups) { if (entry.family === 4) A.push(entry.address); if (entry.family === 6) AAAA.push(entry.address); }\n+        } catch {}\n+    }",
+        "reasoning": "dssrf is an SSRF-check library: is_url_safe -> is_parsed_url_safe -> is_hostname_resolve_to_internal_ip -> resolve_all_records. resolve_all_records queries only the configured DNS servers (resolve4/resolve6), so names answered only by the OS resolver (/etc/hosts, e.g. localhost) yield no addresses; is_hostname_resolve_to_internal_ip then returns false (line 337) and the URL is reported safe, and the caller's own request reaches loopback. The fix falls back to dns.lookup (OS resolver) when no A/AAAA records are returned, so localhost resolves to 127.0.0.1/::1 and is classified internal."
+      }
+    ],
+    "notes": "Validator: the advisory's request is made by the library user after is_url_safe returns true. The repository does contain one outbound call, got(current.toString(), { method: 'HEAD', followRedirect: false, ... }) in the exported is_redirect_safe (src/helpers.ts 468-473), which probes the URL being checked; it is reached from is_url_safe only when DSSRF_CHECK_REDIRECTS=1, and unconditionally from is_url_safe_debug (line 525) or a direct call to is_redirect_safe. The advisory's path, is_url_safe with the default environment, never reaches that call, and the advisory does not describe it, so it is not labeled. The fail-open on an empty resolution result (line 337) is unchanged by the fix; the fix closes the advisory's localhost/NXDOMAIN case by adding the lookup fallback.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "getsentry__sentry-javascript@ddbda3c02c35",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "locations": [
+      {
+        "file": "packages/nextjs/src/config/withSentryConfig.ts",
+        "start": 99,
+        "end": 116,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "const injectedRewrite = { source: `${tunnelPath}(/?)`, has: [{ type: 'query', key: 'o', value: '(?<orgid>.*)' }, { type: 'query', key: 'p', value: '(?<projectid>.*)' }], destination: 'https://o:orgid.ingest.sentry.io/api/:projectid/envelope/?hsts=0' }",
+        "evidence_advisory": "An unsanitized input of Next.js SDK tunnel endpoint allows sending HTTP requests to arbitrary URLs and reflecting the response back to the user.",
+        "evidence_patch": "-          value: '(?<orgid>.*)',\n+          value: '(?<orgid>[a-fA-F0-9]*)',\n-          value: '(?<projectid>.*)',\n+          value: '(?<projectid>\\\\d*)',",
+        "reasoning": "The SDK injects a Next.js external rewrite (server-side proxy) for the tunnel route; the destination host is built from the o and p query parameters captured with '.*', so a crafted o value (e.g. containing '/', '#', '?' or another host) makes the Next.js server proxy the request to an arbitrary URL and return the response. The outbound request is performed by the Next.js rewrite proxy, not by a call in this repository, so the location is the rewrite rule that configures it. The fix restricts orgid to hex characters and projectid to digits, so the destination stays https://o<hex>.ingest.sentry.io/api/<digits>/envelope/."
+      }
+    ],
+    "notes": "Classified as other (proxy/rewrite configuration consumed by the Next.js framework): there is no request call in the repository on this path. Only affects users with the tunnelRoute option enabled.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "directus__directus@f75b25fa44b0",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "api/src/services/files.ts",
+        "start": 285,
+        "end": 288,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "axios.get<Readable>(encodeURL(importURL), { responseType: 'stream', decompress: false })",
+        "evidence_advisory": "The SSRF protection on Directus's file-import-from-URL feature can be bypassed using the address `0.0.0.0` ... make the server issue requests to its own localhost via the `/files/import` endpoint. The issue is in how `api/src/request/is-denied-ip.ts` processes this list.",
+        "evidence_patch": "if (blockNetwork === '0.0.0.0') {\n blockNetworkInterfaces = true;\n+ blockList.parseSubnet('0.0.0.0/8');\n+ blockList.parseAddress('::');\n continue;",
+        "reasoning": "POST /files/import (also GraphQL import_file and the AI files tool) calls FilesService.importOne, which fetches the user-supplied importURL with this axios.get on the getAxios() instance; its http/https agents call isDeniedIp on the IP literal in createConnection and on the resolved address in the socket lookup event. The pre-patch isDeniedIp treated the default '0.0.0.0' entry only as a keyword for local interface addresses and never blocked 0.0.0.0/8 or ::, so http://0.0.0.0:<port>/ reached localhost and the body was stored as a downloadable file. The fix adds 0.0.0.0/8 and :: to the blocklist under the default configuration, enforced at connection time for every hop of this request."
+      }
+    ],
+    "notes": "The check (api/src/request/is-denied-ip.ts 19-22) is shared by all getAxios() users (flow request operation, deployment, MCP OAuth CIMD, extension sandbox request), which the same fix also covers; only the file-import call named by the advisory is labeled. The post label assumes the default IMPORT_IP_DENY_LIST containing '0.0.0.0'.",
+    "labeler": "subagent-batch-2"
+  },
+  {
+    "case": "isomorphic-git__cors-proxy@1b1c91e71d94",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "middleware.js",
+        "start": 124,
+        "end": 130,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "fetch(`${protocol}://${pathdomain}/${remainingpath}`, { method: req.method, headers, body })",
+        "evidence_advisory": "The package @isomorphic-git/cors-proxy before 2.7.1 is vulnerable to Server-side Request Forgery (SSRF) due to missing sanitization and validation of the redirection action in middleware.js.",
+        "evidence_patch": "         method: req.method,\n+        redirect: 'manual',\n         headers,\n ...\n+      if (f.headers.has('location')) {\n+        // Modify the location so the client continues to use the proxy\n+        let newUrl = f.headers.get('location').replace(/^https?:\\//, '')\n+        f.headers.set('location', newUrl)\n+      }",
+        "reasoning": "The proxy builds the target from the request path (/<pathdomain>/<path>) and sends it with node-fetch, which followed redirects automatically, so a target returning a redirect could send the server to any URL (including http:// internal hosts or metadata endpoints) with the response piped back. The fix sets redirect: 'manual' on this call and rewrites Location so the client re-enters the proxy, which removes the redirect vector the advisory names. However the destination of this call is still the attacker-chosen pathdomain with no host/IP validation (https, or http for insecure_origins), so the fix does not clearly restrict the destination at this call; post label Chưa xác định."
+      }
+    ],
+    "notes": "bin.js change is only a file mode change. The proxy forwarding to an arbitrary https host for git-like paths is the package's intended behavior; the advisory only concerns automatic redirect following.",
+    "labeler": "subagent-batch-2"
+  }
+]

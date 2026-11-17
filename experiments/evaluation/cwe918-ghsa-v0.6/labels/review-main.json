@@ -1,0 +1,276 @@
+[
+ {
+  "case": "inventree__InvenTree@5759b60a48e7",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "src/backend/InvenTree/InvenTree/helpers_model.py",
+    "start": 120,
+    "end": 126,
+    "pre": "Có lỗi",
+    "certainty": "trung bình",
+    "post": "Chưa xác định",
+    "call": "requests.get(remote_url, timeout=timeout, allow_redirects=True, ...)",
+    "evidence_advisory": "The download image from remote URL feature can be abused ... Submitting a crafted URL ... can raise a server side error, which is reported back to the user.",
+    "evidence_patch": "serializers.py RemoteImageMixin: raise ValidationError(str(exc)) -> generic message",
+    "reasoning": "serializer calls download_image_from_url(url) with the user URL; the request is requests.get in helpers_model; the fix only hides the error text, the request to any URL remains"
+   }
+  ],
+  "notes": "fix hides error details only; post label Chưa xác định",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "janeczku__calibre-web@965352c8d96c",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "cps/helper.py",
+    "start": 740,
+    "end": 740,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "Chưa xác định",
+    "call": "requests.get(url, timeout=(10, 200))",
+    "evidence_advisory": "The blacklist does not check for 0.0.0.0, which would result in a payload of 0.0.0.0 resolving to localhost",
+    "evidence_patch": "save_cover_from_url: blocklist adds 0.0.0.0 and ::, requests.get gains allow_redirects=False",
+    "reasoning": "editbooks passes to_save[cover_url] to save_cover_from_url, whose only request is requests.get(url) after the localhost blocklist the advisory says is bypassable"
+   }
+  ],
+  "notes": "post: the URL stays user-controlled by design; the fix extends a localhost blocklist and disables redirects, so only partly blocks",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "codingjoe__django-select2@e5f41e6edba0",
+  "case_label": "chưa xác định",
+  "weakness_kind": "other",
+  "locations": [],
+  "notes": "not server-side request forgery: the advisory is a secret cache key (widget instance uuid) shared across requests, leaking querysets; no outbound request is involved despite the CWE-918 tag",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "vllm-project__vllm@f46d576c54fb",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "vllm/connections.py",
+    "start": 64,
+    "end": 70,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "Chưa xác định",
+    "call": "client.get(url, headers=..., stream=stream, timeout=timeout, allow_redirects=allow_redirects)",
+    "evidence_advisory": "The load_from_url and load_from_url_async methods obtain and process media from URLs provided by users ... the request is made using the request function from Python requests module",
+    "evidence_patch": "connections.py and multimodal/utils.py: urlparse -> urllib3 parse_url for the host check",
+    "reasoning": "load_from_url -> connection.get_bytes -> get_response -> requests Session client.get(url)"
+   },
+   {
+    "file": "vllm/connections.py",
+    "start": 85,
+    "end": 90,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "Chưa xác định",
+    "call": "client.get(url, headers=..., timeout=timeout, allow_redirects=allow_redirects) (aiohttp)",
+    "evidence_advisory": "load_from_url_async ... obtain and process media from URLs provided by users",
+    "evidence_patch": "same parser change",
+    "reasoning": "load_from_url_async -> async_get_bytes -> get_async_response -> aiohttp client.get(url)"
+   }
+  ],
+  "notes": "post: the fix aligns the parser of the allowed-media-domains check; that check applies only when the domain allowlist is configured, so the post label is Chưa xác định",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "nicolargo__glances@d6808be66728",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "glances/globals.py",
+    "start": 362,
+    "end": 368,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "Chưa xác định",
+    "call": "urlopen(Request(url, headers={Authorization: Basic ...}), timeout=timeout)",
+    "evidence_advisory": "public_api is passed directly to the HTTP client (urlopen_auth) without validation",
+    "evidence_patch": "ip/__init__.py: scheme check http/https on public_api; credentials only sent when set",
+    "reasoning": "IpPlugin reads public_api from the configuration; ThreadPublicIpAddress._fetch_public_ip_info calls urlopen_auth(self.url, ...) whose urlopen sends the request"
+   }
+  ],
+  "notes": "source is the configuration file, not an HTTP request; post: only the scheme is restricted, hosts stay unrestricted",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "recurly__recurly-client-python@049c74699ce9",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "recurly/resource.py",
+    "start": 244,
+    "end": 250,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "http_client.HTTP(S)Connection(urlparts.netloc, ...)",
+    "evidence_advisory": "Server-Side Request Forgery vulnerability in the Resource.get method that could result in compromise of API keys",
+    "evidence_patch": "Resource.get: urljoin(base_uri(), member_path % uuid) -> base_uri() + member_path % quote(uuid)",
+    "reasoning": "Resource.get builds the URL with urljoin from the caller uuid; element_for_url -> http_request opens a connection to urlparts.netloc of that URL"
+   },
+   {
+    "file": "recurly/resource.py",
+    "start": 279,
+    "end": 279,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "connection.request(method, url, body, headers)",
+    "evidence_advisory": "same",
+    "evidence_patch": "same",
+    "reasoning": "the request with the API key in the Authorization header is sent here"
+   }
+  ],
+  "notes": "library: the uuid comes from the library caller, no web request handler in the repository; post: the host is fixed to base_uri and the uuid quoted",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "capricorn86__happy-dom@0a99c7525a1d",
+  "case_label": "labeled",
+  "weakness_kind": "other",
+  "locations": [
+   {
+    "file": "packages/happy-dom/src/nodes/html-iframe-element/HTMLIFrameElement.ts",
+    "start": 433,
+    "end": 437,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "this.#iframe.goto(targetURL.href, {...})",
+    "evidence_advisory": "happy-dom makes real server-side HTTP requests to arbitrary URLs when parsing HTML containing <iframe> or <link rel=stylesheet>",
+    "evidence_patch": "HTMLIFrameElement: page loading now requires enableIframePageLoading (off by default)",
+    "reasoning": "iframe src from parsed HTML is loaded through the child frame goto"
+   },
+   {
+    "file": "packages/happy-dom/src/nodes/html-link-element/HTMLLinkElement.ts",
+    "start": 477,
+    "end": 479,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "resourceFetch.fetch(absoluteURL, style, {...})",
+    "evidence_advisory": "<link> stylesheets fetch their href URL via real HTTP requests",
+    "evidence_patch": "HTMLLinkElement: CSS file loading now requires enableCSSFileLoading (off by default)",
+    "reasoning": "link href from parsed HTML is fetched for the stylesheet"
+   }
+  ],
+  "notes": "indirect SSRF: attacker HTML parsed by the library triggers the loads; the HTTP request itself is in the library fetch implementation. Post: loading is off by default after the fix (opt-in), labeled An toàn for the default configuration",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "kysely-org__kysely@0a602bff2f44",
+  "case_label": "chưa xác định",
+  "weakness_kind": "request_sink",
+  "locations": [],
+  "notes": "the referenced commit does not match the advisory: the advisory is about base_url in @aborruso/ckan-mcp-server (ondata/ckan-mcp-server), the commit is a JSON path sanitizing change in kysely query compiler",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "FlowiseAI__Flowise@0fc769208395",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "packages/components/src/httpSecurity.ts",
+    "start": 147,
+    "end": 147,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "axios(currentConfig)",
+    "evidence_advisory": "All code paths using the SSRF protection functions are vulnerable: secureAxiosRequest() ... secureFetch()",
+    "evidence_patch": "httpSecurity.ts isDeniedIP: IPv4-mapped IPv6 addresses normalized before the deny-list check",
+    "reasoning": "secureAxiosRequest validates the resolved IP with isDeniedIP (bypassable) then sends axios(currentConfig) to the user-configured URL"
+   },
+   {
+    "file": "packages/components/src/httpSecurity.ts",
+    "start": 207,
+    "end": 207,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "fetch(currentUrl, { ...currentInit, agent: () => agent })",
+    "evidence_advisory": "secureFetch() ... ApiChain, Custom Function sandbox, Jira tool, MCP tool",
+    "evidence_patch": "same",
+    "reasoning": "secureFetch validates with the same bypassable check then fetches the URL"
+   }
+  ],
+  "notes": "URLs come from user-configured chatflow nodes; the deny list is on by default; post: the check now covers the resolved IP pinned for the request",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "MagicMirrorOrg__MagicMirror@58c2a5e675a7",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "js/http_fetcher.js",
+    "start": 291,
+    "end": 294,
+    "pre": "Có lỗi",
+    "certainty": "trung bình",
+    "post": "Chưa xác định",
+    "call": "fetchFn(this.url, { ...requestOptions, signal })",
+    "evidence_advisory": "The ADD_CALENDAR handler in calendar/node_helper.js performs a server-side HTTP request to a URL that is fully attacker-controlled",
+    "evidence_patch": "ip_access_control.js/server.js: the IP whitelist is now enforced on Socket.IO handshakes (socketIpAccessControl)",
+    "reasoning": "ADD_CALENDAR payload.url -> new CalendarFetcher(url) -> new HTTPFetcher(url) -> fetchFn(this.url) (undici or global fetch)"
+   }
+  ],
+  "notes": "source is a socket.io message, not an Express request; the fix restricts who may connect (whitelist, configurable), the destination stays unrestricted: post Chưa xác định",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "welefen__ssrf-agent@9607175acd06",
+  "case_label": "labeled",
+  "weakness_kind": "validator",
+  "locations": [
+   {
+    "file": "index.js",
+    "start": 13,
+    "end": 19,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "An toàn",
+    "call": "defaultIpChecker = ip => { if (isV4Format(ip)) return !isPrivate(ip); return true; }",
+    "evidence_advisory": "vulnerable to Server-side Request Forgery (SSRF) via the defaultIpChecker function. It fails to properly validate if the IP requested is private",
+    "evidence_patch": "defaultIpChecker: isV4Format(ip) -> isV4Format(ip) || isV6Format(ip)",
+    "reasoning": "the library is an http(s) Agent wrapper that checks the destination IP; the request itself is made by the library user"
+   }
+  ],
+  "notes": "validator library: no request to an attacker-controlled destination is made by code in the repository (only the agent createConnection hook)",
+  "labeler": "main-agent-review"
+ },
+ {
+  "case": "isomorphic-git__cors-proxy@1b1c91e71d94",
+  "case_label": "labeled",
+  "weakness_kind": "request_sink",
+  "locations": [
+   {
+    "file": "middleware.js",
+    "start": 124,
+    "end": 131,
+    "pre": "Có lỗi",
+    "certainty": "cao",
+    "post": "Chưa xác định",
+    "call": "fetch(`${protocol}://${pathdomain}/${remainingpath}`, {method, headers, body})",
+    "evidence_advisory": "vulnerable to Server-side Request Forgery (SSRF) due to missing sanitization and validation of the redirection action in middleware.js",
+    "evidence_patch": "middleware.js: fetch gains redirect: manual; Location header rewritten to stay on the proxy",
+    "reasoning": "the proxy fetches the domain and path taken from the request path and followed redirects server-side"
+   }
+  ],
+  "notes": "post: redirects are no longer followed, but the destination host still comes from the request path by design of the proxy",
+  "labeler": "main-agent-review"
+ }
+]

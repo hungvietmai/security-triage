@@ -1,0 +1,336 @@
+[
+  {
+    "case": "silverbucket__webfinger.js@b5f2f2c95729",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/webfinger.ts",
+        "start": 152,
+        "end": 154,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "const response = await fetch(url, { headers: {'Accept': 'application/jrd+json, application/json'}, });",
+        "evidence_advisory": "an adversary may pass a specially crafted address such as user@localhost:7000/admin/restricted_page? and reach pages that would normally be out of reach ... any user can cause a server using the library to send GET requests with controlled host, path and port",
+        "evidence_patch": "+    host = WebFinger.validateHost(host);\n+    if (!this.config.allow_private_addresses && WebFinger.isPrivateAddress(host)) {\n+      throw new WebFingerError('private or internal addresses are not allowed');\n+    }\n+      await this.validateDNSResolution(hostname);\n(and in fetchJRD: redirect: 'manual' plus isPrivateAddress on the redirect host)",
+        "reasoning": "lookup() takes host from the attacker-supplied address (text after '@' or the third '/'-segment), __buildURL() concatenates protocol + '://' + host + '/.well-known/...', and __call() passes that URL to fetchJRD(), whose only network call is fetch(url, ...) at 152-154. This is the library call that sends the request to the attacker-chosen host/port/path. Post label: the fix validates the host before the request and the redirect host, enabled by default (allow_private_addresses=false), but gaps are visible in the fix commit itself: the webfist path fetchJRD(result.idx.links.webfist[0].href) (fix commit line 666) still reaches the same fetch with no host validation, isPrivateAddress does not block 0.0.0.0, validateDNSResolution lets resolution failures through and runs only under Node, and redirect hops get no DNS check. (Not verifiable from the repository: whether fetch accepts shorthand/decimal IPv4 forms such as 127.1 that the regexes do not match.) Partial blocking, so 'Chưa xác định'."
+      }
+    ],
+    "notes": "Wrapper call sites (fetchJRD at pre-patch lines 341, 344, 355) are not listed; the location is the fetch inside fetchJRD.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "acacode__swagger-typescript-api@306d59acb8ff",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/resolved-swagger-schema.ts",
+        "start": 374,
+        "end": 376,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "const response = await fetch(url, { headers: this.getRemoteRequestHeaders(), });",
+        "evidence_advisory": "`getRemoteRequestHeaders` is called by `fetchRemoteSchemaDocument` (`src/resolved-swagger-schema.ts:374`): const response = await fetch(url, { headers: this.getRemoteRequestHeaders(), }); …which is in turn called by `warmUpRemoteSchemasCache` (`src/resolved-swagger-schema.ts:399-445`) for every external `$ref` URL discovered while walking the spec.",
+        "evidence_patch": "-      const response = await fetch(url, {\n-        headers: this.getRemoteRequestHeaders(),\n-      });\n+      const response = await fetchRemoteSchemaResponse(url, { headers: this.getRemoteRequestHeaders(url) }, { specSourceUrl: ..., allowExplicitSpecUrl: this.isExplicitSpecUrl(url) });\n(+ src/util/remote-schema-fetch.ts: isRemoteSchemaFetchAllowed(currentUrl) checked before every fetch(currentUrl, {..., redirect: \"manual\"}), private/loopback/link-local IPs blocked, DNS failure fails closed; queue.push only when isRemoteSchemaFetchAllowed(absoluteUrl))",
+        "reasoning": "warmUpRemoteSchemasCache() (399-445) walks the fetched spec, resolves every external $ref against the current URL and queues it; each queued URL is passed to fetchRemoteSchemaDocument(), whose fetch(url, ...) at 374-376 is the call that sends the request to the spec-author-controlled $ref destination (with the Authorization token attached). Post label: in the fix this request is made by fetch(currentUrl, ...) in src/util/remote-schema-fetch.ts, and isRemoteSchemaFetchAllowed is applied to that exact URL before the first request and before every redirect hop (redirect: 'manual'): same origin as the developer's spec URL, otherwise only hosts whose resolved addresses are all public (loopback, 0/8, 10/8, 172.16/12, 192.168/16, 169.254/16, ::, ::1, fc00::/7, fe80::, IPv4-mapped all blocked; unresolvable hosts rejected); the token is sent only to the same origin. The check runs in the same flow immediately before each send, so the short re-resolution window between dns.lookup and fetch is not counted as a gap (rule used in this batch)."
+      }
+    ],
+    "notes": "The advisory's primary weakness is credential exposure (CWE-522/200/201): the token is sent with the request to the attacker-chosen $ref URL; it carries CWE-918 and says the threat model is identical to a companion SSRF advisory. After the fix, public attacker-controlled $ref hosts are still fetched (without the token) by design. Other request paths not labeled: SwaggerParser.resolve(..., { resolve: { external: true, http: ... } }) at pre-patch lines 939-958 also resolves external $refs inside the dependency; the fix only removes the Authorization header there and adds no destination check, so that path is not covered by the post label. Because the same malicious $ref also makes that second sender issue requests (and the fix touches it), certainty is 'trung bình' although the advisory names this fetch explicitly. src/util/request.ts:32 fetches the developer-supplied spec URL and is not on the advisory path.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "decolua__9router@126aa244c5b5",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/lib/oauth/services/kiro.js",
+        "start": 267,
+        "end": 276,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "const response = await fetch(endpoint, { method: \"POST\", headers: {... \"Authorization\": `Bearer ${accessToken}` ...}, body: JSON.stringify({ maxResults: 10 }) });",
+        "evidence_advisory": "The Kiro API-key validation endpoint builds an upstream URL using a user-controlled `region` value ... // src/lib/oauth/services/kiro.js — listAvailableProfiles() const endpoint = `https://codewhisperer.${region}.amazonaws.com`; const response = await fetch(endpoint, {",
+        "evidence_patch": "   async listAvailableProfiles(accessToken, region = \"us-east-1\") {\n+    assertValidAwsRegion(region);\n     const endpoint = `https://codewhisperer.${region}.amazonaws.com`;\n(+ export const AWS_REGION_PATTERN = /^[a-z]{2}-[a-z]+-\\d{1,2}$/; assertValidAwsRegion throws on mismatch)",
+        "reasoning": "POST /api/oauth/kiro/api-key (route.js:13) reads region from the JSON body and passes it to kiroService.validateApiKey(apiKey, region || \"us-east-1\") (route.js:25-28), which calls listAvailableProfiles(trimmed, region) (kiro.js:304); there the region is interpolated into `https://codewhisperer.${region}.amazonaws.com` (265) and fetch(endpoint, ...) at 267-276 sends the request (with the API key as Bearer) to the host the attacker shapes (e.g. 'kiro-canary.local:8443#'). Post label: the fix calls assertValidAwsRegion(region) at the top of listAvailableProfiles, an anchored allowlist pattern on the exact value interpolated into the hostname, so the destination is restricted to codewhisperer.<aws-region>.amazonaws.com."
+      }
+    ],
+    "notes": "The same fix also adds assertValidAwsRegion before the other region-built AWS OIDC requests (kiro.js registerClient 22, startDeviceAuthorization 55, pollDeviceToken 89, refreshToken 181; providers.js kiro requestDeviceCode 802/825 and pollToken 864, where region comes from options.region / stored _region). Those are on the device-code / refresh flows, not on the API-key endpoint path the advisory describes, so they are not labeled. The fix also stops reflecting the upstream error body in route.js.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "contentful__contentful-mcp-server@fa7477ee4851",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "packages/mcp-tools/src/tools/jobs/space-to-space-migration/exportSpace.ts",
+        "start": 148,
+        "end": 148,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "const result = await contentfulExport.default(exportOptions);",
+        "evidence_advisory": "`export_space` and `import_space` tools in `@contentful/mcp-tools` accept LLM-controlled `host` and `proxy` parameters that are spread directly into the options object passed to `contentful-export` / `contentful-import` ... await contentfulExport.default(exportOptions);  // host + PAT reach the SDK here",
+        "evidence_patch": "-  host: z.string().optional().describe('Management API host'),\n-  hostDelivery: ...\n-  proxy: z.string().optional().describe('HTTP/HTTPS proxy config'),\n-  rawProxy: ...  headers: ...  config: ...\n     const exportOptions = {\n       ...args,\n       managementToken,\n+      host: config.host ?? 'api.contentful.com',\n+      ...(config.deliveryToken && { deliveryToken: config.deliveryToken }),\n+      ...(config.hostDelivery && { hostDelivery: config.hostDelivery }),",
+        "reasoning": "The export_space tool schema (pre-patch 95-118) exposes host, hostDelivery, proxy, rawProxy, headers and config to the tool caller; exportOptions spreads ...args (134-140) and the options are passed to contentfulExport.default(exportOptions) at 148, the repository's call into contentful-export, which builds the CMA client baseURL from options.host and sends the server's PAT there. Post label: the fix removes host/hostDelivery/proxy/rawProxy/headers/config from the schema (Zod strips unknown keys) and sets host from server config (config.host ?? 'api.contentful.com'), so the destination is no longer caller-controlled."
+      },
+      {
+        "file": "packages/mcp-tools/src/tools/jobs/space-to-space-migration/importSpace.ts",
+        "start": 119,
+        "end": 119,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "const result = await contentfulImport.default(importOptions);",
+        "evidence_advisory": "**Root cause — `exportSpace.ts` lines 126–141** (identical pattern in `importSpace.ts` lines 103–119)",
+        "evidence_patch": "-  host: z.string().optional().describe('Management API host'),\n-  proxy: ...  rawProxy: ...  headers: ...  config: ...\n     const importOptions = {\n       ...args,\n       managementToken,\n+      host: config.host ?? 'api.contentful.com',",
+        "reasoning": "Same pattern for import_space: schema fields host/proxy/rawProxy/headers/config (69-95) are spread into importOptions (111-115) and passed to contentfulImport.default(importOptions) at 119, which sends CMA requests with the PAT to options.host. Post label: those fields are removed from the schema and host is fixed from server config."
+      }
+    ],
+    "notes": "The HTTP requests are sent inside the dependencies (contentful-export / contentful-import -> contentful-management -> axios); the repository contains no HTTP client call on this path, so the locations are the repository's calls into those libraries (treated like a headless-browser page.goto: the caller-controlled destination is handed to a component that sends the request). Certainty 'cao' because the advisory names these calls and lines, the fix changes the options passed to them, and no other call sends on this path; the kind is the open question, and a reviewer may prefer weakness_kind 'other'. The proxy/rawProxy part of the advisory is proxy configuration of the same calls.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "HemmeligOrg__Hemmelig.app@6c909e571d07",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "api/routes/secret-requests.ts",
+        "start": 58,
+        "end": 63,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "const response = await fetch(webhookUrl, { method: 'POST', headers, body: payloadString, signal: AbortSignal.timeout(5000) });",
+        "evidence_advisory": "A Server-Side Request Forgery (SSRF) filter bypass vulnerability exists in the webhook URL validation of the Secret Requests feature ... at async sendSecretRequestWebhook (/app/api/routes/secret-requests.ts:58:34)",
+        "evidence_patch": "-export const isPublicUrl = (url: string): boolean => {\n+export const isPublicUrl = async (url: string): Promise<boolean> => {\n+            const ipv4Addresses = await dns.resolve4(hostname).catch(() => []);\n+        return !addresses.some((ip) => isPrivateIp(ip));\n(secret-requests.ts fetch:)\n+                    redirect: 'error', // Prevent SSRF via open redirects",
+        "reasoning": "The authenticated user's webhookUrl is validated only by the hostname-pattern isPublicUrl in createSecretRequestSchema, stored with the request, and on fulfillment passed to sendSecretRequestWebhook(request.webhookUrl, ...) (430-433), whose fetch(webhookUrl, ...) at 58-63 sends the POST; the advisory's stack trace points to this line. Post label: the fix resolves DNS in isPublicUrl and adds redirect: 'error' to this fetch, which blocks the two bypasses shown (localtest.me, open redirect). But the check is not in the same flow as the send: the DNS check runs only when the secret request is created (Zod refine) and the URL is stored, while fetch() runs later at fulfillment time without re-validation, so a hostname whose DNS record the attacker changes after creation still reaches internal addresses. Partial, so 'Chưa xác định' (rule used in this batch: a check counts only if it runs on the value immediately before the send in the same flow; the short re-resolution window of such a check is not counted as a gap)."
+      }
+    ],
+    "notes": "The fix also adds redirect: 'error' to the instance-wide webhook fetch(settings.webhookUrl, ...) in api/lib/webhook.ts:72-78; that URL comes from admin instance settings or managed-mode environment, not from the Secret Requests path the advisory describes, so it is not labeled. The advisory locates the flaw in the validator isPublicUrl (api/lib/utils.ts), but the repository also sends the request, so the kind is request_sink, not validator.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "Lookyloo__PlaywrightCapture@49e289eba756",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "locations": [
+      {
+        "file": "playwrightcapture/capture.py",
+        "start": 1282,
+        "end": 1282,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "Chưa xác định",
+        "call": "await page.goto(url, wait_until='domcontentloaded', referer=referer if referer else '')",
+        "evidence_advisory": "Playwright Capture did not sufficiently restrict navigations and resource requests initiated by rendered pages. An attacker-controlled page could abuse browser-side redirection mechanisms, such as window.location.href, to make the capture process open file:// URLs or request resources hosted on private, loopback, link-local, or otherwise non-public IP addresses.",
+        "evidence_patch": "+        if self.only_global_lookup:\n+            await page.route(\"file://**/*\", handler=catch_file_route)\n+            await page.route(\"**/*\", handler=catch_local_route)\n         try:\n             await page.goto(url, wait_until='domcontentloaded', referer=referer if referer else '')",
+        "reasoning": "The weakness is indirect: the capture URL itself is meant to be loaded (the fix still allows request.url == url), and the forged requests are secondary navigations/resource loads issued by the headless browser because of the attacker page's content. page.goto(url, ...) in open_page (1282) is the call that loads that page and so causes the loads; the browser, not repository code, sends the secondary requests. Post label: the fix installs route handlers (on by default, only_global_lookup=True) that block file:// and secondary requests whose host is a non-global IP literal or a .local name, but hostnames that resolve to internal addresses are explicitly not resolved/blocked ('do not want to trigger a domain resolution'). Partial, so 'Chưa xác định'."
+      }
+    ],
+    "notes": "Kind 'other' (indirect SSRF through attacker page content loaded in a headless browser), so not in the request_sink denominator. The retry page.goto(url, ...) at 1298 loads the same URL and is covered by the same route handlers; not listed separately. The aiohttp session.get(href) favicon fetches (1850, 2153) also use page-derived URLs but are not mentioned by the advisory nor changed by the fix.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "Chainlit__chainlit@ffc3cce648b3",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "backend/chainlit/data/sql_alchemy.py",
+        "start": 506,
+        "end": 506,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "async with session.get(element.url) as response:",
+        "evidence_advisory": "Chainlit versions prior to 2.9.4 contain a server-side request forgery (SSRF) vulnerability in the /project/element update flow when configured with the SQLAlchemy data layer backend. An authenticated client can provide a user-controlled url value in an Element, which is fetched by the SQLAlchemy element creation logic using an outbound HTTP GET request.",
+        "evidence_patch": "-    element = Element.from_dict(element_dict)\n+    element = _sanitize_custom_element(element_dict)\n+def _sanitize_custom_element(element_dict: \"ElementDict\") -> \"CustomElement\":\n+    return CustomElement(id=..., for_id=..., thread_id=..., name=..., props=..., display=...)",
+        "reasoning": "PUT /project/element (server.py 1048-1080) builds the element with Element.from_dict(element_dict), which copies the client-supplied url (element.py 146, 183); element.update() -> send() -> _create() schedules data_layer.create_element(self) (element.py 212); SQLAlchemyDataLayer.create_element sends aiohttp session.get(element.url) at sql_alchemy.py 506 and stores the response via the storage provider. Post label: the fix replaces Element.from_dict with _sanitize_custom_element, which constructs the CustomElement without url, path, objectKey or chainlitKey (also for DELETE), so on the advisory path the client no longer controls the value used by this call."
+      }
+    ],
+    "notes": "The sink line itself is unchanged by the fix; the patch removes the client-controlled url at the route (source). The DynamoDB data layer has the same pattern (backend/chainlit/data/dynamodb.py 256, session.get(element.url)) reached by the same route and also covered by the fix, but the advisory names only the SQLAlchemy backend, so it is not labeled. The same create_element also reads element.path with aiofiles.open (local file read), which is a separate weakness.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "InternLM__lmdeploy@71d64a339edb",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "lmdeploy/vl/media/connection.py",
+        "start": 34,
+        "end": 34,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "response = client.get(url_spec.geturl(), headers=headers, timeout=fetch_timeout)",
+        "evidence_advisory": "The `load_image()` function in `lmdeploy/vl/utils.py` fetches arbitrary URLs without validating internal/private IP addresses ... Attacker sends request to `/v1/chat/completions` with malicious `image_url`",
+        "evidence_patch": " def _load_http_url(url_spec: ParseResult, media_io: MediaIO[_M]) -> _M:\n-    if url_spec.scheme not in ('http', 'https'):\n-        raise ValueError(f'Unsupported URL scheme: {url_spec.scheme}')\n+    url = url_spec.geturl()\n+    is_safe, reason = _is_safe_url(url)\n+    if not is_safe:\n+        raise ValueError(f'URL is blocked for security reasons: {reason}')\n-    response = client.get(url_spec.geturl(), headers=headers, timeout=fetch_timeout)\n+    client.max_redirects = 3\n+    response = client.get(url_spec.geturl(), headers=headers, timeout=fetch_timeout, allow_redirects=True)",
+        "reasoning": "At the pre-patch commit the advisory's load_image() (lmdeploy/vl/utils.py 13-16) delegates to load_from_url() (connection.py 61-66), which for http(s) URLs calls _load_http_url(); its requests Session client.get(url_spec.geturl(), ...) at line 34 is the only call that fetches the user-supplied image_url (the serving path reaches load_from_url from lmdeploy/serve/processors/multimodal.py 121-130). Post label: the fix validates the URL with _is_safe_url (scheme, getaddrinfo, every address must be is_global) immediately before this call, but then sends it with allow_redirects=True (max_redirects=3) and does not re-validate redirect targets, so a public URL redirecting to 169.254.169.254 or 127.0.0.1 still reaches internal hosts. Partial, so 'Chưa xác định'."
+      }
+    ],
+    "notes": "The advisory quotes an older layout (requests.get inside lmdeploy/vl/utils.py load_image, lines 64-67; encode_image_base64 lines 26-29). At the pre-patch commit those functions are thin wrappers over lmdeploy/vl/media/connection.py, where the request is made; the fix changes exactly that function, so the commit matches the advisory. The other files in the fix (pytorch/config.py eval removal, docs/en/conf.py) are unrelated to SSRF.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "i18next__i18next-http-backend@07e028862b25",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "lib/request.js",
+        "start": 63,
+        "end": 63,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "fetch(url, fetchOptions).then(resolver).catch(callback)",
+        "evidence_advisory": "A colon in an attacker-controlled language value can make a custom path template request an unintended origin. This is reachable under the following conditions: Attacker controls i18next language or namespace input that is interpolated into loadPath ... lng=http:127.0.0.1:<port> with loadPath={{lng}}/{{ns}}.json; colon is not blocked and produces an outbound request.",
+        "evidence_patch": "-  if (/[?#%\\s]/.test(v)) return false\n+  if (/[?#%:\\s]/.test(v)) return false\n export function isSafeNsUrlSegment (v) {\n-  return isSafeUrlSegmentBase(v)\n+  if (!isSafeUrlSegmentBase(v)) return false\n+  if (v.indexOf('//') > -1) return false\n+  return true",
+        "reasoning": "Backend.read()/readMulti() -> _readAny() interpolates lng/ns into loadPath with interpolateUrl() (lib/index.js 64), whose per-segment check isSafeUrlSegmentBase (lib/utils.js 26-39) did not reject ':'; loadUrl() passes the URL to this.options.request (default: lib/request.js request -> requestWithFetch -> fetchIt), and in Node (server side) the request is sent by fetch(url, fetchOptions) at lib/request.js 63. With loadPath '{{lng}}/{{ns}}.json' and lng 'http:127.0.0.1:<port>' the URL becomes absolute and points to the attacker's origin. Post label: the fix rejects ':' in lng and ns and '//' in ns inside the check applied to exactly the values interpolated into the request URL (lng already rejected '/' and '@'), so these values can no longer introduce a scheme or authority."
+      }
+    ],
+    "notes": "The advisory names no call; the location was chosen by reading. Other calls on the same path in other environments are not listed: altFetch(url, fetchOptions) (lib/request.js 55, only with a user-supplied alternateFetch), fetchApi(url, fetchOptions) (65, fallback when global fetch is not a plain function) and XMLHttpRequest x.open(..., url, 1) (126, browser). The root i18nextHttpBackend.js is the generated browser IIFE bundle of the same code (fetch at line 135, also changed by the fix) and is not labeled. The fix only extends a character denylist; it adds no origin check on the final URL as the advisory recommended.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "PrefectHQ__fastmcp@40bdfb6b1de0",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/fastmcp/server/providers/openapi/components.py",
+        "start": 209,
+        "end": 209,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "An toàn",
+        "call": "response = await self._client.send(request)",
+        "evidence_advisory": "A critical vulnerability exists in the `_build_url()` method. When an OpenAPI operation defines path parameters ... the system directly substitutes parameter values into the URL template string **without URL-encoding**. Subsequently, `urllib.parse.urljoin()` resolves the final URL ... This results in **authenticated SSRF**, as requests are sent with the authorization headers configured in the MCP provider.",
+        "evidence_patch": "-                url_path = url_path.replace(placeholder, str(param_value))\n+                safe_value = quote(str(param_value), safe=\"\").replace(\".\", \"%2E\")\n+                url_path = url_path.replace(placeholder, safe_value)",
+        "reasoning": "OpenAPITool.run() (components.py 179-209) calls RequestDirector.build(self._route, arguments, base_url) (185), which substitutes the MCP caller's path-parameter values unencoded into the path template in _build_url() and resolves it with urljoin (director.py 208-216), then wraps the URL in httpx.Request (director.py 71-78); the request, with the provider's client headers, is sent by self._client.send(request) at components.py 209. Values such as '../../../admin/delete-all?' move the request to arbitrary paths of the backend (and a template starting with a parameter even allows an absolute URL to replace the host). Post label: the fix percent-encodes every path-parameter value with quote(..., safe='') and encodes '.', so '/', '?', '#', ':' and dot segments from the value can no longer change the path or origin of the URL sent at this call."
+      }
+    ],
+    "notes": "The advisory and the fix are in src/fastmcp/utilities/openapi/director.py (_build_url); the request itself is sent in a file the fix does not change. httpx.Request(...) in director.py 71-78 only constructs the request and is not listed.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "chocobozzz__peertube@f33e515991a3",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "server/helpers/youtube-dl/youtube-dl-cli.ts",
+        "start": 157,
+        "end": 157,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "Chưa xác định",
+        "call": "const output = await execa(PYTHON_PATH, [ youtubeDLBinaryPath, ...completeArgs, url ], processOptions)",
+        "evidence_advisory": "@peertube/embed-api version 4.0.0 and prior is vulnerable to server-side request forgery.",
+        "evidence_patch": "     if (req.body.targetUrl) {\n       const hostname = new URL(req.body.targetUrl).hostname\n-      if (isIPValid(hostname)) {\n-        const parsed = parseIP(hostname)\n-        if (parsed.range() !== 'unicast') {\n+      if (await isResolvingToUnicastOnly(hostname) !== true) {\n(+ server/helpers/dns.ts: dnsLookupAll + isResolvingToUnicastOnly)",
+        "reasoning": "The fix changes only the video-import validator for req.body.targetUrl (server/middlewares/validators/videos/video-imports.ts 76-91), which before checked the range only when the hostname was an IP literal, so hostnames resolving to internal addresses passed. The validated targetUrl goes to addYoutubeDLImport (server/controllers/api/videos/import.ts 176-186: new YoutubeDLWrapper(targetUrl).getInfoForDownload(), later getSubtitles and the import job's downloadVideo), and every one of these runs YoutubeDLCLI.run(), whose execa(PYTHON_PATH, [youtubeDLBinaryPath, ...completeArgs, url]) at line 157 makes youtube-dl fetch the user-supplied URL from the server. This is the repository call that causes the outbound request. Post label: the fix resolves the hostname once in the request validator and requires all addresses to be unicast, but the check is not in the same flow as the send: the stored targetUrl is fetched again later by the import job (server/lib/job-queue/handlers/video-import.ts 83, downloadVideo) without re-validation, so a hostname whose DNS record changes after the import is created still reaches internal addresses. (Not verifiable from the repository: youtube-dl's own redirect following, which would also bypass the check.) Partial, so 'Chưa xác định'."
+      }
+    ],
+    "notes": "The advisory text is one sentence and names the wrong package (@peertube/embed-api, a client-side embed library); the referenced fix commit is a server-side change to the video import targetUrl validator, and the location is derived from that fix by reading code (certainty 'trung bình'). The request is made by the external youtube-dl process started with execa, not by an HTTP client in the repository; by analogy with headless-browser page.goto in LABELING.md section 3 it is labeled request_sink, but a reviewer may prefer 'other' or 'chưa xác định'.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "sveltejs__kit@ba436c6685e7",
+    "case_label": "chưa xác định",
+    "weakness_kind": null,
+    "locations": [],
+    "notes": "Not server-side request forgery despite the CWE-918 tag: the advisory describes a cross-site request forgery (CWE-352) bypass of SvelteKit's CSRF check ('the protection can be bypassed by simply specifying an upper-cased `Content-Type` header value'), i.e. requests forged by a victim's browser against the SvelteKit server. The fix only lower-cases the content type in is_content_type (packages/kit/src/utils/http.js 90-94). No outbound request from the server is involved, so there is no sink to label.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "nodejs__undici@124f7ebf7053",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "lib/core/connect.js",
+        "start": 37,
+        "end": 45,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "socket = tls.connect({ highWaterMark: 16384, ...options, servername, session, socket: httpSocket, port: port || 443, host: hostname })",
+        "evidence_advisory": "`undici` is vulnerable to SSRF (Server-side Request Forgery) when an application takes in **user input** into the `path/pathname` option of `undici.request`. ... undici.request({origin: \"http://example.com\", pathname: \"//127.0.0.1\"}) ... it actually processes the request as `http://127.0.0.1/` and sends it to `http://127.0.0.1`.",
+        "evidence_patch": "(index.js)\n-      url = new URL(opts.path, util.parseOrigin(url))\n+      url = new URL(util.parseOrigin(url).origin + path)\n(lib/core/util.js parseURL)\n-    url = new URL(path, origin)\n+    url = new URL(origin + path)",
+        "reasoning": "undici.request(url, opts) is built by makeDispatcher (index.js 36-77): with opts.path it resolves new URL(opts.path, parseOrigin(url)) (56), otherwise parseURL(url) resolves new URL(path, origin) for URL objects (lib/core/util.js 118), so a path/pathname such as '//127.0.0.1' or 'http://127.0.0.1' replaces the host. The resulting url.origin is passed to the dispatcher (index.js 71-76), which creates a Client for that origin; the Client connects through its connector (lib/client.js 173-183, 999-1031), whose tls.connect (connect.js 37-45, https) or net.connect (70-75, http) opens the connection to the attacker-chosen host. Post label: the fix concatenates the origin string with a '/'-prefixed path (index.js and parseURL), so a caller-supplied path can no longer change the host that reaches this call; no other site on the path resolves a path against an origin."
+      },
+      {
+        "file": "lib/core/connect.js",
+        "start": 70,
+        "end": 75,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "socket = net.connect({ highWaterMark: 64 * 1024, ...options, port: port || 80, host: hostname })",
+        "evidence_advisory": "Instead of processing the request as `http://example.org//127.0.0.1` ... it actually processes the request as `http://127.0.0.1/` and sends it to `http://127.0.0.1`.",
+        "evidence_patch": "(index.js)\n+      let path = opts.path\n+      if (!opts.path.startsWith('/')) {\n+        path = `/${path}`\n+      }\n+      url = new URL(util.parseOrigin(url).origin + path)",
+        "reasoning": "Same path as the tls.connect location; for http: origins (the advisory's examples use http://127.0.0.1) the connector opens the socket with net.connect at 70-75 using the hostname of the origin derived from the injected path. Post label: as above, the origin can no longer be changed through path/pathname."
+      }
+    ],
+    "notes": "Unusual case: the repository is the HTTP client itself, so there is no call to an HTTP library; strictly by LABELING.md section 3 the repository does send the request (validator requires that it does not), so it is labeled request_sink with the socket calls inside undici's connector, chosen by reading code (certainty 'trung bình'). Alternative reading for a reviewer: weakness_kind 'validator'-like URL-composition flaw with locations index.js 56 (url = new URL(opts.path, util.parseOrigin(url))) and lib/core/util.js 118 (url = new URL(path, origin)), the two lines the fix changes; the exploitable request call (undici.request(...)) is in the application's code.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "johannschopplich__nuxt-api-party@72762a200fc1",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "src/runtime/server/handler.ts",
+        "start": 54,
+        "end": 73,
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post": "Chưa xác định",
+        "call": "const response = await globalThis.$fetch.raw<ArrayBuffer>(path, { method, baseURL, query: {...}, headers: { ...(endpoint.token && { Authorization: `Bearer ${endpoint.token}` }), ... }, ... })",
+        "evidence_advisory": "This regular expression can be bypassed by an absolute URL with leading whitespace. For example `\\nhttps://whatever.com` has a leading newline. ... We have bypassed the check and `nuxt-api-party` will send a request outside of the whitelist.",
+        "evidence_patch": "   // Check if the path is an absolute URL\n-  if (/^https?:\\/\\//.test(path)) {\n+  if (new URL(path, 'http://localhost').origin !== 'http://localhost') {\n     throw createError({ statusCode: 400, statusMessage: 'Absolute URLs are not allowed' })",
+        "reasoning": "The proxy handler reads path from the client's POST body (22-28), checks it only with /^https?:\\/\\// (31), and passes it as the request URL to globalThis.$fetch.raw(path, { baseURL, headers incl. the endpoint's Bearer token, ... }) at 54-73; a path such as '\\nhttps://evil.example' passes the regex but is an absolute URL after whitespace normalization, so the request (with credentials) goes to the attacker's host instead of the configured baseURL. Post label: the fix rejects any path whose WHATWG resolution against the dummy base 'http://localhost' has a different origin, which blocks the advisory's leading-whitespace payload and '//host' forms. But the URL actually sent is composed from path and baseURL inside ofetch (not in the repository), so it cannot be read from the two commits whether every path accepted by the check also stays on baseURL at this call (e.g. scheme-only forms like 'http:host' resolve to localhost in the check but may be treated as absolute by the client). Section 5 'cannot read whether the patch applies at that call', so 'Chưa xác định'."
+      }
+    ],
+    "notes": "The final URL is computed inside ofetch (withBase/baseURL handling), which is not in the repository; a parser difference between new URL(path, 'http://localhost') and ofetch/fetch could not be checked offline, hence the post label 'Chưa xác định'. The separate baseURL override header (`${endpointId}-endpoint-url`, line 40) is already limited to endpoint.allowedUrls and is not part of this advisory.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "kysely-org__kysely@0a602bff2f44",
+    "case_label": "chưa xác định",
+    "weakness_kind": null,
+    "locations": [],
+    "notes": "Commit does not match the advisory. The advisory (GHSA-3xm7-qw7j-qc8v) describes SSRF in the @aborruso/ckan-mcp-server MCP tools (ckan_package_search, sparql_query, ckan_datastore_search_sql) through an unrestricted base_url parameter, in the ondata/ckan-mcp-server repository. The paired commit is in kysely (a SQL query builder) and only escapes string legs in DefaultQueryCompiler.visitJSONPathLeg (src/query-compiler/default-query-compiler.ts 1627), a SQL-injection hardening with no outbound request involved; the kysely commit URL appears in the advisory references apparently by mistake. Nothing in this repository can be labeled for the advisory. weakness_kind is left null because the kind described (a request_sink in ckan-mcp-server) does not apply to this repository.",
+    "labeler": "subagent-batch-3"
+  },
+  {
+    "case": "openstack__swift@75b050fdb1d1",
+    "case_label": "labeled",
+    "weakness_kind": "request_sink",
+    "locations": [
+      {
+        "file": "swift/common/bufferedhttp.py",
+        "start": 273,
+        "end": 273,
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post": "An toàn",
+        "call": "conn = BufferedHTTPConnection('%s:%s' % (ipaddr, port))",
+        "evidence_advisory": "proxy-server does not strip internal update headers (X-Container-Host, X-Container-Device, X-Delete-At-Host, X-Delete-At-Device) from client requests before forwarding them to object-servers. An authenticated user with write access can inject these headers to redirect container update requests to an attacker-controlled server",
+        "evidence_patch": "+    # Block any update headers that predate x-backend headers\n+    'x-account-(host|device|partition)$',\n+    'x-container-(host|device|partition|root-db-state)$',\n+    'x-delete-at-(host|device|partition|container)$',\n(added to inbound_exclusions in swift/common/middleware/gatekeeper.py)",
+        "reasoning": "The proxy copies the client's headers into the backend request and only appends its own values with csv_append (swift/proxy/controllers/obj.py 501-534), so a client-supplied X-Container-Host / X-Delete-At-Host survives. The object server splits these headers (swift/obj/server.py container_update 376-432, delete_at_update 483-519) and calls async_update(), which does ip, port = host.rsplit(':', 1) and http_connect(ip, port, contdevice, partition, op, full_path, headers_out) (318-320). The project wrapper http_connect -> http_connect_raw (swift/common/bufferedhttp.py 221-287) creates the http.client connection to that address with BufferedHTTPConnection('%s:%s' % (ipaddr, port)) at 273 and sends the request with putrequest/putheader/endheaders (282-286). Line 273 is the library call that fixes the attacker-chosen destination. Post label: the fix adds the x-container-*, x-delete-at-* and x-account-* update headers to the gatekeeper inbound exclusions, so they are stripped from client requests by the gatekeeper middleware (a required filter that the proxy inserts into the pipeline, swift/proxy/server.py 77-92) before the proxy builds backend requests; on the advisory path the host reaching this call again comes only from the ring."
+      }
+    ],
+    "notes": "The request passes through the project wrapper http_connect (called at swift/obj/server.py 319-320), which is shared by all backend traffic; per LABELING.md the library call inside the wrapper is recorded. The connection is opened lazily, so putrequest/endheaders at bufferedhttp.py 282 and 286 belong to the same request; the constructor holding the destination was chosen (certainty 'trung bình' for that choice and because the sink is in neither the advisory nor the fix). The HTTPSConnection branch (271) is not used by container/delete-at updates. The fix also strips x-account-* headers for the analogous container-server account updates.",
+    "labeler": "subagent-batch-3"
+  }
+]
