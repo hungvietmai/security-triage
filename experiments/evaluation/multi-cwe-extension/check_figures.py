@@ -132,7 +132,7 @@ def figures():
         frac(every["negatives_reported"], every["negatives_measured"]), "1/41", src
     yield "d", "E4 review items / commits selected", f"{scans['xss_units_total']}/{scans['distinct']}", "387/87", src
     scanned = scans["by_state"]["completed"] + scans["by_state"]["partial"]
-    yield "d", "E4 commits scanned / not acquired", f"{scanned}/{scans['by_state']['acquisition_failed']}", "79/8", src
+    yield "d", "E4 commits with the CWE-79 family measured / not measured", f"{scanned}/{scans['by_state']['acquisition_failed']}", "79/8", src
 
     src = "cwe79-eval/semgrep-xss/score.json"
     score = load(src)

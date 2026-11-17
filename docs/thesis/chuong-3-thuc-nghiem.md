@@ -47,7 +47,7 @@ chấm và mã băm của cấu hình được ghi lại trước khi quét, và
 | I5. Hai mươi công cụ dòng lệnh Python | Độc lập | Mã ứng dụng thật trên GitHub, chọn bằng một truy vấn tìm kiếm cố định | Không có nhãn; chỉ kiểm các ứng viên bị gạn |
 | P1. Tập phát triển của `pairs-v1` | Phát triển (quét lần đầu) | 34 cặp phiên bản lỗi/vá của CVE thật; chỉ quét bản có lỗi | 26 vị trí lỗi đã biết, xác định trước khi quét |
 | H1. Tập giữ lại của `pairs-v1` | **Giữ lại**: chọn và khóa từ tháng 10, chưa từng quét cho tới khi phiên bản 0.3 được đóng băng | 16 cặp phiên bản lỗi/vá của CVE thật; chỉ quét bản có lỗi, một lần | 9 vị trí lỗi đã biết (8 JavaScript, 1 Python), xác định trước khi quét |
-| J1. 84 package npm đã quét ở các đợt trước | Phát triển | Quét lại bằng phiên bản 0.3 để so đối sánh | 69 vị trí lỗi đã biết; nhãn cho mọi ứng viên JavaScript do trợ lý AI đề xuất và chủ đề án rà, không mù (84 nhãn: 60 có lỗi, 11 an toàn, 13 chưa xác định; mục 3.3.2(l)) |
+| J1. 84 package npm đã quét ở các đợt trước | Phát triển | Quét lại bằng phiên bản 0.3 để so đối sánh | 69 vị trí lỗi đã biết. Mục 3.3.2(l) gán nhãn mọi ứng viên JavaScript: 62 ứng viên trùng vị trí lỗi đã biết giữ nhãn CVE; 84 ứng viên còn lại có nhãn do trợ lý AI đề xuất và chủ đề án rà, không mù (60 có lỗi, 11 an toàn, 13 chưa xác định) |
 | M1. Tám nguồn phát triển của phần mở rộng | Phát triển, không nhãn | Ba đầu vào tổng hợp (ba, bốn, năm nhóm lỗi) và năm ứng dụng luyện tập (PyGoat, Vulpy, DSVPWA, DVPWA, NodeGoat) | Không nhãn; dùng để đối chứng kỹ thuật |
 | E1. OWASP BenchmarkPython, nhóm `sqli` | Phát triển | 16 ca SQL injection trong mã Python tổng hợp | 5 có lỗi, 11 an toàn; nhãn của tác giả bộ dữ liệu |
 | E2. OWASP Juice Shop | Phát triển | Ứng dụng JavaScript/TypeScript | 2 vị trí SQL có lỗi; không nhãn âm tính |
@@ -660,8 +660,9 @@ CWE-918 qua khả năng mở rộng cùng giới hạn phát hiện. CWE-78 đã
 `cross-site-scripting-v0.1` (CodeQL, 7 truy vấn, chỉ JavaScript/TypeScript).
 
 - **E4** (nhãn không độc lập với CodeQL): 49 ca được chọn; phát hiện **14/41 ca đo được** (lượt
-  trước bản vá `completed`); 1/41 vị trí đã vá vẫn bị báo. 387 mục rà trên 87 commit được chọn, trong
-  đó 79 commit quét được (73 `completed`, 6 `partial`) và 8 không lấy được mã.
+  trước bản vá `completed`); 1/41 vị trí đã vá vẫn bị báo. 387 mục rà trên 87 commit được chọn. Nhóm
+  CWE-79 đo được trên 79 commit (73 `completed`, 6 `partial`). 8 commit không đo được: 4 lỗi HTTP 404,
+  2 tệp nén vượt 50 MB, 2 không có tệp của ngôn ngữ nào.
 - **E5** (nhãn độc lập với CodeQL): CodeQL phát hiện **2/60 ca** của bảng chính đã chốt, gồm các ca
   không công cụ nào thất bại; 23 trong 60 ca có ít nhất một lượt `partial`. Trên 37 ca cả hai công cụ
   `completed`, CodeQL cũng phát hiện 2.
@@ -871,5 +872,6 @@ Ba việc cần làm để có kết luận mạnh hơn: gán nhãn một mẫu 
 với người rà độc lập với quy trình; mở rộng bằng chứng gạn sang các loại cảnh báo sai đã
 thấy trên JavaScript (giá trị đã kiểm tra hoặc trích dẫn, lệnh ghép từ giá trị nội bộ, lời gọi
 không qua shell); và xét lại phạm vi của nguyên tắc "chạy dở thì giữ" để một tệp không
-phân tích được không tắt bước gạn của cả lượt quét (hồ sơ đơn) hay của cả nhóm (hồ sơ ghép). Tập giữ lại của `pairs-v1` đã được dùng;
+phân tích được không tắt bước gạn của cả lượt quét (hồ sơ đơn) hay của cả nhóm (hồ sơ ghép).
+Tập giữ lại của `pairs-v1` đã được dùng;
 một đánh giá độc lập cho phiên bản sau cần một tập mới.

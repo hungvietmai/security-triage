@@ -46,7 +46,7 @@ runs the script.
 | `cwe89-eval/merge/measure-frozen.json` | The same replay with the rule as frozen, before the D1 fix (322 and 775 review items) | `multi-cwe-v0.4` |
 | `cwe89-eval/PROTOCOL-MERGE-DEVIATIONS.md` | Deviation D1 of the merge protocol: Bandit's `endLine` of multi-line strings | — |
 | `cwe89-eval/merge/link-review.md` | Hand check of 60 links drawn at random from 102 (seed `20261116`) | `multi-cwe-v0.4` |
-| `cwe79-eval/ossf-measure.json` | E4 OSSF CVE Benchmark, 49 cases, 87 commits (labels not independent of CodeQL) | `multi-cwe-v0.5` |
+| `cwe79-eval/ossf-measure.json` | E4 OSSF CVE Benchmark, 49 cases, 87 commits; the CWE-79 family measured on 79 (labels not independent of CodeQL) | `multi-cwe-v0.5` |
 | `cwe79-eval/semgrep-xss/score.json` | E5 60 npm advisories: CodeQL against CodeQL + Semgrep, the registered integration decision | `multi-cwe-v0.5` |
 | `cwe79-eval/semgrep-xss/rules.json` | The 36 Semgrep community rules of E5, with their SHA-256 | — |
 | `cwe79-eval/semgrep-xss/PROTOCOL-SEMGREP-XSS-DEVIATIONS.md` | Deviation D1 of E5: the hand confirmation could not hide the tool at case level | — |
@@ -57,11 +57,16 @@ runs the script.
 | `cwe918-eval/sarif-preserved-v06.json` | Merged SARIF results against stored alerts, eight scans | `multi-cwe-v0.6` |
 | `cwe918-eval/timing.json` | Scan time of `v0.6` against `v0.5` on the same snapshots | `multi-cwe-v0.6` |
 
-Labels:
+Labels (plan sections 21, 22, 24 and 25):
 
-- E1: the dataset authors.
-- E2: the Juice Shop challenge sources.
-- E3: the SVEN dataset's vulnerable/fixed pairs.
-- E4 and E5: the advisories. An AI assistant made the hand confirmations of detected locations.
+- E1: `expectedresults-0.1.csv` of BenchmarkPython, 16 `sqli` cases (5 vulnerable, 11 safe).
+- E2: Juice Shop's `vuln-code-snippet vuln-line` comments tied to challenges in
+  `data/static/challenges.yml` (2 SQL sites); no negative labels.
+- E3: the labeled line ranges of SVEN's vulnerable and fixed functions, 174 pairs.
+- E4: the vulnerable locations of the OSSF CVE Benchmark, matched by region. They are not
+  independent of CodeQL: most explanations repeat a CodeQL query name.
+- E5: regions taken from the fix diffs (lines the fix removes or changes on the pre-fix commit, plus
+  three lines each side; lines it adds or changes on the fix commit). An AI assistant confirmed each
+  detected location by hand, on packets that did not name the tool (deviation D1).
 
 None of these measurements is to be rerun on the same labeled sources.

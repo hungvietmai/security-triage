@@ -144,6 +144,7 @@ Một file bị coi là khóa khi SHA-256 hiện tại của nó xuất hiện t
   `PATHS_LOCK`, `REVIEW_LOCK`, `SELF_REVIEW_LOCK`, `INPUTS_LOCK`, `EXPECTATIONS`;
 - `FREEZE_v0.3_dual.json`;
 - `evaluation/cwe918-ghsa-v0.6/PROTOCOL-GHSA-SSRF.sha256` và `PROTOCOL-GHSA-SSRF-AMENDMENT-1.sha256` (khóa các bản chép trong thư mục đó; đường dẫn ghi trong hai tệp là vị trí gốc `artifacts/cwe918-eval/ghsa/`);
+- `evaluation/multi-cwe-extension/SOURCES.sha256` (khóa 16 bản chép tệp kết quả trong thư mục đó; đường dẫn ghi trong tệp là vị trí gốc dưới `artifacts/`);
 - `profiles/command-injection-v0.1/profile.json`, `profiles/command-injection-v0.2/profile.json`
   và `profiles/path-traversal-v0.2/profile.json`.
 
