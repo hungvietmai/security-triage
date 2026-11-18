@@ -1,6 +1,6 @@
 # Tiến độ hoàn thiện đề án
 
-Ghi lại để tiếp tục khi phiên làm việc bị gián đoạn. Cập nhật lần cuối: 2026-11-17.
+Ghi lại để tiếp tục khi phiên làm việc bị gián đoạn. Cập nhật lần cuối: 2026-11-18.
 
 - **Nhánh làm việc:** `feat/multi-cwe-p2a`, đã push tới `4308d21`.
   - Mã đã kiểm thử của `multi-cwe-v0.6`: commit `aa53444`.
@@ -84,10 +84,39 @@ kết hợp Semgrep và CodeQL". CWE-78 là kịch bản chính; CWE-22 trên Py
 25. Hai kịch bản bảo vệ chạy qua trên stack thật ngày 17/11: [../demo/README.md](../demo/README.md#defence-scenarios-2026-11-17).
    - Luồng 1: `v0.6` trên đầu vào tổng hợp năm nhóm, tới SARIF.
    - Luồng 2: CWE-78 trên OWASP, từ cảnh báo gốc tới báo cáo trước–sau.
+26. Bằng chứng CodeQL cho CWE-78 trên JavaScript/TypeScript (17–18/11; commit `fe655ce`, `3d4a46f`, `89f905c`, `663fac2`): gói
+   `rules/codeql/command-injection-evidence-js-v0.1/`, quy tắc G5, hồ sơ thử nghiệm
+   `command-injection-v0.4`. Dữ liệu phát triển: [js-evidence-v0.4/](../../experiments/evaluation/js-evidence-v0.4/README.md).
+   Tập giữ lại H2 (40 advisory npm): [cwe78-js-ghsa-v0.4/](../../experiments/evaluation/cwe78-js-ghsa-v0.4/README.md); G5 gạn 0, không
+   tích hợp. Sau phép đo: sửa bộ định vị JavaScript để lời gọi không đọc được làm lượt quét chạy dở thay
+   vì thất bại. Chương 2 §2.6, Chương 3 §3.1.1, §3.3.5, §3.4, §3.5 và `commitments.md` đã cập nhật.
+   Chủ đề án chấp nhận đóng đợt này (18/11) với nhãn H2 do trợ lý AI gán và gói rà mù 38 mục khi đó còn chờ
+   người rà thứ hai (Codex trả lời sau, ngày 18/11); hai khoảng trống này ghi ở Chương 3 §3.3.5(h) và `README.md` mục "Còn thiếu".
+
+27. CWE-22 cho JavaScript/TypeScript (18/11; commit `3d4a46f`, `4a3fd13`, `663fac2`).
+   - Khép G5: vì sao 75 mục vẫn phải rà, phiếu rà 40 ca (ngoài Git, chưa có người rà), Codex trả lời gói
+     rà mù 38 đơn vị.
+   - `multi-cwe-v0.7`: nhóm riêng `path-traversal-js`, đo một lần trên 25 ca giữ lại; 0 gạn, không bật gạn.
+   - `multi-cwe-v0.8`: CWE-22 một nhóm, mỗi ngôn ngữ một thành viên; lựa chọn chính của form tới đợt G6.
+   - Mặc định: form `multi-cwe-v0.8`; API (lời gọi bỏ trống profile) `command-injection-v0.1`.
+   - CI `scan-parity` có thêm lượt `multi-cwe-v0.8` qua API (`pygoat`, `visionmedia/send`, cảnh báo đã chốt).
+     Lượt này đạt ở máy cục bộ; CI thật chưa chạy.
+   - Bộ hiện vật [cwe22js-ghsa-v0.7/](../../experiments/evaluation/cwe22js-ghsa-v0.7/README.md).
+   - Chương 2, Chương 3 §3.3.6, `commitments.md`, [plans/multi-cwe.md §28](../plans/multi-cwe.md) đã cập nhật.
+
+28. Quy tắc gạn G6 cho CWE-22 JavaScript/TypeScript (18/11; commit `6d1eee9`, `36d0eb7`, `3d4a46f`, `663fac2`).
+   - Gói `rules/codeql/path-traversal-evidence-js-v0.1`, thành viên `path-traversal-js-v0.3`, hồ sơ thử nghiệm
+     `multi-cwe-v0.9`, quy tắc G6 trong backend; 18 bộ kiểm thử của gói, 14 kiểm thử backend, e2e trên stack đầy đủ.
+   - Bốn nguồn phát triển bổ sung; khóa lúc 11:03:19Z; tập dự trữ CWE-22 0/26 gạn; tập bổ sung 84/153 gạn, đều
+     An toàn, 0 gạn nhầm.
+   - Phiếu rà 40 ca của G5 đã có câu trả lời (`answers-40.json`): người rà trùng người gán 1 ở 31/40 ca.
+   - Chủ đề án chọn bật: mặc định của form là `multi-cwe-v0.9`; API vẫn `command-injection-v0.1`.
+   - Bộ hiện vật [cwe22js-g6-v0.9/](../../experiments/evaluation/cwe22js-g6-v0.9/README.md); Chương 2, Chương 3
+     §3.3.7, `commitments.md`, [plans/multi-cwe.md §29](../plans/multi-cwe.md) đã cập nhật.
 
 ## Lệnh kiểm tra đã chạy và kết quả
 
-Ghi trong [docs/validation.md](../validation.md), mục 2, các dòng ngày 2026-11-14.
+Ghi trong [docs/validation.md](../validation.md), mục 2, các dòng từ ngày 2026-11-14 tới 2026-11-18.
 
 ## Trạng thái máy cục bộ khi dừng
 
@@ -101,23 +130,36 @@ Ghi trong [docs/validation.md](../validation.md), mục 2, các dòng ngày 2026
 - Cơ sở dữ liệu cục bộ có thêm 79 lượt quét của năm đợt kiểm tra độc lập và ba lượt quét lại
   sau khi sửa lỗi, trong cùng dự án "Danh gia truoc-sau (du lieu phat trien)".
 - `artifacts/pair-sources/` **không có** trên máy này (bộ lưu trữ nguồn đã khóa của `pairs-v1`).
+- Ngày 2026-11-18: worker được dựng lại sau bản sửa bộ định vị JavaScript. Image đã dùng cho tập giữ lại
+  H2 được gắn thẻ `security-triage-worker:v04-measure` (`6e1abad1`) và `security-triage-api:v04-measure`
+  (`edf73104`). Cơ sở dữ liệu có dự án "Danh gia CWE-78 JS giu lai" (80 lượt quét của H2) và 12 lượt
+  quét hồi quy trên 6 package phát triển. `artifacts/cwe78-js-eval/` chứa bản sao kho, kho lưu trữ đã
+  ghim và gói gán nhãn (có mã của bên thứ ba, không đưa vào Git).
+
+- Ngày 2026-11-18 (CWE-22 JS/TS):
+  - Image đã dùng cho tập giữ lại CWE-22 được gắn thẻ `security-triage-worker:v07-measure` (`9fba500e`) và
+    `security-triage-api:v07-measure` (`e2f768b8`).
+  - Image của `multi-cwe-v0.8`: `v08-dev1` (worker `483827ce`, API `652e4157`).
+  - Cơ sở dữ liệu có các dự án "Danh gia CWE-22 JS development", "... held_out", "... development v0.8"
+    và các lượt quét đầu vào tổng hợp.
+  - `artifacts/cwe22js-eval/` chứa bản sao kho, kho nén, gói gán nhãn (có mã của bên thứ ba, không
+    đưa vào Git) và cây mã đã đo (`measured-tree/`).
 
 ## Việc tiếp theo
 
 1. Mở pull request khi chủ đề án quyết định, để CI chạy trên nhánh `feat/multi-cwe-p2a` (đã push tới
    `4308d21`; hai commit hồ sơ ngày 2026-11-17 mới ở máy cục bộ). Không commit file PDF đề cương.
-   Trước đó, đưa `experiments/evaluation/pairs-v1/held_out/collection.log` (16 dòng, bị `*.log` của `.gitignore` bỏ qua) vào
-   repo: trên bản xuất sạch, `test_evaluation.PairsHeldOutResultTests` lỗi vì thiếu tệp này (có từ
-   `95e1007`).
-2. Tập giữ lại của `pairs-v1` đã dùng xong; phiên bản sau v0.3 cần một tập giữ lại mới.
+   `.gitignore` đã thôi bỏ qua `experiments/evaluation/pairs-v1/held_out/collection.log` (16 dòng), tệp mà
+   `test_evaluation.PairsHeldOutResultTests` đọc; tệp và `.gitignore` cần được commit cùng nhau.
+2. Tập giữ lại của `pairs-v1` (v0.3) và H2 (v0.4) đã dùng xong; phiên bản sau cần một tập giữ lại mới.
 3. Nhãn cho mọi ứng viên JavaScript của 84 nguồn: trợ lý AI đề xuất, chủ đề án rà từng ca cả 84
    nhãn (15/11; sửa 12, tách một ca thành bảy). Kết quả: 60 có lỗi, 11 an toàn, 13 chưa xác
    định; hợp mọi nguồn TP 122, FP 11; bước gạn chuyển đi 1 cảnh báo sai, gạn nhầm 0. Xem
    [js-labels-v0.3/](../../experiments/evaluation/js-labels-v0.3/README.md). Mã ứng dụng thật ngoài các package này
-   vẫn chưa có nhãn. Người rà thứ hai: gói rà mù cho 38 đơn vị đã chuẩn bị (15/11), chưa có
-   phiếu trả lời (kiểm lại ngày 17/11: `second-review/` chỉ có `selection.json`).
+   vẫn chưa có nhãn. Người rà thứ hai: gói rà mù cho 38 đơn vị (15/11) được Codex trả lời ngày 18/11
+   theo yêu cầu của chủ đề án (trùng 34/38, kappa 0,79; `agreement-codex.json`); chưa có người rà là con người.
 4. Bằng chứng gạn cho các loại cảnh báo sai JavaScript còn lại (giá trị đã kiểm tra hoặc trích
-   dẫn, giá trị nội bộ, lời gọi không qua shell); bộ định vị chưa thấy lời gọi qua
+   dẫn, giá trị nội bộ, lời gọi không qua shell); G5 (lệnh chỉ gồm hằng và số) không gạn gì trên H2; bộ định vị chưa thấy lời gọi qua
    `_child_process.default.exec` của mã Babel (`git-parse`); cách biểu diễn một cảnh báo liên quan
    tới nhiều lời gọi (14 cảnh báo còn ở hàng U, xem `js-matching-v0.3/READING.md`).
 5. Duyệt văn bản ba chương, chuyển sang mẫu trình bày của Học viện; sửa danh mục tài liệu tham

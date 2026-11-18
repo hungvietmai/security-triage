@@ -34,12 +34,18 @@ rà soát, kèm bằng chứng cho từng vị trí.
 **Nhóm lỗi.**
 
 - **Kịch bản chính:** chèn lệnh hệ điều hành (CWE-78), trên cả hai ngôn ngữ.
-- **Minh họa bổ sung cho bước thẩm định:** duyệt đường dẫn (CWE-22), trên Python.
+- **Minh họa bổ sung cho bước thẩm định:** duyệt đường dẫn (CWE-22), trên Python. Từ
+  `multi-cwe-v0.8`, CWE-22 có cả JavaScript/TypeScript, chỉ phát hiện và giữ; hồ sơ thử nghiệm `multi-cwe-v0.9`
+  thêm quy tắc gạn G6 cho CWE-22 JavaScript/TypeScript (mục 2.4.2).
 - **Mốc trình diễn khả năng mở rộng** (mục 2.4.2): cùng quy trình được mở rộng thêm ba nhóm. Nhóm
   này chạy chung trong một lượt quét qua profile ghép `multi-cwe-v0.6`.
   - CWE-89: SQL injection;
   - CWE-79: cross-site scripting;
   - CWE-918: server-side request forgery.
+  Hệ thống bao phủ năm mã CWE: 78, 22, 89, 79, 918. Hồ sơ thử nghiệm `multi-cwe-v0.9` là lựa chọn
+  chính; nó giữ năm nhóm, cho CWE-22 một thành viên cho mỗi ngôn ngữ và thêm quy tắc gạn G6 cho CWE-22
+  JavaScript/TypeScript; `multi-cwe-v0.8` là cùng lượt quét không có G6. Hồ sơ `multi-cwe-v0.7`, phiên
+  bản đã đo trên tập giữ lại, từng tách CWE-22 thành hai mục theo ngôn ngữ (mục 2.4.2).
 
 ### 2.1.2. Mục tiêu của quy trình đề xuất
 
@@ -129,9 +135,10 @@ khớp.
 
 - **Kết quả đánh giá chính** của đề án dùng hai hồ sơ đơn:
   - `command-injection-v0.2` cho CWE-78, rồi `command-injection-v0.3` (sửa đối sánh JavaScript, thêm
-    quy tắc G4);
+    quy tắc G4); hồ sơ thử nghiệm `command-injection-v0.4` thêm quy tắc G5 cho JavaScript/TypeScript
+    (mục 2.4.3), được đo riêng ở Chương 3;
   - `path-traversal-v0.2` cho CWE-22.
-- **Hồ sơ ghép** (`multi-cwe-v0.1` đến `multi-cwe-v0.6`) không có luật hay chính sách riêng. Nó ghim
+- **Hồ sơ ghép** (`multi-cwe-v0.1` đến `multi-cwe-v0.9`) không có luật hay chính sách riêng. Nó ghim
   theo mã băm hồ sơ của các thành viên, mỗi thành viên ứng với một **nhóm phân tích** (mục 2.4.2).
 
 ## 2.3. Thiết kế bước sinh cảnh báo ban đầu
@@ -289,11 +296,33 @@ bằng chứng chỉ ra rằng luồng đó chỉ đi qua phép gán chết.
 | CWE-78 | Python | Bandit cùng chứng minh của hệ thống | Toàn bộ lệnh là chuỗi hằng |
 | CWE-22 | Python | CodeQL (gói bằng chứng v0.2) | Các kiểm tra đường dẫn làm luồng không còn khai thác được |
 | CWE-78 | JavaScript/TypeScript | Semgrep CE (luật lệnh hằng, từ phiên bản 0.3) | Chuỗi lệnh của lời gọi `exec` hoặc `execSync` là hằng lúc biên dịch |
+| CWE-78 | JavaScript/TypeScript | CodeQL (gói bằng chứng js-0.1, hồ sơ thử nghiệm `command-injection-v0.4`) | Mọi phần của chuỗi lệnh của lời gọi `exec` hoặc `execSync` là hằng hoặc giá trị số, kể cả khi đi qua biến, hàm cục bộ chỉ được gọi trong tệp và các phép duyệt mảng |
+| CWE-22 | JavaScript/TypeScript | CodeQL (gói `path-traversal-evidence-js-v0.1`, hồ sơ thử nghiệm `multi-cwe-v0.9`) | Toàn bộ giá trị đường dẫn ở cảnh báo chỉ gồm hằng, số, thư mục do tiến trình hay người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình multer đã được chứng minh đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đó là tệp tải lên |
 
 Mỗi gói bằng chứng là một phiên bản cố định, có mã băm trong hồ sơ quét. Thay đổi một rào chắn
-đòi hỏi một phiên bản gói và một hồ sơ mới. Với JavaScript/TypeScript, đề án mới có bằng chứng lệnh
-hằng (G4); chưa có gói bằng chứng về luồng dữ liệu như truy vấn bằng chứng của CodeQL cho Python. Đây
-là giới hạn của đề án, được nêu lại ở mục 2.6 và Chương 3.
+đòi hỏi một phiên bản gói và một hồ sơ mới. Với JavaScript/TypeScript, đề án có bằng chứng lệnh
+hằng (G4) và, trong hồ sơ thử nghiệm `command-injection-v0.4`, bằng chứng CodeQL về cách dựng chuỗi
+lệnh (G5).
+
+Hai gói CodeQL khác nhau về cách đọc kết quả. Gói Python (G1) có truy vấn bằng chứng là truy vấn mặc
+định thêm rào chắn: truy vấn đó **không còn báo** luồng thì luồng bị bác bỏ. Gói JavaScript (G5) có
+truy vấn bằng chứng chỉ báo lời gọi mà nó **chứng minh được** an toàn; truy vấn đối chứng báo mọi lời
+gọi gói xét tới. Phép chứng minh đóng khi không chắc: giá trị nào gói không giải thích được (kết quả
+lời gọi hàm, đọc thuộc tính, biến toàn cục, tham số của hàm có thể được gọi từ nơi khác) đều coi là
+có thể chứa dữ liệu vào. Gói bỏ cuộc trên cả database khi mã được quét thay một đối tượng dựng sẵn mà
+phép chứng minh dựa vào (`Math`, `Number`, `String.prototype`, `Array.prototype`…), và trên cả tệp
+khi tệp có `eval` trực tiếp hoặc `with`. Gói chưa xét giá trị đã được kiểm tra hay trích dẫn, nên
+không thay được một phép phân tích luồng dữ liệu đầy đủ; đây là giới hạn được nêu lại ở mục 2.6 và
+Chương 3.
+
+Gói CWE-22 cho JavaScript/TypeScript (G6, hồ sơ thử nghiệm `multi-cwe-v0.9`) dùng lại khung của G5: một
+truy vấn đối chứng (mọi vị trí `js/path-injection` báo, kèm lời gọi chứa vị trí đó) và một truy vấn bằng
+chứng báo vị trí mà nó chứng minh được; phép chứng minh là bản chép của gói G5, thêm các lá riêng của đường
+dẫn. Phần phải thiết kế riêng là điều kiện về thư viện tải tệp: vị trí multer đặt cho tệp chỉ được coi là
+do máy chủ chọn khi **mọi** cấu hình multer trong database có thư mục cố định và tên tệp một đoạn có phần
+neo, không có middleware tải lên khác, và tên tệp thô của máy khách chỉ được nhận khi phiên bản multer khai
+báo dùng busboy 1.x (busboy cũ giữ `\` sau `/`, là dấu phân cách trên Windows). G6 gạn hai đối số của một
+lời gọi cùng nhau, nên bằng chứng cho đối số này không bao giờ được dùng cho đối số kia.
 
 **Mở rộng sang năm nhóm lỗi trong một lượt quét.** Hồ sơ ghép `multi-cwe-v0.6` chạy năm nhóm trên
 cùng một phiên bản mã, mỗi nhóm do đúng một hồ sơ thành viên xử lý:
@@ -309,15 +338,17 @@ cùng một phiên bản mã, mỗi nhóm do đúng một hồ sơ thành viên 
    nhóm đó. Với cùng phiên bản mã, kết quả của một nhóm bằng kết quả quét riêng hồ sơ thành viên.
 4. **Không cảnh báo nào nằm ngoài một mục rà.** Cảnh báo không xác định được nhóm, hoặc thuộc nhóm
    chạy dở, vẫn thành mục ở mức U trong danh sách rà và không bao giờ bị gạn.
-5. **Không có điều kiện gạn dùng chung.** Quy tắc G1–G4 thuộc CWE-78, gói bằng chứng v0.2 thuộc CWE-22;
-   hồ sơ ghép không thêm hay nới điều kiện nào.
+5. **Không có điều kiện gạn dùng chung.** Quy tắc G1–G4 thuộc CWE-78, gói bằng chứng v0.2 thuộc CWE-22
+   Python, G6 thuộc CWE-22 JavaScript/TypeScript; hồ sơ ghép không thêm hay nới điều kiện nào.
 6. **Lỗi được cô lập.** Một lượt của một nhóm thất bại, chạy dở hay quá giới hạn thời gian chỉ ảnh hưởng
    nhóm đó ở ngôn ngữ đó; SARIF vẫn giữ mọi cảnh báo đã thu được.
 
 | Nhóm (hồ sơ thành viên) | Ngôn ngữ | Phát hiện | Chuẩn hóa và gộp | Thẩm định và gạn |
 |---|---|---|---|---|
 | CWE-78 (`command-injection-v0.3`) | Python, JS/TS | Semgrep, Bandit, ESLint + eslint-plugin-security, CodeQL | Theo lời gọi và vai trò đối số | G1–G4 (mục 2.4.3) |
-| CWE-22 (`path-traversal-v0.2`) | Python | CodeQL | Mỗi vị trí một đơn vị | Gói bằng chứng an toàn CodeQL v0.2 |
+| CWE-22, Python (`path-traversal-v0.2`) | Python | CodeQL | Mỗi vị trí một đơn vị | Gói bằng chứng an toàn CodeQL v0.2 |
+| CWE-22, JS/TS (`path-traversal-js-v0.2`, từ `multi-cwe-v0.8`) | JS/TS | CodeQL: `js/path-injection`, `js/zipslip` | Mỗi vị trí một đơn vị | Không: phát hiện và giữ (dữ liệu phát triển không cho dạng cảnh báo sai nào đủ căn cứ, mục 3.3.6) |
+| CWE-22, JS/TS (`path-traversal-js-v0.3`, hồ sơ thử nghiệm `multi-cwe-v0.9`) | JS/TS | Như trên | Mỗi vị trí một đơn vị | Quy tắc G6: gói bằng chứng CodeQL `path-traversal-evidence-js-v0.1` chạy trên cùng database; chỉ gạn khi toàn bộ đường dẫn được chứng minh do máy chủ chọn (mục 3.3.7) |
 | CWE-89 (`sql-injection-v0.3`) | Python, JS/TS | Semgrep (37 tệp luật cộng đồng), Bandit B608/B610/B611 (Python), CodeQL | Gộp các công cụ trong cùng một lời gọi thực thi SQL của Python; nối cảnh báo Bandit B608 ở câu dựng truy vấn với lời gọi chạy nó | Không: phát hiện và giữ |
 | CWE-79 (`cross-site-scripting-v0.1`) | JS/TS | CodeQL, 7 truy vấn `Security/CWE-079/` | Mỗi vị trí một đơn vị | Không: phát hiện và giữ |
 | CWE-918 (`ssrf-v0.1`) | Python, JS/TS | CodeQL: `py/full-ssrf`, `py/partial-ssrf`, `js/request-forgery` | Mỗi vị trí một đơn vị | Không: phát hiện và giữ |
@@ -325,6 +356,24 @@ cùng một phiên bản mã, mỗi nhóm do đúng một hồ sơ thành viên 
 - **Chọn truy vấn theo nội dung kiểm tra, không theo nhãn CWE.** Ví dụ,
   `js/client-side-request-forgery` cũng mang nhãn CWE-918 nhưng kiểm yêu cầu do trình duyệt gửi, nên
   không thuộc nhóm CWE-918.
+- **Một nhóm CWE-22, mỗi ngôn ngữ một thành viên** (`multi-cwe-v0.8`, cách ghép
+  `family-composition-v0.2`):
+  - Mỗi cặp nhóm × ngôn ngữ có đúng một thành viên; phạm vi ngôn ngữ của thành viên là các ngôn ngữ
+    có cấu hình trong manifest. Hai thành viên của một nhóm có chung một ngôn ngữ là lỗi cấu hình: hồ
+    sơ bị từ chối khi nạp, kèm tên nhóm, ngôn ngữ và hai profile.
+  - Python: `path-traversal-v0.2`, gói bằng chứng an toàn so truy vấn gốc với truy vấn có rào chắn.
+    Cơ chế này viết cho thư viện Python, nên không dùng cho JavaScript.
+  - JavaScript/TypeScript: `path-traversal-js-v0.2`, hai truy vấn chuẩn của CodeQL, mọi cảnh báo ở danh
+    sách rà.
+  - Trong một lượt ngôn ngữ, nhóm vẫn chỉ có một thành viên, nên định tuyến, gộp và thẩm định như mục
+    trên. Chính sách gạn là của thành viên đã xử lý cảnh báo; thành viên JavaScript không dùng điều kiện
+    gạn của thành viên Python.
+  - Báo cáo hiện CWE-22 một lần, với trạng thái, profile thành viên và số đơn vị theo từng ngôn ngữ.
+    Mỗi ứng viên mang ngôn ngữ và profile thành viên. Mỗi cảnh báo dẫn về lượt chạy của ngôn ngữ đó
+    (`codeql-path-traversal`) và SARIF gốc của lượt.
+- **`multi-cwe-v0.7`, phiên bản đã đo**, đặt cùng hai truy vấn JavaScript vào một nhóm riêng
+  (`path-traversal-js`, thành viên `path-traversal-js-v0.1`), vì khi đó mỗi nhóm chỉ nhận một thành viên.
+  Phép đo trên tập giữ lại dùng phiên bản này; nó được giữ nguyên để tra cứu và tái lập.
 - **Nhóm "phát hiện và giữ"** không có bước gạn, vì chưa có bằng chứng nào được kiểm chứng cho nhóm
   đó. Mọi cảnh báo của nhóm vào danh sách rà chính ở mức U, với trạng thái bằng chứng "chưa đủ".
   Bước báo cáo trước–sau vẫn đếm riêng từng nhóm.
@@ -341,6 +390,8 @@ tắc đã thỏa.
 | G1 — bằng chứng an toàn của CodeQL | CodeQL | (a) Ứng viên có luồng do truy vấn mặc định báo. (b) Truy vấn đối chứng báo đúng vị trí đó. (c) Truy vấn có bằng chứng không còn báo. (d) Không công cụ nào khác khẳng định luồng dữ liệu tại lời gọi |
 | G2 — lệnh là hằng | Bandit cùng chứng minh của hệ thống | (a) Hệ thống chứng minh toàn bộ lệnh là chuỗi hằng. (b) Bandit xếp lời gọi ở mức dành cho lệnh hằng. (c) Không công cụ nào khẳng định luồng dữ liệu |
 | G4 — lệnh hằng trên JavaScript/TypeScript (phiên bản 0.3) | Semgrep CE (mã nguồn mở) | (a) Lời gọi là `exec` hoặc `execSync` của `child_process`, tức nhận toàn bộ lệnh trong một chuỗi. (b) Luật bằng chứng báo đúng vùng mã của lời gọi đó là có chuỗi lệnh hằng, kể cả khi lệnh đi qua biến. (c) Không công cụ nào khẳng định luồng dữ liệu tới lệnh |
+| G5 — lệnh chỉ gồm hằng và số trên JavaScript/TypeScript (hồ sơ thử nghiệm `command-injection-v0.4`) | CodeQL (gói bằng chứng js-0.1) | (a) Lượt quét và bước bằng chứng hoàn tất. (b) Lời gọi là `exec`, `execSync` hoặc `util.promisify(exec)`. (c) Truy vấn đối chứng báo đúng vùng mã của lời gọi. (d) Truy vấn có bằng chứng báo đúng vùng đó. (e) Không công cụ nào khẳng định luồng dữ liệu tới lời gọi. (f) Mọi cảnh báo khác tại lời gọi đến từ luật đã biết là chỉ khớp mẫu |
+| G6 — đường dẫn CWE-22 do máy chủ chọn trên JavaScript/TypeScript (hồ sơ thử nghiệm `multi-cwe-v0.9`) | CodeQL (gói `path-traversal-evidence-js-v0.1`) | (a) Lượt phát hiện và lượt bằng chứng của nhóm hoàn tất. (b) Mọi cảnh báo của đơn vị là `js/path-injection`. (c) Truy vấn đối chứng báo đúng vùng của đơn vị, kèm lời gọi chứa nó. (d) Truy vấn bằng chứng báo đúng vùng đó. (e) Mọi vị trí khác mà truy vấn đối chứng báo trong cùng lời gọi cũng thỏa (b)–(d) |
 
 Điều kiện (b) của G3 nối phép phân tích trong một hàm của Semgrep với khẳng định liên hàm của công
 cụ khác: G3 chỉ gạn khi chính đường đi mà công cụ kia đưa ra cũng đi qua nhánh chết.
@@ -356,6 +407,9 @@ cụ khác: G3 chỉ gạn khi chính đường đi mà công cụ kia đưa ra 
 | Truy vấn đối chứng không báo đúng vị trí | Giữ: không đối chiếu được |
 | Công cụ khác vẫn khẳng định luồng (mâu thuẫn) | Giữ |
 | Công cụ khác khẳng định luồng mà không kèm đường đi | Giữ: không kiểm tra được |
+| G5: truy vấn đối chứng không xét đúng lời gọi đã định vị | Giữ: không đối chiếu được |
+| G5: đã chứng minh, nhưng chưa xác định được luật của một cảnh báo khác khẳng định gì | Giữ |
+| G6: đơn vị có cảnh báo `js/zipslip`, kết quả đối chứng không nêu lời gọi, hay một đối số khác của cùng lời gọi chưa được chứng minh | Giữ |
 | Một đường đi được báo không qua nhánh chết | Giữ |
 | Chỉ một nguồn nói lệnh là hằng | Giữ, chỉ hạ ưu tiên |
 | Không có bằng chứng nào | Giữ |
@@ -423,23 +477,36 @@ Chương này đã trình bày quy trình bốn bước và nguyên mẫu cài �
    của CodeQL, cùng tín hiệu lệnh hằng của Bandit. Mọi trường hợp thiếu bằng chứng, mâu thuẫn
    hoặc chạy dở đều giữ lại; không cảnh báo nào bị xóa.
 4. **Mở rộng theo nhóm lỗi mà không đổi kết quả của nhóm cũ.**
-   - Hồ sơ ghép `multi-cwe-v0.6` chạy năm nhóm trong một lượt quét, dùng chung cơ sở dữ liệu CodeQL.
+   - Hồ sơ ghép `multi-cwe-v0.6` chạy năm nhóm trong một lượt quét, dùng chung cơ sở dữ liệu CodeQL;
+     `multi-cwe-v0.8` thêm thành viên JavaScript cho nhóm CWE-22.
    - Mỗi nhóm chỉ đi qua bộ gộp và bộ thẩm định của chính nó.
-   - Bốn bước có đủ cho CWE-78. CWE-22 có thẩm định bằng bằng chứng. CWE-89 có gộp nhưng không gạn.
-     CWE-79 và CWE-918 chỉ phát hiện và giữ.
+   - Bốn bước có đủ cho CWE-78. CWE-22 có thẩm định bằng bằng chứng trên Python, chỉ phát hiện và
+     giữ trên JavaScript/TypeScript. CWE-89 có gộp nhưng không gạn. CWE-79 và CWE-918 chỉ phát hiện
+     và giữ.
 
 Giới hạn của thiết kế:
 
 - Với JavaScript/TypeScript, bước gạn chỉ có một quy tắc hẹp (G4, lệnh hằng). Các tình huống an
-  toàn khác chưa có bằng chứng, và dữ liệu hiện có chỉ chứa một ca thỏa G4.
+  toàn khác chưa có bằng chứng, và dữ liệu hiện có chỉ chứa một ca thỏa G4. Quy tắc G5 (bằng chứng
+  CodeQL về lệnh chỉ gồm hằng và số, hồ sơ thử nghiệm `command-injection-v0.4`) không gạn được cảnh
+  báo nào trên tập giữ lại H2, nên không vào luồng chính (mục 3.3.5).
+- Bộ định vị lời gọi JavaScript tách lời gọi bằng cách theo dấu nháy, không theo biểu thức chính quy
+  hay chú thích. Lời gọi nó không tách được (ví dụ có `/"/g` trong hàm callback) bị bỏ qua và lượt
+  quét thành chạy dở, nên không gì bị gạn; trước khi sửa, lỗi này làm cả lượt quét thất bại.
 - Cảnh báo chỉ do luật khớp mẫu báo không có bằng chứng bác bỏ nên không bị gạn; lượng cảnh báo
   này có thể lớn trên mã thực tế.
 - Luật `detect-child-process` của eslint-plugin-security chỉ bao phủ `exec()`.
 - Ba nhóm mở rộng (CWE-89, CWE-79, CWE-918) chưa có điều kiện gạn nào. Người dùng rà mọi cảnh báo
-  của chúng, và chất lượng phát hiện của chúng là chất lượng của công cụ đã chọn.
-- Nguyên mẫu là ứng dụng một người dùng chạy cục bộ. Job `scan-parity` trong CI của repo dựng ứng dụng
-  và quét một package, nhưng bằng hồ sơ mặc định; chưa có cấu hình mẫu để quét bằng các hồ sơ của đề án
-  trong hệ thống tích hợp liên tục.
+  của chúng, và chất lượng phát hiện của chúng là chất lượng của công cụ đã chọn. CWE-22 của
+  JavaScript/TypeScript (`multi-cwe-v0.7`, `multi-cwe-v0.8`) cũng vậy: trên dữ liệu phát triển, mỗi cơ chế an toàn bị
+  CodeQL báo nhầm (so tiền tố bằng `substr`, `dirname` của đường dẫn tải lên, luồng qua đối tượng cấu
+  hình) chỉ gặp ở một kho, nên chưa đặt điều kiện gạn (mục 3.3.6).
+- Nguyên mẫu là ứng dụng một người dùng chạy cục bộ.
+- Job `scan-parity` trong CI dựng ứng dụng và quét qua API:
+  - một package bằng hồ sơ mặc định của API (`command-injection-v0.1`);
+  - hai kho bằng `multi-cwe-v0.8`, với danh sách cảnh báo CWE-22 đã chốt.
+- Bước `multi-cwe-v0.8` mới chạy ở máy cục bộ; CI chưa chạy, vì nhánh chưa có pull request. Các hồ sơ
+  khác của đề án chưa có trong CI.
 
 Chương 3 đánh giá quy trình: từng công cụ riêng, tập hợp đã gộp, và danh sách sau khi gạn, trên
 cùng phiên bản mã và cùng đơn vị đếm; rồi kết quả của phần mở rộng sang năm nhóm lỗi (mục 3.3.4).

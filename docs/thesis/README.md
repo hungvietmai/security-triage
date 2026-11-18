@@ -34,7 +34,12 @@ sai tác giả của [1], [6], [8]; không tìm thấy bài [9]).
 trước–sau.**
 
 - CWE-78 (JavaScript/TypeScript và Python) là kịch bản đánh giá chính.
-- CWE-22 trên Python minh họa thẩm định bằng bằng chứng.
+- CWE-22 trên Python minh họa thẩm định bằng bằng chứng; trên JavaScript/TypeScript có quy tắc gạn G6 từ
+  `multi-cwe-v0.9` (trước đó chỉ phát hiện và giữ).
+- Hệ thống bao phủ năm mã CWE (78, 22, 89, 79, 918). Hồ sơ ghép `multi-cwe-v0.9` là lựa chọn chính: năm nhóm,
+  CWE-22 một nhóm với một thành viên cho mỗi ngôn ngữ, quy tắc gạn G6 cho CWE-22 JavaScript/TypeScript;
+  `multi-cwe-v0.8` là cùng lượt quét không có G6. `multi-cwe-v0.7` là phiên bản đã đo trên tập giữ
+  lại; nó từng tách CWE-22 thành hai mục theo ngôn ngữ.
 - Hồ sơ ghép `multi-cwe-v0.6` là mốc trình diễn khả năng mở rộng lên năm nhóm lỗi trong một lượt quét:
   - CWE-89 có thêm gộp;
   - CWE-79 và CWE-918 chỉ phát hiện để người dùng rà.
@@ -142,12 +147,55 @@ Chi tiết ở [plans/multi-cwe.md](../plans/multi-cwe.md) mục 16–27.
 | Số liệu CWE-89, CWE-79 và nghiệm thu năm nhóm tính lại được từ tệp trong repo | Đạt (43/43 số) | [test_multi_cwe_extension_figures.py](../../experiments/tests/test_multi_cwe_extension_figures.py) |
 | Gạn cho nhóm mới | Chưa | Ba nhóm mở rộng chỉ phát hiện và giữ |
 
+## Giai đoạn bằng chứng CodeQL cho JavaScript/TypeScript (phiên bản 0.4, ngày 2026-11-17 đến 18)
+
+Chi tiết ở [Chương 3 §3.3.5](chuong-3-thuc-nghiem.md#335-bằng-chứng-codeql-cho-cwe-78-trên-javascripttypescript-quy-tắc-g5).
+
+| Tiêu chí | Trạng thái | Minh chứng |
+|---|---|---|
+| Cố định mốc và dựng lại bảng trước–sau của 84 package từ SARIF và nhãn đã lưu | Đạt | Mốc `aa53444`, `command-injection-v0.3`; [js-evidence-v0.4/](../../experiments/evaluation/js-evidence-v0.4/README.md) |
+| Chọn dạng cảnh báo sai lặp lại, kiểm tra được bằng phân tích tĩnh | Đạt, trần thấp | Lệnh chỉ gồm hằng và số: 2/10 đơn vị An toàn còn lại trên dữ liệu phát triển |
+| Gói bằng chứng CodeQL: truy vấn đối chứng và truy vấn có bằng chứng, điều kiện gạn và giữ | Đạt | [command-injection-evidence-js-v0.1/](../../rules/codeql/command-injection-evidence-js-v0.1/README.md), quy tắc G5 trong hồ sơ thử nghiệm `command-injection-v0.4`; 107 lời gọi đánh dấu trong sáu bộ ca; 23 kiểm thử backend |
+| Giữ mục khi truy vấn lỗi, mâu thuẫn hoặc chưa đối chiếu được | Đạt | Sáu lý do giữ riêng của G5; lỗi bộ định vị JavaScript làm cả lượt quét thất bại được sửa sau phép đo (lượt quét thành chạy dở, giữ mọi cảnh báo) |
+| Tập giữ lại mới, tách theo kho, chốt trước khi mở kết quả | Đạt | H2: 40 advisory npm, giao thức và script băm trước khi tải advisory; [cwe78-js-ghsa-v0.4/](../../experiments/evaluation/cwe78-js-ghsa-v0.4/README.md) |
+| Bảng sáu cấu hình trên cùng đầu vào, thời gian từng bước, precision/recall/F1 | Đạt, nhãn do trợ lý AI gán | 35 snapshot hoàn tất, 44 vị trí lỗi, 48 đơn vị, mọi đơn vị có nhãn |
+| Hồi quy hồ sơ cũ, SARIF giữ đủ cảnh báo gốc | Đạt | 6 package phát triển, trước và sau bản sửa bộ định vị |
+| Quyết định tích hợp theo quy tắc chốt trước | Đạt: **không tích hợp** | G5 gạn 0 đơn vị trên H2; 19 lời gọi được chứng minh đều không có ứng viên |
+
+## Giai đoạn CWE-22 cho JavaScript/TypeScript (`multi-cwe-v0.7` đã đo, `multi-cwe-v0.8` một nhóm, ngày 2026-11-18)
+
+Chi tiết ở [Chương 3 §3.3.6](chuong-3-thuc-nghiem.md#336-cwe-22-cho-javascripttypescript-dùng-lại-cơ-chế-của-cwe-78-multi-cwe-v07-multi-cwe-v08) và [plans/multi-cwe.md §28](../plans/multi-cwe.md).
+
+| Tiêu chí | Trạng thái | Minh chứng |
+|---|---|---|
+| Khép thực nghiệm G5: vì sao 75 mục vẫn phải rà, so hai bộ nhãn trên 10 ca, phiếu rà 40 ca | Đạt; phiếu đã có câu trả lời (18/11), trùng người gán 1 ở 31/40 ca, phiếu hiện đề xuất nên không mù | Chương 3 §3.3.5(f); [cwe78-js-ghsa-v0.4/site-review/](../../experiments/evaluation/cwe78-js-ghsa-v0.4/site-review/README.md) |
+| Ghim truy vấn chuẩn của CodeQL, chạy riêng lấy mốc, tích hợp vào profile thử nghiệm, dùng lại database | Đạt | `path-traversal-js-v0.1` (`multi-cwe-v0.7`), `path-traversal-js-v0.2` (`multi-cwe-v0.8`); cảnh báo trùng CodeQL chạy riêng trên 56/56 snapshot phát triển đo được |
+| Nhóm cũ không đổi; lượt mới chạy dở hay thất bại không ảnh hưởng nhóm khác | Đạt | `v0.7`: 9/9 nguồn, 4/4 lỗi tiêm; `v0.8`: 11/11 đầu vào, 4/4 lỗi tiêm |
+| Luồng từ chọn profile tới tải SARIF | Đạt | Playwright trên stack đầy đủ: `multi-cwe-v07-full-stack.spec.ts`, `multi-cwe-v08-full-stack.spec.ts` (3/3) |
+| Bằng chứng thẩm định cho một dạng cảnh báo sai CWE-22 | Không bật ở đợt này: không dạng nào đủ căn cứ; đợt G6 sau đó bổ sung dữ liệu và bật | Dữ liệu phát triển: mỗi cơ chế an toàn chỉ ở một kho (`dev/PATTERN-DECISION.md`); đợt G6 ở mục dưới |
+| Đo trước–sau trên tập giữ lại riêng, chốt trước khi mở kết quả | Đạt, đo bằng `v0.7`; kết quả âm | 25 ca, 11 → 11 → 11 mục, 7/52 vị trí, 4/15 ca, 0 gạn; [cwe22js-ghsa-v0.7/](../../experiments/evaluation/cwe22js-ghsa-v0.7/README.md) |
+| CWE-22 một nhóm cho hai ngôn ngữ | Đạt, nghiệm thu trên dữ liệu phát triển và đầu ra đã lưu | `multi-cwe-v0.8`; cùng cảnh báo và quyết định như `v0.7`; lượt `v0.7` đã lưu vẫn mở và xuất được |
+
+## Giai đoạn quy tắc gạn G6 cho CWE-22 JavaScript/TypeScript (`multi-cwe-v0.9`, ngày 2026-11-18)
+
+Chi tiết ở [Chương 3 §3.3.7](chuong-3-thuc-nghiem.md#337-quy-tắc-gạn-g6-cho-cwe-22-javascripttypescript-multi-cwe-v09) và [plans/multi-cwe.md §29](../plans/multi-cwe.md).
+
+| Tiêu chí | Trạng thái | Minh chứng |
+|---|---|---|
+| Rà lại 25 mục An toàn, chọn cơ chế diễn đạt được bằng một điều kiện chung | Đạt | Đường dẫn do máy chủ chọn; "đã giới hạn trong thư mục" là 5 mục ở 2 kho nhưng 0 phép kiểm áp được (`ITEM-REVIEW.md`) |
+| Ít nhất 3 phép kiểm độc lập ở 2 kho trên dữ liệu phát triển, trước khi khóa | Đạt | Bốn nguồn bổ sung chốt trước khi tải; 21 mục gạn đúng ở 3 phép kiểm, 3 kho, 0 gạn nhầm |
+| Hồ sơ thử nghiệm mới, bằng chứng gắn đúng cảnh báo, lý do cho từng quyết định | Đạt | `path-traversal-js-v0.3`, `multi-cwe-v0.9`; gói [path-traversal-evidence-js-v0.1/](../../rules/codeql/path-traversal-evidence-js-v0.1/README.md) (18 bộ kiểm thử); 14 kiểm thử backend gồm thiếu bằng chứng, gán nhầm giữa hai cảnh báo, lượt chạy dở |
+| Hồi quy: CWE-22 Python và các nhóm khác giữ kết quả | Đạt | `pygoat` với `v0.8` và `v0.9`: 16 ứng viên, 26 kết quả SARIF trùng; backend 830/2 (SQLite), 832 (PostgreSQL) |
+| Khóa quy tắc, hồ sơ, cách chấm trước khi mở tập dự trữ; phiếu rà ẩn quyết định | Đạt | `LOCK-G6.json` 11:03:19Z; bốn người rà AI ngoài phiên điều phối, phiếu mù |
+| Trên dữ liệu đo: gạn đúng ở ít nhất 2 phép kiểm độc lập thuộc 2 kho, giữ mọi Có lỗi và Chưa xác định | Đạt trên tập bổ sung; tập dự trữ không có ca áp dụng | Tập dự trữ 26 → 26 → 26; tập bổ sung 153 → 153 → 69, 84 gạn đúng ở 3 phép kiểm (2 dạng), 6 kho, 0 gạn nhầm |
+| Bật mặc định và luồng thật từ form tới SARIF | Đạt | Chủ đề án chọn bật: form mặc định `multi-cwe-v0.9`; Playwright `multi-cwe-v09-full-stack.spec.ts` tạo lượt bằng mặc định của form; API vẫn mặc định `command-injection-v0.1` |
+
 ## Còn thiếu, và thao tác cần có
 
 | Việc | Vì sao chưa có | Thao tác còn thiếu |
 |---|---|---|
-| Đánh giá độc lập cho phiên bản sau v0.3 | Tập giữ lại của `pairs-v1` đã được dùng | Một tập giữ lại mới |
-| Người rà độc lập với quy trình | Chưa có ở đợt nào: nhãn CWE-78 do chủ đề án rà, không mù; nhãn của phần mở rộng (CWE-79 E5, CWE-918 E6) do trợ lý AI gán hoặc xác nhận, chủ đề án chưa duyệt. Gói rà mù cho 38/146 đơn vị JavaScript (mọi ca an toàn hoặc bị gạn, cộng mỗi ca thứ năm của phần còn lại) đã chuẩn bị theo `EVALUATION_PROTOCOL.md` §4; **chưa có phiếu trả lời** | Gửi `artifacts/js-labels-v0.3/second-review/PACKET.md` và `answers.csv` cho một người không tham gia phát triển; khi có phiếu, chạy `second_review.py score`. Chi tiết ở [js-labels-v0.3/](../../experiments/evaluation/js-labels-v0.3/README.md) |
+| Đánh giá độc lập cho phiên bản sau v0.4 | Tập giữ lại của `pairs-v1` (v0.3) và H2 (v0.4, JavaScript) đã được dùng | Một tập giữ lại mới |
+| Người rà độc lập với quy trình | Chưa có ở đợt nào: nhãn CWE-78 do chủ đề án rà, không mù; nhãn của phần mở rộng (CWE-79 E5, CWE-918 E6) do trợ lý AI gán hoặc xác nhận, chủ đề án chưa duyệt; nhãn vị trí và nhãn ứng viên của tập giữ lại H2 (CWE-78 JavaScript, 40 advisory) do trợ lý AI gán, phân xử 6 ca bất đồng vị trí cũng do trợ lý AI, được chủ đề án chấp nhận làm phân xử của người rà (2026-11-18) nhưng chưa có người rà là con người. Gói rà mù cho 38/146 đơn vị JavaScript (mọi ca an toàn hoặc bị gạn, cộng mỗi ca thứ năm của phần còn lại) đã chuẩn bị theo `EVALUATION_PROTOCOL.md` §4 và được một mô hình AI (Codex) trả lời ngày 2026-11-18 theo yêu cầu của chủ đề án: trùng 34/38, kappa 0,79, không cặp nào đối nghịch An toàn/Có lỗi; chưa có người rà là con người | Gửi `artifacts/js-labels-v0.3/second-review/PACKET.md` và `answers.csv` cho một người không tham gia phát triển; khi có phiếu, chạy `second_review.py score`. Chi tiết ở [js-labels-v0.3/](../../experiments/evaluation/js-labels-v0.3/README.md) |
 | Độ chính xác trên dữ liệu chưa từng dùng để phát triển | Độ chính xác JavaScript đo trên 84 package là dữ liệu phát triển; tập giữ lại chỉ có nhãn dương tính | Một tập kho mới được chốt, commit và push trước khi quét, rồi gán nhãn mù |
 | Quy tắc gạn dựa trên luồng dữ liệu (G1, G3) hành động trên dữ liệu độc lập | Ở đợt 5 bước gạn đã hành động ở lượt quét hoàn tất (19/145 ứng viên, đều là lệnh hằng, quy tắc G2). G1 và G3 chưa gạn ứng viên nào ngoài dữ liệu phát triển | Dữ liệu độc lập có cảnh báo sai thuộc loại nhánh chết hoặc rào chắn mà gói bằng chứng mô tả; hoặc mở rộng gói bằng chứng theo mã thật |
 | Bước gạn bị tắt khi lượt quét chạy dở | Thiết kế bảo thủ: một tệp không phân tích được là đủ | Quyết định có thu hẹp nguyên tắc "chạy dở thì giữ" xuống mức tệp (cần phiên bản bộ quy tắc mới và đánh giá lại) |
@@ -155,6 +203,8 @@ Chi tiết ở [plans/multi-cwe.md](../plans/multi-cwe.md) mục 16–27.
 | 14 cảnh báo JavaScript vẫn ở hàng U sau phiên bản 0.3 | Thiếu căn cứ ghép: một cảnh báo nêu nhiều lời gọi (8), cảnh báo ở dòng nhập module (4), tệp đã đóng gói (1), thư viện bọc `mz/child_process` (1) | Cách biểu diễn một cảnh báo liên quan tới nhiều lời gọi; mở rộng danh sách module của bộ định vị |
 | Dùng danh mục tài liệu tham khảo đã sửa | Danh mục của đề cương ghi sai tác giả ở [1], [6], [8] và có mục [9] không tìm thấy; bản đã sửa nằm ở [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | Chủ đề án duyệt bản đã sửa, kiểm số trang và DOI của [1], đọc lại [5] |
 | Phiếu rà soát của người rà | Ngoài phạm vi đợt này | Xem [commitments.md](commitments.md) |
-| CI trên nhánh đề án | Workflow chỉ chạy khi push lên `main` hoặc mở pull request; nhánh `feat/multi-cwe-p2a` đã push tới `4308d21` nhưng chưa có pull request, nên chưa có lượt CI nào | Chủ đề án mở pull request; ghi kết quả CI vào [validation.md](../validation.md) |
-| Điều kiện gạn cho CWE-89, CWE-79, CWE-918 | Ba nhóm mở rộng chỉ phát hiện và giữ (CWE-89 có gộp); chưa có bằng chứng nào được kiểm chứng để gạn | Gói bằng chứng cho từng nhóm, đo trên tập nhãn mới |
+| CI trên nhánh đề án | Workflow chỉ chạy khi push lên `main` hoặc mở pull request; nhánh `feat/multi-cwe-p2a` đã push tới `4308d21` nhưng chưa có pull request, nên chưa có lượt CI nào. Bước `multi-cwe-v0.8` mới của `scan-parity` (`pygoat`, `visionmedia/send`, cảnh báo CWE-22 đã chốt) mới chạy ở máy cục bộ | Chủ đề án mở pull request; ghi kết quả CI vào [validation.md](../validation.md) |
+| Điều kiện gạn cho CWE-89, CWE-79, CWE-918 | Các nhóm này chỉ phát hiện và giữ (CWE-89 có gộp); chưa có bằng chứng nào được kiểm chứng để gạn. CWE-22 JS/TS có G6 (`multi-cwe-v0.9`), nhưng trên advisory CWE-22 nó không áp dụng (0/26) | Gói bằng chứng cho từng nhóm, đo trên tập nhãn mới; với CWE-22 JS/TS, một cơ chế áp dụng được cho advisory (ví dụ phép kiểm tiền tố) cần dữ liệu ở nhiều kho hơn |
+| Người rà là con người cho nhãn CWE-22 JS/TS | Nhãn vị trí và nhãn đơn vị do trợ lý AI gán; Codex gán độc lập 8 ca vị trí và 15 đơn vị; nhãn đo G6 do bốn trợ lý AI cùng họ mô hình với phiên điều phối gán | Gửi gói đơn vị `artifacts/cwe22js-eval/ghsa/unit-packets-held_out/` và mẫu trống `experiments/evaluation/cwe22js-g6-v0.9/answers/empty-template-*.json` cho một người không tham gia phát triển |
+| Phép đo độc lập cho phiên bản sau `v0.9` | Tập giữ lại CWE-22 JS/TS, phần dự trữ (tập A) và phần đánh giá của nguồn chủ đề `multer` (tập B) đều đã đo | Khi G6 hay cảnh báo đổi: một tập độc lập mới, chốt tiêu chí chọn trước khi tải |
 | Nhãn của phần mở rộng do người duyệt | Nhãn GHSA CWE-918 và xác nhận lần trúng CWE-79 do trợ lý AI gán | Chủ đề án duyệt mẫu nhãn ở [cwe918-ghsa-v0.6/](../../experiments/evaluation/cwe918-ghsa-v0.6/README.md) |

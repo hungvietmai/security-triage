@@ -32,7 +32,9 @@ dòng mã ứng dụng nào được sửa. Trạng thái ứng dụng như đã
   với `v0.5`, bảng năm nhóm CWE) ở
   [mục 26](#26-nhóm-cwe-918-cho-python-và-javascripttypescript-profile-multi-cwe-v06-2026-11-17); đánh giá
   độc lập CWE-918 trên 64 advisory GHSA và bảng năm nhóm CWE cập nhật ở
-  [mục 27](#27-đánh-giá-độc-lập-cwe-918-trên-advisory-ghsa-pip-và-npm-multi-cwe-v06-2026-11-17).
+  [mục 27](#27-đánh-giá-độc-lập-cwe-918-trên-advisory-ghsa-pip-và-npm-multi-cwe-v06-2026-11-17); CWE-22 cho
+  JavaScript/TypeScript (`multi-cwe-v0.7` đã đo trên tập giữ lại, `multi-cwe-v0.8` đưa CWE-22 về một nhóm) ở
+  [mục 28](#28-cwe-22-cho-javascripttypescript-multi-cwe-v07-đã-đo-và-multi-cwe-v08-một-nhóm-2026-11-18).
 
 ## 1. Kết luận ngắn
 
@@ -4235,3 +4237,441 @@ Mỗi kết luận ghi kèm phạm vi dữ liệu hỗ trợ nó.
 | Codex | Phân loại nguồn URL độc lập | Đồng thuận 58/64; 6 ca do trợ lý chính phân xử |
 | LSP Pyright | Kiểm script khi viết | Báo một import thừa ở `score.py` trước khi khóa; đã sửa |
 | Không dùng | fp-check, variant-analysis, semgrep-rule-creator, audit-context-building, vulnerability-triage-brocards, `static-analysis` (cả `codeql`, `semgrep`, `sarif-parsing`); Superpowers, Serena, Context7 | Quét bằng skill sẽ là một detector khác với detector đã ghim. Sáu mục của phép kiểm đường dữ liệu và 40 ca bỏ sót được xét trực tiếp trên SARIF, nhật ký, mã và gói truy vấn |
+
+## 28. CWE-22 cho JavaScript/TypeScript: `multi-cwe-v0.7` (đã đo) và `multi-cwe-v0.8` (một nhóm) (2026-11-18)
+
+Mốc ứng dụng: `multi-cwe-v0.6` trên cây làm việc của đợt G5 (`875f6852`, image
+`security-triage-worker:v06-g5tree`). Mốc thực nghiệm của bằng chứng: G5 của `command-injection-v0.4`
+(Chương 3 §3.3.5). Câu hỏi: cơ chế thẩm định bằng bằng chứng của CWE-78 dùng lại được đến đâu cho
+CWE-22 trên JavaScript/TypeScript.
+
+### 28.1 Thành viên và nhóm mới
+
+- **Nhóm `path-traversal-js`** (CWE-22, chỉ JavaScript/TypeScript), thành viên `path-traversal-js-v0.1`, profile
+  `detection` schema 1 ([DETECTION.md](../../profiles/path-traversal-js-v0.1/DETECTION.md)).
+- **Truy vấn:** mọi truy vấn không thử nghiệm của `codeql/javascript-queries` 2.4.6 mang nhãn CWE-22/23/36: đúng
+  hai, `Security/CWE-022/TaintedPath.ql` (`js/path-injection`, `c6892a8f…`) và `ZipSlip.ql` (`js/zipslip`,
+  `eb379ba7…`), cả hai độ chính xác "high". Ghim bằng SHA-256 trong `javascript.json`.
+- **Lượt riêng** `codeql-path-traversal-js` (24 ký tự) trên database JavaScript dùng chung, một luồng, 600 giây.
+- **Vì sao là nhóm riêng** chứ không là thành viên thứ hai của `path-traversal`: lượt quét ghép nhận đúng một
+  thành viên cho mỗi nhóm (`families._ordered`); thành viên của `path-traversal` là profile bằng chứng an toàn
+  Python, chỉ có một gói truy vấn và chỉ ghim truy vấn trong gói đó, nên không ghim được truy vấn chuẩn; giữ
+  `path-traversal-v0.2` nguyên byte. Không chỗ nào tra nhóm theo CWE, nên hai nhóm cùng CWE-22 không xung đột:
+  trong lượt JavaScript chỉ nhóm mới nhận CWE-22, trong lượt Python nó không tham gia.
+- **Lịch sử:** cách xếp nhóm riêng này là của `v0.7`; `v0.8` (§28.6) đưa CWE-22 về một nhóm.
+- **Hồ sơ ghép** `multi-cwe-v0.7` ([COMPOSITION.md](../../profiles/multi-cwe-v0.7/COMPOSITION.md)): năm thành viên
+  của `v0.6` (cùng manifest, cùng hash) cộng thành viên mới.
+
+### 28.2 Thay đổi mã
+
+`families.FAMILIES`, `FAMILY_OF_PROFILE`; `schemas.FamilyName` và mô tả profile; `config.scan_profiles`;
+`SOFT_TIME_LIMIT` 13 800 → 14 400 giây (trường hợp xấu nhất của `v0.7` là 14 160 giây; giới hạn cứng 15 900 <
+thời gian hiển thị lại 5 giờ); frontend: lựa chọn `multi-cwe-v0.7` và nhãn nhóm. Không đổi code chạy, phân loại,
+đơn vị hay báo cáo: nhóm mới đi qua đúng đường của nhóm CWE-79 và CWE-918. Kiểm thử:
+`backend/tests/workflows/scans/test_path_traversal_js_family.py` (14), `frontend/tests/e2e/multi-cwe-v07-full-stack.spec.ts`.
+
+### 28.3 Đối chứng trên stack thật
+
+Mọi đối chứng dùng nguồn phát triển không nhãn hoặc tập phát triển GHSA, không dùng nguồn có nhãn đã đo.
+
+1. **Mốc trước khi sửa mã.** `multi-cwe-v0.6` quét tám nguồn phát triển của mục 26 cộng một đầu vào tổng hợp
+   sáu nhóm mới (`six-families`: năm ca dương CWE-22 JavaScript, năm ca an toàn, một dòng có cả đọc tệp và chạy
+   lệnh) trên image `v06-g5tree` (`artifacts/cwe22js-eval/baseline-v06/`).
+2. **Năm nhóm cũ không đổi** (`compare_v07.py` → `compare-v07.txt`, ALL PASS): trên 9/9 nguồn, đơn vị, quyết
+   định, thứ tự luồng trong SARIF của năm nhóm của `v0.7` bằng mốc; `v0.6` chạy trên image mới cũng bằng mốc.
+   Nhóm mới: 5 cảnh báo, 5 đơn vị trên `six-families` (`js/path-injection` 4, `js/zipslip` 1; ba tệp JavaScript,
+   một tệp TypeScript), 0 trên tám nguồn kia; mọi đơn vị ở danh sách rà, mức U, `K10_DETECTED_KEPT`; dòng có cả
+   CWE-22 và CWE-78 cho hai đơn vị ở hai nhóm.
+3. **Bằng CodeQL chạy riêng** (`compare_standalone.py`, `standalone_codeql_pt.sh`): cùng CodeQL 2.27.1, cùng hai
+   tệp truy vấn (hash bằng profile), trên đúng byte của snapshot: 5 = 5, 0 = 0, 0 = 0 cảnh báo, theo quy tắc, tệp,
+   dòng, cột; SARIF xuất của ứng dụng bằng SARIF của lượt, nhãn CWE bằng thẻ của quy tắc. Trên 58 snapshot
+   phát triển GHSA (§28.4): 56/56 snapshot đo được bằng nhau; 2 snapshot `fastify-static` thất bại ở cả hai
+   phía vì bộ giải nén của ứng dụng từ chối một liên kết tượng trưng trong kho.
+4. **Tiêm lỗi ở ranh giới công cụ** (`pt_faults.py`, worker riêng có trình bao `codeql`, stack thật, đầu vào
+   `six-families`):
+
+   | Lỗi tiêm vào lượt `codeql-path-traversal-js` | Lượt quét | Lượt của nhóm | Đơn vị của nhóm | Năm nhóm kia |
+   |---|---|---|---|---|
+   | Không (lượt sạch) | completed | completed | 5, `K10_DETECTED_KEPT` | — |
+   | Thất bại trước khi ghi SARIF | partial | failed | 0 (không có cảnh báo nào); lỗi ghi trong `error_message` | bằng lượt sạch |
+   | Ghi SARIF rồi thoát mã khác 0 | partial | failed | 5, giữ không xếp hạng (`F10_FAMILY_NOT_RANKED`) | bằng lượt sạch |
+   | Báo chưa hoàn tất | partial | partial | 5, `K10_DETECTED_KEPT` cộng `run_incomplete` | bằng lượt sạch |
+
+   Cả bốn lần: SARIF xuất có đúng số cảnh báo đã thu, không cảnh báo nào bị ẩn, không đơn vị nào trộn nhóm.
+5. **Luồng giao diện** (`multi-cwe-v07-full-stack.spec.ts`, Playwright trên stack đầy đủ, nguồn phát triển
+   `visionmedia/send` tại `463d1c92`): chọn `multi-cwe-v0.7` trong form, chờ lượt quét, lọc theo nhóm
+   `path-traversal-js`, mở chi tiết đơn vị, xem báo cáo trước–sau theo nhóm, tải `report.sarif` và kiểm cảnh báo
+   của lượt mới trong tệp tải về. Lần chạy đầu với `localhost-now` không qua vì lượt quét `partial` do ESLint; đổi
+   nguồn, không đổi kiểm tra.
+
+### 28.4 Dữ liệu phát triển và quyết định về bằng chứng
+
+**Kiểm kê** (`artifacts/cwe22js-eval/ghsa/`, giao thức `PROTOCOL-INVENTORY.md`, chốt
+2026-11-18T02:14:22Z trước khi tải advisory): advisory GHSA hệ npm có CWE-22/23/36 và commit sửa trên GitHub;
+596 advisory, 127 ứng viên ở 88 kho sau khi loại advisory không có commit sửa đầy đủ (284), kho hoặc gói đã dùng
+ở các bộ dữ liệu của đề án, kể cả 40 kho của H2 (75), có nhiều commit (51), thuộc OSSF CVE Benchmark (26), đã rút
+(8), có loại lỗi khác với sink riêng (17), trùng commit (7) và do GitHub Security Lab hay CodeQL báo (1). Chia theo
+`sha256("cwe22-js-split-v1:" + kho) mod 5` trước khi đọc mã: 0–1 phát triển (45 ứng viên, 37 kho), 2–3 giữ lại
+(41, 31), 4 dự trữ niêm phong (41, 20). Mỗi kho một ca; bỏ commit gộp, bản vá không đổi tệp JS/TS nào, kho không
+tải được và kho ngoài giới hạn của ứng dụng (`build-log-*.json`). Phần phát triển: 29 ca, 58 snapshot (trước bản
+vá, bản vá); phần giữ lại: 25 ca, 50 snapshot.
+
+**Phát hiện trên dữ liệu phát triển** (CodeQL chạy riêng trong image worker, `dev/dev_run.py`, `dev_score.py`):
+
+- 56 snapshot hoàn tất, 2 lỗi (`fastify-static`, như trên).
+- 41 cảnh báo, đều `js/path-injection`, ở 8 snapshot của 4 ca; 40 vị trí theo tệp và dòng (21 trước bản vá, 19
+  bản vá); hai cảnh báo của `mcphub` cùng dòng 116, khác cột, nên ứng dụng cho 41 đơn vị.
+- 85 vị trí lỗi đã biết (nhãn từ advisory và bản vá, 21 ca, bốn phiên trợ lý AI): 8 được báo, ở 3/21 ca; 6 vị
+  trí đã vá vẫn bị báo ở commit bản vá.
+
+**Nhãn của 40 vị trí** (người gán A là trợ lý AI, gói chỉ có mã, `dev/labels-dev-A-*.json`): 9 Có lỗi, 31 An
+toàn. Lý do an toàn: so tiền tố bằng `substr` sau chuẩn hóa (4, `send`), `dirname` của đường dẫn tải lên multer
+(8, `mcphub`), luồng qua đối tượng cấu hình của nhà phát triển (12, `payload`), chỉ còn phần tên (6, `mcphub`),
+hàm phụ kiểm rồi ném lỗi (1, `mcphub`).
+
+**Tiêu chí "dạng lặp lại"** chốt trước khi xem cảnh báo (`PROTOCOL-INVENTORY.md` §5): ít nhất 3 đơn vị An toàn ở
+ít nhất 2 kho có chung một lý do an toàn kiểm được bằng phân tích tĩnh. **Không dạng nào đạt**: mỗi cơ chế chỉ
+gặp ở một kho. Gộp theo loại (`contained`, `not_external`) thì đạt về số, nhưng mỗi loại gồm hai cơ chế; một điều
+kiện gạn cho một cơ chế chỉ chạm tới một kho ([PATTERN-DECISION.md](../../experiments/evaluation/cwe22js-ghsa-v0.7/dev/PATTERN-DECISION.md)).
+
+**Quyết định:** không viết điều kiện gạn; `path-traversal-js-v0.1` là profile chỉ phát hiện. Ứng viên rõ nhất cho
+một đợt sau là phép kiểm tiền tố bằng `substr` của bản vá `send`; cần thêm ca ở kho khác trước khi đặt điều kiện.
+
+**Dữ liệu phát triển qua ứng dụng** (`run_scans.py development multi-cwe-v0.7`, bắt đầu 02:54:59Z, trước lần
+chốt thứ hai, bằng đúng script được chốt sau đó; `score.py development` với nhãn của bước trên): 22 completed, 6 partial (vì nhóm khác), 1 ca failed (cả hai
+snapshot `fastify-static`); bảng chính 28 snapshot trước bản vá: 22 mục ứng dụng (21 vị trí theo tệp và dòng),
+9 Có lỗi, 13 An toàn; 8/82 vị trí lỗi đã biết, 3/20 ca. Cột sau gộp và sau thẩm định bằng cột CodeQL riêng.
+
+### 28.5 Tập giữ lại
+
+Mọi số của mục này đo bằng **`multi-cwe-v0.7`**, mỗi snapshot một lần. Giao thức:
+`PROTOCOL-CWE22-JS.md` (chốt lần hai lúc 2026-11-18T03:03:59Z); sai lệch: `PROTOCOL-CWE22-JS-DEVIATIONS.md`
+(D1–D4).
+
+- **Tập:** 25 ca, 50 snapshot, quét từ 03:20:48Z đến 04:35:24Z.
+  - Snapshot trước bản vá: 18 completed; 4 partial vì nhóm khác; 2 partial vì lượt của nhóm (`erxes`,
+    `vite`); 1 partial vì CodeQL không tạo được database (`chrome-devtools-mcp`).
+  - Snapshot bản vá: cùng như vậy.
+- **Nhãn vị trí** (trước khi quét, từ advisory và bản vá): 17 ca `path_traversal`, 1 ca `path_traversal`
+  chưa xác định, 5 ca `other`, 2 ca `other` chưa xác định.
+  - Người gán 1 là trợ lý AI, bốn phiên, gán mọi ca.
+  - Người gán 2 là Codex, gán 8 ca đầu; trùng hẳn 6/8, 2 ca khác ở số vị trí.
+- **Nhãn đơn vị** (sau khi quét, gói chỉ có mã):
+  - Người gán A là trợ lý AI, ba phiên, gán 72 đơn vị.
+  - Người gán B là Codex, gán 15 đơn vị chọn theo băm.
+  - Hai bên trùng 14/15. Khác nhau ở `NodeBB src/file.js:108`: A An toàn, B Có lỗi; đơn vị này là tranh
+    chấp.
+
+| Cấu hình (22 snapshot trước bản vá) | Mục | Vị trí được báo / 52 | Ca trúng / 15 | Có lỗi | An toàn | Chưa xác định / tranh chấp | Bị gạn | Gạn nhầm | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| CodeQL riêng | 11 | 7 | 4 | 8 | 1 | 2 | — | — | 0,89 | 0,13 | 0,23 |
+| Sau gộp | 11 | 7 | 4 | 8 | 1 | 2 | — | — | 0,89 | 0,13 | 0,23 |
+| Sau thẩm định | 11 | 7 | 4 | 8 | 1 | 2 | 0 | 0 | 0,89 | 0,13 | 0,23 |
+
+- **Quy tắc tích hợp** (`integration_rule`): 0 cảnh báo sai được gạn, 0 gạn nhầm, `enable_filtering` là
+  false. Không đề xuất bật gạn.
+- 9/15 ca có vị trí lỗi đã biết không có đơn vị CWE-22 nào.
+- **Snapshot bản vá:** 11 mục (4 Có lỗi, 7 An toàn).
+- **Ba ca ngoài bảng chính:** 26 đơn vị trước bản vá (14 Có lỗi, 12 An toàn), 0/7 vị trí được báo.
+- **Thời gian** (trung vị trên 44 lượt): `codeql-path-traversal-js` 5,74 giây; `codeql-create` 6,55 giây;
+  cả lượt trong worker 45,1 giây.
+- Chi tiết và bảng đặt cạnh CWE-78/G5: Chương 3 §3.3.6.
+
+### 28.6 `multi-cwe-v0.8`: một nhóm CWE-22, mỗi ngôn ngữ một thành viên
+
+Quyết định của chủ đề án sau phép đo:
+- CWE-22 là **một** nhóm phân tích `path-traversal` cho cả Python và JS/TS, mỗi ngôn ngữ một thành viên.
+- `multi-cwe-v0.7` giữ nguyên làm phiên bản thực nghiệm đã khóa; mọi bảng từ 50 snapshot ghi phiên bản đo
+  là `v0.7`.
+- `v0.8` là lựa chọn chính khi đạt nghiệm thu.
+
+**Thiết kế và thay đổi mã:**
+
+- **Cách ghép `family-composition-v0.2`** (`scanners/profile.py`, `families.COMPOSITIONS`): mỗi cặp nhóm ×
+  ngôn ngữ có tối đa một thành viên; phạm vi ngôn ngữ là các ngôn ngữ manifest cấu hình.
+  - `check_member_scopes` từ chối khi nạp, với thông báo `Analysis family 'path-traversal' has two members
+    for javascript: A and B`.
+  - `family-composition-v0.1` vẫn chỉ nhận một thành viên mỗi nhóm.
+  - Phiên bản của phần lớp ghép tự tạo (đơn vị giữ, bản ghi) vẫn là `COMPOSITION_VERSION` = v0.1, vì trong một
+    lượt ngôn ngữ mỗi nhóm vẫn chỉ có một thành viên.
+- **Thành viên mới** `path-traversal-js-v0.2` ([DETECTION.md](../../profiles/path-traversal-js-v0.2/DETECTION.md)):
+  - cùng truy vấn, hash, số luồng, giới hạn thời gian, rule và CWE như `path-traversal-js-v0.1`; `javascript.json`
+    chỉ khác `config_id` và `purpose`;
+  - `FAMILY_OF_PROFILE` → `path-traversal`; `Family.profile_type` của nhóm nhận cả `EvidenceProfile` và
+    `DetectionProfile`.
+  - Lượt chạy tên `codeql-path-traversal` ở cả hai ngôn ngữ: hai bản ghi `tool_runs` và hai SARIF gốc, phân
+    biệt bằng ngôn ngữ.
+- **Hồ sơ** `multi-cwe-v0.8` ([COMPOSITION.md](../../profiles/multi-cwe-v0.8/COMPOSITION.md)): năm thành viên của
+  `v0.6` (cùng hash) cộng `path-traversal-js-v0.2`. Trường hợp xấu nhất bằng `v0.7` (14 160 giây).
+- **`family_summaries`** tra profile theo mã profile của lượt, không theo tên nhóm.
+- **API:**
+  - mỗi `FamilyRun` mang `profile_id`, `profile_sha256` và số đơn vị, rà chính, đã gạn, giữ của ngôn ngữ đó;
+  - `FamilyRead.profile_id` là `null` khi nhóm có thành viên theo ngôn ngữ;
+  - mỗi `ReportCandidate` mang `language` và `profile_id`;
+  - mỗi `ReportFamily` có `languages` (một dòng mỗi ngôn ngữ);
+  - ngôn ngữ của đơn vị lấy từ lượt chạy của các cảnh báo của nó (`service.unit_languages`);
+  - SARIF xuất không đổi.
+- **Giao diện:**
+  - `v0.8` đứng đầu danh sách và là mặc định của form;
+  - `v0.7` vẫn có trong danh sách, ghi là thực nghiệm đã khóa;
+  - bảng nhóm hiện profile, trạng thái và số đơn vị theo ngôn ngữ;
+  - báo cáo có cột "Theo ngôn ngữ".
+  - API vẫn mặc định `command-injection-v0.1`.
+- **Golden và kiểm thử:**
+  - 16 tệp `tests/golden/composite/` được sinh lại; phần khác chỉ là các khóa thêm vào (`language`, `languages`,
+    `profile_id`, `profile_sha256`, `units`, `review`, `filtered`, `held`), không giá trị nào đổi;
+  - kiểm thử mới `test_path_traversal_languages.py` (17).
+
+Kiểm thử của ứng dụng (`test_path_traversal_languages.py`, 17 kiểm thử) và nghiệm thu trên stack thật, image
+`v08-dev1` (worker `483827ce`, API `652e4157`). Không phép nào dùng tập giữ lại làm phép đo mới.
+
+| Phép kiểm | Đầu vào | Kết quả |
+|---|---|---|
+| Lỗi cấu hình | Hai thành viên của một nhóm cùng ngôn ngữ | Bị từ chối khi nạp, báo tên nhóm, ngôn ngữ và hai profile; cách ghép cũ vẫn chỉ nhận một thành viên mỗi nhóm |
+| Chỉ Python | Phần Python của đầu vào sáu nhóm | Một nhóm CWE-22, một lượt Python với `path-traversal-v0.2`; 3 đơn vị và SARIF bằng `v0.7` (mốc: `v0.7` chạy trên mã mới, vì đầu vào này được tạo sau phép đo; `v0.7` trên mã mới bằng `v0.7` đã đo, xem dòng dưới) |
+| Chỉ JS/TS | Phần JS/TS của đầu vào sáu nhóm; `NodeGoat` | Một nhóm CWE-22, một lượt JavaScript với `path-traversal-js-v0.2`; 5 đơn vị (0 ở `NodeGoat`) có cùng luật, vị trí, thông điệp, kết quả SARIF gốc và quyết định như `v0.7` (mốc của phần JS/TS: `v0.7` trên mã mới, như dòng trên) |
+| Có cả hai | Đầu vào sáu, năm, bốn, ba nhóm; `pygoat`, `vulpy`, `DSVPWA`, `dvpwa` (đều có tệp JS) | 9/9 nguồn đạt: bốn nhóm kia, CWE-22 Python và CWE-22 JS/TS bằng `v0.7`; CWE-22 hiện một lần trong lượt quét và báo cáo, mỗi ngôn ngữ một lượt, một dòng và một profile; 0 đơn vị JS/TS bị gạn |
+| Dữ liệu GHSA phát triển | 8 snapshot phát triển có cảnh báo CWE-22 JS/TS (4 ca: `localhost-now`, `payload`, `mcphub`, `send`), quét lại bằng `v0.8` | 8/8 đạt: 41 ứng viên CWE-22 JS/TS bằng `v0.7` theo vị trí, quyết định, lý do, trạng thái bằng chứng và số cảnh báo; SARIF gốc của lượt, đọc từ kho lưu của ứng dụng, trùng hoàn toàn; SARIF xuất chỉ khác ba khóa định danh mang tên nhóm (`analysisFamily`, `unitKey`, `candidateKey`); CWE-22 Python và các nhóm khác bằng; 0 bị gạn |
+| Một ngôn ngữ chạy dở | Stack thật: đầu vào sáu nhóm, lỗi tiêm vào lượt CWE-22 **JavaScript** (thất bại trước khi ghi, thoát mã khác 0, báo chưa hoàn tất). Chiều ngược lại (lượt CWE-22 **Python** thất bại hoặc chạy dở) chỉ kiểm bằng kiểm thử của ứng dụng, với công cụ giả lập | Kiểm thử: phần JS/TS, bốn nhóm kia và SARIF JS bằng lượt sạch. Stack thật, 4/4 đạt: lượt Python của nhóm vẫn `completed`, 3 đơn vị Python và SARIF Python bằng lượt sạch và vẫn xuất được; bốn nhóm kia bằng lượt sạch; cảnh báo JS đã có được giữ ở danh sách rà |
+| `v0.7` trên mã mới | Đầu vào sáu nhóm | Cả sáu nhóm bằng lượt `v0.7` đã đo (bỏ các khóa đợt này thêm) |
+| Lượt `v0.7` đã lưu | 108 lượt quét của nghiên cứu CWE-22 (50 giữ lại, 58 phát triển) | 108/108 mở được; SARIF xuất bằng tệp đã lưu; báo cáo bằng tệp đã lưu trừ các khóa thêm (`language`, `profile_id` của ứng viên, `languages` của nhóm) |
+| Kiểm tra trên đầu ra đã lưu | SARIF gốc của lượt `codeql-path-traversal-js` của 50 snapshot giữ lại, đọc lại từ kho lưu của ứng dụng | Bước tạo đơn vị của thành viên phát hiện, chạy lại theo `v0.7`, cho đúng 72 mã đơn vị đã lưu và đúng quyết định API hiển thị; chạy theo `v0.8` cho cùng 72 đơn vị ở cùng vị trí và cùng quyết định, chỉ khác định danh theo tên nhóm; 0 bị gạn. Đây là kiểm tra trên đầu ra đã lưu, không phải phép đo mới |
+| Giao diện | Playwright trên stack đầy đủ (`multi-cwe-v08-full-stack.spec.ts`), chạy lại trên image `v08-dev2` với manifest đã sửa | 3/3 đạt (45 giây); bảng chi tiết đơn vị ghi lượt `codeql-path-traversal` và ngôn ngữ của cảnh báo, kiểm trên một đơn vị Python và một đơn vị JS/TS; form mặc định chọn `v0.8`, lượt quét `visionmedia/send` (dữ liệu phát triển) có 4 đơn vị JS/TS ở danh sách rà, 0 bị gạn; lượt `v0.8` của đầu vào sáu nhóm hiện một hàng CWE-22 với hai dòng ngôn ngữ (Python 3 đơn vị, JS/TS 5) và tải được SARIF; lượt có lượt JavaScript chạy dở vẫn hiện Python `completed` và SARIF vẫn có kết quả Python |
+| CI `scan-parity`, chạy ở máy cục bộ | Các lệnh của job: `curling` không ghi profile; `pygoat` và `visionmedia/send` với `profile=multi-cwe-v0.8` qua API; đầu vào sáu nhóm kiểm thêm bằng cùng script | Đạt cả bốn: mặc định của API vẫn `command-injection-v0.1`; `pygoat` một nhóm CWE-22, Python 3 ứng viên và 6 kết quả SARIF đúng danh sách đã chốt, JS/TS hoàn tất với 0 cảnh báo; `send` đủ 4 cảnh báo CWE-22 JS/TS đã chốt trong báo cáo và SARIF; đầu vào sáu nhóm 3 Python và 5 JS/TS trong một nhóm. Đối chứng âm thất bại đúng. **CI thật chưa chạy** (chưa có pull request) |
+
+Kết luận: trên mọi đầu vào đã kiểm, `v0.8` cho cùng cảnh báo và cùng quyết định giữ/gạn như `v0.7`; chỉ cách
+nhóm và cách hiển thị thay đổi. Vì vậy số đo của `v0.7` trên tập giữ lại mô tả đúng phần phát hiện và gạn
+của `v0.8`, nhưng vẫn được ghi là số đo của `v0.7`. `v0.8` là lựa chọn chính của form (từ 18/11 là `v0.9`, mục 29.6); API vẫn mặc định
+`command-injection-v0.1`.
+
+Các lượt nghiệm thu chạy với manifest `multi-cwe-v0.8` `28152d5a…`. Manifest hiện tại `94e1a0fb…` chỉ
+khác ở một câu của `COMPOSITION.md`: câu cũ ghi sai rằng `v0.7` đã rời form. Sau khi sửa, lượt quét
+đầu vào sáu nhóm (`compare-v08-final.json`) và e2e được chạy lại với manifest mới; cả hai đạt.
+
+### 28.7 Dùng lại được gì từ CWE-78
+
+Xem Chương 3 §3.3.6(g).
+
+- **Dùng lại được:**
+  - lượt quét ghép, database chung, lượt có tên, ghim truy vấn;
+  - đơn vị theo vị trí của thành viên phát hiện;
+  - cách lưu quyết định và bằng chứng (`adjudication`, `kept_because`, trạng thái bằng chứng);
+  - luật giữ khi chạy dở;
+  - quy tắc đề xuất bật gạn;
+  - giao thức chốt hai lần và cách gán nhãn mù.
+- **Phải thiết kế riêng:**
+  - tiêu chí dạng lặp lại và các lớp An toàn của CWE-22;
+  - câu hỏi gán nhãn cho đường dẫn;
+  - ở `v0.8`, thành viên theo ngôn ngữ và báo cáo theo ngôn ngữ.
+- **Không dùng lại được:**
+  - gói bằng chứng G5, vì nó chứng minh lệnh hằng;
+  - gói bằng chứng CWE-22 Python, vì nó viết cho thư viện Python.
+
+### 28.8 Phiên bản, lệnh, đầu ra
+
+- **Phiên bản đã đo:**
+  - CodeQL 2.27.1, `codeql/javascript-queries` 2.4.6.
+  - Image `security-triage-worker:v07-measure` (`sha256:9fba500e…`) và `security-triage-api:v07-measure`
+    (`sha256:e2f768b8…`).
+  - Cây mã `4927930b` trên `5dd6590`.
+  - Hồ sơ `multi-cwe-v0.7` (`00a321e8…`) và `path-traversal-js-v0.1` (`c4ffa96b…`).
+  - Cây mã đã đo được lưu thêm ở `artifacts/cwe22js-eval/measured-tree/` (diff và danh sách tệp chưa
+    theo dõi, ngoài Git).
+- **Dựng lại bảng từ bộ hiện vật** (không cần kho nén hay bản sao kho):
+
+  ```powershell
+  $b = "experiments/evaluation/cwe22js-ghsa-v0.7/ghsa"
+  python -X utf8 -I "$b/score.py" held_out --sites "$b/sites-held_out.json" --units "$b/unit-labels-held_out.json" --json out/score-held_out.json
+  python -X utf8 -I "$b/figures.py" --json out/figures.json
+  uv run --project backend python -m unittest experiments.tests.test_cwe22js_ghsa_bundle
+  ```
+
+- **Đối chứng và đo, theo thứ tự** (trong `artifacts/cwe22js-eval/`, ngoài Git; bản chép không chứa mã bên
+  thứ ba nằm trong bộ hiện vật):
+  - `scan_dev.py`, `compare_v07.py`, `compare_standalone.py`, `pt_faults.py`;
+  - `ghsa/freeze_inventory.py`, `fetch_advisories.py`, `inventory.py`, `build_cases.py`;
+  - `dev/dev_run.py`, `dev_score.py`;
+  - `ghsa/freeze.py`, `make_site_packets.py`, `merge_labels.py sites`, `run_scans.py`, `make_unit_packets.py`,
+    `merge_labels.py units`, `score.py`, `figures.py`.
+- **Nghiệm thu `v0.8`:**
+  - `scan_dev.py multi-cwe-v0.8`, `compare_v08.py`;
+  - `ghsa/run_scans_v08_dev.py`, `ghsa/compare_dev_v08.py`;
+  - `pt_faults_v08.py`;
+  - `stored_v07_reads.py`;
+  - `replay_v08_in_api.py` (chạy trong container worker), `replay_compare.py`;
+  - `frontend/tests/e2e/multi-cwe-v08-full-stack.spec.ts`.
+- **CI `scan-parity`, bước `multi-cwe-v0.8`:**
+  - `experiments/diagnostics/scan_one_family.py`;
+  - kỳ vọng `experiments/diagnostics/expected/one-family-*.json`, chốt bằng
+    `artifacts/cwe22js-eval/make_expected_one_family.py` từ lượt `v0.7` và `v0.8` đã lưu;
+  - kiểm thử `experiments/tests/test_scan_one_family.py`;
+  - kết quả chạy cục bộ ở `artifacts/cwe22js-eval/ci-local/`.
+
+### 28.9 Giới hạn
+
+- Nhãn do trợ lý AI gán. Người gán thứ hai là một mô hình khác, chỉ cho 8 ca vị trí và 15 đơn vị. Chưa có
+  người rà là con người.
+- Tập nhỏ: 15 ca có vị trí lỗi đã biết trong bảng chính, 11 mục.
+- 3/25 ca nằm ngoài bảng chính vì CodeQL chạy dở hoặc thất bại, và chúng chứa 26/37 đơn vị trước bản vá.
+- Thời gian đo một lần, có tranh chấp CPU.
+- `v0.8` chưa có phép đo độc lập của riêng nó. Trên đầu ra đã lưu của tập giữ lại và trên dữ liệu phát triển,
+  nó cho cùng cảnh báo và quyết định như `v0.7`.
+- Tập giữ lại này nay là dữ liệu đã xem. Đo một phiên bản đổi cảnh báo hay quyết định cần tập độc lập mới;
+  phần dự trữ niêm phong (20 kho) chưa được mở.
+
+## 29. Quy tắc gạn G6 cho CWE-22 JavaScript/TypeScript: `multi-cwe-v0.9` (2026-11-18)
+
+Mốc: `multi-cwe-v0.8` (mục 28). Câu hỏi: có dạng cảnh báo sai CWE-22 JS/TS nào chuyển được thành một quy tắc
+gạn có bằng chứng cho từng mục, giảm số mục rà trên dữ liệu độc lập mà không gạn cảnh báo đúng? Bảng
+`multi-cwe-v0.7` (mục 28.5) giữ nguyên.
+
+### 29.1 Rà lại các mục An toàn của dữ liệu phát triển
+
+Đọc lại luồng CodeQL **thực sự báo** cho 5 mục "đã giới hạn trong thư mục" và 20 mục "không phải dữ liệu bên ngoài"
+(`artifacts/cwe22js-eval/rule/ITEM-REVIEW.md`):
+
+- 4 mục `send`: luồng đi qua nhánh `root === null`, không qua phép kiểm tiền tố; bản trước vá (Có lỗi) có đúng các
+  luồng đó. Không điều kiện nào dựa trên luồng được báo tách được hai bản.
+- Mục `mcphub` 157: luồng là đối số nguồn `dirname(req.file.path)` của `renameSync`, không phải đối số đích mà nhãn
+  bàn tới.
+- 12 mục `payload`: đường dẫn từ cấu hình của nhà phát triển qua tham số của handler; không chứng minh được tĩnh.
+- 8 mục `mcphub` còn lại (và 6 mục `name_only`): đường dẫn do multer đặt theo một cấu hình cố định.
+
+Theo cách đếm của đợt (mục rà, phép kiểm an toàn độc lập, kho): nhóm "đã giới hạn" là 5 mục ở 2 kho nhưng **0 phép
+kiểm** áp được; một điều kiện gạn duy nhất không bao quát được `send` và `mcphub`. Cơ chế được chọn: **đường dẫn do
+máy chủ chọn**, kể cả vị trí multer đặt cho tệp tải lên khi cấu hình lưu tệp được chứng minh.
+
+### 29.2 Quy tắc và cài đặt
+
+- Gói `rules/codeql/path-traversal-evidence-js-v0.1/` (README trong gói): truy vấn đối chứng
+  `st/cwe-22-js/reported-path` (mọi vị trí `js/path-injection` báo, vị trí liên quan là lời gọi chứa nó) và truy vấn
+  bằng chứng `st/cwe-22-js/server-chosen-path`. Chứng minh là bản chép của chứng minh "chặn khi không giải thích được"
+  của G5 (`CommandConstruction.qll`), thêm lá riêng của đường dẫn và điều kiện toàn database cho multer (mọi cấu hình
+  được chứng minh, không `preservePath`, không middleware tải lên khác, không ghi đè `req.file`; `originalname` thô
+  chỉ khi mọi `package.json` chốt multer dùng busboy 1.x).
+- Thành viên `path-traversal-js-v0.3` (đặc tả `profiles/path-traversal-js-v0.3/FILTER.md`): phát hiện như v0.2, thêm
+  lượt `codeql-evidence-path-traversal` trên cùng database (180 giây, chỉ khi phát hiện hoàn tất). Quy tắc G6
+  (`backend/app/triage/path_evidence.py`): gạn một đơn vị `js/path-injection` chỉ khi hai lượt hoàn tất, truy vấn
+  đối chứng và bằng chứng báo **đúng vùng** của đơn vị, và mọi vị trí khác trong cùng lời gọi cũng được chứng minh.
+  Thiếu lời gọi liên quan, `js/zipslip`, lệch vùng hay bước lỗi: giữ, ghi lý do.
+- Profile ghép `multi-cwe-v0.9` (`COMPOSITION.md`): `multi-cwe-v0.8` với thành viên JS CWE-22 thay bằng v0.3.
+- Kiểm thử: 18 bộ kiểm thử của gói (`tests/check.py`: dạng chứng minh được và ca gần giống, 16 bộ đối kháng mỗi bộ
+  một khiếm khuyết); `backend/tests/workflows/scans/test_path_evidence_rule.py` (đủ bằng chứng, thiếu bằng chứng,
+  bằng chứng ở vùng khác, hai đối số của một lời gọi, lời gọi có `js/zipslip`, kết quả đối chứng không có lời gọi,
+  bước bằng chứng thất bại/dở/hết giờ, lượt phát hiện dở, lượt Python và các nhóm khác giống `v0.8`, đi qua API, báo
+  cáo và SARIF).
+
+### 29.3 Dữ liệu phát triển
+
+Bốn nguồn bổ sung, mỗi nguồn chốt và băm trước khi tải danh sách (`artifacts/cwe22js-eval/{upload,extra,multer,topic}/`),
+chia phát triển/đánh giá theo mã băm của kho; phần dự trữ 20 kho của kiểm kê CWE-22 không được dùng. Nguồn advisory
+cho rất ít mã tải lên (0, 5 và 2 ca phát triển); nguồn kho gắn chủ đề `multer` (lệch T1: kho có tệp đọc
+`req.file(s)….path` và nhập `fs`) cho 9 kho có cảnh báo tải lên trong 15 kho. Tổng cộng 109 đơn vị CWE-22 JS ở 18 kho.
+
+| Kho | Mục CWE-22 JS | G6 gạn | Nhãn của mục bị gạn |
+|---|---:|---:|---|
+| `mcphub` trước vá | 11 | 7 (giữ đúng 3 mục Có lỗi, cả hai cảnh báo ở dòng 116) | An toàn |
+| `mcphub` sau vá | 8 | 8 | An toàn |
+| `SayanSaha2003/careerpilot-ai` | 4 | 4 | An toàn (phiên điều phối, sau khi đã thấy quyết định) |
+| `alibia-phanuel/Integrate-Whatsapp-API-with-Node.js` | 3 | 2 | An toàn (như trên) |
+| 15 kho khác có cảnh báo | 83 | 0 | — |
+
+**21 mục, 3 phép kiểm độc lập, 3 kho**, 0 gạn nhầm: đạt ngưỡng của đợt (ít nhất 3 phép kiểm độc lập ở 2 kho) và tiêu
+chí cũ. `SayanSaha` chỉ được chứng minh sau khi kho này làm lộ một lỗi của gói (phần neo trong phép nối lồng nhau).
+Rà soát âm thanh trước khi khóa tìm ra một lỗ thật: busboy 0.2/0.3 giữ `\` sau `/` trong tên tệp của máy khách
+(dấu phân cách trên Windows); gói chỉ nhận tên thô khi multer khai báo dùng busboy 1.x.
+
+### 29.4 Khóa và giao thức đo
+
+`artifacts/cwe22js-eval/rule/PROTOCOL-G6.md`, băm vào `LOCK-G6.json` lúc **2026-11-18T11:03:19Z**, image worker
+`security-triage-worker:v09-measure` (`sha256:c6c0e856…`), trước khi dựng ca hay đọc mã của tập dự trữ:
+
+- Tập A: phần dự trữ 20 kho của kiểm kê CWE-22, dựng ca theo đúng quy tắc của kiểm kê (`build_reserve.py`): 15 ca,
+  30 snapshot. 5 kho không có ca: `backstage/backstage` (kho lưu trữ vượt giới hạn của ứng dụng), `pionxzh/wakaru` và
+  `retirejs/retire.js` (bản sửa không đổi tệp JS/TS đủ điều kiện), `avwo/whistle` (434 dòng sửa, quá 400),
+  `andrepolischuk/servst` (kho không còn). Tập B (phần đánh giá của nguồn chủ đề `multer`, lệch T1) chỉ
+  mở nếu G6 gạn ở ít hơn 2 kho của A.
+- Mỗi snapshot một lượt quét qua API, lần lượt; ba mức trên cùng đầu ra (CodeQL riêng, sau gộp, sau gạn); thời gian
+  của lượt phát hiện và lượt bằng chứng.
+- Nhãn mọi đơn vị do người rà độc lập ngoài phiên điều phối gán, phiếu không có quyết định của hệ thống; có mẫu trả
+  lời cho người rà là con người.
+- Bật mặc định chỉ khi gạn đúng ở ít nhất 2 phép kiểm độc lập thuộc 2 kho khác nhau và 0 đơn vị Có lỗi hoặc Chưa xác
+  định bị gạn trên mọi tập đã đo.
+
+### 29.5 Kết quả đo
+
+Một lượt quét mỗi snapshot qua API, image `v09-measure`, lần lượt. Nhãn: bốn người rà AI độc lập (tác nhân phụ
+ngoài phiên điều phối, chỉ nhận gói rà mù và mã nguồn của snapshot), mỗi đơn vị một nhãn
+(`experiments/evaluation/cwe22js-g6-v0.9/answers/`). Chấm bằng `score_g6.py`.
+
+| | Tập A: dự trữ CWE-22 | Tập B: bổ sung (chủ đề `multer`, T1) |
+|---|---:|---:|
+| Snapshot trong bảng chính | 30 (15 ca × 2) | 29 (1 lượt chạy dở ngoài bảng) |
+| CodeQL riêng (cảnh báo CWE-22 JS) | 26 | 153 |
+| Sau gộp (mục rà) | 26 | 153 |
+| Sau gạn (mục rà) | 26 | **69** |
+| Bị gạn | 0 | 84 |
+| Gạn đúng (nhãn An toàn): mục / phép kiểm độc lập / kho | 0 / 0 / 0 | **84 / 3 / 6** |
+| Gạn nhầm (Có lỗi hoặc Chưa xác định) | 0 | **0** |
+| Có lỗi được giữ | 23/23 | 22/22 |
+| Chưa xác định được giữ | — | 2/2 |
+| An toàn còn trong danh sách rà | 3 | 45 |
+| Lượt `codeql-evidence-path-traversal`, trung vị (tổng) | 5,9 s (237,5 s) | 5,6 s (161,8 s) |
+| Lượt `codeql-path-traversal`, trung vị | 6,0 s | 5,3 s |
+
+- **Tập A.** Kho của tập dự trữ không có cảnh báo nào từ tệp tải lên (`FUXA` 10+10 đơn vị, `openhop` 3+3). G6 không gạn
+  gì, nên theo giao thức (G6 gạn ở ít hơn 2 kho của A) tập B được mở, trước mọi nhãn. 12/30 lượt quét `partial` vì nhóm
+  khác; cả hai lượt CWE-22 JS đều hoàn tất ở 30/30.
+- **Tập B.** 84 mục bị gạn ở 6 kho, đều An toàn. Ba chữ ký cấu hình (cách đếm đã khóa): `dest: S` (4 kho:
+  `BelkacemYerfa`, `DoctorPok42`, `munashex`, `SoyebAhmed5`), thư mục hằng + tên `Date.now() + S + originalname`
+  (`SaminKirigaya`), thư mục hằng + tên mẫu chuỗi (`AdityaBVerma`, `` `${Date.now()}-${file.originalname}` ``). Theo
+  **dạng** (đọc chặt hơn), hai chữ ký cuối là một dạng, nên còn **2 dạng ở 6 kho**; cả hai dạng đã gặp ở dữ liệu phát
+  triển (`alibia`, `SayanSaha`), nên B xác nhận chúng trên kho mới, không thêm dạng mới. 75/84 mục thuộc hai kho
+  (`SaminKirigaya` 41, `AdityaBVerma` 34); người rà ghi 9 mục của `SaminKirigaya` nằm trong nhánh không bao giờ chạy.
+  Lượt chạy dở: `Budilovska/image-board` (lượt phát hiện `partial`, lượt bằng chứng không chạy, 2 đơn vị giữ).
+- **Ca giữ đúng nhờ điều kiện phiên bản.** `brandonktran/cinemago` (multer 1.4.2, người rà: Có lỗi vì `\` trên Windows)
+  và `luizwhite/gostack-gofinances-backend` (multer 1.4.2, Chưa xác định) không bị gạn.
+- **Thời gian.** Trung vị ở trên là khi worker đã biên dịch truy vấn; lượt đầu sau khi khởi động worker mất 57–88 s.
+- **Kiểm trên stack thật.** `mcphub` qua API: trước vá 7 gạn, 4 giữ (cả hai cảnh báo ở dòng 116), sau vá 8 gạn;
+  SARIF xuất ra giữ 11/11 cảnh báo gốc, 7 có `suppressions` và `filterRule`. Đầu vào hỗn hợp `pygoat` với `v0.8` và
+  `v0.9`: 16 ứng viên và 26 kết quả SARIF trùng nhau, mọi nhóm khác và lượt Python CWE-22 giống hệt. E2e trên stack đầy
+  đủ: tạo lượt `v0.9` từ form, báo cáo hiện mục đã gạn, SARIF tải về có 3/3 cảnh báo (2 mang `G6_JS_SERVER_CHOSEN_PATH`).
+
+### 29.6 Quyết định
+
+Ngưỡng đã khóa đạt **trên tập B**: gạn đúng ở 3 phép kiểm độc lập (2 theo dạng) thuộc 6 kho, 0 gạn nhầm trên A và B,
+mọi Có lỗi và Chưa xác định được giữ. Trên tập dự trữ, G6 không có ca nào để gạn: mức áp dụng trên advisory CWE-22 là 0.
+Theo giao thức, G6 đủ điều kiện được **đề xuất** bật mặc định. Vì tiêu chí của chủ đề án nêu "trên tập dự trữ" còn
+mục tiêu cho phép tập bổ sung, quyết định được hỏi riêng; chủ đề án chọn **bật** (18/11). Mặc định của form là
+`multi-cwe-v0.9`, `multi-cwe-v0.8` đứng ngay sau; mặc định của API không đổi (`command-injection-v0.1`), job CI
+`scan-parity` vẫn truyền rõ `multi-cwe-v0.8`. Sau khi đổi: `npm run check` 88/88; Playwright trên stack đầy đủ, lượt
+`v0.9` tạo bằng mặc định của form và lượt `v0.8` chọn rõ trong form, 2 đạt (2 bỏ qua do thiếu biến môi trường của
+lượt hỗn hợp).
+
+### 29.7 Dùng lại gì từ CWE-78, phải làm riêng gì
+
+- **Dùng lại:** khung "truy vấn đối chứng + truy vấn bằng chứng" của G5, so khớp đúng vùng, bản chép của chứng minh
+  chặn-khi-không-giải-thích-được (biến, hàm đóng, mảng, các rào chống thay built-in), luật "chạy dở thì giữ", cách lưu
+  quyết định và bằng chứng, lượt chạy trên database chung, giao thức đo hai lần chốt.
+- **Phải làm riêng:** lá đường dẫn (`path.*`, thư mục do máy chủ chọn), điều kiện toàn database về multer (thư mục, tên
+  một đoạn có neo, `preservePath`, middleware khác, phiên bản busboy), quy tắc gạn hai đối số của một lời gọi cùng nhau,
+  lượt bằng chứng cho một thành viên phát hiện của hồ sơ ghép.
+
+### 29.8 Giới hạn
+
+- Tập B **chọn theo cơ chế** (kho gắn chủ đề `multer`, có tệp đọc `req.file(s)….path` và nhập `fs`): nó đo độ đúng nơi
+  G6 áp dụng, không đo mức phổ biến. Phần lớn là ứng dụng mẫu và bài tập.
+- Nhãn do trợ lý AI cùng họ mô hình với phiên điều phối gán, mỗi đơn vị một nhãn; phiếu đưa cho người rà các sự kiện về
+  multer và busboy mà quy tắc dựa vào. Một người rà (R4) tìm `preservePath` trên cả thư mục cây mã, rộng hơn lô được
+  giao (chỉ ra tên tệp, không có kết quả). Hai người rà gán khác nhau cho cùng một dạng multer 1.4.2 (Có lỗi và Chưa xác
+  định); cả hai đơn vị đều được giữ. Có mẫu `answers.json` trống cho người rà là con người.
+- Điều kiện multer áp cho cả database; một cấu hình không đọc được tắt mọi chứng minh. Mô-đun cấu hình
+  (`config.uploadPath`) và tham số của hàm xuất ra không được theo.
+- Đo một lần, một máy; 12 lượt của A và 3 lượt của B `partial` vì nhóm khác.
+
+### 29.9 Lệnh và đầu ra
+
+- Gói và kiểm thử: `rules/codeql/path-traversal-evidence-js-v0.1/` (`tests/check.py`, 18 bộ).
+- Hồ sơ: `profiles/path-traversal-js-v0.3/`, `profiles/multi-cwe-v0.9/` (`make_v09_profiles.py` trong phiên).
+- Backend: `backend/app/triage/path_evidence.py`, `backend/tests/workflows/scans/test_path_evidence_rule.py`.
+- Bộ hiện vật: `experiments/evaluation/cwe22js-g6-v0.9/` (README); dựng lại bảng 29.5 bằng `score_g6.py`.

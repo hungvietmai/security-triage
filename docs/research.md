@@ -338,6 +338,12 @@ trình bày cả hai kịch bản.
      Hợp mọi nguồn báo 7/7 vị trí lỗi đã biết ở lượt hoàn tất (CodeQL riêng 6, Semgrep riêng 3) và
      9/9 tính cả lượt chạy dở; 0 bị gạn. Chỉ có nhãn dương tính và chỉ 9 vị trí. Xem
      [pairs-v1/](../experiments/evaluation/pairs-v1/README.md).
+   - Profile thử nghiệm `command-injection-v0.4` (17–18/11): gói bằng chứng CodeQL cho JavaScript và
+     quy tắc G5 (lệnh chỉ gồm hằng và số). Dữ liệu phát triển: G5 gạn 1 trong 10 đơn vị An toàn còn
+     lại. Tập giữ lại mới H2 (40 advisory GHSA npm CWE-78/77, tách theo kho, giao thức băm trước khi
+     tải): 35 snapshot hoàn tất, 44 vị trí lỗi, 48 đơn vị có nhãn do trợ lý AI gán; hợp mọi nguồn
+     precision 0,70, recall 0,70; G5 gạn 0 nên không được tích hợp. Xem
+     [cwe78-js-ghsa-v0.4/](../experiments/evaluation/cwe78-js-ghsa-v0.4/README.md) và [Chương 3 §3.3.5](thesis/chuong-3-thuc-nghiem.md#335-bằng-chứng-codeql-cho-cwe-78-trên-javascripttypescript-quy-tắc-g5).
    - Profile ghép `multi-cwe-v0.1` (15/11, nhánh `feat/multi-cwe-core`, kiểm chứng kỹ thuật trên dữ
      liệu phát triển): một lượt quét chạy CWE-78 và CWE-22 trên cùng một database CodeQL, định
      tuyến mỗi cảnh báo tới đúng một nhóm rồi dùng nguyên profile thành viên để thẩm định. Trên
@@ -408,6 +414,25 @@ trình bày cả hai kịch bản.
      39, phần lớn chưa phân loại). 22/40 ca bỏ sót có nguyên nhân đã xác minh: nguồn ngoài mô hình đe dọa
      `remote` (tham số thư viện, cấu hình, cơ sở dữ liệu), framework hay thư viện không có mô hình (h3,
      Hono, Cloudflare Workers, swob, MCP, ofetch); 18 ca còn là giả thuyết.
+   - CWE-22 cho JavaScript/TypeScript (18/11, mục 28): hai truy vấn chuẩn của CodeQL (`js/path-injection`,
+     `js/zipslip`), chỉ phát hiện và giữ.
+     - Advisory GHSA npm được chia theo kho trước khi đọc mã: 29 ca phát triển, 25 ca giữ lại, phần dự trữ
+       niêm phong.
+     - Dữ liệu phát triển không cho dạng cảnh báo sai nào lặp lại ở hai kho, nên không bật gạn.
+     - Tập giữ lại đo một lần bằng `multi-cwe-v0.7` (CWE-22 JS/TS là nhóm riêng): CodeQL riêng → sau gộp
+       → sau thẩm định là 11 → 11 → 11 mục; 7/52 vị trí lỗi đã biết, 4/15 ca, 0 gạn, 0 gạn nhầm.
+     - `multi-cwe-v0.8` đưa CWE-22 về một nhóm cho hai ngôn ngữ, mỗi ngôn ngữ một thành viên. Nó cho
+       cùng cảnh báo và quyết định trên dữ liệu phát triển và trên đầu ra đã lưu của tập giữ lại, và là
+       lựa chọn chính của form tới khi `multi-cwe-v0.9` thay nó (18/11).
+     - Xem [plans/multi-cwe.md](plans/multi-cwe.md) mục 28, [Chương 3 §3.3.6](thesis/chuong-3-thuc-nghiem.md#336-cwe-22-cho-javascripttypescript-dùng-lại-cơ-chế-của-cwe-78-multi-cwe-v07-multi-cwe-v08).
+   - Quy tắc gạn G6 cho CWE-22 JavaScript/TypeScript (18/11, mục 29), hồ sơ thử nghiệm `multi-cwe-v0.9`:
+     - Cơ chế: đường dẫn do máy chủ chọn, kể cả vị trí mà cấu hình multer đã chứng minh đặt cho tệp tải lên; gói
+       CodeQL dùng lại khung của G5.
+     - Dữ liệu phát triển (bốn nguồn bổ sung, chốt trước khi tải): 21 mục An toàn gạn đúng ở 3 phép kiểm độc lập, 3 kho.
+     - Đo một lần sau khi khóa: tập dự trữ CWE-22 26 → 26 mục, 0 gạn; tập bổ sung chọn theo cơ chế 153 → 69 mục, 84
+       gạn đúng ở 3 phép kiểm (2 dạng) thuộc 6 kho, 0 gạn nhầm, mọi Có lỗi và Chưa xác định được giữ.
+     - Đạt ngưỡng trên tập bổ sung; chủ đề án chọn bật: mặc định của form là `multi-cwe-v0.9` (API không đổi). Xem
+       [Chương 3 §3.3.7](thesis/chuong-3-thuc-nghiem.md#337-quy-tắc-gạn-g6-cho-cwe-22-javascripttypescript-multi-cwe-v09).
    - Còn lại: đánh giá trên `pairs-v1` (chưa quét; điều kiện chặn và bộ chấm ở
      [pairs-v1/README.md](../experiments/evaluation/pairs-v1/README.md)), nhãn âm tính trên mã
      thật, gói bằng chứng cho JS/TS, bộ định vị lời gọi JavaScript, phiếu rà soát, hiển thị bảng bằng chứng
@@ -415,7 +440,7 @@ trình bày cả hai kịch bản.
      và một công cụ thứ hai cho SSRF, đánh giá với người dùng.
      Hồ sơ đề án và bảng tiêu chí:
      [thesis/README.md](thesis/README.md).
-7. **Tập held-out CWE-78** (16 cặp): đã mở một lần ngày 15/11 cho profile `command-injection-v0.3` theo Amendment 08. Hợp mọi nguồn báo 9/9 vị trí lỗi đã biết, 0 bị gạn; không còn dùng được cho phiên bản sau.
+7. **Tập held-out CWE-78** (16 cặp): đã mở một lần ngày 15/11 cho profile `command-injection-v0.3` theo Amendment 08. Hợp mọi nguồn báo 9/9 vị trí lỗi đã biết, 0 bị gạn; không còn dùng được cho phiên bản sau. Tập giữ lại H2 (40 advisory npm) đã dùng một lần ngày 17/11 cho `command-injection-v0.4`; cũng không còn dùng được. Tập giữ lại CWE-22 JS/TS (25 ca npm) đã dùng một lần ngày 18/11 cho `multi-cwe-v0.7`; phần dự trữ (20 kho) và phần đánh giá của nguồn chủ đề `multer` (30 kho) đã dùng một lần cùng ngày cho G6 (`multi-cwe-v0.9`). Cả ba không còn dùng được cho phiên bản sau.
 8. **Script bị khóa trên Windows:** code chưa khóa đã được sửa để đọc/ghi UTF-8 (27/10), nhưng
    các script bị khóa vẫn dùng bảng mã mặc định. Trên Windows phải chạy chúng với `PYTHONUTF8=1`.
 
