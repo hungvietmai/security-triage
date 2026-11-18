@@ -23,6 +23,7 @@ FamilyName = Literal[
     "sql-injection",
     "cross-site-scripting",
     "ssrf",
+    "path-traversal-js",
     "unassigned",
 ]
 # What the evidence says about a unit. This is not the scan's status and not the filter
@@ -67,6 +68,7 @@ class ScanCreate(InputSchema):
         "command-injection-v0.1",
         "command-injection-v0.2",
         "command-injection-v0.3",
+        "command-injection-v0.4",
         "path-traversal-v0.2",
         "multi-cwe-v0.1",
         "multi-cwe-v0.2",
@@ -74,6 +76,9 @@ class ScanCreate(InputSchema):
         "multi-cwe-v0.4",
         "multi-cwe-v0.5",
         "multi-cwe-v0.6",
+        "multi-cwe-v0.7",
+        "multi-cwe-v0.8",
+        "multi-cwe-v0.9",
     ] = Field(
         default="command-injection-v0.1",
         description="command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and "
@@ -82,6 +87,9 @@ class ScanCreate(InputSchema):
         "screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the "
         "JavaScript sink locator v1, a Semgrep target selection the scanned source cannot "
         "change, and a constant-command filter rule for JavaScript/TypeScript. "
+        "command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for "
+        "JavaScript/TypeScript that proves an exec or execSync command line built only from "
+        "constants and numbers (filter rule G5). "
         "path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. multi-cwe-v0.1: "
         "command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; "
         "each alert is routed to one analysis family and assessed by that member profile. "
@@ -100,7 +108,21 @@ class ScanCreate(InputSchema):
         "families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python "
         "and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf "
         "and js/request-forgery run on the same databases; their alerts are detected and kept "
-        "for review: nothing ranks or filters them.",
+        "for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five "
+        "families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, "
+        "JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip "
+        "run on the same database; their alerts are detected and kept for review: nothing "
+        "ranks or filters them. It is the measured experiment, kept to read and reproduce it: "
+        "CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of "
+        "multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per "
+        "language: path-traversal-v0.2 for Python (unchanged safety evidence) and "
+        "path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, "
+        "every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with "
+        "path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, "
+        "then a CodeQL evidence pack on the same database, and filter rule G6, which takes a "
+        "js/path-injection alert out of the review list only when the pack proves its whole path "
+        "chosen by the server (constants, server directories and the location a proven multer "
+        "storage gave an upload).",
     )
 
 
@@ -130,7 +152,7 @@ class ToolRunRead(ReadSchema):
 
 
 class FamilyRun(BaseModel):
-    """What one family did in one language of a composite scan."""
+    """What one family did in one language of a composite scan, and which member did it."""
 
     language: str
     status: str = Field(description="State of the family's own run: completed, partial, failed")
@@ -139,6 +161,14 @@ class FamilyRun(BaseModel):
     evidence_steps: dict[str, str] = Field(
         description="State of each step whose results are this family's evidence"
     )
+    profile_id: str | None = Field(
+        default=None, description="The pinned member profile of this language's run"
+    )
+    profile_sha256: str | None = None
+    units: int = Field(default=0, description="Units of this language")
+    review: int = 0
+    filtered: int = 0
+    held: int = 0
 
 
 class FamilyRead(BaseModel):
@@ -147,7 +177,10 @@ class FamilyRead(BaseModel):
     family: FamilyName
     cwe: str | None = Field(description="The family's CWE; none for unassigned findings")
     label: str
-    profile_id: str | None = Field(description="The pinned member profile that assessed it")
+    profile_id: str | None = Field(
+        description="The pinned member profile that assessed it; none when the family has a "
+        "member per language (each run names its own)"
+    )
     profile_sha256: str | None
     runs: list[FamilyRun] = Field(description="Per language; empty for a single-profile scan")
     units: int
@@ -278,6 +311,25 @@ class ReportCandidate(BaseModel):
     analysis_family: FamilyName | None
     cwe: str | None
     evidence_state: EvidenceState
+    language: str | None = Field(
+        default=None, description="Language of the tool run its alerts came from"
+    )
+    profile_id: str | None = Field(
+        default=None,
+        description="The member profile that assessed it: the family's member for that language",
+    )
+
+
+class ReportFamilyLanguage(BaseModel):
+    """The before/after counts of one analysis family in one language."""
+
+    language: str
+    profile_id: str | None = Field(description="The member profile of this language")
+    status: str | None = Field(description="State of the family's run in this language")
+    detection_alerts: int
+    candidates: int
+    main_list: int
+    filtered: int
 
 
 class ReportFamily(BaseModel):
@@ -298,6 +350,9 @@ class ReportFamily(BaseModel):
     main_list_by_priority: dict[Tier, int]
     filtered_by_rule: dict[str, int]
     evidence_states: dict[EvidenceState, int] = Field(description="Candidates per state")
+    languages: list[ReportFamilyLanguage] = Field(
+        description="The same counts per language, with its member"
+    )
 
 
 class ReportStages(BaseModel):

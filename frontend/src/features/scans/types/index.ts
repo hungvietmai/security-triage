@@ -49,6 +49,10 @@ export const FILTER_RULES: Record<string, string> = {
   G2_LITERAL_COMMAND: "Lệnh là hằng (hệ thống và Bandit cùng xác nhận)",
   G4_JS_CONSTANT_COMMAND:
     "Semgrep chứng minh chuỗi lệnh của lời gọi JavaScript là hằng",
+  G5_JS_CONSTANT_OR_NUMERIC_COMMAND:
+    "CodeQL chứng minh chuỗi lệnh JavaScript chỉ gồm hằng và giá trị số",
+  G6_JS_SERVER_CHOSEN_PATH:
+    "CodeQL chứng minh đường dẫn CWE-22 do máy chủ chọn (thư mục cố định, vị trí multer đặt cho tệp tải lên)",
 };
 // Analysis families of a scan: one CWE each, or findings whose family could not be named.
 export const FAMILIES = {
@@ -57,6 +61,7 @@ export const FAMILIES = {
   "sql-injection": "CWE-89 · SQL injection",
   "cross-site-scripting": "CWE-79 · Cross-site scripting (XSS)",
   ssrf: "CWE-918 · Server-side request forgery (SSRF)",
+  "path-traversal-js": "CWE-22 · Path traversal (JavaScript/TypeScript)",
   unassigned: "Chưa xác định nhóm",
 } as const satisfies Record<Family, string>;
 // What the evidence says about a unit. Separate from the scan's status and from the filter

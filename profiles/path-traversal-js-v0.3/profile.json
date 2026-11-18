@@ -1,0 +1,54 @@
+{
+  "kind": "detection",
+  "profile_id": "path-traversal-js-v0.3",
+  "languages": {
+    "javascript": {
+      "config": "profiles/path-traversal-js-v0.3/javascript.json"
+    }
+  },
+  "rules": {
+    "javascript": {
+      "js/path-injection": [
+        "CWE-22"
+      ],
+      "js/zipslip": [
+        "CWE-22"
+      ]
+    }
+  },
+  "priority": "U",
+  "policy": {
+    "id": "path-traversal-js-server-chosen-path",
+    "version": "0.1",
+    "source": "profiles/path-traversal-js-v0.3/FILTER.md"
+  },
+  "specification": "profiles/path-traversal-js-v0.3/FILTER.md",
+  "files": {
+    "profiles/path-traversal-js-v0.3/FILTER.md": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+    "profiles/path-traversal-js-v0.3/javascript.json": "d231361eddc2511f4bb2b9e157a643883847f775f0b76d267d612782dbc4515e",
+    "rules/codeql/path-traversal-evidence-js-v0.1/PathConstruction.qll": "d1eab22a1dea7935bb10f1c918797181ed33c606220b021bc73597499deca5fa",
+    "rules/codeql/path-traversal-evidence-js-v0.1/README.md": "d1ed6905d7d03a294fc3a2abbdbd5f08ebc3bcd113ef24203aa22bb567aaabbc",
+    "rules/codeql/path-traversal-evidence-js-v0.1/codeql-pack.lock.yml": "7b2468cf3ec5147095a7f757da6be43b1f46f7346c2a889db980d8b81168c6b1",
+    "rules/codeql/path-traversal-evidence-js-v0.1/qlpack.yml": "7b92ce97754b1d4db27a67a31ec7245ca6f0c37cd46ebec68e0b568062e469c6",
+    "rules/codeql/path-traversal-evidence-js-v0.1/queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422",
+    "rules/codeql/path-traversal-evidence-js-v0.1/queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d"
+  },
+  "evidence": {
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "version": "js-0.1",
+    "languages": [
+      "javascript"
+    ],
+    "query_pack": "rules/codeql/path-traversal-evidence-js-v0.1",
+    "queries": {
+      "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422",
+      "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d"
+    },
+    "control_rule": "st/cwe-22-js/reported-path",
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "filterable_rules": [
+      "js/path-injection"
+    ],
+    "timeout_seconds": 180
+  }
+}

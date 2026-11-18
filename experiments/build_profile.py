@@ -24,6 +24,7 @@ MANIFESTS = (
     MANIFEST,
     "profiles/command-injection-v0.2/profile.json",
     "profiles/command-injection-v0.3/profile.json",
+    "profiles/command-injection-v0.4/profile.json",
 )
 # Screening tools a language config may add, and the files each one pins.
 SCREENING_FILES = {"bandit": ("config",), "eslint": ("config", "lockfile")}
@@ -62,10 +63,11 @@ def build(manifest_path=MANIFEST):
         semgrep_evidence = config.get("adjudication", {}).get("semgrep_evidence")
         if semgrep_evidence:
             paths.add(semgrep_evidence["rules"]["path"])
-        evidence = config.get("adjudication", {}).get("codeql_evidence")
-        if evidence:
-            for name in [*evidence["pack_files"], *evidence["queries"]]:
-                paths.add(f"{evidence['query_pack']}/{name}")
+        for key in ("codeql_evidence", "codeql_construction_evidence"):
+            evidence = config.get("adjudication", {}).get(key)
+            if evidence:
+                for name in [*evidence["pack_files"], *evidence["queries"]]:
+                    paths.add(f"{evidence['query_pack']}/{name}")
     files = {path: _sha256((ROOT / path).read_bytes()) for path in paths}
     files[policy["compiled"]] = _sha256(compiled)
     manifest["semgrep_rule_ids"] = dict(sorted(rule_ids.items()))

@@ -18,6 +18,7 @@ from app.triage.adjudicate import (
     adjudicate,
     codeql_evidence_index,
     constant_evidence_index,
+    construction_evidence_index,
     semgrep_evidence_index,
 )
 from app.triage.assess import assert_finding_conservation, assess_units, verified_definitions
@@ -101,6 +102,43 @@ def _codeql_evidence(config: dict[str, Any], result: PipelineResult) -> dict[str
             evidence_rule=spec["evidence_rule"],
         ),
     }
+
+
+def _construction_evidence(config: dict[str, Any], result: PipelineResult) -> dict[str, Any] | None:
+    """What the construction-evidence queries reported, for `adjudicate` (rule G5)."""
+    spec = config.get("adjudication", {}).get("codeql_construction_evidence")
+    if spec is None:
+        return None
+    step = result.steps.get("codeql-evidence")
+    return {
+        "tool": "codeql-construction-evidence",
+        "tool_version": f"CodeQL {config['codeql_version']}, evidence pack {spec['version']}",
+        "status": step["status"] if step else "not_run",
+        "control_rule": spec["control_rule"],
+        "evidence_rule": spec["evidence_rule"],
+        "query_sha256": spec["query_sha256"],
+        "locations": construction_evidence_index(
+            [f for f in result.evidence_findings if f["tool"] == "codeql-evidence"],
+            control_rule=spec["control_rule"],
+            evidence_rule=spec["evidence_rule"],
+        ),
+    }
+
+
+def codeql_evidence_spec(config: dict[str, Any]) -> dict[str, Any] | None:
+    """The evidence pack whose queries run on the scan's CodeQL database, if any.
+
+    A language config has at most one: G1's refutation pack (`codeql_evidence`) or G5's
+    construction pack (`codeql_construction_evidence`). Both run as the step "codeql-evidence";
+    what their results mean is decided apart, by the rule each feeds.
+    """
+    adjudication = config.get("adjudication", {})
+    refutation = adjudication.get("codeql_evidence")
+    construction = adjudication.get("codeql_construction_evidence")
+    if refutation is not None and construction is not None:
+        raise ValueError("A language config names two CodeQL evidence packs")
+    spec = refutation if refutation is not None else construction
+    return spec if isinstance(spec, dict) else None
 
 
 def _semgrep_evidence(config: dict[str, Any], result: PipelineResult) -> dict[str, Any] | None:
@@ -213,6 +251,7 @@ def _assess_pipeline(
         codeql_evidence=_codeql_evidence(config, result),
         semgrep_evidence=_semgrep_evidence(config, result),
         constant_evidence=_constant_evidence(config, result),
+        construction_evidence=_construction_evidence(config, result),
     )
     return units, assessments
 
@@ -233,7 +272,7 @@ def scan_language(
     config = profile.configs[language]
     pack_version = config["codeql_bundle"][f"{language}_query_pack"]
     pack = settings.codeql_home / f"qlpacks/codeql/{language}-queries/{pack_version}"
-    evidence = config.get("adjudication", {}).get("codeql_evidence")
+    evidence = codeql_evidence_spec(config)
     result = run_pipeline_fn(
         scanners=config["scanners"],
         language=language,

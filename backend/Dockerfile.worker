@@ -26,10 +26,13 @@ COPY experiments/rules /srv/triage/experiments/rules
 COPY experiments/mappings /srv/triage/experiments/mappings
 COPY experiments/policy /srv/triage/experiments/policy
 COPY experiments/locators /srv/triage/experiments/locators
-# Pinned CodeQL safety-evidence packs: path-traversal-v0.2 and the CodeQL adjudication step
-# of command-injection-v0.2.
+# Pinned CodeQL safety-evidence packs: path-traversal-v0.2, the CodeQL adjudication step of
+# command-injection-v0.2, the JavaScript construction evidence of command-injection-v0.4 and the
+# CWE-22 JavaScript server-chosen-path evidence of path-traversal-js-v0.3 (multi-cwe-v0.9).
 COPY rules/codeql/path-traversal-v0.2 /srv/triage/rules/codeql/path-traversal-v0.2
 COPY rules/codeql/command-injection-evidence-v0.2 /srv/triage/rules/codeql/command-injection-evidence-v0.2
+COPY rules/codeql/command-injection-evidence-js-v0.1 /srv/triage/rules/codeql/command-injection-evidence-js-v0.1
+COPY rules/codeql/path-traversal-evidence-js-v0.1 /srv/triage/rules/codeql/path-traversal-evidence-js-v0.1
 # Pinned Semgrep safety-evidence rules (dead branches) with their synthetic check cases.
 COPY rules/semgrep /srv/triage/rules/semgrep
 WORKDIR /app

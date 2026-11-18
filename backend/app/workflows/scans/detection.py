@@ -18,6 +18,11 @@ alert on the statement that builds a SQL string to the unit of the one execution
 that string, when the site already holds a CodeQL or Semgrep alert and the string's variable is
 bound once and read only there (`sql_sites.locate_sql_strings`). Its units are versioned
 `detection-units-v3`; the linked alert keeps its own location and is mapped `explicit_link`.
+
+A schema-1 profile with an evidence pack (`path-traversal-js-v0.3`) runs the pack's queries on the
+same database after detection, in a pass of its own (`families.evidence_pass_name`), and rule G6
+(`app.triage.path_evidence`) filters the units whose whole path the pack proves chosen by the
+server; the units themselves are those of `keep_detected`, unchanged.
 """
 
 from __future__ import annotations
@@ -33,6 +38,7 @@ from app.scanners.passes import STAGED_RULE_ID
 from app.scanners.process import InvokeCallable
 from app.scanners.profile import DetectionProfile
 from app.triage.adjudicate import ADJUDICATION_VERSION, REVIEW, RUN_INCOMPLETE
+from app.triage.path_evidence import adjudicate_server_chosen_paths
 from app.triage.reconcile import (
     MappingStatus,
     ReconciledUnit,
@@ -56,6 +62,10 @@ from app.workflows.scans.sql_sites import (
 from app.workflows.scans.sql_sites import LOCATOR_VERSION as SQL_SITE_LOCATOR
 
 DETECTION_UNIT_VERSION = "detection-units-v1"
+# The step under which a member's evidence pass is reported to its own entry point, and the
+# prefix of that pass's own name in a composite run (`codeql-evidence-<family>`).
+EVIDENCE_STEP = "codeql-evidence"
+EVIDENCE_PASS_PREFIX = "codeql-evidence-"
 DETECTION_LOCATOR_VERSION = "codeql-reported-location"
 KEPT_DECISION = "K10_DETECTED_KEPT"
 # Why a unit of such a family stays in the review list: nothing may filter it yet.
@@ -632,6 +642,23 @@ def scan_language_detection(
             complete=result.status == "completed",
             provenance={**provenance, "reconciler_version": DETECTION_UNIT_VERSION},
         )
+        evidence = profile.evidence
+        if evidence is not None and language in evidence.languages:
+            step = result.steps.get(EVIDENCE_STEP)
+            assessments = adjudicate_server_chosen_paths(
+                units,
+                assessments,
+                findings=result.findings,
+                evidence_findings=result.evidence_findings,
+                evidence_status=step["status"] if step else None,
+                complete=result.status == "completed",
+                rule=evidence.rule,
+                control_rule=evidence.control_rule,
+                evidence_rule=evidence.evidence_rule,
+                filterable_rules=evidence.filterable_rules,
+                query_sha256=evidence.queries,
+                evidence_pass=f"{EVIDENCE_PASS_PREFIX}{family}",
+            )
     _write_json(
         output / "run.json",
         {

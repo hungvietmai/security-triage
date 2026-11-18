@@ -19,12 +19,19 @@ alert is kept for review. It runs as a member of a composite profile, on the dat
 composite's first member created. A detection profile of schema 2 may also run Semgrep with
 pinned rule files and Bandit with pinned tests, each in a pass of its own, and names how its
 alerts are merged (`units`).
+
+A detection profile of schema 1 may also name a pinned evidence pack (`evidence`): a control
+query and an evidence query from the repository, run on the same database in a pass of their
+own after the detection queries. Their results are evidence, never alerts; the filter rule the
+profile names decides with them which alerts leave the review list
+(`path-traversal-js-v0.3`, rule G6).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -71,6 +78,26 @@ class EvidenceProfile:
 
 
 @dataclass(frozen=True, slots=True)
+class DetectionEvidence:
+    """A detection profile's evidence pack: what its filter rule reads, run after detection."""
+
+    # The filter rule that reads the evidence, as recorded in decisions (e.g. G6_...).
+    rule: str
+    version: str
+    languages: tuple[str, ...]
+    # Directory holding qlpack.yml and the queries, under the profile's root.
+    query_pack: Path
+    # Query path in the pack -> SHA-256, checked again when the queries run.
+    queries: dict[str, str]
+    # The control query reports every alert the pack examined; the evidence query what it proved.
+    control_rule: str
+    evidence_rule: str
+    # Detection rules whose alerts the filter rule may decide about; any other alert is kept.
+    filterable_rules: tuple[str, ...]
+    timeout_seconds: int
+
+
+@dataclass(frozen=True, slots=True)
 class DetectionProfile:
     """Detect and keep: pinned queries of the standard CodeQL pack, no evidence, no filter."""
 
@@ -89,6 +116,8 @@ class DetectionProfile:
     specification_sha256: str
     # How alerts of several tools are merged; None (schema 1): one unit per reported location.
     unit_merge: str | None = None
+    # An evidence pack and the filter rule that reads it; None: every alert is kept.
+    evidence: DetectionEvidence | None = None
 
 
 AnyProfile = ScanProfile | EvidenceProfile | DetectionProfile
@@ -113,6 +142,36 @@ class CompositeProfile:
 
 
 LoadedProfile = AnyProfile | CompositeProfile
+# How the members of a composite may share an analysis family (workflows/scans/families.py).
+# Up to family-composition-v0.1 a family has one member. family-composition-v0.2 gives a family
+# one member per language, so one family (CWE-22) can have a Python and a JavaScript member.
+ONE_MEMBER_PER_FAMILY = "family-composition-v0.1"
+ONE_MEMBER_PER_FAMILY_AND_LANGUAGE = "family-composition-v0.2"
+
+
+def check_member_scopes(members: Sequence[tuple[str, AnyProfile]], composition: str) -> None:
+    """Refuse members whose scopes overlap: two of one family, or of one family and language.
+
+    A member's languages are those its manifest configures. Under a composition that allows a
+    member per language, the error names the family, the language and both profiles.
+    """
+    if composition != ONE_MEMBER_PER_FAMILY_AND_LANGUAGE:
+        families = [family for family, _ in members]
+        if len(set(families)) != len(families):
+            raise ProfileError("A composite profile takes one member per analysis family")
+        return
+    taken: dict[tuple[str, str], str] = {}
+    for family, member in members:
+        for language in member.configs:
+            other = taken.get((family, language))
+            if other is not None:
+                raise ProfileError(
+                    f"Analysis family {family!r} has two members for {language}: "
+                    f"{other} and {member.profile_id}"
+                )
+            taken[(family, language)] = member.profile_id
+
+
 # Scanners a priority profile's language config may add to Semgrep and CodeQL.
 SCREENING_TOOLS = ("bandit", "eslint")
 EVIDENCE_KIND = "safety-evidence"
@@ -246,12 +305,10 @@ def load_composite_profile(root: Path, manifest: str) -> CompositeProfile:
             if entry["profile_id"] != member.profile_id:
                 raise ProfileError(f"Member {path} is not profile {entry['profile_id']}")
             members.append((family, member))
-        families = [family for family, _ in members]
-        if len(set(families)) != len(families):
-            raise ProfileError("A composite profile takes one member per analysis family")
         composition = raw["composition"]
         if not isinstance(composition, str) or not composition:
             raise ProfileError("A composite profile names its composition version")
+        check_member_scopes(members, composition)
         return CompositeProfile(
             profile_id=raw["profile_id"],
             manifest_sha256=_sha256(manifest_bytes),
@@ -262,6 +319,47 @@ def load_composite_profile(root: Path, manifest: str) -> CompositeProfile:
         )
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         raise ProfileError(f"Malformed scan profile: {exc!r}") from exc
+
+
+def _detection_evidence(
+    raw: dict[str, Any], files: dict[str, bytes], root: Path, rules: dict[str, dict[str, list[str]]]
+) -> DetectionEvidence | None:
+    """The evidence pack a schema-1 detection profile names, every query checked; or None."""
+    spec = raw.get("evidence")
+    if spec is None:
+        return None
+    if raw.get("schema", 1) != 1:
+        raise ProfileError("Only a schema-1 detection profile may name an evidence pack")
+    pack = spec["query_pack"]
+    for name in ("qlpack.yml", "codeql-pack.lock.yml"):
+        _pinned(files, f"{pack}/{name}")
+    queries = dict(spec["queries"])
+    if not queries:
+        raise ProfileError("An evidence pack names no query")
+    for query, sha256 in queries.items():
+        if _sha256(_pinned(files, f"{pack}/{query}")) != sha256:
+            raise ProfileError(f"Evidence query {query} differs from its pin")
+    languages = tuple(spec["languages"])
+    filterable = tuple(spec["filterable_rules"])
+    for language in languages:
+        if language not in rules:
+            raise ProfileError(f"Evidence pack names {language}, which the profile does not scan")
+        if not filterable or any(rule not in rules[language] for rule in filterable):
+            raise ProfileError("Filterable rules must be detection rules of the profile")
+    timeout = spec["timeout_seconds"]
+    if not isinstance(timeout, int) or timeout <= 0:
+        raise ProfileError("An evidence pack needs a positive timeout")
+    return DetectionEvidence(
+        rule=spec["rule"],
+        version=spec["version"],
+        languages=languages,
+        query_pack=root / pack,
+        queries=queries,
+        control_rule=spec["control_rule"],
+        evidence_rule=spec["evidence_rule"],
+        filterable_rules=filterable,
+        timeout_seconds=timeout,
+    )
 
 
 def load_detection_profile(root: Path, manifest: str) -> DetectionProfile:
@@ -331,6 +429,7 @@ def load_detection_profile(root: Path, manifest: str) -> DetectionProfile:
             policy_sha256=_sha256(_pinned(files, policy["source"])),
             specification_sha256=_sha256(_pinned(files, raw["specification"])),
             unit_merge=unit_merge,
+            evidence=_detection_evidence(raw, files, root, rules),
         )
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         raise ProfileError(f"Malformed scan profile: {exc!r}") from exc
@@ -409,8 +508,15 @@ def load_profile(root: Path, manifest: str) -> ScanProfile:
                         raise ProfileError(
                             f"Config and profile pin {entry[name]['path']} differently"
                         )
-            evidence = config.get("adjudication", {}).get("codeql_evidence")
-            if evidence is not None:
+            adjudication = config.get("adjudication", {})
+            packs = [
+                adjudication[key]
+                for key in ("codeql_evidence", "codeql_construction_evidence")
+                if adjudication.get(key) is not None
+            ]
+            if len(packs) > 1:
+                raise ProfileError("A language config names two CodeQL evidence packs")
+            for evidence in packs:
                 # The evidence pack's library and lock decide what its queries mean.
                 pack = evidence["query_pack"]
                 for name in evidence["pack_files"]:

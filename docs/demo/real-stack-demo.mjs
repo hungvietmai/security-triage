@@ -32,6 +32,9 @@ try {
   at("open create-scan dialog");
   await createScan.click();
   const scan = page.getByRole("dialog", { name: "Tạo scan mới" });
+  // The form now defaults to multi-cwe-v0.8; this walkthrough is the CWE-78 profile v0.1.
+  await scan.getByRole("combobox", { name: "Profile" }).click();
+  await page.getByRole("option", { name: "CWE-78 · Command injection", exact: true }).click();
   await scan.getByLabel("Tên npm").fill("curling");
   await scan.getByLabel("Phiên bản").fill("0.2.0");
   at("submit scan");

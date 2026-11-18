@@ -1,6 +1,8 @@
 """Composite scan of one language: several analysis families on one tool run.
 
-A composite scan is built from existing pinned profiles ("members"), one per analysis family.
+A composite scan is built from existing pinned profiles ("members"), one per analysis family,
+or, under family-composition-v0.2, one per analysis family and language (CWE-22 has a Python and
+a JavaScript member). Within one language run a family always has one member.
 The scanners run once and one CodeQL database is created. Each member's own entry point
 (`scan_language`, `scan_language_evidence` or `scan_language_detection`) then assesses the
 findings routed to its family, with its own pinned rules, policy and filter conditions.
@@ -39,11 +41,14 @@ from app.scanners.passes import run_member_pass
 from app.scanners.pipeline import PipelineResult, PipelineStatus, run_pipeline
 from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.profile import (
+    ONE_MEMBER_PER_FAMILY,
+    ONE_MEMBER_PER_FAMILY_AND_LANGUAGE,
     AnyProfile,
     CompositeProfile,
     DetectionProfile,
     EvidenceProfile,
     ScanProfile,
+    check_member_scopes,
 )
 from app.scanners.sarif import Finding
 from app.triage.reconcile import ReconciledUnit, reconcile_findings
@@ -55,10 +60,19 @@ from app.workflows.scans.classification import (
     pinned_rules_claim,
     rule_claims_claim,
 )
-from app.workflows.scans.detection import detection_claim, scan_language_detection
+from app.workflows.scans.detection import (
+    EVIDENCE_PASS_PREFIX,
+    EVIDENCE_STEP,
+    detection_claim,
+    scan_language_detection,
+)
 from app.workflows.scans.results import LanguageResult
 
+# The version of what the composition makes itself (held units, run records). Composite
+# manifests name how members may share a family: one of COMPOSITIONS. v0.2 changes only that;
+# units, records and their versions are v0.1's.
 COMPOSITION_VERSION = "family-composition-v0.1"
+COMPOSITIONS = (ONE_MEMBER_PER_FAMILY, ONE_MEMBER_PER_FAMILY_AND_LANGUAGE)
 UNASSIGNED = "unassigned"
 UNRESOLVED_DECISION = "F00_FAMILY_UNRESOLVED"
 NOT_RANKED_DECISION = "F10_FAMILY_NOT_RANKED"
@@ -74,24 +88,38 @@ class Family:
     name: str
     cwe: str
     label: str
-    # The kind of profile whose entry point assesses this family's findings.
-    profile_type: type[ScanProfile] | type[EvidenceProfile] | type[DetectionProfile]
+    # The kinds of profile whose entry point may assess this family's findings.
+    profile_type: tuple[type[ScanProfile] | type[EvidenceProfile] | type[DetectionProfile], ...]
 
 
 # Every family a scan can contain. A new family is added here only with its own member profile
 # and, before it may filter anything, its own evaluated evidence.
 FAMILIES = {
-    "command-injection": Family("command-injection", "CWE-78", "Command injection", ScanProfile),
-    "path-traversal": Family("path-traversal", "CWE-22", "Path traversal", EvidenceProfile),
+    "command-injection": Family("command-injection", "CWE-78", "Command injection", (ScanProfile,)),
+    # CWE-22. Python: the safety-evidence profile path-traversal-v0.2. JavaScript/TypeScript
+    # (multi-cwe-v0.8): the detection profile path-traversal-js-v0.2, which filters nothing.
+    # Each language's alerts go to that language's member, so its filter policy applies.
+    "path-traversal": Family(
+        "path-traversal", "CWE-22", "Path traversal", (EvidenceProfile, DetectionProfile)
+    ),
     # Detected and kept only: no ranking policy and no filter condition has been evaluated.
-    "sql-injection": Family("sql-injection", "CWE-89", "SQL injection", DetectionProfile),
+    "sql-injection": Family("sql-injection", "CWE-89", "SQL injection", (DetectionProfile,)),
     # JavaScript/TypeScript only, detected and kept like sql-injection.
     "cross-site-scripting": Family(
-        "cross-site-scripting", "CWE-79", "Cross-site scripting", DetectionProfile
+        "cross-site-scripting", "CWE-79", "Cross-site scripting", (DetectionProfile,)
     ),
     # Python and JavaScript/TypeScript, detected and kept like sql-injection. The short name
     # keeps the pass name "codeql-ssrf" within the 32 characters of `tool_runs.tool`.
-    "ssrf": Family("ssrf", "CWE-918", "Server-side request forgery", DetectionProfile),
+    "ssrf": Family("ssrf", "CWE-918", "Server-side request forgery", (DetectionProfile,)),
+    # CWE-22 on JavaScript/TypeScript as a family of its own: the experimental multi-cwe-v0.7,
+    # measured once on held-out data and kept so its scans stay readable and reproducible.
+    # multi-cwe-v0.8 puts the same queries in "path-traversal" instead.
+    "path-traversal-js": Family(
+        "path-traversal-js",
+        "CWE-22",
+        "Path traversal (JavaScript/TypeScript)",
+        (DetectionProfile,),
+    ),
 }
 # The analysis family each pinned profile handles. A profile that is not listed cannot be a
 # member: its family, and with it the conditions under which it may filter, is unknown.
@@ -99,12 +127,16 @@ FAMILY_OF_PROFILE = {
     "command-injection-v0.1": "command-injection",
     "command-injection-v0.2": "command-injection",
     "command-injection-v0.3": "command-injection",
+    "command-injection-v0.4": "command-injection",
     "path-traversal-v0.2": "path-traversal",
     "sql-injection-v0.1": "sql-injection",
     "sql-injection-v0.2": "sql-injection",
     "sql-injection-v0.3": "sql-injection",
     "cross-site-scripting-v0.1": "cross-site-scripting",
     "ssrf-v0.1": "ssrf",
+    "path-traversal-js-v0.1": "path-traversal-js",
+    "path-traversal-js-v0.2": "path-traversal",
+    "path-traversal-js-v0.3": "path-traversal",
 }
 # A member whose queries run on the shared database gets its own analysis pass. Its raw IDs
 # start with this prefix and the family, so they stay unique next to the primary CodeQL pass.
@@ -113,7 +145,10 @@ PASS_PREFIX = "codeql-"
 # detection and its evidence query in one command; a detection member runs detection only.
 EVIDENCE_PASS = "detection+evidence"
 DETECTION_PASS = "detection"
-PASS_KINDS = (EVIDENCE_PASS, DETECTION_PASS)
+# A detection member's evidence pack, run after its detection pass on the same database. Its
+# results are evidence for the member's filter rule, never alerts: they are not classified.
+MEMBER_EVIDENCE_PASS = "member-evidence"
+PASS_KINDS = (EVIDENCE_PASS, DETECTION_PASS, MEMBER_EVIDENCE_PASS)
 # Tools a member may run in a pass of its own, and the prefix of that pass's name.
 MEMBER_PASS_TOOLS = ("codeql", "semgrep", "bandit")
 # Files a member's entry point writes; a composite scan keeps them per family.
@@ -209,8 +244,12 @@ class CompositeResult:
         return part.assessments if part is not None else []
 
 
-def _ordered(members: Sequence[Member]) -> list[Member]:
-    """One member per family, the member that runs the scanners first."""
+def _ordered(members: Sequence[Member], composition: str = ONE_MEMBER_PER_FAMILY) -> list[Member]:
+    """Members whose scopes do not overlap, the member that runs the scanners first.
+
+    Under ONE_MEMBER_PER_FAMILY a family has one member; under
+    ONE_MEMBER_PER_FAMILY_AND_LANGUAGE one per language the member's manifest configures.
+    """
     for member in members:
         family = FAMILIES.get(member.family)
         if family is None or FAMILY_OF_PROFILE.get(member.profile.profile_id) != member.family:
@@ -219,9 +258,7 @@ def _ordered(members: Sequence[Member]) -> list[Member]:
             )
         if not isinstance(member.profile, family.profile_type):
             raise ValueError(f"Family {member.family} cannot assess {member.profile.profile_id}")
-    families = [member.family for member in members]
-    if len(set(families)) != len(families):
-        raise ValueError("A composite scan takes one member per analysis family")
+    check_member_scopes([(member.family, member.profile) for member in members], composition)
     primary = [member for member in members if isinstance(member.profile, ScanProfile)]
     if len(primary) != 1:
         raise ValueError("A composite scan needs exactly one member that runs the scanners")
@@ -251,14 +288,21 @@ def members_of(profile: CompositeProfile) -> list[Member]:
     belongs to another family, or another way of combining members is refused, so a scan never
     runs a handler its manifest did not ask for.
     """
-    if profile.composition != COMPOSITION_VERSION:
+    if profile.composition not in COMPOSITIONS:
         raise ValueError(f"Unknown composition version: {profile.composition}")
-    return _ordered([Member(family, member) for family, member in profile.members])
+    return _ordered(
+        [Member(family, member) for family, member in profile.members], profile.composition
+    )
 
 
 def pass_name(member: Member, tool: str = "codeql") -> str:
     """The name of a member's pass of `tool`: `codeql-<family>`, `semgrep-<family>`..."""
     return f"{tool}-{member.family}"
+
+
+def evidence_pass_name(member: Member) -> str:
+    """The name of a detection member's evidence pass: `codeql-evidence-<family>`."""
+    return f"{EVIDENCE_PASS_PREFIX}{member.family}"
 
 
 def pass_tool(name: str) -> str:
@@ -627,6 +671,34 @@ def scan_language_families(
             steps[name] = {**record, "kind": kind, "serves": [member.family]}
             classify(found, {finding["raw_id"]: name for finding in found})
             member_steps["codeql"] = record
+            evidence_found: list[Finding] = []
+            spec = member.profile.evidence if isinstance(member.profile, DetectionProfile) else None
+            if spec is not None and language in spec.languages and record["status"] == "completed":
+                # Evidence about a complete detection run only; its results are never classified.
+                evidence_name = evidence_pass_name(member)
+                try:
+                    evidence_record, evidence_found, _ = analyze_fn(
+                        binary=kwargs["codeql_binary"],
+                        source=source,
+                        output=output,
+                        snapshot_sha256=snapshot_sha256,
+                        query_pack=spec.query_pack,
+                        queries=list(spec.queries),
+                        expected_query_sha256=spec.queries,
+                        jobs=kwargs["jobs"],
+                        ram_mb=kwargs["codeql_ram_mb"],
+                        timeout_seconds=spec.timeout_seconds,
+                        invoke_fn=kwargs["invoke_fn"],
+                        name=evidence_name,
+                    )
+                except MEMBER_ERRORS as exc:
+                    evidence_record, evidence_found = {"status": "failed", "error": str(exc)}, []
+                steps[evidence_name] = {
+                    **evidence_record,
+                    "kind": MEMBER_EVIDENCE_PASS,
+                    "serves": [member.family],
+                }
+                member_steps[EVIDENCE_STEP] = evidence_record
             status = record["status"]
             usable = status in {"completed", "partial"}
             statuses = [member_steps[tool]["status"] for tool in scanners if tool in member_steps]
@@ -643,6 +715,7 @@ def scan_language_families(
                 findings=routed_to(member.family),
                 codeql_query_files=dict(kwargs["codeql_query_sha256"]) if usable else None,
                 codeql_pack_manifest=manifest,
+                evidence_findings=evidence_found,
             )
 
         return run
@@ -821,12 +894,16 @@ def scan_language_families(
 
 
 def family_summaries(result: CompositeResult, members: Sequence[Member]) -> list[dict[str, Any]]:
-    """What each family of one language run did, for the scan's provenance record."""
-    profiles = {member.family: member.profile for member in members}
+    """What each family of one language run did, for the scan's provenance record.
+
+    A family may have a member per language, so each summary names the member of this run.
+    """
+    profiles = {member.profile.profile_id: member.profile for member in members}
     held = {part.family: len(part.units) for part in result.held}
     summaries = []
     for family in result.families:
-        profile = profiles[family.family]
+        assert family.profile_id is not None
+        profile = profiles[family.profile_id]
         summaries.append(
             {
                 "family": family.family,

@@ -69,6 +69,9 @@ function FindingEvidence({ finding }: { finding: Finding }) {
         {finding.tool_pass !== null && finding.tool_pass !== finding.tool && (
           <Detail label="Lượt chạy">{finding.tool_pass}</Detail>
         )}
+        {/* One pass name can run in both languages (CWE-22 under multi-cwe-v0.8): the language
+            names the tool run, and with it the raw SARIF, that the alert came from. */}
+        <Detail label="Ngôn ngữ">{finding.language}</Detail>
       </dl>
       <h5 className="font-medium">Vết dữ liệu</h5>
       {flows.length === 0 ? (

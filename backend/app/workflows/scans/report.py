@@ -77,21 +77,32 @@ def _rows(session: Session, scan: Scan) -> list[tuple[LocationUnit, UnitAssessme
 
 
 def _candidates(
-    scan: Scan, rows: list[tuple[LocationUnit, UnitAssessment]], alerts: dict[Any, int]
+    scan: Scan,
+    rows: list[tuple[LocationUnit, UnitAssessment]],
+    alerts: dict[Any, int],
+    languages: dict[Any, str],
 ) -> list[dict[str, Any]]:
-    """One record per candidate; units written before candidates existed stand alone."""
+    """One record per candidate; units written before candidates existed stand alone.
+
+    Each candidate names the language of its alerts and the member profile that assessed it:
+    in a composite scan the member of its family for that language, otherwise the scan's.
+    """
     single = service.scan_family(scan)
+    members = service.family_members(scan)
+    own = scan.config.get("profile_id") or scan.config.get("profile")
     grouped: dict[str, list[tuple[LocationUnit, UnitAssessment]]] = {}
     for unit, assessment in rows:
         grouped.setdefault(unit.candidate_key or unit.unit_key, []).append((unit, assessment))
     candidates = []
-    for key, members in grouped.items():
-        first_unit, first = members[0]
+    for key, members_of_key in grouped.items():
+        first_unit, first = members_of_key[0]
         adjudication = first.evidence.get("adjudication")
         family = first_unit.analysis_family or single
+        language = next((languages[u.id] for u, _ in members_of_key if u.id in languages), None)
+        member = members.get((family or "", language or ""))
         # Units of one candidate are decided together; "filtered" needs every one.
         disposition = (
-            "filtered" if all(a.disposition == "filtered" for _, a in members) else "review"
+            "filtered" if all(a.disposition == "filtered" for _, a in members_of_key) else "review"
         )
         candidates.append(
             {
@@ -100,21 +111,27 @@ def _candidates(
                 "path": first_unit.path,
                 "start_line": first_unit.start_line,
                 "sink_kind": first_unit.sink_kind,
-                "tools": sorted({tool for _, a in members for tool in a.evidence.get("tools", [])}),
-                "priority": min((a.priority for _, a in members), key=_TIER_ORDER.__getitem__),
+                "tools": sorted(
+                    {tool for _, a in members_of_key for tool in a.evidence.get("tools", [])}
+                ),
+                "priority": min(
+                    (a.priority for _, a in members_of_key), key=_TIER_ORDER.__getitem__
+                ),
                 "disposition": disposition,
                 "filter_rule": (adjudication or {}).get("rule"),
                 # Every rule whose evidence was complete, not only the first.
                 "filter_rules": (adjudication or {}).get("rules")
                 or [rule for rule in [(adjudication or {}).get("rule")] if rule],
                 "reason": (adjudication or {}).get("reason") or first.reason,
-                "unit_ids": [unit.id for unit, _ in members],
-                "raw_alerts": sum(alerts.get(unit.id, 0) for unit, _ in members),
+                "unit_ids": [unit.id for unit, _ in members_of_key],
+                "raw_alerts": sum(alerts.get(unit.id, 0) for unit, _ in members_of_key),
                 "analysis_family": family,
                 "cwe": service.family_cwe(family),
                 "evidence_state": service.evidence_state(
                     disposition, first.decision_id, adjudication
                 ),
+                "language": language,
+                "profile_id": member["profile_id"] if member else (None if members else own),
             }
         )
     candidates.sort(
@@ -142,6 +159,7 @@ def _family_reports(
     candidates: list[dict[str, Any]], rows: list[tuple[LocationUnit, UnitAssessment]], scan: Scan
 ) -> list[dict[str, Any]]:
     single = service.scan_family(scan)
+    runs = service.family_members(scan)
     units: dict[str, int] = {}
     evidence: dict[str, int] = {}
     for unit, assessment in rows:
@@ -177,9 +195,42 @@ def _family_reports(
                     for state in _EVIDENCE_STATES
                     if (count := sum(c["evidence_state"] == state for c in mine))
                 },
+                "languages": _language_rows(name, mine, runs),
             }
         )
     return reports
+
+
+def _language_rows(
+    family: str, mine: list[dict[str, Any]], runs: dict[tuple[str, str], dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """The family's counts per language, with that language's member and run state.
+
+    detection_alerts here counts the alerts of the language's candidates; for a family whose
+    member stores evidence-query results with its units, those results are counted too.
+    """
+    languages = sorted(
+        {c["language"] for c in mine if c["language"]}
+        | {language for name, language in runs if name == family}
+    )
+    rows = []
+    for language in languages:
+        theirs = [c for c in mine if c["language"] == language]
+        run = runs.get((family, language))
+        rows.append(
+            {
+                "language": language,
+                "profile_id": run["profile_id"]
+                if run
+                else (theirs[0]["profile_id"] if theirs else None),
+                "status": run["status"] if run else None,
+                "detection_alerts": sum(c["raw_alerts"] for c in theirs),
+                "candidates": len(theirs),
+                "main_list": sum(c["disposition"] == "review" for c in theirs),
+                "filtered": sum(c["disposition"] == "filtered" for c in theirs),
+            }
+        )
+    return rows
 
 
 def build_report(session: Session, scan: Scan) -> dict[str, Any]:
@@ -204,7 +255,7 @@ def build_report(session: Session, scan: Scan) -> dict[str, Any]:
             .group_by(ToolRun.tool)
         )
     }
-    candidates = _candidates(scan, rows, alerts)
+    candidates = _candidates(scan, rows, alerts, service.unit_languages(session, scan))
     evidence_results = sum(len(_evidence_results(assessment)) for _, assessment in rows)
     main = [c for c in candidates if c["disposition"] == "review"]
     filtered = [c for c in candidates if c["disposition"] == "filtered"]

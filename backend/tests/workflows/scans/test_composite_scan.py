@@ -286,6 +286,13 @@ def test_a_composite_scan_is_read_by_family_through_the_api(client, engine):
                     "semgrep-evidence": "completed",
                     "codeql-evidence": "completed",
                 },
+                # The member of this language run, and its own units.
+                "profile_id": COMMAND,
+                "profile_sha256": command["profile_sha256"],
+                "units": 2,
+                "review": 2,
+                "filtered": 0,
+                "held": 0,
             }
         ],
         "units": 2,
@@ -296,6 +303,7 @@ def test_a_composite_scan_is_read_by_family_through_the_api(client, engine):
     assert (path["family"], path["cwe"], path["profile_id"]) == ("path-traversal", "CWE-22", PATH)
     assert (path["units"], path["review"], path["filtered"], path["held"]) == (4, 3, 1, 0)
     assert path["runs"][0]["evidence_steps"] == {PASS: "completed"}
+    assert (path["runs"][0]["profile_id"], path["runs"][0]["units"]) == (PATH, 4)
 
     everything = _units(client, scan_id)
     assert Counter(unit["analysis_family"] for unit in everything) == {

@@ -9,10 +9,26 @@ import {
 } from "@/components/ui/table";
 import { FAMILIES, type Family, type ScanFamily } from "@/features/scans/types";
 
+/** A family with a member per language (CWE-22 under multi-cwe-v0.8) has no single profile. */
+function perLanguage(family: ScanFamily) {
+  return (
+    family.profile_id === null && family.runs.some((run) => run.profile_id)
+  );
+}
+
 /** "python: completed" for every language a family ran in, or the profile's single run. */
 function runStates(family: ScanFamily) {
   if (family.runs.length === 0) return "Theo trạng thái lượt quét";
   return family.runs.map((run) => `${run.language}: ${run.status}`).join(", ");
+}
+
+/** "javascript: path-traversal-js-v0.2" for each language of a family with a member per language. */
+function memberProfiles(family: ScanFamily) {
+  if (family.profile_id) return family.profile_id;
+  const members = family.runs
+    .filter((run) => run.profile_id)
+    .map((run) => `${run.language}: ${run.profile_id}`);
+  return members.length > 0 ? members.join(", ") : "Không có";
 }
 
 function evidenceSteps(family: ScanFamily) {
@@ -84,10 +100,16 @@ export function ScanFamilies({
                 {FAMILIES[family.family]}
               </TableCell>
               <TableCell className="whitespace-normal">
-                {family.profile_id ?? "Không có"}
+                {memberProfiles(family)}
               </TableCell>
               <TableCell className="whitespace-normal">
-                {runStates(family)}
+                {perLanguage(family)
+                  ? family.runs.map((run) => (
+                      <p key={run.language}>
+                        {`${run.language}: ${run.status} · ${run.units} đơn vị, ${run.review} rà chính, ${run.filtered} đã gạn`}
+                      </p>
+                    ))
+                  : runStates(family)}
                 {family.runs
                   .filter((run) => run.error)
                   .map((run) => (

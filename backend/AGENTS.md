@@ -111,7 +111,8 @@ filters nothing until its own evidence has been evaluated.
 
 A composite profile (`"kind": "composite"`, `profiles/multi-cwe-v0.1/`,
 `profiles/multi-cwe-v0.2/`, `profiles/multi-cwe-v0.3/`, `profiles/multi-cwe-v0.4/`,
-`profiles/multi-cwe-v0.5/` and `profiles/multi-cwe-v0.6/`) pins its members' manifests;
+`profiles/multi-cwe-v0.5/`, `profiles/multi-cwe-v0.6/`, `profiles/multi-cwe-v0.7/` and
+`profiles/multi-cwe-v0.8/`) pins its members' manifests;
 `scanners/profile.py` loads it, `families.members_of` checks that it names families in `families.FAMILIES`, and
 `task.scan_snapshot` runs it. `families.to_language_result`
 turns a composite run into one `LanguageResult` with a part per family; `persist.py` writes
@@ -169,9 +170,72 @@ short because the pass name is stored in `tool_runs.tool` (32 characters). The o
 of `multi-cwe-v0.6` are those of `multi-cwe-v0.5`, byte for byte;
 `tests/workflows/scans/test_ssrf_family.py` checks it.
 
+`profiles/path-traversal-js-v0.1/` (family `path-traversal-js`, CWE-22, member of the experimental
+`multi-cwe-v0.7`) is a schema-1 detection profile with a JavaScript configuration only: its pass
+`codeql-path-traversal-js` runs the two standard queries under `Security/CWE-022/` (`js/path-injection`,
+`js/zipslip`) on the shared JavaScript database, one thread, and keeps one unit per reported location.
+It is a family of its own, not a second member of `path-traversal`: that family's member is the Python
+safety-evidence profile, a family has one member, and two mechanisms never share filter conditions. In a
+JavaScript run it is the only family that takes CWE-22; it takes no part in a Python run. The other
+five families of `multi-cwe-v0.7` are those of `multi-cwe-v0.6`, byte for byte;
+`tests/workflows/scans/test_path_traversal_js_family.py` checks it. `multi-cwe-v0.7` was measured once on
+held-out data; keep it, and the family `path-traversal-js`, so its scans stay readable and reproducible.
+
+A composite manifest names its composition (`scanners/profile.py`, `families.COMPOSITIONS`). Up to
+`family-composition-v0.1` a family has one member. `family-composition-v0.2` (`multi-cwe-v0.8`) allows
+one member per family **and language**, the languages a member's manifest configures;
+`profile.check_member_scopes` refuses two members of one family for one language and names the family,
+the language and both profiles. Within a language run a family still has one member, so routing,
+merging and adjudication are unchanged; units, held units and records keep `COMPOSITION_VERSION`
+(v0.1). `family_summaries` names the member of each run by its profile ID, not by its family.
+`multi-cwe-v0.8` gives `path-traversal` (CWE-22) two members: `path-traversal-v0.2` for Python and
+`profiles/path-traversal-js-v0.2/` for JavaScript/TypeScript, the queries, hashes and settings of
+`path-traversal-js-v0.1` under the family `path-traversal`. Both languages have a pass named
+`codeql-path-traversal`; each is its own tool run with its own SARIF. A family's filter policy is that
+of the member that assessed the alert: the JavaScript member filters nothing. The scan read gives each
+family run its member (`profile_id`, `profile_sha256`) and its own unit counts, and a family with a
+member per language has no single `profile_id`; the report gives each candidate its `language` and
+`profile_id` (`service.unit_languages`, from the tool run of its findings) and each family a row per
+language. `tests/workflows/scans/test_path_traversal_languages.py` checks a Python-only, a
+JavaScript-only and a mixed input against `multi-cwe-v0.7`.
+
+`multi-cwe-v0.9` (experimental, the form's default; the API's default is unchanged) is `multi-cwe-v0.8` with `profiles/path-traversal-js-v0.3/` as the
+JavaScript CWE-22 member: the same two queries, plus a detection-profile **evidence pack**
+(`"evidence"` in the manifest, `profile.DetectionEvidence`): `rules/codeql/path-traversal-evidence-js-v0.1`
+runs after the detection pass on the same database, in the pass `codeql-evidence-path-traversal`
+(kind `member-evidence`, 180 s), only when detection completed. Its results are never classified:
+they reach the member as `PipelineResult.evidence_findings`, and the pass is stored as its own tool
+run with its SARIF. Rule G6 (`triage/path_evidence.py`, decisions `adjudicate-v0.5`, filtered units
+`F6_SERVER_CHOSEN_PATH`) filters a `js/path-injection` unit only when both passes completed, the
+control query reports exactly its region, the evidence query proves it, and every other place the
+control query reports in the same call (its related location) is proven too; a control result
+without a call, `js/zipslip`, a span mismatch or a failed step keeps the unit with the reason.
+Units, raw alerts, the Python member and every other family are those of `multi-cwe-v0.8`;
+`tests/workflows/scans/test_path_evidence_rule.py` checks it. The worker image copies the pack
+(`Dockerfile.worker`); `task.worst_case_seconds` adds the pass's timeout.
+
+`profiles/command-injection-v0.4/` (experimental, single profile) is `command-injection-v0.3` plus
+a CodeQL construction-evidence pack for JavaScript/TypeScript, configured as
+`adjudication.codeql_construction_evidence` (never `codeql_evidence`: G1 reads silence of its
+evidence query as refutation, while this pack's evidence query reports what it proves). It runs as
+the step `codeql-evidence` on the scan's own database; `analysis._construction_evidence` hands it to
+rule G5 in `triage/adjudicate.py`, which filters an `exec`/`execSync` candidate only when the
+control query examined exactly the located call, the evidence query proved it, no tool claims a
+flow and every other alert's rule is known to be `audit`. Without that key G5 returns nothing and
+the decisions keep `adjudicate-v0.3`, byte for byte; `tests/workflows/scans/test_construction_evidence_scan.py`
+checks that a v0.4 scan differs from v0.3 only by G5. On the held-out set H2 (40 npm advisories,
+`../experiments/evaluation/cwe78-js-ghsa-v0.4/`) G5 filtered nothing, so it is not integrated.
+
+The JavaScript sink reader (`triage/sinks_javascript.py`) splits a located call by following quotes,
+not regular-expression literals or comments, so a call whose callback holds `/"/g` cannot be taken
+apart. `read_javascript_sink_output` leaves such a call out and returns it; `analysis._locate_sinks`
+then marks the locator step and the scan partial, so nothing is filtered and every alert is kept
+(`tests/workflows/scans/test_javascript_locator_unreadable.py`). `parse_javascript_sink_output` still
+raises on such a call; use it only where losing a call silently is wrong.
+
 The task's time limits and the broker's visibility timeout cover the largest profile
-(`task.worst_case_seconds`); change them together. `multi-cwe-v0.6` needs 13 560 s: the soft
-limit is 13 800 s, the hard limit 15 300 s and the visibility timeout 5 h
+(`task.worst_case_seconds`); change them together. `multi-cwe-v0.7` and `multi-cwe-v0.8` need 14 160 s: the soft
+limit is 14 400 s, the hard limit 15 900 s and the visibility timeout 5 h
 (`app/workers/celery_app.py`).
 
 To add an analysis family: add it to `families.FAMILIES` and its profiles to

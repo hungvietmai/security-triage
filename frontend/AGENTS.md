@@ -83,13 +83,26 @@ execution call; under `multi-cwe-v0.4` a Bandit alert on the statement that buil
 also join the unit of the call that runs it. The experimental `multi-cwe-v0.5` adds the family
 `cross-site-scripting` (CWE-79, JavaScript/TypeScript, CodeQL only), detected and kept the same
 way, and the experimental `multi-cwe-v0.6` adds the family `ssrf` (CWE-918, server-side request
-forgery, Python and JavaScript/TypeScript, CodeQL only) on top of those four. The unit sheet lists
-each alert with its own pass and location.
+forgery, Python and JavaScript/TypeScript, CodeQL only) on top of those four; the experimental
+`multi-cwe-v0.7` adds the family `path-traversal-js` (CWE-22 for JavaScript/TypeScript, CodeQL only)
+on top of those five. The experimental `multi-cwe-v0.8`, the form's second entry, has the
+five families of `multi-cwe-v0.6` and gives CWE-22 (`path-traversal`) a member per language: the family
+table shows each language's member, state and counts when the family has no single `profile_id`, and
+the report's family table adds a "Theo ngôn ngữ" column. `multi-cwe-v0.7` stays in the list, labeled
+as the measured experiment, and its scans still show `path-traversal-js` as a family of its own.
+The unit sheet lists each alert with its own pass, language and location: under `multi-cwe-v0.8` both
+languages run a pass named `codeql-path-traversal`, so the language names the tool run and raw SARIF.
+The experimental `multi-cwe-v0.9`, the form's first entry and default, comes before `multi-cwe-v0.8`: the
+same families, with the
+JavaScript CWE-22 member filtering by rule G6, so its filtered units appear in the filtered list with
+that rule while the original alerts stay in the unit sheet and the SARIF export.
 `tests/e2e/multi-cwe-full-stack.spec.ts` (`multi-cwe-v0.1`),
 `tests/e2e/multi-cwe-v02-full-stack.spec.ts` (`multi-cwe-v0.2`),
 `tests/e2e/multi-cwe-v03-full-stack.spec.ts` (`multi-cwe-v0.3`),
-`tests/e2e/multi-cwe-v05-full-stack.spec.ts` (`multi-cwe-v0.5`) and
-`tests/e2e/multi-cwe-v06-full-stack.spec.ts` (`multi-cwe-v0.6`) are the browser tests
+`tests/e2e/multi-cwe-v05-full-stack.spec.ts` (`multi-cwe-v0.5`),
+`tests/e2e/multi-cwe-v06-full-stack.spec.ts` (`multi-cwe-v0.6`),
+`tests/e2e/multi-cwe-v07-full-stack.spec.ts` (`multi-cwe-v0.7`) and
+`tests/e2e/multi-cwe-v08-full-stack.spec.ts` (`multi-cwe-v0.8`) are the browser tests
 against the complete stack; they are skipped unless `FULL_STACK_URL` is set.
 
 ## Architecture rules

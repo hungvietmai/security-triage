@@ -27,6 +27,12 @@ const COMMAND: Family = {
       error: null,
       raw_findings: 2,
       evidence_steps: { "codeql-evidence": "completed" },
+      profile_id: "command-injection-v0.3",
+      profile_sha256: "1".repeat(64),
+      units: 1,
+      review: 1,
+      filtered: 0,
+      held: 0,
     },
   ],
   units: 1,
@@ -47,6 +53,12 @@ const PATH: Family = {
       error: null,
       raw_findings: 3,
       evidence_steps: { "codeql-path-traversal": "completed" },
+      profile_id: "path-traversal-v0.2",
+      profile_sha256: "2".repeat(64),
+      units: 2,
+      review: 1,
+      filtered: 1,
+      held: 0,
     },
   ],
   units: 2,
@@ -99,6 +111,7 @@ function seed(overrides: { path?: Partial<Family> } = {}) {
     family_status: "resolved",
     family_basis: "pass_provenance",
     tool_pass: "codeql-path-traversal",
+    language: "python",
   };
   const hidden = makeUnit({
     path: "safe.py",
@@ -162,6 +175,66 @@ describe("A scan with several analysis families", () => {
         profile: "multi-cwe-v0.1",
       }),
     );
+  });
+
+  it("shows CWE-22 once with a member, a state and counts per language (multi-cwe-v0.8)", async () => {
+    const javascript = {
+      language: "javascript",
+      status: "partial",
+      error: null,
+      raw_findings: 3,
+      evidence_steps: {},
+      profile_id: "path-traversal-js-v0.2",
+      profile_sha256: "6".repeat(64),
+      units: 3,
+      review: 3,
+      filtered: 0,
+      held: 0,
+    };
+    const { scan } = seed({
+      path: {
+        profile_id: null,
+        profile_sha256: null,
+        runs: [{ ...PATH.runs[0] }, javascript],
+        units: 5,
+        review: 4,
+      },
+    });
+    await renderApp(`/scans/${scan.id}`);
+    const families = within(
+      await main().findByRole("table", {
+        name: "Nhóm phân tích của lượt quét",
+      }),
+    );
+    expect(families.getAllByRole("row", { name: /CWE-22/ })).toHaveLength(1);
+    const path = within(
+      families.getByRole("row", { name: /CWE-22 · Path traversal/ }),
+    );
+    expect(
+      path.getByText(
+        "python: path-traversal-v0.2, javascript: path-traversal-js-v0.2",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      path.getByText("python: completed · 2 đơn vị, 1 rà chính, 1 đã gạn"),
+    ).toBeInTheDocument();
+    expect(
+      path.getByText("javascript: partial · 3 đơn vị, 3 rà chính, 0 đã gạn"),
+    ).toBeInTheDocument();
+    const report = within(
+      await main().findByRole("region", { name: "Báo cáo trước–sau" }),
+    );
+    const rows = within(
+      await report.findByRole("table", {
+        name: "Trước–sau theo nhóm phân tích",
+      }),
+    );
+    expect(rows.getAllByRole("row", { name: /CWE-22/ })).toHaveLength(1);
+    expect(
+      rows.getByText(
+        "python (path-traversal-v0.2, completed): 2 ứng viên, 1 rà chính, 1 đã gạn; javascript (path-traversal-js-v0.2, partial): 3 ứng viên, 3 rà chính, 0 đã gạn",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("shows each family with its profile, run state, evidence steps and dispositions", async () => {
@@ -298,6 +371,10 @@ describe("A scan with several analysis families", () => {
       sheet.getByText("path-traversal (pass_provenance)"),
     ).toBeInTheDocument();
     expect(sheet.getByText("codeql-path-traversal")).toBeInTheDocument();
+    // The language names the tool run, and its raw SARIF, of a pass both languages may run.
+    expect(
+      within(sheet.getByText("Ngôn ngữ").parentElement!).getByText("python"),
+    ).toBeInTheDocument();
     // Command-call fields are not shown for a path sink.
     expect(sheet.queryByText("Trạng thái shell")).not.toBeInTheDocument();
     expect(sheet.queryByText("Vai trò đối số")).not.toBeInTheDocument();
@@ -336,6 +413,10 @@ describe("A scan with several analysis families", () => {
             error: "ValueError: Unexpected rule in a safety-evidence scan",
             raw_findings: 3,
             evidence_steps: { "codeql-path-traversal": "completed" },
+            units: 0,
+            review: 0,
+            filtered: 0,
+            held: 0,
           },
         ],
       },
@@ -392,12 +473,30 @@ describe("A scan with several analysis families", () => {
       within(families.getByRole("row", { name: /CWE-22 · Path traversal/ }))
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["CWE-22 · Path traversal", "2", "2", "2", "1", "1", "—"]);
+    ).toEqual([
+      "CWE-22 · Path traversal",
+      "2",
+      "2",
+      "2",
+      "1",
+      "1",
+      "—",
+      "python (path-traversal-v0.2, completed): 2 ứng viên, 1 rà chính, 1 đã gạn",
+    ]);
     expect(
       within(families.getByRole("row", { name: /CWE-78 · Command injection/ }))
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["CWE-78 · Command injection", "1", "1", "1", "1", "0", "—"]);
+    ).toEqual([
+      "CWE-78 · Command injection",
+      "1",
+      "1",
+      "1",
+      "1",
+      "0",
+      "—",
+      "python (command-injection-v0.3, completed): 1 ứng viên, 1 rà chính, 0 đã gạn",
+    ]);
   });
 
   it("shows no family section for a scan that has not produced one", async () => {
@@ -524,6 +623,10 @@ describe("A scan with several analysis families", () => {
           error: null,
           raw_findings: 1,
           evidence_steps: {},
+          units: 0,
+          review: 0,
+          filtered: 0,
+          held: 0,
         },
       ],
       units: 1,
@@ -662,6 +765,10 @@ describe("A scan with several analysis families", () => {
           error: null,
           raw_findings: 1,
           evidence_steps: {},
+          units: 0,
+          review: 0,
+          filtered: 0,
+          held: 0,
         },
         {
           language: "javascript",
@@ -669,6 +776,10 @@ describe("A scan with several analysis families", () => {
           error: null,
           raw_findings: 0,
           evidence_steps: {},
+          units: 0,
+          review: 0,
+          filtered: 0,
+          held: 0,
         },
       ],
       units: 1,
@@ -759,6 +870,10 @@ describe("A scan with several analysis families", () => {
           error: null,
           raw_findings: 1,
           evidence_steps: {},
+          units: 0,
+          review: 0,
+          filtered: 0,
+          held: 0,
         },
       ],
       units: 1,

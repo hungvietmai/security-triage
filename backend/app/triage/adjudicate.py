@@ -13,6 +13,9 @@ Rules, in the order they are recorded:
       branch that never runs, and every flow another tool reported passes through that branch.
   G1  CodeQL's safety-evidence query no longer reports the flow its default query reported.
   G2  The whole command is a string literal, by this project's proof and by Bandit's rating.
+  G4  Semgrep proves the shell command string of a JavaScript call a compile-time constant.
+  G5  CodeQL proves the shell command string of a JavaScript call built only from compile-time
+      constants and numbers (evidence pack js-0.1, profile command-injection-v0.4).
 """
 
 from __future__ import annotations
@@ -24,6 +27,9 @@ from app.triage.reconcile import _canonical_id, _region, contains, normalized_pa
 from app.triage.types import Span
 
 ADJUDICATION_VERSION = "adjudicate-v0.3"
+# Recorded instead when the construction evidence of command-injection-v0.4 is configured, so the
+# decisions of every older profile keep their version and their bytes.
+CONSTRUCTION_ADJUDICATION_VERSION = "adjudicate-v0.4"
 Disposition = Literal["review", "filtered"]
 REVIEW: Disposition = "review"
 FILTERED: Disposition = "filtered"
@@ -33,6 +39,7 @@ SEMGREP_DEAD_BRANCH = "G3_SEMGREP_DEAD_BRANCH"
 CODEQL_SAFETY_EVIDENCE = "G1_CODEQL_SAFETY_EVIDENCE"
 LITERAL_COMMAND = "G2_LITERAL_COMMAND"
 JS_CONSTANT_COMMAND = "G4_JS_CONSTANT_COMMAND"
+JS_CONSTANT_OR_NUMERIC_COMMAND = "G5_JS_CONSTANT_OR_NUMERIC_COMMAND"
 # Reasons a candidate stays in the main list, recorded so a reviewer sees what was missing.
 RUN_INCOMPLETE = "run_incomplete"
 NO_EVIDENCE = "no_refuting_evidence"
@@ -44,6 +51,10 @@ INDEPENDENT_FLOW_CLAIM = "independent_flow_claim"
 LITERAL_WITHOUT_SECOND_SOURCE = "literal_proof_without_second_source"
 FLOW_NOT_THROUGH_DEAD_CODE = "reported_flow_avoids_the_dead_branch"
 FLOW_WITHOUT_TRACE = "flow_claim_without_a_trace_to_check"
+CALL_NOT_EXAMINED = "construction_query_did_not_examine_this_call"
+COMMAND_NOT_PROVEN = "command_not_proven_constant_or_numeric"
+PROOF_CONTRADICTED = "construction_proof_contradicted_by_flow_claim"
+CLAIM_UNRESOLVED = "construction_proof_with_unresolved_claim"
 
 # Bandit tests that rate a call LOW exactly when its command argument is a string literal
 # (bandit/plugins/injection_shell.py, _evaluate_shell_call).
@@ -71,6 +82,12 @@ _REASONS = {
     "lời gọi nhận toàn bộ lệnh trong một chuỗi (exec, execSync). Không công cụ nào khẳng định "
     "luồng dữ liệu tới lệnh; cảnh báo còn lại chỉ bắt mẫu cú pháp. Cảnh báo gốc được giữ để xem "
     "lại.",
+    JS_CONSTANT_OR_NUMERIC_COMMAND: "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của "
+    "CodeQL ({evidence_rule}) chứng minh mọi phần của chuỗi lệnh của lời gọi này chỉ là hằng lúc "
+    "biên dịch hoặc giá trị số, kể cả giá trị đi qua biến, hàm cục bộ và các phép duyệt mảng; "
+    "lời gọi nhận toàn bộ lệnh trong một chuỗi (exec, execSync). Không công cụ nào khẳng định "
+    "luồng dữ liệu tới lệnh; cảnh báo còn lại chỉ bắt mẫu cú pháp. Cảnh báo gốc được giữ để xem "
+    "lại.",
 }
 _KEPT = {
     RUN_INCOMPLETE: "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
@@ -88,6 +105,15 @@ _KEPT = {
     "nhưng một đường đi do công cụ khác báo không đi qua nhánh đó.",
     FLOW_WITHOUT_TRACE: "Semgrep thấy luồng tới lệnh chỉ qua nhánh không bao giờ chạy, nhưng một "
     "công cụ khác khẳng định luồng mà không kèm đường đi để đối chiếu.",
+    CALL_NOT_EXAMINED: "Truy vấn đối chứng của gói bằng chứng CodeQL không nhận ra lời gọi này "
+    "(vị trí không khớp đúng lời gọi đã định vị), nên không đối chiếu được.",
+    COMMAND_NOT_PROVEN: "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm "
+    "hằng và giá trị số.",
+    PROOF_CONTRADICTED: "CodeQL chứng minh chuỗi lệnh chỉ gồm hằng và giá trị số, nhưng một "
+    "công cụ khác vẫn khẳng định luồng dữ liệu tới lời gọi này; hai kết quả mâu thuẫn nên giữ "
+    "lại.",
+    CLAIM_UNRESOLVED: "CodeQL chứng minh chuỗi lệnh chỉ gồm hằng và giá trị số, nhưng chưa xác "
+    "định được luật của một cảnh báo khác tại lời gọi này khẳng định gì, nên giữ lại.",
 }
 
 Location = tuple[str | None, tuple[int, int, int, int]]
@@ -355,6 +381,65 @@ def _constant_rule(
     ], []
 
 
+def construction_evidence_index(
+    findings: Sequence[Finding],
+    *,
+    control_rule: str,
+    evidence_rule: str,
+) -> dict[str, set[Location]]:
+    """Call locations the construction pack's control query and its evidence query report."""
+    return codeql_evidence_index(findings, baseline_rule=control_rule, evidence_rule=evidence_rule)
+
+
+def _construction_rule(
+    units: Sequence[Mapping[str, Any]],
+    flow_claims: Sequence[Finding],
+    unresolved_claims: Sequence[Finding],
+    evidence: Mapping[str, Any] | None,
+) -> Verdict:
+    """G5: CodeQL proves the shell command of the call built from constants and numbers only.
+
+    Without the evidence configured this rule returns nothing, so older profiles decide exactly
+    as before. With it, every reason a candidate is not filtered is recorded. A proof is applied
+    only against alerts known to match a pattern (claim family `audit`): an alert that claims a
+    data flow contradicts it, and one whose claim is not known leaves the conflict open.
+    """
+    calls = [(unit["path"], unit["sink_span"]) for unit in units if unit.get("sink_span")]
+    if evidence is None or not calls:
+        return None, []
+    if any(unit.get("sink_kind") not in _SHELL_STRING_SINKS for unit in units):
+        return None, []
+    if evidence["status"] != "completed":
+        return None, [EVIDENCE_STEP_FAILED]
+    locations = [
+        (path, (span["startLine"], span["startColumn"], span["endLine"], span["endColumn"]))
+        for path, span in calls
+    ]
+    # The proof must be about exactly the located call: the control query must have examined
+    # that span, and the evidence query must report that same span.
+    if not all(location in evidence["locations"]["baseline"] for location in locations):
+        return None, [CALL_NOT_EXAMINED]
+    if not all(location in evidence["locations"]["evidence"] for location in locations):
+        return None, [COMMAND_NOT_PROVEN]
+    if flow_claims:
+        return None, [PROOF_CONTRADICTED]
+    if unresolved_claims:
+        return None, [CLAIM_UNRESOLVED]
+    path, span = calls[0]
+    return [
+        {
+            "rule": JS_CONSTANT_OR_NUMERIC_COMMAND,
+            "tool": evidence["tool"],
+            "tool_version": evidence["tool_version"],
+            "kind": "command_built_from_constants_and_numbers",
+            "control_rule": evidence["control_rule"],
+            "evidence_rule": evidence["evidence_rule"],
+            "call": {"path": path, **span},
+            "query_sha256": dict(evidence["query_sha256"]),
+        }
+    ], []
+
+
 def _decide(
     units: Sequence[Mapping[str, Any]],
     members: Sequence[Mapping[str, Any]],
@@ -364,6 +449,7 @@ def _decide(
     codeql_evidence: Mapping[str, Any] | None,
     semgrep_evidence: Mapping[str, Any] | None,
     constant_evidence: Mapping[str, Any] | None,
+    construction_evidence: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """One candidate's decision. Every rule is checked; any satisfied rule filters."""
     if not complete:
@@ -393,6 +479,17 @@ def _decide(
         codeql_verdict,
         _literal_rule(members, findings, flow_claims),
         _constant_rule(units, flow_claims, constant_evidence),
+        _construction_rule(
+            units,
+            flow_claims,
+            [
+                finding
+                for finding in findings
+                if finding["tool"] != "codeql"
+                and claims.get(finding["raw_id"], {}).get("claim_family") not in ("flow", "audit")
+            ],
+            construction_evidence,
+        ),
     ]
     evidence = [record for records, _ in verdicts if records for record in records]
     rules = list(dict.fromkeys(record["rule"] for record in evidence))
@@ -423,6 +520,7 @@ def adjudicate(
     codeql_evidence: Mapping[str, Any] | None = None,
     semgrep_evidence: Mapping[str, Any] | None = None,
     constant_evidence: Mapping[str, Any] | None = None,
+    construction_evidence: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Return the assessments with their candidate, disposition and adjudication record.
 
@@ -432,9 +530,17 @@ def adjudicate(
     {tool, tool_version, status, baseline_rule, evidence_rule, dead_code_rule, rules_sha256,
     locations}, with locations from `semgrep_evidence_index`. `constant_evidence` describes a
     run of Semgrep's constant-command rule: {tool, tool_version, status, evidence_rule,
-    rules_sha256, locations}, with locations from `constant_evidence_index`. `complete` is False
-    when any scanner of the run was partial or failed; nothing is filtered then.
+    rules_sha256, locations}, with locations from `constant_evidence_index`.
+    `construction_evidence` describes a run of CodeQL's construction-evidence pack for
+    JavaScript: {tool, tool_version, status, control_rule, evidence_rule, query_sha256,
+    locations}, with locations from `construction_evidence_index`. `complete` is False when any
+    scanner of the run was partial or failed; nothing is filtered then.
     """
+    version = (
+        CONSTRUCTION_ADJUDICATION_VERSION
+        if construction_evidence is not None
+        else ADJUDICATION_VERSION
+    )
     by_unit = {assessment["unit_id"]: assessment for assessment in assessments}
     by_raw_id = {finding["raw_id"]: finding for finding in findings}
     groups: dict[str, list[Mapping[str, Any]]] = {}
@@ -458,11 +564,16 @@ def adjudicate(
             codeql_evidence=codeql_evidence,
             semgrep_evidence=semgrep_evidence,
             constant_evidence=constant_evidence,
+            construction_evidence=construction_evidence,
         )
         if decision["rules"]:
             reason = " ".join(
                 _REASONS[rule].format(
-                    evidence_rule=(codeql_evidence or {}).get("evidence_rule", "")
+                    evidence_rule=(
+                        (construction_evidence or {})
+                        if rule == JS_CONSTANT_OR_NUMERIC_COMMAND
+                        else (codeql_evidence or {})
+                    ).get("evidence_rule", "")
                 )
                 for rule in decision["rules"][:1]
             )
@@ -485,6 +596,6 @@ def adjudicate(
                 **assessment,
                 "candidate": candidate,
                 "disposition": FILTERED if decision["rules"] else REVIEW,
-                "adjudication": {**decision, "version": ADJUDICATION_VERSION, "reason": reason},
+                "adjudication": {**decision, "version": version, "reason": reason},
             }
     return [result[assessment["unit_id"]] for assessment in assessments]

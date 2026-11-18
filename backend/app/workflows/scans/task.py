@@ -65,11 +65,12 @@ logger = logging.getLogger(__name__)
 
 MAX_RETRIES = 3
 # The soft limit must cover every step of the largest profile running to its timeout
-# (`worst_case_seconds`): multi-cwe-v0.6 needs 13560 s, multi-cwe-v0.5 12360 s, multi-cwe-v0.3
-# and v0.4 11760 s, multi-cwe-v0.2 9960 s, multi-cwe-v0.1 8760 s, command-injection-v0.3 7560 s.
+# (`worst_case_seconds`): multi-cwe-v0.7 needs 14160 s, multi-cwe-v0.6 13560 s, multi-cwe-v0.5
+# 12360 s, multi-cwe-v0.3 and v0.4 11760 s, multi-cwe-v0.2 9960 s, multi-cwe-v0.1 8760 s,
+# command-injection-v0.3 7560 s.
 # A test keeps this above every profile, and TIME_LIMIT below the broker's visibility timeout
 # (app.workers.celery_app, 18000 s).
-SOFT_TIME_LIMIT = 13800
+SOFT_TIME_LIMIT = 14400
 # The soft limit interrupts only the main thread, which then waits for a scanner thread still
 # running, bounded by that step's timeout, before it can mark the scan failed. The hard limit
 # must leave that time, or the scan would be killed and stay "running". The longest step is
@@ -85,7 +86,8 @@ def _language_seconds(config: dict[str, Any], *, locator: bool) -> int:
     # CodeQL is two steps: database creation and analysis.
     steps = sum(2 if tool == "codeql" else 1 for tool in scanners)
     steps += sum(
-        name in config.get("adjudication", {}) for name in ("semgrep_evidence", "codeql_evidence")
+        name in config.get("adjudication", {})
+        for name in ("semgrep_evidence", "codeql_evidence", "codeql_construction_evidence")
     )
     return len(scanners) * 60 + (steps + locator) * int(config["timeout_seconds"])
 
@@ -108,6 +110,14 @@ def worst_case_seconds(profile: LoadedProfile) -> int:
             * sum(tool in MEMBER_PASS_TOOLS for tool in config["scanners"])
             for _, member in profile.members[1:]
             for language, config in member.configs.items()
+            if language in primary.configs
+        )
+        # A detection member with an evidence pack runs one more analysis per language it names.
+        total += sum(
+            member.evidence.timeout_seconds
+            for _, member in profile.members[1:]
+            if isinstance(member, DetectionProfile) and member.evidence is not None
+            for language in member.evidence.languages
             if language in primary.configs
         )
     return total

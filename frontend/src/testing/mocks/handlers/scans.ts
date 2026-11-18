@@ -131,6 +131,16 @@ export const scansHandlers = [
           main_list_by_priority: { P1: 0, P2: 0, U: 0, P3: 0, P4: 0 },
           filtered_by_rule: {},
           evidence_states: {},
+          // Mock units carry no language; each row repeats its run's own counts.
+          languages: family.runs.map((run) => ({
+            language: run.language,
+            profile_id: run.profile_id ?? family.profile_id,
+            status: run.status,
+            detection_alerts: run.units,
+            candidates: run.units,
+            main_list: run.review,
+            filtered: run.filtered,
+          })),
         };
       }),
       composition: null,

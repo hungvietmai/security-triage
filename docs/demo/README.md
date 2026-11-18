@@ -6,7 +6,8 @@
 **Complete stack, no mocked HTTP.** The built frontend (nginx) calls the real API;
 the Celery worker downloads `curling@0.2.0` from the npm registry, verifies its
 registry integrity, and runs the pinned Semgrep 1.178.0 and CodeQL 2.27.1 with the
-`command-injection-v0.1` profile. This is separate from the Playwright suite in
+`command-injection-v0.1` profile, which the script picks in the form (since 2026-11-18 the form's default
+is `multi-cwe-v0.9`; the API's default is still `command-injection-v0.1`). This is separate from the Playwright suite in
 `frontend/tests/e2e/`, which uses HTTP fixtures and never runs the backend.
 
 Recorded 2026-10-08 on commit `a73aefb` (Windows host, Docker Desktop). The scan

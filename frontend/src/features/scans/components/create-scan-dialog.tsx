@@ -45,7 +45,7 @@ import { isApiError } from "@/lib/api-client";
 
 const EMPTY: ScanCreate = {
   source: { kind: "npm", package: "", version: "" },
-  profile: "command-injection-v0.1",
+  profile: "multi-cwe-v0.9",
 };
 
 export function CreateScanDialog({ projectId }: { projectId: string }) {

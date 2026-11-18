@@ -599,6 +599,12 @@ def test_sql_units_are_all_in_the_review_list_with_their_labels(client, engine):
             "error": None,
             "raw_findings": 4,
             "evidence_steps": {},
+            "profile_id": SQL,
+            "profile_sha256": sql["profile_sha256"],
+            "units": 4,
+            "review": 4,
+            "filtered": 0,
+            "held": 0,
         }
     ]
     units = _units(client, scan_id, family="sql-injection")

@@ -21,9 +21,15 @@
               "codeql-evidence": "failed",
               "semgrep-evidence": "completed"
             },
+            "filtered": 0,
+            "held": 0,
             "language": "python",
+            "profile_id": "command-injection-v0.3",
+            "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
             "raw_findings": 6,
-            "status": "completed"
+            "review": 2,
+            "status": "completed",
+            "units": 2
           }
         ],
         "units": 2
@@ -43,9 +49,15 @@
             "evidence_steps": {
               "codeql-path-traversal": "completed"
             },
+            "filtered": 1,
+            "held": 0,
             "language": "python",
+            "profile_id": "path-traversal-v0.2",
+            "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e",
             "raw_findings": 7,
-            "status": "completed"
+            "review": 3,
+            "status": "completed",
+            "units": 4
           }
         ],
         "units": 4
@@ -112,8 +124,10 @@
         "evidence_state": "not_refuted",
         "filter_rule": null,
         "filter_rules": [],
+        "language": "python",
         "path": "app.py",
         "priority": "P1",
+        "profile_id": "path-traversal-v0.2",
         "raw_alerts": 2,
         "reason": "Truy vấn có bằng chứng an toàn vẫn báo vị trí này: chưa chứng minh được an toàn, cần rà soát.",
         "sink_kind": "codeql-path-injection-sink",
@@ -132,8 +146,10 @@
         "evidence_state": "not_refuted",
         "filter_rule": null,
         "filter_rules": [],
+        "language": "python",
         "path": "app.py",
         "priority": "P1",
+        "profile_id": "path-traversal-v0.2",
         "raw_alerts": 2,
         "reason": "Truy vấn có bằng chứng an toàn vẫn báo vị trí này: chưa chứng minh được an toàn, cần rà soát.",
         "sink_kind": "codeql-path-injection-sink",
@@ -152,8 +168,10 @@
         "evidence_state": "not_refuted",
         "filter_rule": null,
         "filter_rules": [],
+        "language": "python",
         "path": "app.py",
         "priority": "P1",
+        "profile_id": "path-traversal-v0.2",
         "raw_alerts": 2,
         "reason": "Truy vấn có bằng chứng an toàn vẫn báo vị trí này: chưa chứng minh được an toàn, cần rà soát.",
         "sink_kind": "codeql-path-injection-sink",
@@ -172,8 +190,10 @@
         "evidence_state": "unavailable",
         "filter_rule": null,
         "filter_rules": [],
+        "language": "python",
         "path": "app.py",
         "priority": "P2",
+        "profile_id": "command-injection-v0.3",
         "raw_alerts": 3,
         "reason": "Bước chạy truy vấn bằng chứng không hoàn tất nên không đối chiếu được.",
         "sink_kind": "os.system",
@@ -194,8 +214,10 @@
         "evidence_state": "unavailable",
         "filter_rule": null,
         "filter_rules": [],
+        "language": "python",
         "path": "app.py",
         "priority": "P2",
+        "profile_id": "command-injection-v0.3",
         "raw_alerts": 3,
         "reason": "Bước chạy truy vấn bằng chứng không hoàn tất nên không đối chiếu được.",
         "sink_kind": "os.system",
@@ -218,8 +240,10 @@
         "filter_rules": [
           "G1_CODEQL_SAFETY_EVIDENCE"
         ],
+        "language": "python",
         "path": "app.py",
         "priority": "P4",
+        "profile_id": "path-traversal-v0.2",
         "raw_alerts": 1,
         "reason": "Bằng chứng an toàn chặn mọi luồng được báo tới vị trí này (barrier hoặc loại trừ sink đã được chứng minh). Cảnh báo được giữ ở mức ưu tiên thấp nhất, không bị xóa.",
         "sink_kind": "codeql-path-injection-sink",
@@ -259,6 +283,17 @@
         "filtered": 0,
         "filtered_by_rule": {},
         "label": "Command injection",
+        "languages": [
+          {
+            "candidates": 2,
+            "detection_alerts": 6,
+            "filtered": 0,
+            "language": "python",
+            "main_list": 2,
+            "profile_id": "command-injection-v0.3",
+            "status": "completed"
+          }
+        ],
         "main_list": 2,
         "main_list_by_priority": {
           "P1": 0,
@@ -285,6 +320,17 @@
           "G1_CODEQL_SAFETY_EVIDENCE": 1
         },
         "label": "Path traversal",
+        "languages": [
+          {
+            "candidates": 4,
+            "detection_alerts": 7,
+            "filtered": 1,
+            "language": "python",
+            "main_list": 3,
+            "profile_id": "path-traversal-v0.2",
+            "status": "completed"
+          }
+        ],
         "main_list": 3,
         "main_list_by_priority": {
           "P1": 3,

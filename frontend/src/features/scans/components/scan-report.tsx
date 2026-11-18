@@ -152,6 +152,7 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
           "Danh sách rà chính",
           "Đã gạn",
           "Trạng thái bằng chứng",
+          "Theo ngôn ngữ",
         ]}
         rows={report.families.map((family) => [
           FAMILIES[family.family],
@@ -166,6 +167,12 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
             .map(
               ([state, count]) =>
                 `${EVIDENCE_STATES[state as EvidenceState]}: ${count}`,
+            )
+            .join("; ") || "—",
+          family.languages
+            .map(
+              (row) =>
+                `${row.language} (${row.profile_id ?? "—"}${row.status ? `, ${row.status}` : ""}): ${row.candidates} ứng viên, ${row.main_list} rà chính, ${row.filtered} đã gạn`,
             )
             .join("; ") || "—",
         ])}

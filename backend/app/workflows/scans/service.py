@@ -101,6 +101,9 @@ _EVIDENCE_UNAVAILABLE = {"run_incomplete", "evidence_step_failed", NOT_RANKED}
 # both cases no evidence about the alert exists, so none was compared with it.
 _EVIDENCE_INSUFFICIENT = {
     "no_refuting_evidence",
+    # G5 (command-injection-v0.4): no proof for this call, or the pack did not examine it.
+    "command_not_proven_constant_or_numeric",
+    "construction_query_did_not_examine_this_call",
     "literal_proof_without_second_source",
     "flow_rule_without_evidence_query",
     "evidence_baseline_does_not_report_this_alert",
@@ -158,6 +161,30 @@ def evidence_state(disposition: str, decision_id: str, adjudication: dict[str, A
     return "not_refuted"
 
 
+def unit_languages(session: Session, scan: Scan) -> dict[uuid.UUID, str]:
+    """The language of each unit of the scan: that of the tool run its findings came from.
+
+    A language run makes its own units, so every finding of a unit has the same language.
+    """
+    rows = session.execute(
+        select(UnitFinding.unit_id, ToolRun.language)
+        .join(Finding, Finding.id == UnitFinding.finding_id)
+        .join(ToolRun, ToolRun.id == Finding.tool_run_id)
+        .where(ToolRun.scan_id == scan.id)
+        .distinct()
+    ).all()
+    return {unit_id: language for unit_id, language in rows}
+
+
+def family_members(scan: Scan) -> dict[tuple[str, str], dict[str, Any]]:
+    """(family, language) -> the summary of the member that assessed it, for a composite scan."""
+    return {
+        (summary["family"], language): summary
+        for language, summaries in (scan.config.get("families") or {}).items()
+        for summary in summaries
+    }
+
+
 def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
     """The scan's analysis families with their unit counts."""
     counted = session.execute(
@@ -189,18 +216,49 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
         entry[disposition] += count
         entry["held"] += count if held else 0
 
+    by_language: dict[tuple[str, str], dict[str, int]] = {}
+    if scan.config.get("families"):
+        languages = unit_languages(session, scan)
+        for unit_id, stored, disposition, decision_id in session.execute(
+            select(
+                LocationUnit.id,
+                LocationUnit.analysis_family,
+                UnitAssessment.disposition,
+                UnitAssessment.decision_id,
+            )
+            .join(UnitAssessment, UnitAssessment.unit_id == LocationUnit.id)
+            .where(*result_filters(scan))
+        ):
+            if stored is None or unit_id not in languages:
+                continue
+            entry = by_language.setdefault(
+                (stored, languages[unit_id]), {"units": 0, "review": 0, "filtered": 0, "held": 0}
+            )
+            entry["units"] += 1
+            entry[disposition] += 1
+            entry["held"] += 1 if decision_id in _HELD_DECISIONS else 0
+
     recorded: dict[str, dict[str, Any]] = {}
     runs: dict[str, list[dict[str, Any]]] = {}
     for language, summaries in (scan.config.get("families") or {}).items():
         for summary in summaries:
-            recorded.setdefault(summary["family"], summary)
-            runs.setdefault(summary["family"], []).append(
+            family = summary["family"]
+            ids = {recorded.setdefault(family, summary)["profile_id"], summary["profile_id"]}
+            if len(ids) > 1:
+                # A member per language: the family as a whole has no single profile.
+                recorded[family] = {"profile_id": None, "profile_sha256": None}
+            runs.setdefault(family, []).append(
                 {
                     "language": language,
                     "status": summary["status"],
                     "error": summary["error"],
                     "raw_findings": summary["raw_findings"],
                     "evidence_steps": summary["evidence_steps"],
+                    "profile_id": summary["profile_id"],
+                    "profile_sha256": summary["profile_sha256"],
+                    **by_language.get(
+                        (family, language), {"units": 0, "review": 0, "filtered": 0, "held": 0}
+                    ),
                 }
             )
     if not is_composite(scan) and single is not None and counts:

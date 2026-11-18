@@ -51,6 +51,7 @@ export const createScanInputSchema = z.object({
     "command-injection-v0.1",
     "command-injection-v0.2",
     "command-injection-v0.3",
+    "command-injection-v0.4",
     "path-traversal-v0.2",
     "multi-cwe-v0.1",
     "multi-cwe-v0.2",
@@ -58,13 +59,31 @@ export const createScanInputSchema = z.object({
     "multi-cwe-v0.4",
     "multi-cwe-v0.5",
     "multi-cwe-v0.6",
+    "multi-cwe-v0.7",
+    "multi-cwe-v0.8",
+    "multi-cwe-v0.9",
   ]),
 }) satisfies z.ZodType<ScanCreate>;
 
+// The form lists profiles in this order; multi-cwe-v0.9 comes first and is its default (its filter rule
+// G6 passed the locked measurement, docs/plans/multi-cwe.md §29). multi-cwe-v0.8, the same scan without
+// G6, follows it.
 export const SCAN_PROFILES: Record<
   ScanCreate["profile"],
   { label: string; description: string }
 > = {
+  "multi-cwe-v0.9": {
+    label:
+      "CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Thử nghiệm: gạn CWE-22 JavaScript/TypeScript theo bằng chứng (G6)",
+    description:
+      "Như multi-cwe-v0.8, thêm quy tắc gạn G6 cho CWE-22 của JavaScript/TypeScript: một gói truy vấn CodeQL chạy trên cùng database chứng minh toàn bộ đường dẫn chỉ gồm hằng, thư mục do máy chủ chọn và vị trí mà cấu hình multer đã được chứng minh đặt cho tệp tải lên. Chỉ cảnh báo js/path-injection có bằng chứng đúng vị trí, khi mọi cảnh báo trong cùng lời gọi đều được chứng minh, mới rời danh sách rà chính; cảnh báo gốc vẫn được giữ.",
+  },
+  "multi-cwe-v0.8": {
+    label:
+      "CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Thử nghiệm: CWE-22 một nhóm cho Python và JavaScript/TypeScript",
+    description:
+      "Năm nhóm của multi-cwe-v0.6, với CWE-22 là một nhóm có một thành viên cho mỗi ngôn ngữ: Python dùng bằng chứng an toàn của path-traversal-v0.2 như trước; JavaScript/TypeScript dùng hai truy vấn chuẩn của CodeQL (js/path-injection, js/zipslip) như multi-cwe-v0.7, mọi cảnh báo ở danh sách rà chính. Kết quả CWE-22 hiện theo từng ngôn ngữ.",
+  },
   "command-injection-v0.1": {
     label: "CWE-78 · Command injection",
     description:
@@ -79,6 +98,12 @@ export const SCAN_PROFILES: Record<
     label: "CWE-78 · Command injection (v0.3: đối sánh JavaScript tốt hơn)",
     description:
       "Như v0.2, thêm bộ định vị lời gọi JavaScript v1, phạm vi tệp của Semgrep do worker quyết định, và quy tắc gạn lệnh hằng cho JavaScript/TypeScript.",
+  },
+  "command-injection-v0.4": {
+    label:
+      "CWE-78 · Command injection (v0.4, thử nghiệm: bằng chứng CodeQL cho JavaScript)",
+    description:
+      "Như v0.3, thêm gói bằng chứng CodeQL cho JavaScript/TypeScript: lời gọi exec hoặc execSync có chuỗi lệnh được chứng minh chỉ gồm hằng và giá trị số được gạn (quy tắc G5), nếu không công cụ nào khẳng định luồng dữ liệu tới đó.",
   },
   "path-traversal-v0.2": {
     label: "CWE-22 · Path traversal (bằng chứng an toàn)",
@@ -119,6 +144,12 @@ export const SCAN_PROFILES: Record<
       "CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Thử nghiệm: thêm SSRF cho Python và JavaScript/TypeScript",
     description:
       "Như multi-cwe-v0.5, thêm nhóm server-side request forgery (CWE-918) cho Python và JavaScript/TypeScript: ba truy vấn SSRF phía máy chủ của CodeQL (py/full-ssrf, py/partial-ssrf, js/request-forgery) chạy trên cùng database. Cảnh báo CWE-918 chưa được xếp hạng hay gạn: tất cả ở danh sách rà chính.",
+  },
+  "multi-cwe-v0.7": {
+    label:
+      "CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Thực nghiệm đã khóa: CWE-22 của JavaScript/TypeScript là nhóm riêng",
+    description:
+      "Phiên bản đã đo trên tập giữ lại, giữ để tra cứu và tái lập phép đo. Như multi-cwe-v0.6, thêm nhóm path traversal (CWE-22) riêng cho JavaScript/TypeScript: hai truy vấn chuẩn của CodeQL (js/path-injection, js/zipslip) chạy trên cùng database. Cảnh báo CWE-22 của JavaScript/TypeScript chưa được xếp hạng hay gạn: tất cả ở danh sách rà chính. Vì vậy CWE-22 hiện thành hai nhóm; multi-cwe-v0.8 gộp lại thành một.",
   },
 };
 

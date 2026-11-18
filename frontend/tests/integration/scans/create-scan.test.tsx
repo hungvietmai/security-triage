@@ -93,7 +93,8 @@ describe("Create scan dialog", () => {
         package: "@scope/package",
         version: "1.2.3-beta.1+build.2",
       },
-      profile: "command-injection-v0.1",
+      // The form's default: the main choice.
+      profile: "multi-cwe-v0.9",
     });
   });
 
@@ -140,6 +141,51 @@ describe("Create scan dialog", () => {
           commit: "a".repeat(40),
         },
         profile: "path-traversal-v0.2",
+      }),
+    );
+  });
+
+  it("lists the G6 profile first, as the default, with multi-cwe-v0.8 after it", async () => {
+    let input: Schemas["ScanCreate"] | undefined;
+    server.use(
+      http.post(
+        "/api/v1/projects/:projectId/scans",
+        async ({ request, params }) => {
+          input = (await request.json()) as Schemas["ScanCreate"];
+          const scan = makeScan({ project_id: String(params.projectId) });
+          db.scans = [scan];
+          return HttpResponse.json(
+            {
+              scan_id: scan.id,
+              snapshot_id: scan.snapshot.id,
+              status: "queued",
+            },
+            { status: 202 },
+          );
+        },
+      ),
+    );
+    const { user, dialog } = await openForm();
+    await user.click(dialog.getByRole("combobox", { name: "Profile" }));
+    const options = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(options[0]).toMatch(
+      /gạn CWE-22 JavaScript\/TypeScript theo bằng chứng \(G6\)/,
+    );
+    expect(options[1]).toMatch(/CWE-22 một nhóm cho Python và JavaScript/);
+    // The same scan without G6 stays one choice away.
+    await user.click(
+      screen.getByRole("option", { name: /CWE-22 một nhóm cho Python/ }),
+    );
+    expect(
+      dialog.getByText(/mọi cảnh báo ở danh sách rà chính/),
+    ).toBeInTheDocument();
+    await user.type(dialog.getByLabelText("Tên npm"), "demo");
+    await user.type(dialog.getByLabelText("Phiên bản"), "1.0.0");
+    await user.click(dialog.getByRole("button", { name: "Tạo scan" }));
+    await waitFor(() =>
+      expect(input).toEqual({
+        source: { kind: "npm", package: "demo", version: "1.0.0" },
+        profile: "multi-cwe-v0.8",
       }),
     );
   });

@@ -9,7 +9,15 @@ và CodeQL. Repository gồm hai phần:
   nhưng chỉ loại được khoảng 9% FP (4/43), còn v0.3 không loại thêm FP nào.
   Trạng thái đầy đủ: **[docs/research.md](docs/research.md)**.
 - **Ứng dụng web** ([frontend/](frontend/), [backend/](backend/)): quét một package npm hoặc
-  một commit GitHub, chọn một trong mười profile:
+  một commit GitHub, chọn một trong mười bốn profile.
+  - **Mặc định của form tạo lượt quét:** `multi-cwe-v0.9` (từ 18/11, sau phép đo của quy tắc G6).
+  - **Mặc định của API:** `command-injection-v0.1`, dùng khi lời gọi bỏ trống `profile`; giữ để không
+    đổi hành vi của các bên đang gọi API.
+  - **CI (`scan-parity`):** quét `curling` bằng mặc định của API và so với CLI; quét `pygoat` và
+    `visionmedia/send` với `profile=multi-cwe-v0.8` truyền rõ qua API
+    ([docs/validation.md](docs/validation.md)).
+
+  Danh sách profile:
   - `command-injection-v0.1`: CWE-78, JavaScript/Python, Semgrep và CodeQL, gộp cảnh báo theo
     sink và xếp hàng đợi P1→P4;
   - `command-injection-v0.2`: như trên, thêm công cụ bổ trợ vào bước phát hiện (Bandit cho
@@ -23,6 +31,9 @@ và CodeQL. Repository gồm hai phần:
     dữ liệu phát triển và, với cấu hình đóng băng trước, trên tập giữ lại của `pairs-v1`: 9/9 vị
     trí lỗi đã biết được báo, không vị trí nào bị gạn; chỉ có nhãn dương tính
     ([pairs-v1](experiments/evaluation/pairs-v1/README.md));
+  - `command-injection-v0.4` (**thử nghiệm**): như v0.3, thêm gói bằng chứng CodeQL cho
+    JavaScript/TypeScript (quy tắc G5). Trên tập giữ lại H2, G5 không gạn được mục nào, nên không vào
+    luồng chính ([Chương 3 §3.3.5](docs/thesis/chuong-3-thuc-nghiem.md)).
   - `path-traversal-v0.2`: CWE-22, Python, CodeQL với bằng chứng an toàn v0.2. Cảnh báo có
     bằng chứng an toàn xuống cuối hàng đợi, không bị xóa.
   - `multi-cwe-v0.1`: quét CWE-78 và CWE-22 trong **một lượt**, ghép `command-injection-v0.3`
@@ -59,6 +70,25 @@ và CodeQL. Repository gồm hai phần:
     GHSA có nhãn độc lập, CWE-918 chỉ phát hiện **1/20 ca Python và 2/21 ca JS/TS**; nhiều ca nằm ngoài
     mô hình nguồn hay framework của CodeQL ([docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 26
     và 27).
+  - `multi-cwe-v0.7` (**thử nghiệm, phiên bản đã đo**): năm nhóm của `multi-cwe-v0.6`, thêm CWE-22 cho
+    JavaScript/TypeScript (`js/path-injection`, `js/zipslip`) thành một **nhóm riêng**
+    (`path-traversal-js`), chỉ phát hiện và giữ.
+    - Đo một lần trên 25 advisory npm giữ lại: 7/52 vị trí lỗi đã biết, 4/15 ca, 11 mục, 0 bị gạn.
+    - Giữ nguyên để tra cứu và tái lập ([Chương 3 §3.3.6](docs/thesis/chuong-3-thuc-nghiem.md),
+      [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 28).
+  - `multi-cwe-v0.8` (**thử nghiệm**, ngay sau mặc định trong form): năm nhóm, năm mã CWE. CWE-22 là **một** nhóm
+    cho Python và JavaScript/TypeScript, mỗi ngôn ngữ một thành viên:
+    - Python: `path-traversal-v0.2`, bằng chứng an toàn như trước;
+    - JavaScript/TypeScript: hai truy vấn của `v0.7`, mọi cảnh báo ở danh sách rà;
+    - lượt quét và báo cáo ghi trạng thái, profile và số liệu theo ngôn ngữ.
+    - Trên dữ liệu phát triển và trên đầu ra đã lưu, nó cho cùng cảnh báo và quyết định như `v0.7`.
+  - `multi-cwe-v0.9` (**thử nghiệm, mặc định của form**): `multi-cwe-v0.8` cộng quy tắc gạn **G6** cho
+    CWE-22 JavaScript/TypeScript (thành viên `path-traversal-js-v0.3`, gói
+    `rules/codeql/path-traversal-evidence-js-v0.1`): chỉ gạn cảnh báo `js/path-injection` khi CodeQL chứng minh toàn bộ
+    đường dẫn do máy chủ chọn (thư mục cố định, vị trí mà cấu hình multer đã chứng minh đặt cho tệp tải lên).
+    - Tập dự trữ CWE-22: 26 mục, 0 gạn. Tập bổ sung chọn theo cơ chế: 153 → 69 mục, 84 gạn đúng ở 3 phép kiểm độc
+      lập thuộc 6 kho, 0 gạn nhầm ([Chương 3 §3.3.7](docs/thesis/chuong-3-thuc-nghiem.md),
+      [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 29).
   Chi tiết: **[docs/architecture.md](docs/architecture.md)**.
 
 ## Tài liệu
@@ -168,7 +198,8 @@ CodeQL báo là một mục ở mức U trong danh sách rà chính. Truy vấn 
 (`js/client-side-request-forgery`) cũng mang nhãn CWE-918 nhưng không thuộc nhóm này. Lượt SSRF của
 một ngôn ngữ lỗi hay chạy dở chỉ ảnh hưởng nhóm CWE-918 ở ngôn ngữ đó.
 
-Giới hạn: CWE-22 chỉ có trên Python, CWE-79 chỉ có trên JavaScript/TypeScript; CWE-89 chưa gộp cảnh báo giữa công cụ ở JavaScript/TypeScript
+Giới hạn: CWE-22 có thẩm định bằng bằng chứng trên Python, còn trên JavaScript/TypeScript (từ
+`multi-cwe-v0.7`, một nhóm ở `multi-cwe-v0.8`) chỉ phát hiện và giữ; CWE-79 chỉ có trên JavaScript/TypeScript; CWE-89 chưa gộp cảnh báo giữa công cụ ở JavaScript/TypeScript
 (chưa có bộ định vị lời gọi), và trên dữ liệu đã đo Semgrep và Bandit làm tăng đáng kể số mục cần rà
 (mục 21.6 của kế hoạch); lượt quét ghép chạy lâu hơn một profile đơn nhưng chỉ tạo database CodeQL
 một lần. Profile đơn và `multi-cwe-v0.1` vẫn dùng được như trước.
@@ -245,7 +276,14 @@ Chạy `uv run pytest` ngoài Docker mà không đặt `TEST_DATABASE_URL` thì 
 nhanh nhưng không kiểm tra hành vi riêng của PostgreSQL. Muốn kiểm tra đầy đủ, dùng
 service `test` ở trên. CI còn chạy `alembic downgrade base` rồi `upgrade head` để kiểm tra migration hai chiều.
 GitHub Actions có lint/build FE và kiểm tra toàn bộ stack Docker, readiness, proxy,
-worker, schema drift và test API. Trạng thái CI chỉ xác nhận được sau khi repo được push.
+worker, schema drift và test API. Job `scan-parity` quét qua API ba nguồn:
+- `curling`, không ghi profile: mặc định của API, `command-injection-v0.1`; kết quả phải bằng CLI.
+- `pygoat` (Python và JS/TS), `profile=multi-cwe-v0.8`: một nhóm CWE-22, hai ngôn ngữ hoàn tất, các
+  cảnh báo Python đã chốt có trong báo cáo và SARIF.
+- `visionmedia/send`, `profile=multi-cwe-v0.8`: bốn cảnh báo CWE-22 JS/TS đã chốt
+  (`experiments/diagnostics/expected/`); job thất bại nếu nhánh JS/TS trả 0 hay mất cảnh báo.
+
+Trạng thái CI chỉ xác nhận được sau khi repo được push.
 Danh sách job và các kết quả đã ghi nhận: [docs/validation.md](docs/validation.md).
 
 ## Cấu trúc
@@ -290,7 +328,7 @@ hay kết quả quét giả.
 ## Scanner trong worker
 
 Image worker ([`backend/Dockerfile.worker`](backend/Dockerfile.worker)) cài Semgrep, CodeQL,
-Bandit và ESLint theo [`tools/pins.env`](tools/pins.env), kèm chín scan profile:
+Bandit và ESLint theo [`tools/pins.env`](tools/pins.env), kèm các scan profile:
 [`command-injection-v0.1`](profiles/command-injection-v0.1/profile.json),
 [`command-injection-v0.2`](profiles/command-injection-v0.2/profile.json),
 [`command-injection-v0.3`](profiles/command-injection-v0.3/profile.json),
@@ -300,16 +338,20 @@ Bandit và ESLint theo [`tools/pins.env`](tools/pins.env), kèm chín scan profi
 [`multi-cwe-v0.2`](profiles/multi-cwe-v0.2/profile.json),
 [`multi-cwe-v0.3`](profiles/multi-cwe-v0.3/profile.json),
 [`multi-cwe-v0.4`](profiles/multi-cwe-v0.4/profile.json),
-[`multi-cwe-v0.5`](profiles/multi-cwe-v0.5/profile.json) và
-[`multi-cwe-v0.6`](profiles/multi-cwe-v0.6/profile.json), vốn chỉ ghim manifest của các profile
-thành viên. Thành viên [`sql-injection-v0.1`](profiles/sql-injection-v0.1/profile.json) chỉ chạy
+[`multi-cwe-v0.5`](profiles/multi-cwe-v0.5/profile.json),
+[`multi-cwe-v0.6`](profiles/multi-cwe-v0.6/profile.json),
+[`multi-cwe-v0.7`](profiles/multi-cwe-v0.7/profile.json) và
+[`multi-cwe-v0.8`](profiles/multi-cwe-v0.8/profile.json), vốn chỉ ghim manifest của các profile
+thành viên. Thành viên [`path-traversal-js-v0.1`](profiles/path-traversal-js-v0.1/profile.json) chỉ chạy
+bên trong `multi-cwe-v0.7`, [`path-traversal-js-v0.2`](profiles/path-traversal-js-v0.2/profile.json) chỉ
+bên trong `multi-cwe-v0.8`. Thành viên [`sql-injection-v0.1`](profiles/sql-injection-v0.1/profile.json) chỉ chạy
 bên trong `multi-cwe-v0.2`, và [`sql-injection-v0.2`](profiles/sql-injection-v0.2/profile.json)
 (luật Semgrep ở [`rules/semgrep/sql-injection-v0.1/`](rules/semgrep/sql-injection-v0.1/README.md))
 chỉ bên trong `multi-cwe-v0.3`, [`sql-injection-v0.3`](profiles/sql-injection-v0.3/profile.json)
-bên trong `multi-cwe-v0.4`, `multi-cwe-v0.5` và `multi-cwe-v0.6`,
+bên trong `multi-cwe-v0.4` đến `multi-cwe-v0.8`,
 [`cross-site-scripting-v0.1`](profiles/cross-site-scripting-v0.1/profile.json) chỉ bên trong
-`multi-cwe-v0.5` và `multi-cwe-v0.6`, và [`ssrf-v0.1`](profiles/ssrf-v0.1/profile.json) chỉ bên
-trong `multi-cwe-v0.6`. Worker từ chối
+`multi-cwe-v0.5` đến `multi-cwe-v0.8`, và [`ssrf-v0.1`](profiles/ssrf-v0.1/profile.json) bên
+trong `multi-cwe-v0.6` đến `multi-cwe-v0.8`. Worker từ chối
 khởi động nếu hash của bất kỳ profile nào hoặc phiên bản scanner lệch so với bản đã ghim. Image API không
 kèm scanner. Không commit mã nguồn người dùng, dữ liệu object store hay CodeQL database vào Git.
 

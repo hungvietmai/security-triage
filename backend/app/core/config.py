@@ -38,6 +38,7 @@ class Settings(BaseSettings):
         "command-injection-v0.1": "profiles/command-injection-v0.1/profile.json",
         "command-injection-v0.2": "profiles/command-injection-v0.2/profile.json",
         "command-injection-v0.3": "profiles/command-injection-v0.3/profile.json",
+        "command-injection-v0.4": "profiles/command-injection-v0.4/profile.json",
         "path-traversal-v0.2": "profiles/path-traversal-v0.2/profile.json",
         "multi-cwe-v0.1": "profiles/multi-cwe-v0.1/profile.json",
         "multi-cwe-v0.2": "profiles/multi-cwe-v0.2/profile.json",
@@ -45,6 +46,9 @@ class Settings(BaseSettings):
         "multi-cwe-v0.4": "profiles/multi-cwe-v0.4/profile.json",
         "multi-cwe-v0.5": "profiles/multi-cwe-v0.5/profile.json",
         "multi-cwe-v0.6": "profiles/multi-cwe-v0.6/profile.json",
+        "multi-cwe-v0.7": "profiles/multi-cwe-v0.7/profile.json",
+        "multi-cwe-v0.8": "profiles/multi-cwe-v0.8/profile.json",
+        "multi-cwe-v0.9": "profiles/multi-cwe-v0.9/profile.json",
     }
     # CodeQL bundle directory; query packs live under qlpacks/ (tools/install-scanners.sh).
     codeql_home: Path = Path("/opt/codeql")

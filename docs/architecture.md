@@ -13,18 +13,23 @@ viên rà soát và gạn những ứng viên có bằng chứng cụ thể là 
 trạng thái lượt quét, danh sách rà chính và danh sách đã gạn theo hàng đợi P1→P4, bằng chứng
 của từng đơn vị và báo cáo trước–sau.
 
-Người dùng chọn một trong mười profile khi tạo lượt quét. Bốn profile đầu quét một nhóm CWE;
+Người dùng chọn một trong mười bốn profile khi tạo lượt quét; form mặc định chọn `multi-cwe-v0.9`, còn
+API vẫn mặc định `command-injection-v0.1`. Bốn profile đầu quét một nhóm CWE;
 `multi-cwe-v0.1` ghép hai profile có sẵn vào một lượt quét, `multi-cwe-v0.2` thêm nhóm CWE-89,
 `multi-cwe-v0.3` cho nhóm CWE-89 chạy ba công cụ, `multi-cwe-v0.4` (thử nghiệm) gộp thêm cảnh báo
 Bandit ở dòng dựng câu SQL với lời gọi thực thi nó, `multi-cwe-v0.5` (thử nghiệm) thêm nhóm
-CWE-79 cho JavaScript/TypeScript, và `multi-cwe-v0.6` (thử nghiệm) thêm nhóm CWE-918 cho Python và
+CWE-79 cho JavaScript/TypeScript, `multi-cwe-v0.6` (thử nghiệm) thêm nhóm CWE-918 cho Python và
+JavaScript/TypeScript, `multi-cwe-v0.7` (thử nghiệm, phiên bản đã đo) thêm nhóm CWE-22 riêng cho
+JavaScript/TypeScript, `multi-cwe-v0.8` (thử nghiệm) đưa CWE-22 về một nhóm cho cả hai ngôn ngữ, mỗi ngôn
+ngữ một thành viên, và `multi-cwe-v0.9` (thử nghiệm, mặc định của form) thêm quy tắc gạn G6 cho CWE-22
 JavaScript/TypeScript:
 
 | Profile | Phạm vi | Cách xếp hàng đợi |
 |---|---|---|
-| `command-injection-v0.1` (mặc định) | CWE-78; JavaScript và Python; Semgrep và CodeQL | Gộp cảnh báo theo sink, xếp P1–P4/U theo chính sách ưu tiên v0.1 |
+| `command-injection-v0.1` (mặc định của API) | CWE-78; JavaScript và Python; Semgrep và CodeQL | Gộp cảnh báo theo sink, xếp P1–P4/U theo chính sách ưu tiên v0.1 |
 | `command-injection-v0.2` | CWE-78; JavaScript/TypeScript và Python. Sàng lọc: Semgrep cùng Bandit (Python) hoặc ESLint với eslint-plugin-security (JavaScript/TypeScript). Thẩm định: CodeQL | Như v0.1, theo chính sách ưu tiên v0.2: "đồng thuận" là CodeQL cùng ít nhất một công cụ sàng lọc. **Chưa được đánh giá** |
-| `command-injection-v0.3` | Như v0.2 | Như v0.2, với ba điểm khác: worker quyết định phạm vi tệp của Semgrep (mã bị quét không tự ẩn tệp được); bộ định vị lời gọi JavaScript v1 nhận thêm bí danh hai bước, destructuring, `promisify`, `require` nội tuyến; quy tắc gạn G4 cho lời gọi `exec`/`execSync` có lệnh hằng. Đã đo trên dữ liệu phát triển và trên tập giữ lại của `pairs-v1` (9 vị trí lỗi đã biết, chỉ nhãn dương tính) |
+| `command-injection-v0.3` | Như v0.2 | Như v0.2, với ba điểm khác: worker quyết định phạm vi tệp của Semgrep (mã bị quét không tự ẩn tệp được); bộ định vị lời gọi JavaScript v1 nhận thêm bí danh hai bước, destructuring, `promisify`, `require` nội tuyến; quy tắc gạn G4 cho lời gọi `exec`/`execSync` có lệnh hằng. Lời gọi bộ định vị báo mà bộ đọc không tách được thành hàm và đối số (biểu thức chính quy có dấu nháy, chú thích có dấu nháy đơn) bị bỏ qua; bước định vị và lượt quét thành chạy dở, không gì bị gạn. Đã đo trên dữ liệu phát triển và trên tập giữ lại của `pairs-v1` (9 vị trí lỗi đã biết, chỉ nhãn dương tính) |
+| `command-injection-v0.4` (thử nghiệm) | Như v0.3 | Như v0.3, thêm gói bằng chứng CodeQL cho JavaScript/TypeScript (`rules/codeql/command-injection-evidence-js-v0.1/`) và quy tắc gạn **G5**: lời gọi `exec`/`execSync` có chuỗi lệnh được chứng minh chỉ gồm hằng và giá trị số được gạn khi mọi cảnh báo khác tại đó chỉ khớp mẫu. Cấu hình Python giữ nguyên của v0.3. Ghi `adjudicate-v0.4`; các profile cũ vẫn ghi `adjudicate-v0.3`. Trên tập giữ lại H2 (40 advisory npm) G5 không gạn ứng viên nào nên không được tích hợp ([Chương 3 §3.3.5](thesis/chuong-3-thuc-nghiem.md#335-bằng-chứng-codeql-cho-cwe-78-trên-javascripttypescript-quy-tắc-g5)) |
 | `path-traversal-v0.2` | CWE-22; Python; chỉ CodeQL | Cảnh báo của truy vấn baseline. Nếu truy vấn có bằng chứng an toàn v0.2 vẫn báo thì ở **P1**; nếu bằng chứng đã loại mọi luồng thì xuống **P4**. Không xóa cảnh báo nào |
 | `multi-cwe-v0.1` | CWE-78 (JavaScript/TypeScript và Python) và CWE-22 (Python) trong một lượt quét; ghim manifest của `command-injection-v0.3` và `path-traversal-v0.2` | Mỗi cảnh báo thuộc đúng một nhóm phân tích và được xếp hạng, gạn bằng đúng profile thành viên của nhóm đó. Cảnh báo không xác định được nhóm, hoặc thuộc nhóm chưa xếp hạng được, ở mức **U** trong danh sách rà. Mới kiểm chứng kỹ thuật trên dữ liệu phát triển, chưa có số liệu đánh giá riêng |
 | `multi-cwe-v0.2` | Như `multi-cwe-v0.1`, thêm CWE-89 (Python và JavaScript/TypeScript; chỉ CodeQL); ghim thêm manifest của `sql-injection-v0.1` | Hai nhóm đầu như `multi-cwe-v0.1`. Nhóm `sql-injection` **chỉ phát hiện và giữ**: mỗi vị trí CodeQL báo là một đơn vị mức **U** ("chưa xếp hạng") ở danh sách rà chính; không có chính sách xếp hạng và không có điều kiện gạn |
@@ -32,6 +37,9 @@ JavaScript/TypeScript:
 | `multi-cwe-v0.4` (thử nghiệm) | Như `multi-cwe-v0.3`, cùng công cụ và luật; ghim manifest của `sql-injection-v0.3` | Như `multi-cwe-v0.3`, thêm: cảnh báo Bandit B608 ở câu gán `tên = <chuỗi SQL>` vào đơn vị của lời gọi thực thi duy nhất đọc `tên`, nếu lời gọi đó có cảnh báo CodeQL hoặc Semgrep và biến chỉ được gán một lần. Đo bằng cách chạy lại trên SARIF đã lưu: [plans/multi-cwe.md §23](plans/multi-cwe.md#23-phép-gộp-bandit-với-lời-gọi-sql-và-giá-trị-bandit-sau-gộp-2026-11-16) |
 | `multi-cwe-v0.5` (thử nghiệm) | Ba nhóm của `multi-cwe-v0.4` (cùng manifest), thêm CWE-79 (JavaScript/TypeScript; bảy truy vấn CodeQL trong `Security/CWE-079/`); ghim thêm manifest của `cross-site-scripting-v0.1` | Ba nhóm đầu như `multi-cwe-v0.4`. Nhóm `cross-site-scripting` **chỉ phát hiện và giữ**: mỗi vị trí CodeQL báo là một đơn vị mức **U** ở danh sách rà chính; không có chính sách xếp hạng, không có điều kiện gạn. Đối chứng và đo: [plans/multi-cwe.md §24](plans/multi-cwe.md) |
 | `multi-cwe-v0.6` (thử nghiệm) | Bốn nhóm của `multi-cwe-v0.5` (cùng manifest), thêm CWE-918 (Python và JavaScript/TypeScript; truy vấn SSRF phía máy chủ của CodeQL `py/full-ssrf`, `py/partial-ssrf`, `js/request-forgery`); ghim thêm manifest của `ssrf-v0.1` | Bốn nhóm đầu như `multi-cwe-v0.5`. Nhóm `ssrf` **chỉ phát hiện và giữ**: mỗi vị trí CodeQL báo là một đơn vị mức **U** ở danh sách rà chính; không có chính sách xếp hạng, không có điều kiện gạn. Đối chứng và đo: [plans/multi-cwe.md §26](plans/multi-cwe.md) |
+| `multi-cwe-v0.7` (thử nghiệm, phiên bản đã đo) | Năm nhóm của `multi-cwe-v0.6` (cùng manifest), thêm CWE-22 cho JavaScript/TypeScript (truy vấn chuẩn của CodeQL `js/path-injection`, `js/zipslip`); ghim thêm manifest của `path-traversal-js-v0.1` | Năm nhóm đầu như `multi-cwe-v0.6`. Nhóm `path-traversal-js` **chỉ phát hiện và giữ**: mỗi vị trí CodeQL báo là một đơn vị mức **U** ở danh sách rà chính; không có điều kiện gạn. CWE-22 của Python vẫn là nhóm `path-traversal` với bằng chứng an toàn của `path-traversal-v0.2`. Đối chứng và đo: [plans/multi-cwe.md §28](plans/multi-cwe.md) |
+| `multi-cwe-v0.8` (thử nghiệm) | Năm nhóm của `multi-cwe-v0.6` (cùng manifest); nhóm CWE-22 (`path-traversal`) có thêm thành viên JavaScript/TypeScript `path-traversal-js-v0.2` (hai truy vấn của `multi-cwe-v0.7`), cách ghép `family-composition-v0.2` | Như `multi-cwe-v0.7`, nhưng CWE-22 là **một** nhóm: cảnh báo Python vào `path-traversal-v0.2` (bằng chứng an toàn, như trước), cảnh báo JavaScript/TypeScript vào `path-traversal-js-v0.2` (chỉ phát hiện và giữ, mức **U**, không gạn). Lượt quét và báo cáo ghi trạng thái, profile thành viên và số đơn vị theo ngôn ngữ |
+| `multi-cwe-v0.9` (thử nghiệm, mặc định của form) | Như `multi-cwe-v0.8`; thành viên JavaScript/TypeScript của CWE-22 là `path-traversal-js-v0.3`: hai truy vấn như `v0.2`, cộng gói bằng chứng `rules/codeql/path-traversal-evidence-js-v0.1` chạy trên cùng database trong lượt `codeql-evidence-path-traversal` | Như `multi-cwe-v0.8`, thêm quy tắc gạn **G6**: một cảnh báo `js/path-injection` rời danh sách rà chính chỉ khi lượt phát hiện và lượt bằng chứng hoàn tất, bằng chứng báo đúng vùng của nó và mọi đối số khác của cùng lời gọi cũng được chứng minh do máy chủ chọn (thư mục cố định, vị trí mà cấu hình multer đã chứng minh đặt cho tệp tải lên). Lượt bằng chứng là một bản ghi lượt chạy có SARIF riêng; cảnh báo gốc giữ ở SARIF xuất ra |
 
 Profile `path-traversal-v0.2` dùng đúng pack đã đánh giá trong nghiên cứu
 ([rules/codeql/path-traversal-v0.2/](../rules/codeql/path-traversal-v0.2/README.md)), trùng từng
@@ -135,7 +143,12 @@ Mọi cổng chỉ bind `127.0.0.1`. Ứng dụng dành cho **một người dù
 
 Lõi quét (`app/scanners`) và lõi thẩm định (`app/triage`) được dùng chung với CLI thực nghiệm
 [run_pilot.py](../experiments/run_pilot.py). Job CI `scan-parity` quét `curling@0.2.0` qua cả
-hai đường và yêu cầu kết quả giống nhau.
+hai đường và yêu cầu kết quả giống nhau. Lời gọi API của nó không ghi profile, nên nó cũng kiểm rằng
+mặc định của API vẫn là `command-injection-v0.1`; mặc định của form là `multi-cwe-v0.9`. Job còn quét
+`pygoat` (Python và JavaScript/TypeScript) và `visionmedia/send` bằng `multi-cwe-v0.8` truyền rõ qua API
+(`experiments/diagnostics/scan_one_family.py`).
+- Cả hai lượt phải có một nhóm CWE-22, mỗi ngôn ngữ một lượt chạy hoàn tất với đúng thành viên.
+- Các cảnh báo CWE-22 đã chốt (`experiments/diagnostics/expected/`) phải có trong báo cáo và SARIF tải về.
 
 ### 3.1 Lượt quét nhiều nhóm CWE (profile `multi-cwe-v0.1`, `multi-cwe-v0.2` và `multi-cwe-v0.3`)
 
@@ -225,6 +238,33 @@ thành viên theo hash, mỗi thành viên ứng với một **nhóm phân tích
    `tool_runs.tool` (32 ký tự). Bốn nhóm kia cho đúng kết quả của `multi-cwe-v0.5`. Giới hạn thời
    gian mềm của tác vụ tăng lên 13 800 giây, giới hạn cứng thành 15 300 giây, và thời gian hiển thị
    lại của broker từ 4 lên 5 giờ để giới hạn cứng vẫn nằm dưới nó.
+12. **Nhóm path traversal cho JavaScript/TypeScript** (`multi-cwe-v0.7`, thành viên
+   `path-traversal-js-v0.1`, [DETECTION.md](../profiles/path-traversal-js-v0.1/DETECTION.md)). Một profile
+   `detection` schema 1 chỉ có cấu hình JavaScript: lượt `codeql-path-traversal-js` chạy
+   `js/path-injection` và `js/zipslip` (`codeql/javascript-queries` 2.4.6) trên database JavaScript dùng
+   chung, một luồng, giới hạn 600 giây. Đây là một nhóm riêng (`path-traversal-js`), không phải thành
+   viên thứ hai của nhóm `path-traversal`: thành viên của nhóm đó là profile bằng chứng an toàn của
+   Python, và hai cơ chế không dùng chung điều kiện gạn. Trong lượt JavaScript chỉ nhóm này nhận cảnh
+   báo CWE-22; trong lượt Python nó không tham gia. Đơn vị, mức U và việc không gạn như nhóm
+   cross-site scripting. Năm nhóm kia cho đúng kết quả của `multi-cwe-v0.6`. Giới hạn mềm của tác vụ
+   tăng lên 14 400 giây, giới hạn cứng thành 15 900 giây, vẫn dưới thời gian hiển thị lại 5 giờ.
+   `multi-cwe-v0.7` là phiên bản đã đo trên tập giữ lại; nó được giữ nguyên để tra cứu và tái lập.
+13. **Một nhóm CWE-22, mỗi ngôn ngữ một thành viên** (`multi-cwe-v0.8`,
+   [COMPOSITION.md](../profiles/multi-cwe-v0.8/COMPOSITION.md)). Cách ghép `family-composition-v0.2` cho
+   mỗi cặp nhóm × ngôn ngữ một thành viên; hai thành viên của một nhóm có chung một ngôn ngữ là lỗi cấu
+   hình, báo kèm tên nhóm, ngôn ngữ và hai profile. Nhóm `path-traversal` có `path-traversal-v0.2`
+   (Python, bằng chứng an toàn như trước) và `path-traversal-js-v0.2` (JavaScript/TypeScript, hai truy vấn
+   của `multi-cwe-v0.7`, mọi cảnh báo ở danh sách rà). Hai ngôn ngữ đều có lượt `codeql-path-traversal`,
+   mỗi ngôn ngữ một bản ghi lượt chạy và một SARIF gốc. API trả profile thành viên, trạng thái và số
+   đơn vị theo từng ngôn ngữ của nhóm; báo cáo ghi ngôn ngữ và profile thành viên của mỗi ứng viên, và
+   một dòng theo ngôn ngữ cho mỗi nhóm. Giao diện hiện CWE-22 một lần. Giới hạn thời gian như
+   `multi-cwe-v0.7`.
+14. **Lượt bằng chứng của một thành viên phát hiện** (`multi-cwe-v0.9`,
+   [FILTER.md](../profiles/path-traversal-js-v0.3/FILTER.md)). Manifest phát hiện schema 1 có thể nêu một gói bằng
+   chứng (`evidence`); worker chạy gói đó sau lượt phát hiện, trên cùng database, chỉ khi lượt phát hiện hoàn tất (180
+   giây). Kết quả của nó không bao giờ được phân loại thành cảnh báo: thành viên nhận chúng làm bằng chứng cho quy tắc
+   G6 (`backend/app/triage/path_evidence.py`), và lượt được lưu thành một bản ghi lượt chạy có SARIF riêng. Thời gian
+   tối đa của `multi-cwe-v0.9` là 14 340 giây, vẫn dưới giới hạn mềm 14 400 giây.
 
 Công cụ dòng lệnh `backend/scripts/scan_families.py` chạy cùng lớp ghép này mà không qua cơ sở dữ
 liệu, và so lượt quét ghép với lượt quét riêng từng profile. Thiết kế, bất biến và kết quả kiểm

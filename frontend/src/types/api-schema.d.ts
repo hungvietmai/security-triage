@@ -226,6 +226,7 @@ export interface components {
         | "sql-injection"
         | "cross-site-scripting"
         | "ssrf"
+        | "path-traversal-js"
         | "unassigned";
       /**
        * Cwe
@@ -236,7 +237,7 @@ export interface components {
       label: string;
       /**
        * Profile Id
-       * @description The pinned member profile that assessed it
+       * @description The pinned member profile that assessed it; none when the family has a member per language (each run names its own)
        */
       profile_id: string | null;
       /** Profile Sha256 */
@@ -260,7 +261,7 @@ export interface components {
     };
     /**
      * FamilyRun
-     * @description What one family did in one language of a composite scan.
+     * @description What one family did in one language of a composite scan, and which member did it.
      */
     FamilyRun: {
       /** Language */
@@ -281,6 +282,34 @@ export interface components {
       evidence_steps: {
         [key: string]: string;
       };
+      /**
+       * Profile Id
+       * @description The pinned member profile of this language's run
+       */
+      profile_id?: string | null;
+      /** Profile Sha256 */
+      profile_sha256?: string | null;
+      /**
+       * Units
+       * @description Units of this language
+       * @default 0
+       */
+      units: number;
+      /**
+       * Review
+       * @default 0
+       */
+      review: number;
+      /**
+       * Filtered
+       * @default 0
+       */
+      filtered: number;
+      /**
+       * Held
+       * @default 0
+       */
+      held: number;
     };
     /** FindingRead */
     FindingRead: {
@@ -508,6 +537,7 @@ export interface components {
             | "sql-injection"
             | "cross-site-scripting"
             | "ssrf"
+            | "path-traversal-js"
             | "unassigned"
           )
         | null;
@@ -524,6 +554,16 @@ export interface components {
         | "unavailable"
         | "not_applicable"
         | "not_assessed";
+      /**
+       * Language
+       * @description Language of the tool run its alerts came from
+       */
+      language?: string | null;
+      /**
+       * Profile Id
+       * @description The member profile that assessed it: the family's member for that language
+       */
+      profile_id?: string | null;
     };
     /**
      * ReportFamily
@@ -540,6 +580,7 @@ export interface components {
         | "sql-injection"
         | "cross-site-scripting"
         | "ssrf"
+        | "path-traversal-js"
         | "unassigned";
       /** Cwe */
       cwe: string | null;
@@ -583,6 +624,37 @@ export interface components {
       evidence_states: {
         [key: string]: number;
       };
+      /**
+       * Languages
+       * @description The same counts per language, with its member
+       */
+      languages: components["schemas"]["ReportFamilyLanguage"][];
+    };
+    /**
+     * ReportFamilyLanguage
+     * @description The before/after counts of one analysis family in one language.
+     */
+    ReportFamilyLanguage: {
+      /** Language */
+      language: string;
+      /**
+       * Profile Id
+       * @description The member profile of this language
+       */
+      profile_id: string | null;
+      /**
+       * Status
+       * @description State of the family's run in this language
+       */
+      status: string | null;
+      /** Detection Alerts */
+      detection_alerts: number;
+      /** Candidates */
+      candidates: number;
+      /** Main List */
+      main_list: number;
+      /** Filtered */
+      filtered: number;
     };
     /** ReportStages */
     ReportStages: {
@@ -669,7 +741,7 @@ export interface components {
         | components["schemas"]["GitHubSource"];
       /**
        * Profile
-       * @description command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them.
+       * @description command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload).
        * @default command-injection-v0.1
        * @enum {string}
        */
@@ -677,13 +749,17 @@ export interface components {
         | "command-injection-v0.1"
         | "command-injection-v0.2"
         | "command-injection-v0.3"
+        | "command-injection-v0.4"
         | "path-traversal-v0.2"
         | "multi-cwe-v0.1"
         | "multi-cwe-v0.2"
         | "multi-cwe-v0.3"
         | "multi-cwe-v0.4"
         | "multi-cwe-v0.5"
-        | "multi-cwe-v0.6";
+        | "multi-cwe-v0.6"
+        | "multi-cwe-v0.7"
+        | "multi-cwe-v0.8"
+        | "multi-cwe-v0.9";
     };
     /** ScanRead */
     ScanRead: {
@@ -924,6 +1000,7 @@ export interface components {
             | "sql-injection"
             | "cross-site-scripting"
             | "ssrf"
+            | "path-traversal-js"
             | "unassigned"
           )
         | null;
@@ -1078,6 +1155,7 @@ export interface components {
             | "sql-injection"
             | "cross-site-scripting"
             | "ssrf"
+            | "path-traversal-js"
             | "unassigned"
           )
         | null;
@@ -1382,6 +1460,7 @@ export interface operations {
               | "sql-injection"
               | "cross-site-scripting"
               | "ssrf"
+              | "path-traversal-js"
               | "unassigned"
             )
           | null;
