@@ -247,7 +247,33 @@ def parse_javascript_sink_output(
 
     The Semgrep rules decide which calls are sinks. This reader only normalizes
     their spans, canonical kind and argument text; constant calls are not filtered.
+    A located span this reader cannot take apart as a call raises `ValueError`.
     """
+    sinks, _ = _read_sink_output(payload, sources, skip_unreadable=False)
+    return sinks
+
+
+def read_javascript_sink_output(
+    payload: str,
+    sources: Mapping[str, str],
+) -> tuple[list[SinkRecord], list[tuple[str, int]]]:
+    """Like `parse_javascript_sink_output`, but leave out calls the reader cannot take apart.
+
+    `_call_parts` follows quotes, not regular-expression literals or comments, so a located
+    call whose callback holds `/"/g` or a comment with an apostrophe cannot be split into
+    callee and arguments. Such a call is left out and returned as (path, start line); the
+    caller must treat the location as incomplete. Malformed locator output still raises.
+    """
+    return _read_sink_output(payload, sources, skip_unreadable=True)
+
+
+def _read_sink_output(
+    payload: str,
+    sources: Mapping[str, str],
+    *,
+    skip_unreadable: bool,
+) -> tuple[list[SinkRecord], list[tuple[str, int]]]:
+    unreadable: list[tuple[str, int]] = []
     decoded = cast(object, json.loads(payload))
     if not isinstance(decoded, dict):
         raise ValueError("Semgrep locator output must be an object")
@@ -272,7 +298,10 @@ def parse_javascript_sink_output(
         call = _slice_utf8(source, start[2], end[2])
         parts = _call_parts(call)
         if parts is None:
-            raise ValueError("Located JavaScript sink is not a call expression")
+            if not skip_unreadable:
+                raise ValueError("Located JavaScript sink is not a call expression")
+            unreadable.append((path, start[0]))
+            continue
         callee, open_index, close_index = parts
         sinks.append(
             {
@@ -298,7 +327,7 @@ def parse_javascript_sink_output(
         known = unique.get(key)
         if known is None or known["sink_kind"] == "child_process.unresolved":
             unique[key] = sink
-    return sorted(
+    ordered = sorted(
         unique.values(),
         key=lambda item: (
             item["path"],
@@ -309,3 +338,4 @@ def parse_javascript_sink_output(
             item["sink_kind"],
         ),
     )
+    return ordered, sorted(set(unreadable))

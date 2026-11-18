@@ -29,7 +29,7 @@ from app.triage.safety_evidence import (
     EVIDENCE_UNIT_VERSION,
     assess_with_evidence,
 )
-from app.triage.sinks_javascript import parse_javascript_sink_output
+from app.triage.sinks_javascript import read_javascript_sink_output
 from app.triage.sinks_python import locate_python_sinks
 from app.triage.types import SinkRecord
 from app.workflows.scans.results import LanguageResult
@@ -79,7 +79,18 @@ def _locate_sinks(
         timeout_seconds=config["timeout_seconds"],
         invoke_fn=invoke_fn,
     )
-    sinks = parse_javascript_sink_output(text, sources)
+    sinks, unreadable = read_javascript_sink_output(text, sources)
+    if unreadable and record["status"] == "completed":
+        # A located call the reader cannot take apart (a regular expression with a quote in a
+        # callback, for one) used to fail the whole scan. Its alerts now stay unmatched and the
+        # run counts as partial, so nothing is filtered on an incomplete picture.
+        return sinks, {
+            **record,
+            "status": "partial",
+            "raw_findings": len(sinks),
+            "error": f"{len(unreadable)} located JavaScript call(s) could not be read as a call "
+            "expression; no call located there",
+        }
     return sinks, {**record, "raw_findings": len(sinks)}
 
 
