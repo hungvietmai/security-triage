@@ -1,0 +1,181 @@
+{
+  "scan_id": "cd747783-7a53-484f-89e6-7328ea0b7dd4",
+  "status": "completed",
+  "profile": "command-injection-v0.4",
+  "profile_sha256": "dbc6b595d38bf1e74641c8f921633f92173df7222c51b33f28b53e9a35961e69",
+  "policy_version": "0.2",
+  "reconciler_version": "reconcile-v0.1",
+  "snapshot": {
+    "id": "2c53b656-aea6-4418-9fc4-87d37ec4d680",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:rejetto/hfs@e57e55fe3dcfc7938267017eef571e5318948a4c",
+    "sha256": "025ee8ee8b8c81b9cc37a3ceff8792642d9565b863f0457ab9b2dccb76e14647",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-17T18:26:17.741473Z",
+  "finished_at": "2026-11-17T18:26:46.220093Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-evidence": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0"
+  },
+  "steps": {
+    "javascript": {
+      "codeql": {
+        "status": "completed",
+        "seconds": 11.4912,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "status": "completed",
+        "seconds": 1.2664,
+        "raw_findings": 1
+      },
+      "semgrep": {
+        "status": "completed",
+        "seconds": 1.417,
+        "raw_findings": 1
+      },
+      "sink-locator": {
+        "status": "completed",
+        "seconds": 1.3665,
+        "raw_findings": 4
+      },
+      "codeql-create": {
+        "status": "completed",
+        "seconds": 7.6801
+      },
+      "codeql-version": {
+        "status": "completed",
+        "seconds": 0.4148
+      },
+      "eslint-version": {
+        "status": "completed",
+        "seconds": 0.1143
+      },
+      "codeql-evidence": {
+        "status": "completed",
+        "seconds": 4.1219,
+        "raw_findings": 6
+      },
+      "semgrep-version": {
+        "status": "completed",
+        "seconds": 0.7658
+      },
+      "semgrep-evidence": {
+        "status": "partial",
+        "seconds": 1.2665,
+        "raw_findings": 3
+      }
+    }
+  },
+  "raw_alerts": {
+    "eslint": 1,
+    "semgrep": 1
+  },
+  "stages": {
+    "raw_alerts": 2,
+    "evidence_results": 0,
+    "detection_alerts": 2,
+    "unranked_alerts": 0,
+    "units": 2,
+    "candidates": 2,
+    "main_list": 2,
+    "filtered": 0,
+    "demoted": 1
+  },
+  "sources": {
+    "eslint": {
+      "candidates": 1,
+      "only": 1
+    },
+    "semgrep": {
+      "candidates": 1,
+      "only": 1
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 1,
+    "U": 0,
+    "P3": 1,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 2,
+      "evidence_results": 0,
+      "detection_alerts": 2,
+      "units": 2,
+      "candidates": 2,
+      "main_list": 2,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 1,
+        "U": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 2
+      }
+    }
+  ],
+  "composition": null,
+  "candidates": [
+    {
+      "candidate_key": "cba6314b20f6bb0509b84752270010f1a2842695867174e9741286700817bf7c",
+      "basis": "same_call_site",
+      "path": "src/util-os.ts",
+      "start_line": 21,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Bước chạy truy vấn bằng chứng không hoàn tất nên không đối chiếu được. Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "34a9d72d-7b12-4ffd-a177-dfc4263bc983"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "da2b145ff3103a08b8150ca8381e90e9aec11c3956382432a5f60fce34ea7e22",
+      "basis": "same_call_site",
+      "path": "src/nat.ts",
+      "start_line": 94,
+      "sink_kind": "child_process.exec",
+      "tools": [
+        "eslint"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Bước chạy truy vấn bằng chứng không hoàn tất nên không đối chiếu được. Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "cb029cbd-0b42-4d5c-af17-bd68538eb20b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    }
+  ]
+}

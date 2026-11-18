@@ -1,0 +1,769 @@
+{
+  "scan_id": "6866617e-0412-4eea-b4c8-434e05e60c61",
+  "status": "partial",
+  "profile": "multi-cwe-v0.7",
+  "profile_sha256": "00a321e83a3bdec5a717f70b4633bb594d2ed80c300dafbcf9df13a9e65ab05b",
+  "policy_version": "family-composition-v0.1",
+  "reconciler_version": "family-composition-v0.1",
+  "snapshot": {
+    "id": "4ef9604a-541e-406a-8787-e84a91f0b48c",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:payloadcms/payload@6b74418f628fa633c2f297e5919a9f91b383dc11",
+    "sha256": "b3d224bae1d62b7617fcdf0a4bcee63cb8022d8bc0d37ea916cf26a96f76523d",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-18T04:11:27.171873Z",
+  "finished_at": "2026-11-18T04:18:07.531040Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-cross-site-scripting": "2.27.1",
+    "javascript/codeql-path-traversal-js": "2.27.1",
+    "javascript/codeql-sql-injection": "2.27.1",
+    "javascript/codeql-ssrf": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0",
+    "javascript/semgrep-sql-injection": "1.178.0"
+  },
+  "steps": {
+    "javascript": {
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 104.3091,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 13.8101,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "partial",
+        "seconds": 4.9363,
+        "raw_findings": 12
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 29.7274,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 7.2803,
+        "raw_findings": 57
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 81.501
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 0.4648
+      },
+      "eslint-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1145
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.8166
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "partial",
+        "seconds": 5.3757,
+        "raw_findings": 23
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 31.8188,
+        "raw_findings": 0
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "partial",
+        "seconds": 19.559,
+        "raw_findings": 0
+      },
+      "codeql-path-traversal-js": {
+        "kind": "detection",
+        "serves": [
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 36.752,
+        "raw_findings": 6
+      },
+      "codeql-cross-site-scripting": {
+        "kind": "detection",
+        "serves": [
+          "cross-site-scripting"
+        ],
+        "status": "completed",
+        "seconds": 71.3594,
+        "raw_findings": 6
+      }
+    }
+  },
+  "raw_alerts": {
+    "codeql-cross-site-scripting": 6,
+    "codeql-path-traversal-js": 6,
+    "semgrep": 12
+  },
+  "stages": {
+    "raw_alerts": 24,
+    "evidence_results": 0,
+    "detection_alerts": 24,
+    "unranked_alerts": 0,
+    "units": 21,
+    "candidates": 21,
+    "main_list": 21,
+    "filtered": 0,
+    "demoted": 1
+  },
+  "sources": {
+    "codeql": {
+      "candidates": 12,
+      "only": 12
+    },
+    "semgrep": {
+      "candidates": 9,
+      "only": 9
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 8,
+    "U": 12,
+    "P3": 1,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 12,
+      "evidence_results": 0,
+      "detection_alerts": 12,
+      "units": 9,
+      "candidates": 9,
+      "main_list": 9,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 8,
+        "U": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 9
+      }
+    },
+    {
+      "family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "label": "Cross-site scripting",
+      "raw_alerts": 6,
+      "evidence_results": 0,
+      "detection_alerts": 6,
+      "units": 6,
+      "candidates": 6,
+      "main_list": 6,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 6,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 6
+      }
+    },
+    {
+      "family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "label": "Path traversal (JavaScript/TypeScript)",
+      "raw_alerts": 6,
+      "evidence_results": 0,
+      "detection_alerts": 6,
+      "units": 6,
+      "candidates": 6,
+      "main_list": 6,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 6,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 6
+      }
+    }
+  ],
+  "composition": {
+    "members": [
+      {
+        "family": "command-injection",
+        "profile_id": "command-injection-v0.3",
+        "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406"
+      },
+      {
+        "family": "path-traversal",
+        "profile_id": "path-traversal-v0.2",
+        "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e"
+      },
+      {
+        "family": "sql-injection",
+        "profile_id": "sql-injection-v0.3",
+        "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38"
+      },
+      {
+        "family": "cross-site-scripting",
+        "profile_id": "cross-site-scripting-v0.1",
+        "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439"
+      },
+      {
+        "family": "ssrf",
+        "profile_id": "ssrf-v0.1",
+        "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3"
+      },
+      {
+        "family": "path-traversal-js",
+        "profile_id": "path-traversal-js-v0.1",
+        "profile_sha256": "c4ffa96b9bd962acf1b6175ddaaf62c8864b18f652418916f3a710662d3e8523"
+      }
+    ],
+    "version": "family-composition-v0.1",
+    "specification_sha256": "106028ed52b32bee71cb757999562f042591752dc986ea75275a419cd26ada09"
+  },
+  "candidates": [
+    {
+      "candidate_key": "f9531a93b14ed3003d98c5988058ff718efe74c3788170a045e27a79e71e857e",
+      "basis": "same_call_site",
+      "path": "packages/create-payload-app/src/lib/ast/payload-config.ts",
+      "start_line": 648,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "8b889c32-e6d2-4aa9-9f6a-248951713998"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "18184680e40776f85c152add657e227dcc69d7a4da0b95ebcbcaf1c81f5c9d50",
+      "basis": "same_call_site",
+      "path": "scripts/audit-dependencies.mjs",
+      "start_line": 350,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "caf85469-bfd7-4079-abb5-980cf72aaa27"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "f0e8ef4085af51bdb8faa1ef3789c914a281b5540fc8f2029074c23a05c5eacf",
+      "basis": "same_call_site",
+      "path": "scripts/audit-dependencies.mjs",
+      "start_line": 374,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "997598ad-d20c-49e5-b5cf-c42a0e1c89d8"
+      ],
+      "raw_alerts": 3,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "8fe037c674688ab7ec401ed2a21f0ec9c84dda8ba6af8657482e89dab7c8ab09",
+      "basis": "same_call_site",
+      "path": "test/config/int.spec.ts",
+      "start_line": 170,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "603280a3-f527-4650-8005-10168576ebc7"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "00b87a421bf903ca94aa55fe640e66838d656bad346fa1f1e62efc3535f48546",
+      "basis": "same_call_site",
+      "path": "test/runTestsWithSummary.ts",
+      "start_line": 215,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "7492c8a9-cdf3-4e06-b2af-123ba962c3ef"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "a1f0e098087118b02110d6a684e360d5baefc9501cc3555fd2bc312269fd550e",
+      "basis": "same_call_site",
+      "path": "test/runTestsWithSummary.ts",
+      "start_line": 369,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "fa70a5d7-ccf9-4e42-9d30-ae74b70d6cb9"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "8c14f9dc7f5080c045daa0f61e62e47cd14c6dfe8a1f6e703e532aad38015c8f",
+      "basis": "same_call_site",
+      "path": "tools/releaser/src/release.ts",
+      "start_line": 53,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "d785e87f-872e-42b1-9bf1-dcf1e7ad4ec9"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "91cc99f63070b6d18bc79607c8a60c5020cb107d051584fe3f64a1c357d9a1c8",
+      "basis": "same_call_site",
+      "path": "tools/scripts/src/generate-template-variations.ts",
+      "start_line": 531,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "02428ed6-edd0-443f-b4ac-d60b3b7f0865"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "d2e810e09f9e6a49e0998df1d9eae298670affa093f7c4440e62611c7b94e3c4",
+      "basis": "single_location",
+      "path": "packages/payload/src/bin/generateImportMap/index.ts",
+      "start_line": 166,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "260210aa-3b5c-44ea-8804-afb186cb87d7"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "e199a805e4cacf01e86e41a1bd302dbddc54c9c150af36fa6f732737ddf4365a",
+      "basis": "single_location",
+      "path": "packages/payload/src/bin/generateImportMap/index.ts",
+      "start_line": 180,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "c03adc3a-4a9f-4202-9d37-cde9c3c759d7"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "c10d0f89420b704ccae8dbc2167187f6202a505509ca2658c5f25bfc4ff552b4",
+      "basis": "single_location",
+      "path": "packages/payload/src/bin/generateImportMap/utilities/resolveImportMapFilePath.ts",
+      "start_line": 6,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "4611d223-efcd-4bb6-9a89-db631697530f"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "58c9aa1ba7077c32eea60d5c77f12e8a7607e387680d0208d63ad42f274dcfa3",
+      "basis": "single_location",
+      "path": "packages/payload/src/bin/generateImportMap/utilities/resolveImportMapFilePath.ts",
+      "start_line": 30,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "0c617ad1-af1c-4e35-b3e5-5c73c00b6b0b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "35b818da121f5bdec42c4f33c499b4ba516dfce37c0c11c20ef991e02a713681",
+      "basis": "single_location",
+      "path": "packages/payload/src/bin/generateImportMap/utilities/resolveImportMapFilePath.ts",
+      "start_line": 45,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "3ee3c0b7-617b-426d-9c3e-10f4330e0c70"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "15bb184e54bcef2dcf4353b131a6cdc572e7f9f1859ff9be3e29b137c7083af5",
+      "basis": "single_location",
+      "path": "packages/payload/src/bin/generateImportMap/utilities/resolveImportMapFilePath.ts",
+      "start_line": 50,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "4d343c23-c8c9-4b59-ab4c-ccf938e93722"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "117b6488e9a096e33a4561d61be9e450b6a21fa8c62752a6abab6d64155a6b3a",
+      "basis": "single_location",
+      "path": "packages/richtext-lexical/src/features/converters/lexicalToHtml/async/index.ts",
+      "start_line": 74,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "f6c8ebce-d8c0-4e74-b0cc-5f05a7f86bc1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "3ae181578e9f1b9130a73ddb5ad37b44b615f5f6d2da1cd2f27319c6f0b58493",
+      "basis": "single_location",
+      "path": "packages/richtext-lexical/src/features/converters/lexicalToHtml/async/index.ts",
+      "start_line": 74,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "0ea9956a-f3f0-4dc9-a4c2-453a4e1fcb79"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "00905a2061b689bd6e90f69984fce974d01280add785a03534c8c3d3ab5b816c",
+      "basis": "single_location",
+      "path": "packages/richtext-lexical/src/features/converters/lexicalToHtml/async/index.ts",
+      "start_line": 80,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "d7efffad-9931-4a41-909e-70c1449fd049"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "0b2d4b2e09bb69151c5afa67765cd6658fba3e21d9a717dfb5cf5b053e3315cf",
+      "basis": "single_location",
+      "path": "packages/richtext-lexical/src/features/converters/lexicalToHtml/sync/index.ts",
+      "start_line": 64,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "0219441f-718a-4cd3-9b62-83ecf8263266"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "fea995bb39546a134c0327c423aec1275965cbf3f2886e7db3d3bd37e901ff8d",
+      "basis": "single_location",
+      "path": "packages/richtext-lexical/src/features/converters/lexicalToHtml/sync/index.ts",
+      "start_line": 64,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "9eb639d0-9b9c-4ce0-b8b1-682a385ae237"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "de5e0f6d26ea16911e92562757978bc96f947a31587e34ee3ad8b5d06ff4d137",
+      "basis": "single_location",
+      "path": "packages/richtext-lexical/src/features/converters/lexicalToHtml/sync/index.ts",
+      "start_line": 70,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "81da2b87-9b9d-4554-8045-b57a5fde3238"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "00457626004a98d39202b30e09ac9812be02b6c5a32bd43aa2f6ad947dadeef7",
+      "basis": "same_call_site",
+      "path": "tools/scripts/src/build-template-with-local-pkgs.ts",
+      "start_line": 143,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "f52b8539-f421-4885-81ba-890daaaccd51"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    }
+  ]
+}

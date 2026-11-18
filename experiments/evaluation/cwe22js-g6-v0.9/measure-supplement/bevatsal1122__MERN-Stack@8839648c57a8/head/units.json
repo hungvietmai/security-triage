@@ -1,0 +1,654 @@
+[
+ {
+  "id": "635aa160-ab97-4ece-9087-725f71fdd605",
+  "unit_key": "0e4855127eb16494d49be977a3153cea5fe0ac6045e0e2e0c2d36e704e4c99f4",
+  "path": "REST-APIs/controllers/productsController.js",
+  "start_line": 33,
+  "end_line": 33,
+  "start_column": 27,
+  "end_column": 55,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "0e4855127eb16494d49be977a3153cea5fe0ac6045e0e2e0c2d36e704e4c99f4",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:0",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "0e4855127eb16494d49be977a3153cea5fe0ac6045e0e2e0c2d36e704e4c99f4",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "0e4855127eb16494d49be977a3153cea5fe0ac6045e0e2e0c2d36e704e4c99f4"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     33,
+     17,
+     37,
+     19
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "94d2a07b-1838-401d-9ae4-b431d9555a8d",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:0",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "REST-APIs/controllers/productsController.js",
+    "start_line": 33,
+    "end_line": null,
+    "start_column": 27,
+    "end_column": 55,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 38,
+              "startLine": 27,
+              "startColumn": 30
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 27,
+              "startColumn": 30
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 27,
+              "startLine": 27,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 33,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 33,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 55,
+         "startLine": 33,
+         "startColumn": 27
+        },
+        "artifactLocation": {
+         "uri": "REST-APIs/controllers/productsController.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 38,
+         "startLine": 27,
+         "startColumn": 30
+        },
+        "artifactLocation": {
+         "uri": "REST-APIs/controllers/productsController.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 38,
+         "startLine": 27,
+         "startColumn": 30
+        },
+        "artifactLocation": {
+         "uri": "REST-APIs/controllers/productsController.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "7cc3662ff8febfc2:1",
+      "primaryLocationStartColumnFingerprint": "10"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "644d60b7-2e2e-45b7-be26-8c7244fc4dbf",
+  "unit_key": "9c30d64d5c614978fae6a1494088a8f26a49300ade25b9e39912cc49492e9d56",
+  "path": "REST-APIs/controllers/productsController.js",
+  "start_line": 73,
+  "end_line": 73,
+  "start_column": 31,
+  "end_column": 59,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "9c30d64d5c614978fae6a1494088a8f26a49300ade25b9e39912cc49492e9d56",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:1",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "9c30d64d5c614978fae6a1494088a8f26a49300ade25b9e39912cc49492e9d56",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "9c30d64d5c614978fae6a1494088a8f26a49300ade25b9e39912cc49492e9d56"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     73,
+     21,
+     77,
+     23
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "631eeaa9-e438-4757-ae6e-d4be919cf9d7",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:1",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "REST-APIs/controllers/productsController.js",
+    "start_line": 73,
+    "end_line": null,
+    "start_column": 31,
+    "end_column": 59,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 36,
+              "startLine": 65,
+              "startColumn": 28
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 65,
+              "startColumn": 28
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 25,
+              "startLine": 65,
+              "startColumn": 17
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 58,
+              "startLine": 73,
+              "startColumn": 50
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 73,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "REST-APIs/controllers/productsController.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 59,
+         "startLine": 73,
+         "startColumn": 31
+        },
+        "artifactLocation": {
+         "uri": "REST-APIs/controllers/productsController.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 36,
+         "startLine": 65,
+         "startColumn": 28
+        },
+        "artifactLocation": {
+         "uri": "REST-APIs/controllers/productsController.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 36,
+         "startLine": 65,
+         "startColumn": 28
+        },
+        "artifactLocation": {
+         "uri": "REST-APIs/controllers/productsController.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "ea74fb3e0f8e6f:1",
+      "primaryLocationStartColumnFingerprint": "10"
+     }
+    }
+   }
+  ]
+ }
+]

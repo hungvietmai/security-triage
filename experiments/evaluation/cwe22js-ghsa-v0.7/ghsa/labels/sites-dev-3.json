@@ -1,0 +1,327 @@
+[
+  {
+    "case": "j4k0xb__webcrack@4bc5c6f35301",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "packages/webcrack/src/unpack/bundle.ts",
+        "pre_line": 83,
+        "pre_end_line": 83,
+        "call": "mkdir(dirname(modulePath), { recursive: true })",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 80,
+        "post_end_line": 80,
+        "post": "Chưa xác định",
+        "evidence_advisory": "If a module name includes a path traversal sequence with Windows path separators, an attacker can exploit this to overwrite files on the host system.",
+        "evidence_patch": "-import { posix } from 'node:path';\n+import { dirname, join, normalize } from 'node:path';\n-const { dirname, join, normalize } = posix;",
+        "reasoning": "modulePath = normalize(join(path, module.path)) với module.path = `./${id}.js` (module.ts:18) lấy từ id module trong bundle đầu vào; bản posix không coi `\\` là dấu phân cách nên kiểm tra startsWith(path) ở dòng 80 bị vượt trên Windows và mkdir tạo thư mục ngoài thư mục đầu ra trước khi ghi tệp. Bản vá đổi sang path của nền tảng, nhưng startsWith(path) không kèm dấu phân cách vẫn cho id `../<tên thư mục đầu ra>-x/...` đi vào thư mục anh em cùng tiền tố, nên post là Chưa xác định."
+      },
+      {
+        "file": "packages/webcrack/src/unpack/bundle.ts",
+        "pre_line": 84,
+        "pre_end_line": 84,
+        "call": "writeFile(modulePath, module.code, 'utf8')",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 81,
+        "post_end_line": 81,
+        "post": "Chưa xác định",
+        "evidence_advisory": "In this code, the application explicitly relies on the POSIX version of path utilities (`dirname`, `join`, `normalize`) from Node.js. However, the vulnerability arises because the POSIX version of the `normalize` function does not recognize `\\` as a path separator. As a result, on Windows systems, the path traversal check fails, allowing an attacker to write files to unintended locations.",
+        "evidence_patch": "-import { posix } from 'node:path';\n+import { dirname, join, normalize } from 'node:path';\n-const { dirname, join, normalize } = posix;",
+        "reasoning": "Đây là lời ghi tệp advisory trích (writeFile(modulePath, module.code)); modulePath dựng từ module.path do bundle độc hại quyết định, và kiểm tra posix ở dòng 80 không chặn `..\\` trên Windows nên tệp .js bị ghi đè ngoài thư mục đầu ra. Sau bản vá separator `\\` được chuẩn hóa trên Windows, nhưng kiểm tra startsWith(path) không có dấu phân cách vẫn để lọt sang thư mục anh em cùng tiền tố (ví dụ `output-dir2`), nên post là Chưa xác định."
+      }
+    ]
+  },
+  {
+    "case": "logto-io__logto@568681595553",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "packages/tunnel/src/commands/tunnel/utils.ts",
+        "pre_line": 59,
+        "pre_end_line": 59,
+        "call": "fs.open(requestPath, 'r')",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 67,
+        "post_end_line": 67,
+        "post": "An toàn",
+        "evidence_advisory": "A request URL such as `/../secret.txt` resolves outside `staticPath` and is then opened with `fs.open(requestPath, 'r')`. There is no URL normalization and no containment check that the resolved path remains under the configured static directory before the file is read and returned.",
+        "evidence_patch": "-      const requestPath = path.join(staticPath, fallBackToIndex ? index : request.url);\n+    const requestPath = getStaticFileRequestPath(staticPath, request.url, fallBackToIndex);\n+  const resolvedPath = path.resolve(staticRoot, requestPath);\n+  const relativePath = path.relative(staticRoot, resolvedPath);\n+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {\n+    return;\n+  }",
+        "reasoning": "requestPath = path.join(staticPath, request.url) (dòng 55) lấy thẳng URL của yêu cầu HTTP, không kiểm tra nằm trong thư mục --experience-path, rồi được mở ở fs.open trong hàm readFile cục bộ và trả nội dung về. Sau bản vá getSafeStaticFilePath giải mã URL, từ chối `\\`, resolve rồi kiểm path.relative không bắt đầu bằng `..` và không tuyệt đối; nếu không đạt thì trả 404 trước khi gọi readFile, nên post là An toàn."
+      },
+      {
+        "file": "packages/tunnel/src/commands/tunnel/utils.ts",
+        "pre_line": 99,
+        "pre_end_line": 99,
+        "call": "existsSync(request.url)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 97,
+        "post_end_line": 97,
+        "post": "An toàn",
+        "evidence_advisory": "For file asset paths, `request.url` is used directly.",
+        "evidence_patch": "-          errorMessage === 'Range not satisfiable.' ? 416 : existsSync(request.url) ? 500 : 404;\n+  errorMessage === 'Range not satisfiable.' ? 416 : existsSync(requestPath) ? 500 : 404;",
+        "reasoning": "Trong nhánh lỗi, existsSync nhận request.url thô (một đường dẫn tuyệt đối như `/etc/...`), không gắn với thư mục tĩnh, và mã trạng thái 500/404 tiết lộ tệp đó có tồn tại hay không ngoài thư mục phục vụ. Bản vá đổi đường dẫn của lời gọi sang requestPath đã qua getSafeStaticFilePath (và trả 404 sớm khi không an toàn), nên post là An toàn."
+      }
+    ]
+  },
+  {
+    "case": "langchain-ai__langchainjs@a0fad77d6b56",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "langchain/src/storage/file_system.ts",
+        "pre_line": 47,
+        "pre_end_line": 47,
+        "call": "fs.readFile(this.getFullPath(key))",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 58,
+        "post_end_line": 58,
+        "post": "An toàn",
+        "evidence_advisory": "This vulnerability allows attackers to save files anywhere in the filesystem, overwrite existing text files, read `.txt` files, and delete files. The vulnerability is exploited through the `setFileContent`, `getParsedFile`, and `mdelete` methods, which do not properly sanitize user input.",
+        "evidence_patch": "+    // Validate the key to prevent path traversal\n+    if (!/^[a-zA-Z0-9_\\-:.]+$/.test(key)) {\n+      throw new Error(\n-      const fullPath = path.join(this.rootPath, keyAsTxtFile);\n+      const fullPath = path.resolve(this.rootPath, keyAsTxtFile);\n+      if (!fullPath.startsWith(commonPath)) {",
+        "reasoning": "getParsedFile (qua mget) đọc this.getFullPath(key), mà getFullPath trước bản vá chỉ là path.join(this.rootPath, `${key}.txt`), nên key chứa `../` đọc tệp .txt ngoài rootPath. Sau bản vá getParsedFile chỉ nhận key khớp `^[a-zA-Z0-9_\\-:.]+$` (không có `/` hay `\\`), nên key chỉ còn là một tên tệp trong rootPath, và getFullPath còn chặn thêm; post là An toàn."
+      },
+      {
+        "file": "langchain/src/storage/file_system.ts",
+        "pre_line": 73,
+        "pre_end_line": 73,
+        "call": "fs.writeFile(this.getFullPath(key), content)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 84,
+        "post_end_line": 84,
+        "post": "Chưa xác định",
+        "evidence_advisory": "This vulnerability allows attackers to save files anywhere in the filesystem, overwrite existing text files, read `.txt` files, and delete files. The vulnerability is exploited through the `setFileContent`, `getParsedFile`, and `mdelete` methods, which do not properly sanitize user input.",
+        "evidence_patch": "-      const fullPath = path.join(this.rootPath, keyAsTxtFile);\n+      if (!/^[a-zA-Z0-9_.\\-/]+$/.test(key)) {\n+        throw new Error(`Invalid characters in key: ${key}`);\n+      }\n+      const fullPath = path.resolve(this.rootPath, keyAsTxtFile);\n+      const commonPath = path.resolve(this.rootPath);\n+      if (!fullPath.startsWith(commonPath)) {",
+        "reasoning": "setFileContent (qua mset) ghi vào this.getFullPath(key) = path.join(rootPath, `${key}.txt`) không kiểm tra, nên key `../../x` ghi tệp .txt ở bất kỳ đâu. Bản vá thêm danh sách ký tự (vẫn cho `.` và `/`) và kiểm fullPath.startsWith(path.resolve(rootPath)) không kèm dấu phân cách, nên key `../<tên rootPath>-x/y` vẫn ghi vào thư mục anh em cùng tiền tố; bản vá chỉ giảm bớt, post là Chưa xác định."
+      },
+      {
+        "file": "langchain/src/storage/file_system.ts",
+        "pre_line": 130,
+        "pre_end_line": 130,
+        "call": "fs.unlink(this.getFullPath(key))",
+        "operation": "delete",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 156,
+        "post_end_line": 156,
+        "post": "Chưa xác định",
+        "evidence_advisory": "This vulnerability allows attackers to save files anywhere in the filesystem, overwrite existing text files, read `.txt` files, and delete files. The vulnerability is exploited through the `setFileContent`, `getParsedFile`, and `mdelete` methods, which do not properly sanitize user input.",
+        "evidence_patch": "-      const fullPath = path.join(this.rootPath, keyAsTxtFile);\n+      if (!/^[a-zA-Z0-9_.\\-/]+$/.test(key)) {\n+        throw new Error(`Invalid characters in key: ${key}`);\n+      }\n+      const fullPath = path.resolve(this.rootPath, keyAsTxtFile);\n+      const commonPath = path.resolve(this.rootPath);\n+      if (!fullPath.startsWith(commonPath)) {",
+        "reasoning": "mdelete xóa this.getFullPath(key) cho mỗi key do bên gọi đưa vào, và trước bản vá getFullPath chỉ path.join nên `../` xóa tệp .txt ngoài rootPath. Sau bản vá getFullPath vẫn cho `.` và `/` và chỉ kiểm startsWith(commonPath) không có dấu phân cách, nên thư mục anh em cùng tiền tố vẫn với tới được; post là Chưa xác định."
+      }
+    ]
+  },
+  {
+    "case": "postcss__postcss@95663d3eb7ba",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "lib/previous-map.js",
+        "pre_line": 95,
+        "pre_end_line": 95,
+        "call": "existsSync(path)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 104,
+        "post_end_line": 104,
+        "post": "Chưa xác định",
+        "evidence_advisory": "`loadMap()` builds the candidate path via `join(dirname(opts.from), annotation)`, where `annotation` is the raw, attacker-controlled string from the CSS comment. `path.join()` normalizes but does not sandbox `..` segments, so a `../../../` prefix walks the resolved path outside the intended directory.",
+        "evidence_patch": "+      if (cssFile) {\n+        let relativePath = relative(dirname(cssFile), path)\n+        if (\n+          relativePath === '..' ||\n+          relativePath.startsWith('..' + sep) ||\n+          isAbsolute(relativePath)\n+        ) {\n+          return undefined\n+        }\n+      }",
+        "reasoning": "Trong loadFile, existsSync(path) kiểm tồn tại của đường dẫn dựng từ chú thích sourceMappingURL trong CSS (loadMap dòng 132-134) trước khi đọc, chỉ có kiểm đuôi `.map`. Bản vá chỉ thêm kiểm chứa khi có cssFile (opts.from); khi không đặt from, chú thích tuyệt đối kết thúc bằng `.map` vẫn tới lời gọi này nguyên vẹn, nên post là Chưa xác định."
+      },
+      {
+        "file": "lib/previous-map.js",
+        "pre_line": 97,
+        "pre_end_line": 97,
+        "call": "readFileSync(path, 'utf-8')",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 106,
+        "post_end_line": 106,
+        "post": "Chưa xác định",
+        "evidence_advisory": "If `opts.from` is not set at all, the annotation is used completely unmodified — an absolute path in the CSS comment is read verbatim.",
+        "evidence_patch": "+      if (cssFile) {\n+        let relativePath = relative(dirname(cssFile), path)\n+        if (\n+          relativePath === '..' ||\n+          relativePath.startsWith('..' + sep) ||\n+          isAbsolute(relativePath)\n+        ) {\n+          return undefined\n+        }\n+      }",
+        "reasoning": "readFileSync(path) đọc tệp .map tại join(dirname(file), annotation), với annotation do CSS không tin cậy quyết định, nên `../` hay đường dẫn tuyệt đối đọc tệp .map ngoài thư mục của tệp CSS và nội dung lọt vào result.map. Bản vá chặn `..` và đường dẫn tuyệt đối khi có from, nhưng khi không có from (cssFile rỗng) đường dẫn tuyệt đối trong chú thích vẫn được đọc như advisory nêu, nên bản vá chỉ giảm bớt: post là Chưa xác định."
+      }
+    ]
+  },
+  {
+    "case": "mhr3__unzip-stream@ab67989719ab",
+    "case_label": "labeled",
+    "weakness_kind": "zip_slip",
+    "sites": [
+      {
+        "file": "lib/extract.js",
+        "pre_line": 58,
+        "pre_end_line": 58,
+        "call": "fs.createWriteStream(destPath)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 58,
+        "post_end_line": 58,
+        "post": "An toàn",
+        "evidence_advisory": "When using the `Extract()` method of unzip-stream, malicious zip files were able to write to paths they shouldn't be allowed to.",
+        "evidence_patch": "lib/unzip-stream.js _prepareOutStream:\n-    entry.path = entry.path.replace(/^([/\\\\]*[.]+[/\\\\]+)*[/\\\\]*/, \"\");\n+    entry.path = entry.path.replace(/(?<=^|[/\\\\]+)[.][.]+(?=[/\\\\]+|$)/g, \".\");",
+        "reasoning": "Extract._processEntry dựng destPath = path.join(this.opts.path, entry.path) (dòng 52) với entry.path là tên mục trong tệp zip, rồi ghi nội dung mục bằng fs.createWriteStream(destPath). Regex cũ chỉ bỏ các `../` ở đầu, nên `a/../../x` vẫn ra ngoài thư mục đích. Bản vá (ở lib/unzip-stream.js, không sửa lời gọi) thay mọi đoạn `..` giữa các dấu phân cách bằng `.`, nên destPath không còn ra ngoài opts.path: post là An toàn."
+      },
+      {
+        "file": "lib/extract.js",
+        "pre_line": 75,
+        "pre_end_line": 87,
+        "call": "mkdirp(directory, function(err) { ... })",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 75,
+        "post_end_line": 87,
+        "post": "An toàn",
+        "evidence_advisory": "When using the `Extract()` method of unzip-stream, malicious zip files were able to write to paths they shouldn't be allowed to.",
+        "evidence_patch": "lib/unzip-stream.js _prepareOutStream:\n-    entry.path = entry.path.replace(/^([/\\\\]*[.]+[/\\\\]+)*[/\\\\]*/, \"\");\n+    entry.path = entry.path.replace(/(?<=^|[/\\\\]+)[.][.]+(?=[/\\\\]+|$)/g, \".\");",
+        "reasoning": "directory là destPath (mục thư mục) hay path.dirname(destPath) (dòng 53), nên cùng nhận tên mục zip; mkdirp tạo thư mục ngoài opts.path trước khi ghi tệp. Bản vá thay các đoạn `..` của entry.path bằng `.` trước khi phát sự kiện entry, nên directory nằm trong opts.path: post là An toàn."
+      }
+    ]
+  },
+  {
+    "case": "locize__i18next-locize-backend@8f81ad4707aa",
+    "case_label": "chưa xác định",
+    "weakness_kind": "other",
+    "sites": []
+  },
+  {
+    "case": "visionmedia__send@9c6ca9b2c0b8",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "lib/send.js",
+        "pre_line": 570,
+        "pre_end_line": 581,
+        "call": "fs.stat(path, function onstat(err, stat) { ... })",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 570,
+        "post_end_line": 581,
+        "post": "An toàn",
+        "evidence_advisory": "When relying on the root option to restrict file access it may be possible for an application consumer to escape out of the restricted directory and access files in a similarly named directory.",
+        "evidence_patch": "-    root = normalize(root)\n+    root = normalize(root + sep)\n     // malicious path\n     if (path.substr(0, root.length) !== root) {",
+        "reasoning": "pipe() dựng path = normalize(join(root, path)) từ đường dẫn yêu cầu rồi chỉ so tiền tố với normalize(root) không có dấu phân cách, nên `/../public-restricted/x` qua được và sendFile gọi fs.stat(path) trên tệp ở thư mục anh em, sau đó send/stream gửi tệp. Bản vá so với root + sep nên path phải nằm dưới root: post là An toàn."
+      },
+      {
+        "file": "lib/send.js",
+        "pre_line": 593,
+        "pre_end_line": 598,
+        "call": "fs.stat(p, function (err, stat) { ... })",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 593,
+        "post_end_line": 598,
+        "post": "An toàn",
+        "evidence_advisory": "When relying on the root option to restrict file access it may be possible for an application consumer to escape out of the restricted directory and access files in a similarly named directory.",
+        "evidence_patch": "-    root = normalize(root)\n+    root = normalize(root + sep)\n     // malicious path\n     if (path.substr(0, root.length) !== root) {",
+        "reasoning": "Nhánh thử phần mở rộng trong sendFile: p = path + '.' + extension với path là đường dẫn yêu cầu đã vượt kiểm tra tiền tố trong pipe(), fs.stat(p) rồi self.send(p, stat) gửi tệp ở thư mục anh em cùng tiền tố. Bản vá sửa kiểm tra tiền tố (root + sep) chặn trước mọi lời gọi này: post là An toàn."
+      },
+      {
+        "file": "lib/send.js",
+        "pre_line": 621,
+        "pre_end_line": 626,
+        "call": "fs.stat(p, function(err, stat){ ... })",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 621,
+        "post_end_line": 626,
+        "post": "An toàn",
+        "evidence_advisory": "When relying on the root option to restrict file access it may be possible for an application consumer to escape out of the restricted directory and access files in a similarly named directory.",
+        "evidence_patch": "-    root = normalize(root)\n+    root = normalize(root + sep)\n     // malicious path\n     if (path.substr(0, root.length) !== root) {",
+        "reasoning": "Với yêu cầu kết thúc bằng `/`, pipe() gọi sendIndex(path) và p = join(path, index) được fs.stat rồi gửi, nên `/../public-restricted/` phục vụ tệp index của thư mục anh em. Bản vá đổi kiểm tra tiền tố sang root + sep trong pipe(), nên path phải nằm dưới root: post là An toàn."
+      },
+      {
+        "file": "lib/send.js",
+        "pre_line": 648,
+        "pre_end_line": 648,
+        "call": "fs.createReadStream(path, options)",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 648,
+        "post_end_line": 648,
+        "post": "An toàn",
+        "evidence_advisory": "For example, `static(_dirname + '/public')` would allow access to `_dirname + '/public-restricted'`.",
+        "evidence_patch": "-    root = normalize(root)\n+    root = normalize(root + sep)\n     // malicious path\n     if (path.substr(0, root.length) !== root) {",
+        "reasoning": "stream() mở fs.createReadStream(path) và pipe vào response; path tới từ pipe() -> sendFile/sendIndex -> send, đã qua kiểm tra path.substr(0, root.length) !== normalize(root) không có dấu phân cách, nên đọc được tệp trong thư mục cùng tiền tố như `public-restricted`. Bản vá so với normalize(root + sep), nên path phải nằm dưới root: post là An toàn."
+      }
+    ]
+  },
+  {
+    "case": "mobile-next__mobile-mcp@f5e322959031",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "src/server.ts",
+        "pre_line": 591,
+        "pre_end_line": 591,
+        "call": "fs.writeFileSync(saveTo, screenshot)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 598,
+        "post_end_line": 598,
+        "post": "An toàn",
+        "evidence_advisory": "The `saveTo` parameter is passed directly to `fs.writeFileSync()` without any validation.",
+        "evidence_patch": "+      validateFileExtension(saveTo, ALLOWED_SCREENSHOT_EXTENSIONS, \"save_screenshot\");\n+      validateOutputPath(saveTo);",
+        "reasoning": "Tham số saveTo của công cụ MCP mobile_save_screenshot (do client/LLM đưa vào) đi thẳng vào fs.writeFileSync, nên `../../x` hay đường dẫn tuyệt đối ghi đè tệp ngoài thư mục làm việc. Sau bản vá validateOutputPath resolve đường dẫn (realpath của thư mục cha) và chỉ cho phép nằm dưới process.cwd() hoặc os.tmpdir() (path.relative không `..`, không tuyệt đối), kèm giới hạn đuôi .png/.jpg/.jpeg: post là An toàn."
+      },
+      {
+        "file": "src/server.ts",
+        "pre_line": 767,
+        "pre_end_line": 767,
+        "call": "fs.existsSync(outputPath)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 779,
+        "post_end_line": 779,
+        "post": "An toàn",
+        "evidence_advisory": "The `mobile_start_screen_recording` tool has the same vulnerability in its `output` parameter.",
+        "evidence_patch": "+      if (output) {\n+        validateFileExtension(output, ALLOWED_RECORDING_EXTENSIONS, \"start_screen_recording\");\n+        validateOutputPath(output);\n+      }",
+        "reasoning": "output của mobile_start_screen_recording được lưu làm outputPath (dòng 708, 724-728); việc ghi do tiến trình mobilecli (spawnCommand) làm, nên lời gọi thao tác tệp trong mã nhận output là fs.existsSync(outputPath) trong mobile_stop_screen_recording, tiết lộ tồn tại của đường dẫn tùy ý. Bản vá kiểm output bằng validateOutputPath trước khi lưu, nên outputPath nằm dưới cwd hoặc tmpdir: post là An toàn."
+      },
+      {
+        "file": "src/server.ts",
+        "pre_line": 771,
+        "pre_end_line": 771,
+        "call": "fs.statSync(outputPath)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 783,
+        "post_end_line": 783,
+        "post": "An toàn",
+        "evidence_advisory": "The `mobile_start_screen_recording` tool has the same vulnerability in its `output` parameter.",
+        "evidence_patch": "+      if (output) {\n+        validateFileExtension(output, ALLOWED_RECORDING_EXTENSIONS, \"start_screen_recording\");\n+        validateOutputPath(output);\n+      }",
+        "reasoning": "fs.statSync(outputPath) trong mobile_stop_screen_recording đọc kích thước tệp tại outputPath, tức output chưa kiểm tra do bên gọi mobile_start_screen_recording chọn. Bản vá chặn output ngoài cwd/tmpdir và sai đuôi .mp4 ngay khi bắt đầu ghi, nên đường dẫn tới lời gọi này nằm trong thư mục cho phép: post là An toàn."
+      }
+    ]
+  }
+]

@@ -1,0 +1,107 @@
+[
+    {
+        "key":  "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/middlewares/htmlFallback.ts|47",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "htmlFallback.ts:31–32 lấy và giải mã pathname từ URL yêu cầu, rồi dòng 46 ghép với root và index.html. Không kiểm tra phạm vi trước existsSync ở dòng 47, nên URL chứa ../ có thể làm phép kiểm tra truy cập index.html ngoài thư mục phục vụ.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/utils.ts|750",
+        "label":  "An toàn",
+        "class":  "no_boundary_intended",
+        "reasoning":  "utils.ts:739–750 nhận đường dẫn file để kiểm tra tồn tại; dòng 746–747 ghi rõ chỉ cần theo dõi tệp ở ngoài root. Dòng 753 thêm chính đường dẫn được chọn vào watcher, nên root không phải ranh giới giới hạn của thao tác này.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|post|playground/ssr-html/server.js|84",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "server.js:26–27 định nghĩa resolve theo __dirname, nhưng dòng 73–83 đưa req.originalUrl vào resolve mà không kiểm tra kết quả còn trong thư mục đó. URL chứa /../ có thể khiến readFileSync ở dòng 84 đọc tệp bên ngoài thư mục trang.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/indexHtml.ts|453",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "indexHtml.ts:443–450 lấy URL từ yêu cầu, giải mã rồi ghép với root; nhánh /@fs/ còn nhận đường dẫn hệ thống tệp trực tiếp. Không kiểm tra phạm vi trước existsSync ở dòng 453, nên đường dẫn HTML chứa ../ có thể khiến phép kiểm tra truy cập bên ngoài root.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "NodeBB__NodeBB@c8b2fc46dc69|pre|src/file.js|108",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "src/socket.io/user.js:219–223 chuyển data.name của bên gọi tới User.deleteUpload; src/user/uploads.js:13–23 cho quản trị viên đi tiếp và chỉ kiểm tra finalPath.startsWith(upload_path). Tên ../uploads-other/victim với upload_path kết thúc bằng uploads có thể qua kiểm tra tiền tố dù nằm trong thư mục anh em, rồi dòng 27 gọi file.delete và tới unlink ở src/file.js:108.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "erxes__erxes@d626070a0fcd|post|packages/core/src/data/utils.ts|611",
+        "label":  "An toàn",
+        "class":  "not_external",
+        "reasoning":  "fileMiddleware.ts:20–25 lấy đối tượng tệp từ kết quả phân tích multipart của Formidable và dòng 41–45 chuyển tới uploadFile; utils.ts:1112–1113 chuyển tiếp tới uploadFileCloudflare. Đường dẫn đọc ở utils.ts:611 là file.path của tệp tạm do bộ nhận tải lên tạo, không phải file.name do người dùng đặt; resizeImage ở dòng 1478–1492 cũng giữ nguyên đường dẫn này.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/utils.ts|430",
+        "label":  "An toàn",
+        "class":  "no_boundary_intended",
+        "reasoning":  "utils.ts:427–433 định nghĩa hàm tiện ích stat đúng đường dẫn file được truyền vào và xử lý lỗi, không đặt thư mục gốc giới hạn. Hàm gọi lookupFile ở dòng 436–448 còn chủ động tìm lên các thư mục cha, cho thấy thao tác này không bị giới hạn trong thư mục bắt đầu.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "erxes__erxes@d626070a0fcd|pre|widgets/server/index.ts|71",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "widgets/server/index.ts:23–24 đặt thư mục views, nhưng dòng 68–71 chèn trực tiếp req.query.type vào tên mẫu render. Tiền tố widget- và hậu tố -test không loại bỏ dấu phân cách hoặc ../, nên tên mẫu sau khi giải quyết đường dẫn có thể trỏ tới tệp mẫu ngoài views.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|517",
+        "label":  "An toàn",
+        "class":  "not_external",
+        "reasoning":  "fileMiddleware.ts:20–25 lấy tệp từ Formidable, dòng 41–45 chuyển đối tượng đó tới uploadFile, và utils.ts:1098–1099 chuyển tới uploadFileCloudflare rồi dòng 612 tới uploadToCFImages. createReadStream ở utils.ts:517 dùng đường dẫn tệp tạm file.path do bộ nhận tải lên cung cấp, còn tên do người dùng đặt chỉ được dùng riêng ở dòng 508 và 518.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|post|packages/vite/src/node/utils.ts|575",
+        "label":  "An toàn",
+        "class":  "no_boundary_intended",
+        "reasoning":  "utils.ts:568–579 kiểm tra khả năng đọc chính filename được truyền vào, với chú thích mục đích ở dòng 574 và accessSync ở dòng 575. static.ts:286–298 còn chủ động gọi hàm này cho đường dẫn không được phép tải để chọn phản hồi từ chối hay chuyển tiếp, nên phép kiểm tra quyền đọc không có ranh giới thư mục phục vụ.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "erxes__erxes@d626070a0fcd|pre|packages/core/src/index.ts|275",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "index.ts:270–273 lấy fileName từ tham số tuyến HTTP rồi path.join với uploadsFolderPath. Không loại bỏ ../ hay kiểm tra đường dẫn sau khi ghép; dấu phân cách được mã hóa trong tham số có thể đưa filePath ra ngoài thư mục tải lên trước sendFile ở dòng 275.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/transformRequest.ts|287",
+        "label":  "An toàn",
+        "class":  "contained",
+        "reasoning":  "transformRequest.ts:280–287 chỉ đọc tệp phía client khi isFileLoadingAllowed chấp nhận; static.ts:269–283 kiểm tra danh sách cấm, đường dẫn mô-đun an toàn và các thư mục được phép, dùng ranh giới có dấu phân cách ở utils.ts:283–287. Đường dẫn /@fs/ được chuẩn hóa ở utils.ts:259–267; nhánh consumer === \u0027server\u0027 ở dòng 283 chủ đích cho phép tải mô-đun phía máy chủ, và fs.strict=false là lựa chọn tắt giới hạn rõ ràng.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "roomi-fields__notebooklm-mcp@13828d9ff393|pre|src/utils/vault-writer.ts|311",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "vault-writer.ts:64–77 làm sạch question nhưng nối nguyên prefix vào slug; http-wrapper.ts:128–162 nhận slug_prefix từ req.body và chuyển tiếp. Dòng 303–305 ghép slug đó vào absVaultDir mà không kiểm tra phạm vi, nên slug_prefix chứa ../ có thể khiến writeFile ở dòng 311 ghi JSON ngoài vault_dir.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/htmlFallback.ts|47",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "htmlFallback.ts:31–32 lấy và giải mã pathname từ req.url, rồi dòng 46 ghép với root và index.html. Không kiểm tra phạm vi trước existsSync ở dòng 47, nên URL chứa ../ có thể làm phép kiểm tra truy cập index.html ngoài thư mục phục vụ.",
+        "labeler":  "B"
+    },
+    {
+        "key":  "vitejs__vite@c22c43de612e|post|playground/css-lightningcss-proxy/server.js|60",
+        "label":  "Có lỗi",
+        "class":  null,
+        "reasoning":  "server.js:17–18 định nghĩa resolve theo __dirname, nhưng dòng 52–59 lấy req.originalUrl và đưa trực tiếp vào resolve. Không kiểm tra phạm vi sau khi giải quyết đường dẫn, nên URL chứa /../ có thể khiến readFileSync ở dòng 60 đọc tệp ngoài thư mục trang.",
+        "labeler":  "B"
+    }
+]

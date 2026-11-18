@@ -1,0 +1,177 @@
+[
+  {
+    "key": "erxes__erxes@d626070a0fcd|post|packages/core/src/data/utils.ts|611",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "`file.path` is the temporary path assigned by `new formidable.IncomingForm()` in fileMiddleware.ts:20-23, the only caller chain (uploadFile at utils.ts:1113). The client-supplied `file.name` never reaches this `readFileSync`.",
+    "labeler": "A"
+  },
+  {
+    "key": "thgh__rollup-plugin-serve@3d144f2f47e8|post|src/index.js|110",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Lines 29-32 only `normalize` the raw `request.url`, and nothing requires it to start with `/`. Assuming Node passes a non-origin-form target such as `http://h/../../../../x` through as `request.url`, normalize yields `../../x`, line 103 builds `.../../x`, and `resolve` lands in the parent of contentBase. No containment check follows before `readFile`.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|777",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Line 772 builds the name from the client-supplied multipart `file.name` and removes only spaces. Line 773 interpolates it into `${uploadsFolderPath}/${fileName}`, and the result goes to `fs.writeFile`. Nothing rejects `..`, `/` or an absolute part, although the code means to write into the uploads folder.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/middlewares/htmlFallback.ts|57",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "`pathname` is `decodeURIComponent` of the request URL (lines 31-32). Line 56 runs `path.join(root, pathname + '.html')`, which lets `/../` (or `%2e%2e%2f`) escape root, and the existsSync at 57 has no allow-list check. Earlier middleware rejects only `#` (rejectInvalidRequest.ts). A hit rewrites req.url so that indexHtml.ts:450-459 reads the file.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/workers/src/worker/export/utils.ts|73",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "In workers/src/index.ts:72-82, `GET /read-file` passes `req.query.key` straight to readFileRequest. Line 73 reads `${uploadsFolderPath}/${key}` with no check, so `key=../../...` escapes the private uploads folder.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/utils.ts|430",
+    "label": "An toàn",
+    "class": "no_boundary_intended",
+    "reasoning": "tryStatSync (427-434) is a generic wrapper that stats exactly the path its caller gives. Its only request-derived caller is ensureServingAccess (static.ts:262, isFileReadable call at 271), which uses it to probe paths that have already failed isFileServingAllowed. The comment at static.ts:284-285 says this choice between a 403 and the next middleware is deliberate, so no directory is meant to bound the stat.",
+    "labeler": "A"
+  },
+  {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|post|src/utils/vault-writer.ts|354",
+    "label": "An toàn",
+    "class": "name_only",
+    "reasoning": "jsonPath at line 348 is `path.join(absVaultDir, slug + '.json')`. makeSlug (64-79) keeps only `[a-z0-9-]` from the question, and sanitizeSlugPrefix (86-93) strips separators and `..`, so the external parts add only a filename. The directory is resolveVaultDir's result, contained under NOTEBOOKLM_VAULT_ROOT when that is set.",
+    "labeler": "A"
+  },
+  {
+    "key": "actualbudget__actual@18072e1d8b52|pre|packages/sync-server/src/app-sync.ts|298",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "fileId is the raw `x-actual-file-id` header (line 253, checked only for being a string). getPathForUserFile (util/paths.js) is `join(resolve(userFiles), `file-${fileId}.blob`)`, and `file-/../../x` normalizes outside userFiles. FilesService.get only runs a parameterized query, and a new id skips every check, so writeFile at 298 can write outside the user-files directory.",
+    "labeler": "A"
+  },
+  {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|post|src/utils/vault-writer.ts|306",
+    "label": "An toàn",
+    "class": "no_boundary_intended",
+    "reasoning": "The mkdir path is `vault_dir` resolved by resolveVaultDir (104-121). When NOTEBOOKLM_VAULT_ROOT is unset, the docstring (95-103) says any writable path is allowed by design. When it is set, the `path.relative` check at 114-119 rejects escapes.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/utils.ts|750",
+    "label": "An toàn",
+    "class": "no_boundary_intended",
+    "reasoning": "ensureWatchedFile is written to watch module files outside root (comment at 746, check at 747). Its callers pass paths that were already loaded, such as transformRequest.ts:298 after the isFileLoadingAllowed gate at 282-285, or plugin and tsconfig paths, so no directory is meant to bound this existsSync.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|widgets/server/index.ts|71",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "`res.render(`widget-${req.query.type}-test`)` sends the query value into Express's view lookup, which resolves the name against the `views` directory set at line 24 and reads the template. With `type=/../../../x`, the `widget-` segment is cancelled and the lookup leaves `views` (for files ending in `-test.ejs`). Nothing filters `type`.",
+    "labeler": "A"
+  },
+  {
+    "key": "youngerheart__nodeserver@c4c0f0138ab5|pre|nodeserver.js|85",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Line 31 sets `nowTemp = host.frondend + request.url.replace('/', '')`, using the raw request URL. router.js falls through to `arg[0]()` for static files, and line 85 reads `nowTemp`, so `/../../etc/passwd` escapes the frontend directory with no check.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|683",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "`file.path` is the formidable temporary upload path from fileMiddleware.ts:20-23 (resizeImage writes back to the same path). The client controls only `file.name`, which is used for the S3 key at 677-680, not for this `readFileSync`.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/middlewares/htmlFallback.ts|38",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "For a decoded pathname ending in `.html` (lines 31-36), line 37 runs `path.join(root, pathname)`, so `/../` or `%2e%2e%2f` resolves outside root. The existsSync at 38 has no allow-list check, and only `#` is rejected earlier. A hit forwards the URL to indexHtml.ts:450-459, which reads the file.",
+    "labeler": "A"
+  },
+  {
+    "key": "youngerheart__nodeserver@c4c0f0138ab5|post|nodeserver.js|85",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "Line 31 applies `.replace(/\\.\\./g, '')` to the whole `host.frondend + url` string, which cuts every run of dots to at most one, so no `..` segment survives. No decoding happens afterwards, and an extra leading `/` stays under the frontend prefix, so the read at 85 remains inside host.frondend.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|517",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "`createReadStream(file.path)` uses the formidable temporary path that reaches uploadToCFImages from fileMiddleware.ts:20-41 through uploadFileCloudflare. The client-supplied name only feeds the Cloudflare id at 508 and 518.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|post|packages/core/src/data/utils.ts|301",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "checkFile is called only from fileMiddleware.ts:38 with the formidable-parsed upload object (lines 20-23), so `file.path` is the parser's temporary file and not a client value.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/transform.ts|154",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "url is the decoded request URL (125-128). The only gate is the string-prefix test `isOptimizedDepUrl(url)` at 146 (optimizer/index.ts:977-979), and line 151 then runs `path.resolve(root, url.slice(1))`. A `.map` URL like `/node_modules/.vite/deps/../../../x.map` passes the gate and is read at 154 outside the deps cache, with no fs.allow check.",
+    "labeler": "A"
+  },
+  {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|post|src/utils/vault-writer.ts|353",
+    "label": "An toàn",
+    "class": "name_only",
+    "reasoning": "mdPath at line 347 is `path.join(absVaultDir, slug + '.md')`. makeSlug (64-79) and sanitizeSlugPrefix (86-93) reduce the question and prefix to filename characters with no separators or `..`, and the directory is resolveVaultDir's result.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|774",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "`oldPath = file.path` (line 766) is formidable's temporary path from fileMiddleware.ts:20-23. The client-controlled `file.name` affects only the destination `newPath` at 772-773, not this read.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/utils.ts|575",
+    "label": "An toàn",
+    "class": "no_boundary_intended",
+    "reasoning": "isFileReadable (568-581) is a generic readability probe on the exact path it receives. Its request-derived callers checkLoadingAccess and checkServingAccess (static.ts:286-314) call it only after the allow-list check has failed, to choose between 'denied' and 'fallback', as the comment at 296-297 and 311-312 says. No directory is meant to bound this access.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/transformRequest.ts|287",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "The read is gated at 282-285 by isFileLoadingAllowed on the same `file`. The `consumer === 'server'` arm covers SSR, not HTTP requests. Request ids that exist on disk come back normalized from plugins/resolve.ts (path.resolve at 269, getRealPath/normalizePath at 1248-1253). An unresolved raw URL (doTransform at 179) does not start with an allowed directory, so the string gate holds.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|post|packages/core/src/data/utils.ts|638",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "`file.path` is the formidable temporary path from fileMiddleware.ts:20-23. The client-supplied name only feeds the R2 key at 635.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|post|packages/core/src/data/utils.ts|782",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "`oldPath = file.path` (line 774) is formidable's temporary path from the only caller chain, fileMiddleware.ts:20-41. The client name affects only `newPath` at 780-781.",
+    "labeler": "A"
+  },
+  {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|post|src/content/content-manager.ts|430",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "`file_path` comes from the tool or HTTP caller (http-wrapper.ts:686). Line 415 resolves it, but line 420 tests `resolvedPath.startsWith(allowedDir) || resolvedPath.startsWith(cwd)` with no trailing separator. With cwd `/a/proj`, `../proj-x/f` resolves to `/a/proj-x/f`, passes the test, and is stat'ed at 430 outside both allowed directories.",
+    "labeler": "A"
+  }
+]

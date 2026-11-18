@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "95368d5d-30d1-4057-9916-4eed5372914a"
+      },
+      "results": [
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `command`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "simple-git/src/lib/runners/git-executor-chain.ts"
+                },
+                "region": {
+                  "startLine": 211,
+                  "startColumn": 32,
+                  "endLine": 211,
+                  "endColumn": 39
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "12907cf489cb20a83e207760388d429cff34ea5821db146e6e1156dea4112294",
+              "unitKey": "5e55b2027db7f9c48018bc635e55747b175b10982af5605ba10df98d89b43334",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

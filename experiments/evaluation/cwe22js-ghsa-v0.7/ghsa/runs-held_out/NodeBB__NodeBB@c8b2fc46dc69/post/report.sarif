@@ -1,0 +1,4586 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-cross-site-scripting",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "05ac2657-fff7-4bd6-a04f-a4063cf13a66"
+      },
+      "results": [
+        {
+          "ruleId": "js/xss-through-exception",
+          "message": {
+            "text": "[Exception text](1) is reinterpreted as HTML without escaping meta-characters.\n[Exception text](2) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 27,
+                            "startLine": 81,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 81,
+                            "startColumn": 8
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 84,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 119,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err.message"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 57,
+                            "startLine": 22,
+                            "startColumn": 52
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 25,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 27,
+                            "startLine": 81,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 81,
+                            "startColumn": 8
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 61,
+                            "startLine": 112,
+                            "startColumn": 53
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 55,
+                            "startLine": 23,
+                            "startColumn": 47
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 54,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "registe ... erData) [PromiseError]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 62,
+                            "startLine": 112,
+                            "startColumn": 22
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 119,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err.message"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 57,
+                            "startLine": 22,
+                            "startColumn": 52
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 25,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 27,
+                            "startLine": 81,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 81,
+                            "startColumn": 8
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 90,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "userData.username"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 90,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "str"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 23,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/modules/slugify.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "str"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 19,
+                            "startLine": 27,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/modules/slugify.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "String(str)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 27,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/modules/slugify.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "String( ... ex, '')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 43,
+                            "startLine": 27,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/modules/slugify.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "str"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 6,
+                            "startLine": 27,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/modules/slugify.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "str"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 31,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/modules/slugify.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "exceptional return of slugify ... ername)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 30,
+                            "startLine": 90,
+                            "startColumn": 4
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 119,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err.message"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 57,
+                            "startLine": 22,
+                            "startColumn": 52
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 25,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 57,
+                            "startLine": 115,
+                            "startColumn": 49
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body.userLang"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 66,
+                            "startLine": 115,
+                            "startColumn": 49
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 119,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "err.message"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 120,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/authentication.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 57,
+                            "startLine": 22,
+                            "startColumn": 52
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "error"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 25,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/helpers.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/helpers.js"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 39,
+                  "endColumn": 44
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "Exception text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 27,
+                  "startLine": 81,
+                  "startColumn": 19
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/authentication.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "Exception text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 57,
+                  "startLine": 115,
+                  "startColumn": 49
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/authentication.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 27,
+                  "startLine": 81,
+                  "startColumn": 19
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/authentication.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 57,
+                  "startLine": 115,
+                  "startColumn": 49
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/authentication.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "71a1a8ea8fa24fa1:1",
+            "primaryLocationStartColumnFingerprint": "35"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "37e7e152bf5182ff258eae64ae85f8def8618d690eaaa8f3676e1559dd995590",
+              "unitKey": "37e7e152bf5182ff258eae64ae85f8def8618d690eaaa8f3676e1559dd995590",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "el.getA ... ilege')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 335,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 11,
+                            "startLine": 335,
+                            "startColumn": 6
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... ;\\n\\t\\t})) [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 6,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... oolean) [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 22,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "getPriv ... users') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 213,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "bannedUsersPrivs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 213,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "bannedUsersPrivs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 214,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 32,
+                            "startLine": 353,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 355,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 45,
+                            "startLine": 212,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 113,
+                            "startLine": 212,
+                            "startColumn": 108
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs[i]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 116,
+                            "startLine": 212,
+                            "startColumn": 108
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`.privi ...  input`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 126,
+                            "startLine": 212,
+                            "startColumn": 53
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "inputSe ... ivs, x)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 355,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "el.getA ... ilege')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 335,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 11,
+                            "startLine": 335,
+                            "startColumn": 6
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 28,
+                            "startLine": 340,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "priv"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 340,
+                            "startColumn": 43
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "priv"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 342,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "priv.slice(7) [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 342,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.m ... e;\\n\\t\\t}) [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 5,
+                            "startLine": 340,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... ;\\n\\t\\t})) [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 6,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... oolean) [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 22,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "getPriv ... users') [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 213,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "bannedUsersPrivs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 213,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "bannedUsersPrivs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 214,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 32,
+                            "startLine": 353,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 355,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 45,
+                            "startLine": 212,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 113,
+                            "startLine": 212,
+                            "startColumn": 108
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs[i] [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 116,
+                            "startLine": 212,
+                            "startColumn": 108
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs[i]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 116,
+                            "startLine": 212,
+                            "startColumn": 108
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`.privi ...  input`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 126,
+                            "startLine": 212,
+                            "startColumn": 53
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "inputSe ... ivs, x)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 355,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "el.getA ... ilege')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 335,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 11,
+                            "startLine": 335,
+                            "startColumn": 6
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... ;\\n\\t\\t})) [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 6,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... oolean) [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 22,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "getPriv ... users') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 72,
+                            "startLine": 218,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "registeredUsersPrivs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 218,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "registeredUsersPrivs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 219,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 32,
+                            "startLine": 353,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 355,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 217,
+                            "startColumn": 44
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 251,
+                            "startLine": 217,
+                            "startColumn": 246
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs[i]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 254,
+                            "startLine": 217,
+                            "startColumn": 246
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`.privi ...  input`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 353,
+                            "startLine": 217,
+                            "startColumn": 57
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "inputSe ... ivs, x)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 355,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "el.getA ... ilege')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 335,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 11,
+                            "startLine": 335,
+                            "startColumn": 6
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 28,
+                            "startLine": 340,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "priv"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 340,
+                            "startColumn": 43
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "priv"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 342,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "priv.slice(7) [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 342,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.m ... e;\\n\\t\\t}) [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 5,
+                            "startLine": 340,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... ;\\n\\t\\t})) [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 6,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs.c ... oolean) [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 346,
+                            "endColumn": 22,
+                            "startLine": 340,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "getPriv ... users') [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 72,
+                            "startLine": 218,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "registeredUsersPrivs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 218,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "registeredUsersPrivs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 219,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 32,
+                            "startLine": 353,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 355,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 217,
+                            "startColumn": 44
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs [ArrayElement, ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 251,
+                            "startLine": 217,
+                            "startColumn": 246
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs[i] [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 254,
+                            "startLine": 217,
+                            "startColumn": 246
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "privs[i]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 254,
+                            "startLine": 217,
+                            "startColumn": 246
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`.privi ...  input`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 353,
+                            "startLine": 217,
+                            "startColumn": 57
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "inputSe ... ivs, x)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 355,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/manage/privileges.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/src/admin/manage/privileges.js"
+                },
+                "region": {
+                  "startLine": 355,
+                  "startColumn": 21,
+                  "endColumn": 46
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 50,
+                  "startLine": 335,
+                  "startColumn": 17
+                },
+                "artifactLocation": {
+                  "uri": "public/src/admin/manage/privileges.js",
+                  "index": 3,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 50,
+                  "startLine": 335,
+                  "startColumn": 17
+                },
+                "artifactLocation": {
+                  "uri": "public/src/admin/manage/privileges.js",
+                  "index": 3,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "b11781281234c70b:1",
+            "primaryLocationStartColumnFingerprint": "17"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "098469df439635a9d100fca304189fba2b444c8b20100a27f604c1b3362e5288",
+              "unitKey": "098469df439635a9d100fca304189fba2b444c8b20100a27f604c1b3362e5288",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "$(this).text()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 12,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 12,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 26,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header.toLowerCase()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header. ... g, '-')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 59,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header. ... .trim()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 66,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "anchor"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 13,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "anchor"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 15,
+                            "startColumn": 35
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "'<a nam ... \"></a>'"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 15,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/src/admin/settings.js"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 21,
+                  "endColumn": 52
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 12,
+                  "startColumn": 20
+                },
+                "artifactLocation": {
+                  "uri": "public/src/admin/settings.js",
+                  "index": 4,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 12,
+                  "startColumn": 20
+                },
+                "artifactLocation": {
+                  "uri": "public/src/admin/settings.js",
+                  "index": 4,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "83ab8a96c4c091:1",
+            "primaryLocationStartColumnFingerprint": "16"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "a62309126c56ddfc9b4d36fb1f28e117a025f0c7e471bffe33e09f1244e7cde6",
+              "unitKey": "a62309126c56ddfc9b4d36fb1f28e117a025f0c7e471bffe33e09f1244e7cde6",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "$(this).text()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 12,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 12,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 78,
+                            "startLine": 16,
+                            "startColumn": 72
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "'<li><a ... ></li>'"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 92,
+                            "startLine": 16,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "$(this).text()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 12,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 12,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 26,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header.toLowerCase()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header. ... g, '-')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 59,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "header. ... .trim()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 66,
+                            "startLine": 13,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "anchor"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 13,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "anchor"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 62,
+                            "startLine": 16,
+                            "startColumn": 56
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "'<li><a ... ></li>'"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 92,
+                            "startLine": 16,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/admin/settings.js",
+                            "index": 4,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/src/admin/settings.js"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 37,
+                  "endColumn": 92
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 12,
+                  "startColumn": 20
+                },
+                "artifactLocation": {
+                  "uri": "public/src/admin/settings.js",
+                  "index": 4,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 12,
+                  "startColumn": 20
+                },
+                "artifactLocation": {
+                  "uri": "public/src/admin/settings.js",
+                  "index": 4,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "60edf6fc81c81fa7:1",
+            "primaryLocationStartColumnFingerprint": "32"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "92ff99238450a47ab17e816a52d4c1c1cc1535e3aeb1692af85bc3f193bd2163",
+              "unitKey": "92ff99238450a47ab17e816a52d4c1c1cc1535e3aeb1692af85bc3f193bd2163",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "$(this).val()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 34,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "skinName"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 26,
+                            "startLine": 107,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "skinName"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 85,
+                            "startLine": 132,
+                            "startColumn": 77
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "config. ...  '.css'"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 100,
+                            "startLine": 132,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "$(this).val()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 34,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "skinName"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 26,
+                            "startLine": 107,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "skinName"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 68,
+                            "startLine": 132,
+                            "startColumn": 60
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "skinName"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 85,
+                            "startLine": 132,
+                            "startColumn": 77
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "config. ...  '.css'"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 100,
+                            "startLine": 132,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/account/settings.js",
+                            "index": 5,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/src/client/account/settings.js"
+                },
+                "region": {
+                  "startLine": 132,
+                  "startColumn": 17,
+                  "endColumn": 100
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 24,
+                  "startLine": 34,
+                  "startColumn": 11
+                },
+                "artifactLocation": {
+                  "uri": "public/src/client/account/settings.js",
+                  "index": 5,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 24,
+                  "startLine": 34,
+                  "startColumn": 11
+                },
+                "artifactLocation": {
+                  "uri": "public/src/client/account/settings.js",
+                  "index": 5,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "3992e9a7ccae05c3:1",
+            "primaryLocationStartColumnFingerprint": "14"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "9a9f97b126435e501be06595cb50833c22d01dca64f24606a33572f935c04868",
+              "unitKey": "9a9f97b126435e501be06595cb50833c22d01dca64f24606a33572f935c04868",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "$this.attr('alt')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 11,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "alt"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 13,
+                            "startLine": 11,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "alt"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 27,
+                            "startLine": 22,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "alt.split('/') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 38,
+                            "startLine": 22,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "alt.split('/').pop()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 22,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "altFilename"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 22,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "altFilename"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 54,
+                            "startLine": 27,
+                            "startColumn": 43
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "'<a hre ... ener\">'"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 28,
+                            "endColumn": 40,
+                            "startLine": 26,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/client/topic/images.js",
+                            "index": 6,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/src/client/topic/images.js"
+                },
+                "region": {
+                  "startLine": 26,
+                  "startColumn": 16,
+                  "endLine": 28,
+                  "endColumn": 40
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 33,
+                  "startLine": 11,
+                  "startColumn": 16
+                },
+                "artifactLocation": {
+                  "uri": "public/src/client/topic/images.js",
+                  "index": 6,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 33,
+                  "startLine": 11,
+                  "startColumn": 16
+                },
+                "artifactLocation": {
+                  "uri": "public/src/client/topic/images.js",
+                  "index": 6,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "fbba8fa3104ceddd:1",
+            "primaryLocationStartColumnFingerprint": "11"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "02fa6088bc1db6cc7fef16aa367c2de829f1d5ad61c80dd9a7e176e7086626ee",
+              "unitKey": "02fa6088bc1db6cc7fef16aa367c2de829f1d5ad61c80dd9a7e176e7086626ee",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/src/installer/install.js"
+                },
+                "region": {
+                  "startLine": 34,
+                  "startColumn": 14,
+                  "endColumn": 36
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 36,
+                  "startLine": 34,
+                  "startColumn": 14
+                },
+                "artifactLocation": {
+                  "uri": "public/src/installer/install.js",
+                  "index": 7,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "dfed9e4140131293:1",
+            "primaryLocationStartColumnFingerprint": "10"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "b79c731a645765d15ffe586d6507256b995a0f024a9c15e3b3fd292754b3f02f",
+              "unitKey": "b79c731a645765d15ffe586d6507256b995a0f024a9c15e3b3fd292754b3f02f",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "$(this) ... title')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 63,
+                            "startLine": 473,
+                            "startColumn": 42
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/utils.js",
+                            "index": 8,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "num"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 478,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/utils.js",
+                            "index": 8,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "num"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 481,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/utils.js",
+                            "index": 8,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "utils.m ... itle'))"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 473,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "public/src/utils.js",
+                            "index": 8,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "public/src/utils.js"
+                },
+                "region": {
+                  "startLine": 473,
+                  "startColumn": 12,
+                  "endColumn": 64
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 63,
+                  "startLine": 473,
+                  "startColumn": 42
+                },
+                "artifactLocation": {
+                  "uri": "public/src/utils.js",
+                  "index": 8,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 63,
+                  "startLine": 473,
+                  "startColumn": 42
+                },
+                "artifactLocation": {
+                  "uri": "public/src/utils.js",
+                  "index": 8,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e1131f1e0f9af91b:1",
+            "primaryLocationStartColumnFingerprint": "6"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "95951fad487c0a5a4a895fbbf55d147cc01f77d7623e61b71d1f2e63fbe2bd85",
+              "unitKey": "95951fad487c0a5a4a895fbbf55d147cc01f77d7623e61b71d1f2e63fbe2bd85",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-path-traversal-js",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "05ac2657-fff7-4bd6-a04f-a4063cf13a66"
+      },
+      "results": [
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 53,
+                            "startLine": 168,
+                            "startColumn": 45
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/write/topics.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.body.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 58,
+                            "startLine": 168,
+                            "startColumn": 45
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/write/topics.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "relativePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 111,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "relativePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 71,
+                            "startLine": 114,
+                            "startColumn": 59
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... vePath)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 72,
+                            "startLine": 114,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "absolutePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 114,
+                            "startColumn": 8
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "absolutePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 27,
+                            "startLine": 117,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 78,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "src/file.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 30,
+                            "startLine": 80,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/file.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/file.js"
+                },
+                "region": {
+                  "startLine": 80,
+                  "startColumn": 26,
+                  "endColumn": 30
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 53,
+                  "startLine": 168,
+                  "startColumn": 45
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/write/topics.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 53,
+                  "startLine": 168,
+                  "startColumn": 45
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/write/topics.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "c85c8eac39e66350:1",
+            "primaryLocationStartColumnFingerprint": "23"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "e4f1cf496283ea4e5ba5299acd797fd906cbefdb1372ca7a2dc5d5ade093220a",
+              "unitKey": "e4f1cf496283ea4e5ba5299acd797fd906cbefdb1372ca7a2dc5d5ade093220a",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal-js",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 53,
+                            "startLine": 168,
+                            "startColumn": 45
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/write/topics.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.body.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 58,
+                            "startLine": 168,
+                            "startColumn": 45
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/write/topics.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "relativePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 111,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "relativePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 71,
+                            "startLine": 114,
+                            "startColumn": 59
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... vePath)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 72,
+                            "startLine": 114,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "absolutePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 114,
+                            "startColumn": 8
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "absolutePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 125,
+                            "startColumn": 22
+                          },
+                          "artifactLocation": {
+                            "uri": "src/topics/thumbs.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 103,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "src/file.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 32,
+                            "startLine": 108,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/file.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/file.js"
+                },
+                "region": {
+                  "startLine": 108,
+                  "startColumn": 28,
+                  "endColumn": 32
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 53,
+                  "startLine": 168,
+                  "startColumn": 45
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/write/topics.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 53,
+                  "startLine": 168,
+                  "startColumn": 45
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/write/topics.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "b82bb9f2c2284ee0:1",
+            "primaryLocationStartColumnFingerprint": "25"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "1281eae3195131a0442c5e50561d3525b1efbb5ab4caacaf46953867f280041b",
+              "unitKey": "1281eae3195131a0442c5e50561d3525b1efbb5ab4caacaf46953867f280041b",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal-js",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "05ac2657-fff7-4bd6-a04f-a4063cf13a66"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "install/web.js"
+                },
+                "region": {
+                  "startLine": 205,
+                  "startColumn": 12,
+                  "endLine": 208,
+                  "endColumn": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "187d16716d89268f17c52716c637564e5bc2499ee816ce0933ba01a379998d62",
+              "unitKey": "1d466a5dd812679363c85a262de7584a27670bed6882c62d78898a3dedab08a7",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/admin/info.js"
+                },
+                "region": {
+                  "startLine": 121,
+                  "startColumn": 3,
+                  "endLine": 126,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "a2536d3a5e968a7185b2ca3e903a21a92cd36ec413bbe66ea8c9c958019bd6dc",
+              "unitKey": "e52f9d2e5d6891bce15762b6034033b0661a789da04aee7288383e42243caad1",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "05ac2657-fff7-4bd6-a04f-a4063cf13a66"
+      },
+      "results": [
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `cmd`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/admin/info.js"
+                },
+                "region": {
+                  "startLine": 121,
+                  "startColumn": 8,
+                  "endLine": 121,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "a2536d3a5e968a7185b2ca3e903a21a92cd36ec413bbe66ea8c9c958019bd6dc",
+              "unitKey": "e52f9d2e5d6891bce15762b6034033b0661a789da04aee7288383e42243caad1",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

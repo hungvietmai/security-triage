@@ -1,0 +1,27 @@
+{
+ "adjudicator": "trợ lý điều phối (Claude); nhãn của một trợ lý AI, không phải nhãn chuẩn",
+ "written_at": "2026-11-18, khi lượt quét tập giữ lại đang chạy",
+ "scan_results_seen_before_adjudication": "không; chỉ thấy trạng thái lượt quét (completed/partial/failed) trong nhật ký, không thấy ứng viên hay cảnh báo nào",
+ "basis": "advisory, bản vá và mã ở hai commit của từng ca, theo tiêu chí trong REVIEW.md",
+ "answers": [
+  {"case": "acrontum__filesystem-template@baeb727b6099", "decision": "sites", "weakness_kind": "shell_command",
+   "sites": [{"file": "src/lib/file-utils.ts", "pre_line": 259}],
+   "note": "Bản vá chỉ bỏ tham số url không dùng; không đổi lời gọi nào (tiêu chí 4). Advisory nêu trường href; origin = url.href bỏ hash và search, đi vào exec dòng 259. Dòng 277 nhận branch lấy từ url.hash, phần mà getCacheDir tách khỏi origin; có thể cũng chèn được nhưng advisory không nêu, nên không tính."},
+  {"case": "electerm__electerm@aa778818843b", "decision": "sites", "weakness_kind": "shell_command",
+   "sites": [{"file": "src/app/lib/fs.js", "pre_line": 43}, {"file": "src/app/lib/fs.js", "pre_line": 52}],
+   "note": "Lời gọi chạy lệnh là ps.invokeCommand(cmd) (node-bash, dòng 43, POSIX) và execAsync(`powershell.exe -Command ...`) (dòng 52, Windows). Dòng 118, 129, 140 gọi hàm bao run/runWinCmd của chính gói (tiêu chí 1). Bản vá bỏ đường dữ liệu rmrf/mv/cp tới hai lời gọi này."},
+  {"case": "haxtheweb__haxcms-nodejs@5131fea6b6be", "decision": "chưa xác định", "weakness_kind": "other",
+   "sites": [],
+   "note": "repo.set_remote là phương thức của Git trong thư viện git-interface (GitPlus kế thừa), mã của nó không có trong kho. Advisory viết cho bản PHP (proc_open); không có gì trong advisory hay bản vá (xóa cả route) cho thấy set_remote của bản Node chạy lệnh qua shell (tiêu chí 5)."},
+  {"case": "feross__git-pull-or-clone@f9ce092be13c", "decision": "sites", "weakness_kind": "argument_injection",
+   "sites": [{"file": "index.js", "pre_line": 52}],
+   "note": "Lời gọi chạy lệnh là crossSpawn(command, args, opts) ở dòng 52; dòng 33 gọi hàm spawn của chính gói. Chèn đối số (--upload-pack), không qua shell; không vào số trúng/bỏ sót (tiêu chí 7)."},
+  {"case": "lifion__lifion-verify-deps@be1133d5b78e", "decision": "sites", "weakness_kind": "shell_command",
+   "sites": [{"file": "lib/index.js", "pre_line": 16}, {"file": "lib/index.js", "pre_line": 26},
+             {"file": "lib/index.js", "pre_line": 112}, {"file": "lib/index.js", "pre_line": 113}],
+   "note": "Tên dependency đi tới cả bốn lời gọi execAsync: 16 và 26 trực tiếp; 112 và 113 qua pkgs và getPkgIds khi lệnh ở dòng 16 và 26 trả JSON hợp lệ (ví dụ tên kết thúc bằng '#'). Bản vá kiểm tra tên trong getLatestVersions và getLatestTag, nên tên xấu ném lỗi trước khi được đưa vào pkgs: bản vá đổi đường dữ liệu tới cả bốn (tiêu chí 2, 3)."},
+  {"case": "snyk__snyk-php-plugin@9189f093b94f", "decision": "chưa xác định", "weakness_kind": "other",
+   "sites": [],
+   "note": "Ở commit trước bản vá, cả hai lời gọi đã là spawnSync(cmd, { shell: false }) với cả chuỗi lệnh làm tên chương trình; không có lời gọi nào đưa tên thư mục vào shell. Bản vá đổi sang tách đối số. Không xác định được lời gọi có lỗi từ advisory và bản vá."}
+ ]
+}

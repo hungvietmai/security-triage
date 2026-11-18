@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-cross-site-scripting",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "36491a85-3620-4f9d-becb-fcbc077d3089"
+      },
+      "results": [
+        {
+          "ruleId": "js/xss",
+          "message": {
+            "text": "Cross-site scripting vulnerability due to [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "location.hash"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 182,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "locatio ... it('/') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 183,
+                            "endColumn": 24,
+                            "startLine": 182,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "locatio ... == '#') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 184,
+                            "endColumn": 43,
+                            "startLine": 182,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "route [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 18,
+                            "startLine": 182,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "route [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 186,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "route[index]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 28,
+                            "startLine": 186,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "this.getRoute(0)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 83,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "category"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 83,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "category"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 75,
+                            "startLine": 121,
+                            "startColumn": 67
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`No res ...  found`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 88,
+                            "startLine": 121,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "src/Client/Service/NavigationService.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Client/Service/NavigationService.js"
+                },
+                "region": {
+                  "startLine": 121,
+                  "startColumn": 31,
+                  "endColumn": 88
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 182,
+                  "startColumn": 21
+                },
+                "artifactLocation": {
+                  "uri": "src/Client/Service/NavigationService.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 182,
+                  "startColumn": 21
+                },
+                "artifactLocation": {
+                  "uri": "src/Client/Service/NavigationService.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "51200cd778fed8c4:1",
+            "primaryLocationStartColumnFingerprint": "18"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ce00ff77d831d530127b43fad7c41ad72f97aa2408e0fdd7a250741b333b6d47",
+              "unitKey": "ce00ff77d831d530127b43fad7c41ad72f97aa2408e0fdd7a250741b333b6d47",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "36491a85-3620-4f9d-becb-fcbc077d3089"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Server/Service/AppService.js"
+                },
+                "region": {
+                  "startLine": 30,
+                  "startColumn": 27,
+                  "endLine": 30,
+                  "endColumn": 63
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "61c436b15b2e4ea2a8c4b2b8f57f608f3cf386e3f013ade82cb5e8dfb915ff10",
+              "unitKey": "44ec3a0c77c12984a3276ff6e098c379f362996c7a4b144fa91e0426fa5a261d",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "36491a85-3620-4f9d-becb-fcbc077d3089"
+      },
+      "results": [
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `cmd`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Server/Service/AppService.js"
+                },
+                "region": {
+                  "startLine": 30,
+                  "startColumn": 45,
+                  "endLine": 30,
+                  "endColumn": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "61c436b15b2e4ea2a8c4b2b8f57f608f3cf386e3f013ade82cb5e8dfb915ff10",
+              "unitKey": "44ec3a0c77c12984a3276ff6e098c379f362996c7a4b144fa91e0426fa5a261d",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

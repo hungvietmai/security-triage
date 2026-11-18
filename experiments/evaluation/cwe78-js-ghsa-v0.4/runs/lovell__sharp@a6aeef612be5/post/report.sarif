@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "08c6fc4e-01be-48e0-9fb2-8febed83728e"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/bench/perf.js"
+                },
+                "region": {
+                  "startLine": 84,
+                  "startColumn": 9,
+                  "endLine": 93,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "2915604e990dbe572c55826d4bce4cb3401c5ecf4afd1988a69e07db3c10807b",
+              "unitKey": "760e1abe2fc5cdc7bfa48bf1bf007929e48a1997dc12515eff190c834d4868d8",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "08c6fc4e-01be-48e0-9fb2-8febed83728e"
+      },
+      "results": [
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `file`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/saliency/humanae/tone.js"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 42,
+                  "endLine": 14,
+                  "endColumn": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "85f02bae8e329d1a27211fd89dafb07d0a5601889282d8c83d5c73281dafc206",
+              "unitKey": "f13f6cdabff38ec20bc63c5a12104fdce18d0736634a477401697be60ad03861",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1384 @@
+[
+ {
+  "ghsa_id": "GHSA-pmv6-gf98-p3r5",
+  "cve_id": "CVE-2019-5414",
+  "url": "https://api.github.com/advisories/GHSA-pmv6-gf98-p3r5",
+  "html_url": "https://github.com/advisories/GHSA-pmv6-gf98-p3r5",
+  "summary": "Command Injection in kill-port",
+  "description": "Versions of `kill-port` prior to 1.3.2 are vulnerable to Command Injection. The package does not validate user input on the `kill` function. This may allow attackers to run arbitrary commands in the system if user input (such as the port number) is passed directly to the function.\n\n\n## Recommendation\n\nUpgrade to version 1.3.2 or later.",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-pmv6-gf98-p3r5",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2019-5414",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2019-5414",
+   "https://hackerone.com/reports/389561",
+   "https://github.com/advisories/GHSA-pmv6-gf98-p3r5",
+   "https://www.npmjs.com/advisories/966"
+  ],
+  "published_at": "2019-03-25T16:17:18Z",
+  "updated_at": "2023-09-08T19:57:08Z",
+  "github_reviewed_at": "2020-06-16T21:49:39Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "kill-port"
+    },
+    "vulnerable_version_range": "< 1.3.2",
+    "first_patched_version": "1.3.2",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 8.1
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 8.1
+  },
+  "epss": {
+   "percentage": 0.01887,
+   "percentile": 0.7952
+  }
+ },
+ {
+  "ghsa_id": "GHSA-qg8p-v9q4-gh34",
+  "cve_id": "CVE-2016-10541",
+  "url": "https://api.github.com/advisories/GHSA-qg8p-v9q4-gh34",
+  "html_url": "https://github.com/advisories/GHSA-qg8p-v9q4-gh34",
+  "summary": "Potential Command Injection in shell-quote",
+  "description": "Affected versions of `shell-quote` do not properly escape command line arguments, which may result in command injection if the library is used to escape user input destined for use as command line arguments.\n\n\n\n## Proof of Concept:\n\nThe following characters are not escaped properly: `>`,`;`,`{`,`}`\n\nBash has a neat but not well known feature known as \"Bash Brace Expansion\", wherein a sub-command can be executed without spaces by running it between a set of `{}` and using the `,` instead of ` ` to seperate arguments. Because of this, full command injection is possible even though it was initially thought to be impossible. \n\n```\n   const quote = require('shell-quote').quote;\n   console.log(quote(['a;{echo,test,123,234}']));\n   // Actual                    \"a;{echo,test,123,234}\"\n   // Expected                  \"a\\;\\{echo,test,123,234\\}\"\n   // Functional Equivalent     \"a; echo 'test' '123' '1234'\"\n```\n\n\n\n## Recommendation\n\nUpdate to version 1.6.1 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-qg8p-v9q4-gh34",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2016-10541",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2016-10541",
+   "https://github.com/advisories/GHSA-qg8p-v9q4-gh34",
+   "https://www.npmjs.com/advisories/117"
+  ],
+  "published_at": "2019-02-18T23:58:29Z",
+  "updated_at": "2023-02-02T05:01:21Z",
+  "github_reviewed_at": "2020-06-16T21:51:49Z",
+  "nvd_published_at": "2018-05-31T20:29:00Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "shell-quote"
+    },
+    "vulnerable_version_range": "< 1.6.1",
+    "first_patched_version": "1.6.1",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   },
+   {
+    "cwe_id": "CWE-94",
+    "name": "Improper Control of Generation of Code"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.02201,
+   "percentile": 0.82654
+  }
+ },
+ {
+  "ghsa_id": "GHSA-w5m8-5v9m-xhx5",
+  "cve_id": "CVE-2016-1000282",
+  "url": "https://api.github.com/advisories/GHSA-w5m8-5v9m-xhx5",
+  "html_url": "https://github.com/advisories/GHSA-w5m8-5v9m-xhx5",
+  "summary": "Critical severity vulnerability that affects Haraka",
+  "description": "Haraka version 2.8.8 and earlier comes with a plugin for processing attachments for zip files. Versions 2.8.8 and earlier can be vulnerable to command injection.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-w5m8-5v9m-xhx5",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2016-1000282",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2016-1000282",
+   "https://github.com/advisories/GHSA-w5m8-5v9m-xhx5",
+   "https://github.com/outflanknl/Exploits/blob/master/harakiri-CVE-2016-1000282.py"
+  ],
+  "published_at": "2019-02-12T17:26:10Z",
+  "updated_at": "2023-01-09T05:03:27Z",
+  "github_reviewed_at": "2020-06-16T21:59:42Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "Haraka"
+    },
+    "vulnerable_version_range": "< 2.8.9",
+    "first_patched_version": "2.8.9",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.13484,
+   "percentile": 0.965
+  }
+ },
+ {
+  "ghsa_id": "GHSA-29gp-92wp-94q8",
+  "cve_id": "CVE-2018-6342",
+  "url": "https://api.github.com/advisories/GHSA-29gp-92wp-94q8",
+  "html_url": "https://github.com/advisories/GHSA-29gp-92wp-94q8",
+  "summary": "react-dev-utils on Windows vulnerable to Remote Code Execution",
+  "description": "`react-dev-utils` on Windows is vulnerable to remote code execution.\n\n\n## Recommendation\n\nUpdate to one of the following versions, depending on the release line that you are using.\n- 1.0.4\n- 2.0.2\n- 3.1.2\n- 4.2.2\n- 5.0.2\n- 6.0.0-next.a671462c",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": null,
+  "source_code_location": "https://github.com/facebook/create-react-app",
+  "identifiers": [
+   {
+    "value": "GHSA-29gp-92wp-94q8",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-6342",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-6342",
+   "https://github.com/facebook/create-react-app/pull/4866",
+   "https://github.com/advisories/GHSA-29gp-92wp-94q8",
+   "https://www.npmjs.com/advisories/695",
+   "https://github.com/facebook/create-react-app/releases/tag/v1.1.5"
+  ],
+  "published_at": "2019-01-04T17:41:20Z",
+  "updated_at": "2023-01-27T05:02:43Z",
+  "github_reviewed_at": "2020-06-16T20:51:46Z",
+  "nvd_published_at": "2018-12-31T22:29:00Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "react-dev-utils"
+    },
+    "vulnerable_version_range": ">= 1.0.0, < 1.0.4",
+    "first_patched_version": "1.0.4",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "react-dev-utils"
+    },
+    "vulnerable_version_range": ">= 2.0.0, < 2.0.2",
+    "first_patched_version": "2.0.2",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "react-dev-utils"
+    },
+    "vulnerable_version_range": ">= 3.0.0, < 3.1.2",
+    "first_patched_version": "3.1.2",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "react-dev-utils"
+    },
+    "vulnerable_version_range": ">= 4.0.0, < 4.2.2",
+    "first_patched_version": "4.2.2",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "react-dev-utils"
+    },
+    "vulnerable_version_range": ">= 5.0.0, < 5.0.2",
+    "first_patched_version": "5.0.2",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": null,
+    "score": 0.0
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": null,
+   "score": null
+  },
+  "epss": {
+   "percentage": 0.02845,
+   "percentile": 0.86509
+  }
+ },
+ {
+  "ghsa_id": "GHSA-7g2w-6r25-2j7p",
+  "cve_id": "CVE-2018-16461",
+  "url": "https://api.github.com/advisories/GHSA-7g2w-6r25-2j7p",
+  "html_url": "https://github.com/advisories/GHSA-7g2w-6r25-2j7p",
+  "summary": "Command Injection in libnmap",
+  "description": "Versions of `libnmap` before 0.4.16 are vulnerable to command injection. \n\nProof of concept\n\n```js\nconst nmap = require('libnmap');\nconst opts = {\n    range: [\n        'scanme.nmap.org',\n        \"x.x.$(touch success.txt)\"\n    ]\n};\nnmap.scan(opts, function(err, report) {\n    if (err) throw new Error(err);\n\n    for (let item in report) {\n        console.log(JSON.stringify(report[item]));\n    }\n});\n```\n\n\n## Recommendation\n\nUpdate to version 0.4.16 or later",
+  "type": "reviewed",
+  "severity": "medium",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-7g2w-6r25-2j7p",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-16461",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-16461",
+   "https://hackerone.com/reports/390865",
+   "https://github.com/advisories/GHSA-7g2w-6r25-2j7p",
+   "https://github.com/nodejs/security-wg/blob/master/vuln/npm/474.json",
+   "https://www.npmjs.com/advisories/719"
+  ],
+  "published_at": "2018-11-01T14:51:33Z",
+  "updated_at": "2023-09-07T18:15:42Z",
+  "github_reviewed_at": "2020-06-16T21:22:42Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "libnmap"
+    },
+    "vulnerable_version_range": "< 0.4.16",
+    "first_patched_version": "0.4.16",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": null,
+    "score": 0.0
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": null,
+   "score": null
+  },
+  "epss": {
+   "percentage": 0.03854,
+   "percentile": 0.89688
+  }
+ },
+ {
+  "ghsa_id": "GHSA-9jm3-5835-537m",
+  "cve_id": "CVE-2018-16462",
+  "url": "https://api.github.com/advisories/GHSA-9jm3-5835-537m",
+  "html_url": "https://github.com/advisories/GHSA-9jm3-5835-537m",
+  "summary": "Command Injection in apex-publish-static-files",
+  "description": "Versions of `apex-publish-static-files` before 2.0.1 are vulnerable to command injection. This is exploitable if user input is passed into the `connectString` option in the `publish` method.\n\n\n## Recommendation\n\nUpdate to version 2.0.1 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-9jm3-5835-537m",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-16462",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-16462",
+   "https://hackerone.com/reports/405694",
+   "https://github.com/advisories/GHSA-9jm3-5835-537m",
+   "https://github.com/nodejs/security-wg/blob/master/vuln/npm/475.json",
+   "https://www.npmjs.com/advisories/718"
+  ],
+  "published_at": "2018-11-01T14:48:50Z",
+  "updated_at": "2023-09-13T19:36:05Z",
+  "github_reviewed_at": "2020-06-16T21:28:57Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "apex-publish-static-files"
+    },
+    "vulnerable_version_range": "< 2.0.1",
+    "first_patched_version": "2.0.1",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "score": 10.0
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+   "score": 10.0
+  },
+  "epss": {
+   "percentage": 0.06991,
+   "percentile": 0.93504
+  }
+ },
+ {
+  "ghsa_id": "GHSA-cfhg-9x44-78h2",
+  "cve_id": "CVE-2018-16460",
+  "url": "https://api.github.com/advisories/GHSA-cfhg-9x44-78h2",
+  "html_url": "https://github.com/advisories/GHSA-cfhg-9x44-78h2",
+  "summary": "ps Enables OS Command Injection",
+  "description": "Versions of `ps` before 1.0.0 are vulnerable to command injection.\n\n### Proof of concept:\n```js\nvar ps = require('ps');\n\nps.lookup({ pid: \"$(touch success.txt)\" }, function(err, proc) { // this method is vulnerable to command injection\n    if (err) {throw err;}\n    if (proc) {\n        console.log(proc);  // Process name, something like \"node\" or \"bash\"\n    } else {\n        console.log('No such process');\n    }\n});\n\n// Result: The file success.txt will exist on the filesystem if the touch command was executed\n```\n\n\n## Recommendation\n\nUpdate to version 1.0.0 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-cfhg-9x44-78h2",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-16460",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-16460",
+   "https://hackerone.com/reports/390848",
+   "https://github.com/advisories/GHSA-cfhg-9x44-78h2",
+   "https://github.com/nodejs/security-wg/blob/master/vuln/npm/470.json",
+   "https://www.npmjs.com/advisories/728"
+  ],
+  "published_at": "2018-09-17T20:43:59Z",
+  "updated_at": "2023-09-11T18:21:35Z",
+  "github_reviewed_at": "2020-06-16T21:31:20Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "ps"
+    },
+    "vulnerable_version_range": "< 1.0.0",
+    "first_patched_version": "1.0.0",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   },
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.02856,
+   "percentile": 0.86507
+  }
+ },
+ {
+  "ghsa_id": "GHSA-c9j3-wqph-5xx9",
+  "cve_id": "CVE-2018-3786",
+  "url": "https://api.github.com/advisories/GHSA-c9j3-wqph-5xx9",
+  "html_url": "https://github.com/advisories/GHSA-c9j3-wqph-5xx9",
+  "summary": "Command Injection in egg-scripts",
+  "description": "Versions of `egg-scripts` before 2.8.1 are vulnerable to command injection. This is only exploitable if a malicious argument is provided on the command line.\n\n\nExample:\n`eggctl start --daemon --stderr='/tmp/eggctl_stderr.log; touch /tmp/malicious'`\n\n\n## Recommendation\n\nUpdate to version 2.8.1 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-c9j3-wqph-5xx9",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-3786",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-3786",
+   "https://github.com/eggjs/egg-scripts/pull/26",
+   "https://hackerone.com/reports/388936",
+   "https://github.com/advisories/GHSA-c9j3-wqph-5xx9",
+   "https://www.npmjs.com/advisories/694",
+   "https://github.com/eggjs/egg-scripts/blob/2.8.1/History.md",
+   "https://github.com/eggjs/egg-scripts/commit/b98fd03d1e3aaed68004b881f0b3d42fe47341dd"
+  ],
+  "published_at": "2018-09-17T20:43:34Z",
+  "updated_at": "2023-09-18T20:44:26Z",
+  "github_reviewed_at": "2020-06-16T21:30:55Z",
+  "nvd_published_at": "2018-08-24T20:29:00Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "egg-scripts"
+    },
+    "vulnerable_version_range": "< 2.8.1",
+    "first_patched_version": "2.8.1",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   },
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [
+   {
+    "user": {
+     "login": "tdunlap607",
+     "id": 16122665,
+     "node_id": "MDQ6VXNlcjE2MTIyNjY1",
+     "avatar_url": "https://avatars.githubusercontent.com/u/16122665?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/tdunlap607",
+     "html_url": "https://github.com/tdunlap607",
+     "followers_url": "https://api.github.com/users/tdunlap607/followers",
+     "following_url": "https://api.github.com/users/tdunlap607/following{/other_user}",
+     "gists_url": "https://api.github.com/users/tdunlap607/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/tdunlap607/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/tdunlap607/subscriptions",
+     "organizations_url": "https://api.github.com/users/tdunlap607/orgs",
+     "repos_url": "https://api.github.com/users/tdunlap607/repos",
+     "events_url": "https://api.github.com/users/tdunlap607/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/tdunlap607/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "analyst"
+   }
+  ],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.12283,
+   "percentile": 0.9567
+  }
+ },
+ {
+  "ghsa_id": "GHSA-pp57-mqmh-44h7",
+  "cve_id": "CVE-2018-13797",
+  "url": "https://api.github.com/advisories/GHSA-pp57-mqmh-44h7",
+  "html_url": "https://github.com/advisories/GHSA-pp57-mqmh-44h7",
+  "summary": "Command Injection in macaddress",
+  "description": "All versions of `macaddress` are vulnerable to command injection. For this vulnerability to be exploited an attacker needs to control the `iface` argument to the `one` method.\n\n\n## Recommendation\n\nUpdate to version 0.2.9 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "https://github.com/scravy/node-macaddress",
+  "identifiers": [
+   {
+    "value": "GHSA-pp57-mqmh-44h7",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-13797",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-13797",
+   "https://github.com/scravy/node-macaddress/pull/20",
+   "https://hackerone.com/reports/319467",
+   "https://github.com/advisories/GHSA-pp57-mqmh-44h7",
+   "https://www.npmjs.com/advisories/654",
+   "https://github.com/scravy/node-macaddress/pull/20/",
+   "https://github.com/scravy/node-macaddress/commit/358fd594adb196a86b94ac9c691f69fe5dad2332",
+   "https://github.com/scravy/node-macaddress/releases/tag/0.2.9",
+   "https://news.ycombinator.com/item?id=17283394"
+  ],
+  "published_at": "2018-09-06T23:24:21Z",
+  "updated_at": "2023-01-09T05:03:20Z",
+  "github_reviewed_at": "2020-06-16T21:49:44Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "macaddress"
+    },
+    "vulnerable_version_range": "< 0.2.9",
+    "first_patched_version": "0.2.9",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.06563,
+   "percentile": 0.93924
+  }
+ },
+ {
+  "ghsa_id": "GHSA-h3c2-x77c-7pvr",
+  "cve_id": "CVE-2018-3785",
+  "url": "https://api.github.com/advisories/GHSA-h3c2-x77c-7pvr",
+  "html_url": "https://github.com/advisories/GHSA-h3c2-x77c-7pvr",
+  "summary": "Command Injection in git-dummy-commit",
+  "description": "A command injection in git-dummy-commit v1.3.0 allows os level commands to be executed due to an unescaped parameter.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-h3c2-x77c-7pvr",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-3785",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-3785",
+   "https://hackerone.com/reports/341710",
+   "https://github.com/advisories/GHSA-h3c2-x77c-7pvr"
+  ],
+  "published_at": "2018-08-21T17:03:33Z",
+  "updated_at": "2023-02-03T20:44:47Z",
+  "github_reviewed_at": "2020-06-16T21:38:34Z",
+  "nvd_published_at": "2018-08-17T13:29:00Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "git-dummy-commit"
+    },
+    "vulnerable_version_range": "<= 1.3.0",
+    "first_patched_version": null,
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.04001,
+   "percentile": 0.90508
+  }
+ },
+ {
+  "ghsa_id": "GHSA-wjr4-2jgw-hmv8",
+  "cve_id": "CVE-2018-3772",
+  "url": "https://api.github.com/advisories/GHSA-wjr4-2jgw-hmv8",
+  "html_url": "https://github.com/advisories/GHSA-wjr4-2jgw-hmv8",
+  "summary": "Command Injection in whereis",
+  "description": "Versions of `whereis` before 0.4.1 are vulnerable to command injection if untrusted user input is passed into `whereis`.\n\n\n## Recommendation\n\nUpdate to version 0.4.1 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-wjr4-2jgw-hmv8",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-3772",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-3772",
+   "https://github.com/vvo/node-whereis/commit/0f64e3780235004fb6e43bfd153ea3e0e210ee2b",
+   "https://hackerone.com/reports/319476",
+   "https://github.com/advisories/GHSA-wjr4-2jgw-hmv8",
+   "https://www.npmjs.com/advisories/604"
+  ],
+  "published_at": "2018-07-31T18:28:53Z",
+  "updated_at": "2023-09-12T21:12:31Z",
+  "github_reviewed_at": "2020-06-16T22:00:43Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "whereis"
+    },
+    "vulnerable_version_range": "< 0.4.1",
+    "first_patched_version": "0.4.1",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.0276,
+   "percentile": 0.865
+  }
+ },
+ {
+  "ghsa_id": "GHSA-qh2h-chj9-jffq",
+  "cve_id": "CVE-2017-16042",
+  "url": "https://api.github.com/advisories/GHSA-qh2h-chj9-jffq",
+  "html_url": "https://github.com/advisories/GHSA-qh2h-chj9-jffq",
+  "summary": "Growl before 1.10.0 vulnerable to Command Injection",
+  "description": "Affected versions of `growl` do not properly sanitize input prior to passing it into a shell command, allowing for arbitrary command execution.\n\n\n## Recommendation\n\nUpdate to version 1.10.0 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "https://github.com/tj/node-growl",
+  "identifiers": [
+   {
+    "value": "GHSA-qh2h-chj9-jffq",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2017-16042",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2017-16042",
+   "https://github.com/tj/node-growl/issues/60",
+   "https://github.com/tj/node-growl/pull/61",
+   "https://www.npmjs.com/advisories/146",
+   "https://github.com/tj/node-growl/pull/62",
+   "https://github.com/tj/node-growl/commit/d71177d5331c9de4658aca62e0ac921f178b0669",
+   "https://github.com/advisories/GHSA-qh2h-chj9-jffq"
+  ],
+  "published_at": "2018-06-08T12:43:43Z",
+  "updated_at": "2023-01-11T05:08:11Z",
+  "github_reviewed_at": "2020-06-16T21:51:54Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "growl"
+    },
+    "vulnerable_version_range": "< 1.10.0",
+    "first_patched_version": "1.10.0",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   },
+   {
+    "cwe_id": "CWE-94",
+    "name": "Improper Control of Generation of Code"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.04496,
+   "percentile": 0.91636
+  }
+ },
+ {
+  "ghsa_id": "GHSA-3pxp-6963-46r9",
+  "cve_id": "CVE-2018-3746",
+  "url": "https://api.github.com/advisories/GHSA-3pxp-6963-46r9",
+  "html_url": "https://github.com/advisories/GHSA-3pxp-6963-46r9",
+  "summary": "Command Injection in pdfinfojs",
+  "description": "Versions of `pdfinfojs` before 0.4.1 are vulnerable to command injection. This is exploitable if an attacker can control the filename parameter that is passed into the `pdfinfojs` constructor.\n\n\n## Recommendation\n\nUpdate to version 0.4.1 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-3pxp-6963-46r9",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-3746",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-3746",
+   "https://github.com/fagbokforlaget/pdfinfojs/commit/5cc59cd8aa13ca8d16bb41da8affdfef370ad4fd",
+   "https://hackerone.com/reports/330957",
+   "https://github.com/advisories/GHSA-3pxp-6963-46r9",
+   "https://www.npmjs.com/advisories/643"
+  ],
+  "published_at": "2018-06-07T19:43:00Z",
+  "updated_at": "2023-01-31T01:39:21Z",
+  "github_reviewed_at": "2020-06-16T20:55:51Z",
+  "nvd_published_at": "2018-06-01T17:29:00Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "pdfinfojs"
+    },
+    "vulnerable_version_range": "< 0.4.1",
+    "first_patched_version": "0.4.1",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   },
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.04853,
+   "percentile": 0.91801
+  }
+ },
+ {
+  "ghsa_id": "GHSA-fjqr-fx3f-g4rv",
+  "cve_id": "CVE-2018-1000118",
+  "url": "https://api.github.com/advisories/GHSA-fjqr-fx3f-g4rv",
+  "html_url": "https://github.com/advisories/GHSA-fjqr-fx3f-g4rv",
+  "summary": "Electron protocol handler browser vulnerable to Command Injection",
+  "description": "Github Electron version Electron 1.8.2-beta.4 and earlier contains a Command Injection vulnerability in Protocol Handler that can result in command execute. This attack appear to be exploitable via the victim opening an electron protocol handler in their browser. This vulnerability appears to have been fixed in Electron 1.8.2-beta.5. This issue is due to an incomplete fix for CVE-2018-1000006, specifically the black list used was not case insensitive allowing an attacker to potentially bypass it.",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-fjqr-fx3f-g4rv",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-1000118",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-1000118",
+   "https://github.com/electron/electron/commit/ce361a12e355f9e1e99c989f1ea056c9e502dbe7",
+   "https://electronjs.org/releases#1.8.2-beta.5",
+   "https://github.com/advisories/GHSA-fjqr-fx3f-g4rv"
+  ],
+  "published_at": "2018-03-26T16:41:20Z",
+  "updated_at": "2023-01-09T05:03:02Z",
+  "github_reviewed_at": "2020-06-16T21:34:50Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "electron"
+    },
+    "vulnerable_version_range": "<= 1.8.2-beta4",
+    "first_patched_version": "1.8.2-beta5",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "score": 8.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "score": 8.8
+  },
+  "epss": {
+   "percentage": 0.02404,
+   "percentile": 0.83509
+  }
+ },
+ {
+  "ghsa_id": "GHSA-w222-53c6-c86p",
+  "cve_id": "CVE-2018-1000006",
+  "url": "https://api.github.com/advisories/GHSA-w222-53c6-c86p",
+  "html_url": "https://github.com/advisories/GHSA-w222-53c6-c86p",
+  "summary": "Remote Code Execution in electron",
+  "description": "Affected versions of `electron` may be susceptible to a remote code execution flaw when certain conditions are met:\n1. The electron application is running on Windows.\n2. The electron application registers as the default handler for a protocol, such as `nodeapp://`.\n\nThis vulnerability is caused by a failure to sanitize additional arguments to chromium in the command line handler for Electron.\n\nMacOS and Linux are not vulnerable.\n\n\n## Recommendation\n\nUpdate electron to a version that is not vulnerable. If updating is not possible, the electron team has provided the following guidance:\n\n\nIf for some reason you are unable to upgrade your Electron version, you can append `--` as the last argument when calling `app.setAsDefaultProtocolClient`, which prevents Chromium from parsing further options. The double dash `--` signifies the end of command options, after which only positional parameters are accepted.\n```\napp.setAsDefaultProtocolClient(protocol, process.execPath, [\n  '--your-switches-here',\n  '--'\n])\n```",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-w222-53c6-c86p",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2018-1000006",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2018-1000006",
+   "https://electronjs.org/blog/protocol-handler-fix",
+   "https://github.com/advisories/GHSA-w222-53c6-c86p",
+   "https://www.npmjs.com/advisories/563",
+   "https://github.com/electron/electron/releases/tag/v1.8.2-beta.4",
+   "https://medium.com/@Wflki/exploiting-electron-rce-in-exodus-wallet-d9e6db13c374",
+   "https://www.exploit-db.com/exploits/43899/",
+   "https://www.exploit-db.com/exploits/44357/",
+   "http://www.securityfocus.com/bid/102796"
+  ],
+  "published_at": "2018-01-23T03:57:44Z",
+  "updated_at": "2023-01-09T05:03:38Z",
+  "github_reviewed_at": "2020-06-16T21:59:07Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "electron"
+    },
+    "vulnerable_version_range": ">= 1.7.0, < 1.7.11",
+    "first_patched_version": "1.7.11",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "electron"
+    },
+    "vulnerable_version_range": ">= 1.6.0, < 1.6.16",
+    "first_patched_version": "1.6.16",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "electron"
+    },
+    "vulnerable_version_range": ">= 1.8.0, <= 1.8.2-beta.3",
+    "first_patched_version": "1.8.2-beta.4",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "score": 8.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+   "score": 8.8
+  },
+  "epss": {
+   "percentage": 0.88842,
+   "percentile": 0.99776
+  }
+ },
+ {
+  "ghsa_id": "GHSA-5c8j-xr24-2665",
+  "cve_id": "CVE-2014-3741",
+  "url": "https://api.github.com/advisories/GHSA-5c8j-xr24-2665",
+  "html_url": "https://github.com/advisories/GHSA-5c8j-xr24-2665",
+  "summary": "Potential Command Injection in printer",
+  "description": "Versions 0.0.1 and earlier of `printer` are affected by a command injection vulnerability resulting from a failure to sanitize command arguments properly in the `printDirect()` function. \n\n\n\n## Recommendation\n\nUpdate to version 0.0.2 or later.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "https://github.com/tojocky/node-printer",
+  "identifiers": [
+   {
+    "value": "GHSA-5c8j-xr24-2665",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2014-3741",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2014-3741",
+   "https://github.com/tojocky/node-printer/commit/e001e38738c17219a1d9dd8c31f7d82b9c0013c7",
+   "https://github.com/advisories/GHSA-5c8j-xr24-2665",
+   "https://www.npmjs.com/advisories/27",
+   "http://www.openwall.com/lists/oss-security/2014/05/13/1",
+   "http://www.openwall.com/lists/oss-security/2014/05/15/2"
+  ],
+  "published_at": "2017-11-28T22:44:52Z",
+  "updated_at": "2023-01-09T05:02:44Z",
+  "github_reviewed_at": "2020-06-16T21:00:28Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "printer"
+    },
+    "vulnerable_version_range": "<= 0.0.1",
+    "first_patched_version": "0.0.2",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.03759,
+   "percentile": 0.8951
+  }
+ },
+ {
+  "ghsa_id": "GHSA-rph7-j9qr-h8q8",
+  "cve_id": "CVE-2013-7377",
+  "url": "https://api.github.com/advisories/GHSA-rph7-j9qr-h8q8",
+  "html_url": "https://github.com/advisories/GHSA-rph7-j9qr-h8q8",
+  "summary": "Potential Command Injection in codem-transcode",
+  "description": "When the ffprobe functionality is enabled on the server, HTTP POST requests can be made to /probe. These requests are passed to the ffprobe binary on the server. Through this HTTP endpoint it is possible to send a malformed source file name to ffprobe that results in arbitrary command execution.\n\n### Mitigating Factors:\nThe ffprobe functionality is not enabled by default. In addition, exploitation opportunities are limited in a standard configuration because the server binds to the local interface by default.\n\n\n## Recommendation\n\nAn updated and patched version of the module (version 0.5.0) is available via npm. Users who have enabled the ffprobe functionality are especially encouraged to upgrade..",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": null,
+  "source_code_location": "",
+  "identifiers": [
+   {
+    "value": "GHSA-rph7-j9qr-h8q8",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2013-7377",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2013-7377",
+   "https://github.com/advisories/GHSA-rph7-j9qr-h8q8",
+   "https://www.npmjs.com/advisories/2",
+   "http://www.openwall.com/lists/oss-security/2014/05/13/1",
+   "http://www.openwall.com/lists/oss-security/2014/05/15/2"
+  ],
+  "published_at": "2017-11-28T22:20:17Z",
+  "updated_at": "2023-01-09T05:03:22Z",
+  "github_reviewed_at": "2020-06-16T21:55:22Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "codem-transcode"
+    },
+    "vulnerable_version_range": "< 0.5.0",
+    "first_patched_version": "0.5.0",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 8.1
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 8.1
+  },
+  "epss": {
+   "percentage": 0.0198,
+   "percentile": 0.80522
+  }
+ },
+ {
+  "ghsa_id": "GHSA-q5pq-pgrv-fh89",
+  "cve_id": "CVE-2014-9682",
+  "url": "https://api.github.com/advisories/GHSA-q5pq-pgrv-fh89",
+  "html_url": "https://github.com/advisories/GHSA-q5pq-pgrv-fh89",
+  "summary": "dns-sync command injection vulnerability",
+  "description": "The dns-sync module before 0.1.1 for node.js allows context-dependent attackers to execute arbitrary commands via shell metacharacters in the first argument to the resolve API function.",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": null,
+  "source_code_location": "https://github.com/skoranga/node-dns-sync",
+  "identifiers": [
+   {
+    "value": "GHSA-q5pq-pgrv-fh89",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2014-9682",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2014-9682",
+   "https://github.com/skoranga/node-dns-sync/issues/1",
+   "https://github.com/skoranga/node-dns-sync/commit/d9abaae384b198db1095735ad9c1c73d7b890a0d",
+   "https://github.com/advisories/GHSA-q5pq-pgrv-fh89",
+   "http://www.openwall.com/lists/oss-security/2014/11/11/6"
+  ],
+  "published_at": "2017-10-24T18:33:36Z",
+  "updated_at": "2023-09-05T23:30:43Z",
+  "github_reviewed_at": "2020-06-16T21:51:07Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "dns-sync"
+    },
+    "vulnerable_version_range": "< 0.1.1",
+    "first_patched_version": "0.1.1",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": null,
+    "score": 0.0
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-77",
+    "name": "Improper Neutralization of Special Elements used in a Command"
+   }
+  ],
+  "credits": [],
+  "comments": 0,
+  "cvss": {
+   "vector_string": null,
+   "score": null
+  },
+  "epss": {
+   "percentage": 0.02843,
+   "percentile": 0.86562
+  }
+ }
+]

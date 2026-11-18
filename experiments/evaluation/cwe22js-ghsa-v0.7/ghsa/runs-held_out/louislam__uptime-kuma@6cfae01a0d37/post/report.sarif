@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep-sql-injection",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "8a21f443-6d9d-4a6c-a32e-7644dab68703"
+      },
+      "results": [
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server/util-server.js"
+                },
+                "region": {
+                  "startLine": 401,
+                  "startColumn": 36,
+                  "endLine": 401,
+                  "endColumn": 41
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "32712151c2e908d785bc8258bd7c0817a2790da182823197ae8261680d2a3517",
+              "unitKey": "32712151c2e908d785bc8258bd7c0817a2790da182823197ae8261680d2a3517",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server/util-server.js"
+                },
+                "region": {
+                  "startLine": 450,
+                  "startColumn": 34,
+                  "endLine": 450,
+                  "endColumn": 39
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "8e0f8a84a06d561d2808518927a95d3a34fa14b3572ed9aac44c8014239310e1",
+              "unitKey": "8e0f8a84a06d561d2808518927a95d3a34fa14b3572ed9aac44c8014239310e1",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-postgres-sqli.node-postgres-sqli",
+          "message": {
+            "text": "Detected string concatenation with a non-literal variable in a node-postgres JS SQL statement. This could lead to SQL injection if the variable is user-controlled and not properly sanitized. In order to prevent SQL injection, use parameterized queries or prepared statements instead. You can use parameterized statements like so: `client.query('SELECT $1 from table', [userinput])`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server/util-server.js"
+                },
+                "region": {
+                  "startLine": 450,
+                  "startColumn": 34,
+                  "endLine": 450,
+                  "endColumn": 39
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "8e0f8a84a06d561d2808518927a95d3a34fa14b3572ed9aac44c8014239310e1",
+              "unitKey": "8e0f8a84a06d561d2808518927a95d3a34fa14b3572ed9aac44c8014239310e1",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-915"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "server/util-server.js"
+                },
+                "region": {
+                  "startLine": 486,
+                  "startColumn": 26,
+                  "endLine": 486,
+                  "endColumn": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "f0070922575e1a0eda2e82eba1c089c24a78c80b499034c7d056fbe9d44de0c8",
+              "unitKey": "f0070922575e1a0eda2e82eba1c089c24a78c80b499034c7d056fbe9d44de0c8",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -144,6 +144,14 @@ Một file bị coi là khóa khi SHA-256 hiện tại của nó xuất hiện t
   `PATHS_LOCK`, `REVIEW_LOCK`, `SELF_REVIEW_LOCK`, `INPUTS_LOCK`, `EXPECTATIONS`;
 - `FREEZE_v0.3_dual.json`;
 - `evaluation/cwe918-ghsa-v0.6/PROTOCOL-GHSA-SSRF.sha256` và `PROTOCOL-GHSA-SSRF-AMENDMENT-1.sha256` (khóa các bản chép trong thư mục đó; đường dẫn ghi trong hai tệp là vị trí gốc `artifacts/cwe918-eval/ghsa/`);
+- `evaluation/cwe78-js-ghsa-v0.4/FREEZE.json` (khóa 13 bản chép giao thức, hướng dẫn gán nhãn và script trong thư mục đó, cùng hồ sơ `command-injection-v0.4` và gói bằng chứng; đường dẫn gốc là `artifacts/cwe78-js-eval/ghsa/`);
+- `evaluation/cwe22js-ghsa-v0.7/ghsa/FREEZE-INVENTORY.json` và `ghsa/FREEZE.json` (khóa các bản chép giao
+  thức kiểm kê, giao thức đo, hướng dẫn gán nhãn, script và `cases-held_out.json` trong thư mục đó, cùng
+  các hồ sơ `multi-cwe-v0.7` và `path-traversal-js-v0.1`; đường dẫn gốc là `artifacts/cwe22js-eval/ghsa/`);
+- `evaluation/cwe22js-g6-v0.9/LOCK-G6.json` và `sources/*/FREEZE-*.json` trong thư mục đó (khóa giao thức đo G6,
+  các script, hồ sơ `multi-cwe-v0.9` và `path-traversal-js-v0.3`, gói `path-traversal-evidence-js-v0.1` và sáu tệp
+  backend của quy tắc; đường dẫn gốc là `artifacts/cwe22js-eval/`). Hai tập đo của G6 (phần dự trữ CWE-22 và phần
+  đánh giá của nguồn chủ đề `multer`) đã quét một lần, không quét lại;
 - `evaluation/multi-cwe-extension/SOURCES.sha256` (khóa 16 bản chép tệp kết quả trong thư mục đó; đường dẫn ghi trong tệp là vị trí gốc dưới `artifacts/`);
 - `profiles/command-injection-v0.1/profile.json`, `profiles/command-injection-v0.2/profile.json`
   và `profiles/path-traversal-v0.2/profile.json`.

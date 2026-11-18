@@ -93,8 +93,20 @@ disclosure when no second reviewer is available. The owner chose this route on 2
   did not make. Ids and order: [second-review/selection.json](second-review/selection.json).
 - **Packet:** code only. It names no tool, priority, filter decision or existing label, and
   it does not say which items are known sites.
-- **Status: no answer has been received.** Until one is scored, every number above rests on
-  one reviewer, the project owner, who saw the assistant's proposals.
+- **Status (2026-11-18): answered by an AI reviewer, not a person.** At the owner's request the
+  packet was answered by Codex, an AI model, working in a folder that held only `PACKET.md`, the
+  answer template and the 30 packages' sources (`answers-codex.csv` and `reviewer-note.txt` in the
+  ignored `second-review/` folder; `answers.csv` stays blank for a human reviewer). Score:
+  [second-review/agreement-codex.json](second-review/agreement-codex.json). Agreement 34/38 (0.89),
+  Cohen's kappa 0.79; known CVE sites 15/15; reviewed labels 19/23; units first labeled safe 9/11.
+  No unit is safe for one reviewer and vulnerable for the other. The four disagreements, retained as
+  unresolved and not reconciled into the labels: `node-gyp` `lib/node-gyp.js:175` (undetermined →
+  vulnerable), `node-notifier` `lib/utils.js:59` and `nodemon` `lib/monitor/run.js:430` (safe →
+  undetermined, both `validated_or_escaped`, filtered by no rule), `roar-pidusage` `lib/helpers.js:12`
+  (vulnerable → undetermined). The two units the filter rules moved out on this data (G4 and G5, both
+  safe) are among the nine safe units both reviewers agree on. If the four disputed units counted as
+  undetermined, the union of sources would have TP 121 and FP 9 (precision 0.93 instead of 0.92).
+  The labels remain the project owner's, reviewed without blinding; no human second review exists.
 
 ```bash
 python experiments/evaluation/js-labels-v0.3/second_review.py packet \

@@ -1,0 +1,312 @@
+{
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/projects/index.js|239:40": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "POST /api/upload (projects/index.js:193). fullPath (l.211-213) có thể thành chuỗi rỗng: resource.fullPath='....//' -> '../' -> normalize -> strip -> '' nên dùng fileName (l.237). fileName (l.210) chỉ lọc bằng new RegExp('../','g'), vượt được: '....//....//....//etc..//x' -> '../../../etc/x'. Kiểm tra destination (l.224-236) không áp cho phần này nên dir (l.238) ra ngoài destinationDir. Quyền admin, nhưng mặc định secureEnabled tắt nên verifyGroups trả nhóm admin (api/index.js:232-233)."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/command/index.js|44:44": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "GET /api/download (command/index.js:32-43): req.query.name chỉ lọc bằng regex '../' không đệ quy (l.42), '....//' -> '../'. path.join(reportsDir, ...) ra ngoài _reports; existsSync l.44 kiểm tra rồi sendFile đọc tệp tùy ý. Cần quyền admin, mặc định bảo mật tắt nên ai cũng là admin (api/index.js:232-233)."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/command/index.js|47:43": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Cùng luồng req.query.name (command/index.js:42-45), regex '../' bị vượt bằng '....//'. existsSync l.47 trên đường dẫn ngoài reportsDir, sau đó l.48 sendFile trả nội dung tệp tùy ý. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/diagnose/index.js|79:34": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "GET /api/logs (diagnose/index.js:61-79): req.query.file chỉ lọc bằng regex '../' (l.70), vượt bằng '....//'. path.join(logPath, ...) (l.77) ra ngoài thư mục log; res.download l.79 trả tệp tùy ý. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/command/index.js|48:42": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "res.sendFile(reportPath) l.48 với reportPath = path.join(reportsDir, name đã lọc yếu) (l.42-45). path.join đã khử '..' nên kiểm tra '..' của send không chặn; đọc được tệp tùy ý. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/projects/index.js|243:34": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "writeFileSync l.243 với filePath = path.join(uploadFileDir, fullPath || fileName) (l.219). Đặt resource.fullPath='....//' để fullPath='' (l.211-213), rồi resource.name='....//....//x..//evil' -> fileName '../../x/evil' (l.210, regex '../' vượt được). Ghi nội dung tùy ý ra ngoài _upload_files. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/resources/index.js|122:39": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "POST /api/resources/remove (resources/index.js:110-122): req.body.file chỉ lọc bằng regex '../' (l.119), vượt bằng '....//'. path.join(resourcesFileDir, ...) (l.120) ra ngoài; unlinkSync l.122 xóa tệp tùy ý. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/resources/index.js|121:39": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "existsSync l.121 trên filePath = path.join(resourcesFileDir, req.body.file lọc yếu) (l.119-120), có thể ra ngoài thư mục resources, ngay trước unlinkSync l.122. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/projects/index.js|240:38": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "mkdirSync(dir, recursive) l.240 với dir = dirname(path.join(destinationDir, fullPath || fileName)) (l.237-238). destination hợp lệ vượt kiểm tra l.224-236, nhưng fullPath='' (resource.fullPath='....//') rồi fileName đã vượt regex '../' (l.210) làm dir ra ngoài destinationDir/appDir. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|post|server/api/reports/reports.service.ts|125:35": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "POST /api/reportRemoveFile: filePath = path.join(reportPath, req.body.params?.fileName) (reports.service.ts:124) không có bất kỳ lọc nào; unlinkSync l.125 xóa tệp tùy ý bằng '../'. Kiểm tra admin l.115, mặc định bảo mật tắt nên mọi khách là admin."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/resources/index.js|121:39": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Tệp giống hệt bản post. existsSync l.121 trên path.join(resourcesFileDir, req.body.file) (l.119-120), chỉ lọc bằng regex '../' không đệ quy, vượt được bằng '....//'. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/command/index.js|48:42": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Tệp giống hệt bản post. sendFile l.48 với path.join(reportsDir, req.query.name lọc yếu) (l.42-45); '....//' -> '../' nên đọc được tệp tùy ý. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/command/index.js|47:43": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Tệp giống hệt bản post. existsSync l.47 trên đường dẫn ngoài reportsDir từ req.query.name lọc yếu (l.42), sau đó sendFile l.48."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/resources/index.js|122:39": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Tệp giống hệt bản post. unlinkSync l.122 trên path.join(resourcesFileDir, req.body.file) với regex '../' vượt được (l.119); xóa tệp tùy ý. Quyền admin, mặc định không bật bảo mật."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/reports/reports.service.ts|125:35": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Tệp giống hệt bản post. path.join(reportPath, req.body.params?.fileName) (l.124) không lọc; unlinkSync l.125 xóa tệp tùy ý bằng '../'."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/command/index.js|44:44": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Tệp giống hệt bản post. existsSync l.44 trên path.join(reportsDir, req.query.name) với regex '../' vượt được bằng '....//' (l.42)."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/projects/index.js|219:40": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "POST /api/upload không có secureFnc (projects/index.js:193). destination (l.195) ghép thẳng vào path.resolve(appDir, `_${destination}`) (l.212) không kiểm tra, ví dụ '/../../../tmp'; thêm fileName lọc yếu (l.201). dir (l.218) ra ngoài appDir; existsSync l.219."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/projects/index.js|223:34": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Không xác thực (l.193). writeFileSync l.223 với filePath từ destination không kiểm tra (l.212, 217) hoặc từ fileName vượt regex '../' khi fullPath thành '' (l.201-204, 210). Ghi tệp tùy ý ngoài thư mục upload."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/projects/index.js|220:38": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Không xác thực (l.193). mkdirSync recursive l.220 trên dirname của path.join(path.resolve(appDir, `_${destination}`), ...) (l.212-218). destination do khách đặt, ví dụ '/../../x', nên tạo thư mục ngoài appDir."
+  },
+  "frangoteam__FUXA@22c2192f5d9b|pre|server/api/diagnose/index.js|79:34": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Tệp giống hệt bản post. res.download l.79 với path.join(logPath, req.query.file lọc yếu) (l.70-77); '....//' -> '../' nên tải được tệp tùy ý. Quyền admin, mặc định không bật bảo mật."
+  },
+  "naorsabag__openhop@c8190fbefa3a|post|packages/server/src/store.ts|135:21": {
+    "label": "An toàn",
+    "mechanism": "contained",
+    "note": "filePath() gọi assertValidFlowId(id) (store.ts:54) trước join; FLOW_ID_PATTERN = /^[A-Za-z0-9_-]+$/ (flow-id.ts:2), không cho '/', '\\' hay '.', nên writeFile l.135 luôn nằm trong this.dir. Test routes.test.ts:254 xác nhận '..%2Fvictim' bị trả 400."
+  },
+  "naorsabag__openhop@c8190fbefa3a|post|packages/server/src/store.ts|80:38": {
+    "label": "An toàn",
+    "mechanism": "contained",
+    "note": "readFile l.80 dùng this.filePath(id), trong đó assertValidFlowId (store.ts:54, flow-id.ts:2-16) chỉ cho [A-Za-z0-9_-]+; InvalidFlowIdError được ném lại (l.84). Không thoát được this.dir."
+  },
+  "naorsabag__openhop@c8190fbefa3a|post|packages/server/src/store.ts|108:20": {
+    "label": "An toàn",
+    "mechanism": "contained",
+    "note": "unlink l.108 dùng this.filePath(id), có assertValidFlowId với allow-list ^[A-Za-z0-9_-]+$ (store.ts:54, flow-id.ts:2). Test routes.test.ts:345 xác nhận DELETE '..%2Fdelete-me' bị chặn."
+  },
+  "naorsabag__openhop@c8190fbefa3a|pre|packages/server/src/store.ts|105:20": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "DELETE /api/flows/:id (routes.ts:509-541), schema param chỉ là type string. filePath = join(this.dir, `${id}.yaml`) (store.ts:52-53) không kiểm tra; id '..%2F..%2Fx' được router Fastify giải mã thành '../../x' (bản post có test chặn đúng vector này ở routes.test.ts:345). unlink l.105 xóa được tệp .yaml bất kỳ ngoài thư mục flows."
+  },
+  "naorsabag__openhop@c8190fbefa3a|pre|packages/server/src/store.ts|131:21": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "PATCH /api/flows/:id (routes.ts:394-498): store.get(id) rồi updateFlow ghi đè writeFile l.131 tại join(dir, `${id}.yaml`) (store.ts:53), id đã giải mã URL không kiểm tra. Ghi đè được tệp .yaml ngoài thư mục flows (có khóa root) bằng '../'."
+  },
+  "naorsabag__openhop@c8190fbefa3a|pre|packages/server/src/store.ts|78:38": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "GET /api/flows/:id (routes.ts:305-342): readFile l.78 trên join(dir, `${id}.yaml`) (store.ts:53) không kiểm tra id; '..%2F' được giải mã thành '../' nên đọc được tệp .yaml ngoài thư mục flows (bản post thêm assertValidFlowId và test routes.test.ts:254)."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/freelance_contracts/admin_contracts_controller.js|193:24": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "GET /attached-files/:url khai báo trước router.use(accessControl) (admin_contracts_routes.js:9-11) nên không cần đăng nhập, không tra DB. url (đã giải mã %2F) -> substring(8) (get_file_name_from_private_url.js:2) -> path.join(.../uploads/private/pdf/contracts/, filename) (l.24). existsSync l.193 ra ngoài thư mục; chỉ chạy khi NODE_ENV=development (l.191)."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/company_applications/admin_applications_controller.js|332:24": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "DELETE /documents/:documentUrl (admin_applications_route.js:41, admin + company manager). Không tra DB; documentUrl giải mã -> substring(8) -> path.join(base, filename) (l.24-26, 321-324), ví dụ 'Private:..%2F..%2F..%2Fx'. unlink l.332 xóa tệp tùy ý; chạy ở mọi NODE_ENV (production dùng đường dẫn tương đối, vẫn là fs cục bộ)."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/company_applications/admin_applications_controller.js|247:24": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "GET /documents/:documentUrl không xác thực (admin_applications_route.js:11), cần findOne({'document.url': documentUrl}) (l.228). User đặt được document.url tùy ý: PUT /api/user/company-applications/:id không kèm tệp, 'document' nằm trong fields (user_applications_controller.js:175-198), updateOne $set từ body (handlers_factory.js:182-200), url chỉ là String (file_model.js:22-24). url 'Private:../../..' -> substring(8) -> path.join (l.25, 240-243) ra ngoài. existsSync l.247, chỉ khi NODE_ENV=development."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/freelance_contracts/admin_contracts_controller.js|202:44": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "createReadStream l.202 trên path.join(.../contracts/, req.params.url.substring(8)) (l.24, 183-189), route không xác thực và không tra DB (admin_contracts_routes.js:9). Đọc và trả tệp tùy ý bằng '%2F..'; nhánh NODE_ENV=development (l.191)."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/company_applications/admin_applications_controller.js|327:24": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "existsSync l.327 trong deleteDocument: path.join(base, documentUrl.substring(8)) (l.318-324) không kiểm tra, documentUrl là route param đã giải mã. Ra ngoài application_documents, ở mọi NODE_ENV; cần admin + company manager (route l.41)."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/freelance_contracts/explore_contracts_controller.js|632:24": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "GET /:id/attached-files/:url (explore_contracts_routes.js:13): chỉ kiểm tra user là bên của hợp đồng :id (l.614-622), không đối chiếu url với tệp của hợp đồng. url giải mã -> substring(8) -> path.join(.../contracts/, ...) (l.29, 625-628); existsSync l.632 ra ngoài thư mục, nhánh NODE_ENV=development."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/freelance_contracts/explore_contracts_controller.js|640:44": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "createReadStream l.640 trên đường dẫn từ req.params.url (l.611, 625-628) không kiểm tra; user có một hợp đồng bất kỳ đọc được tệp tùy ý bằng 'Private:..%2F..'. Nhánh NODE_ENV=development (l.630)."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/company_applications/user_applications_controller.js|288:44": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "createReadStream l.288. Cần findOne({'document.url'}) (l.260) và user là founder (l.268), nhưng user tự ghi được document.url qua PUT /:id không kèm tệp ('document' trong fields l.175-186, updateOne $set handlers_factory.js:182-200, không validator cho document). url 'Private:../../../x' -> substring(8) -> path.join (l.35, 273-276) ra ngoài. Nhánh NODE_ENV=development (l.278)."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/company_applications/user_applications_controller.js|280:24": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "existsSync l.280, cùng luồng với l.288. document.url là giá trị lưu do chính user đặt qua update không kèm tệp (l.157-223), nên khớp findOne (l.260) và path.join(base, url.substring(8)) (l.273-276) thoát thư mục. Nhánh NODE_ENV=development."
+  },
+  "aymansalkhatib__profinder-backend@d700ede8fc43|head|src/controllers/company_applications/admin_applications_controller.js|255:44": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "createReadStream l.255 trên route không xác thực (admin_applications_route.js:11); chỉ cần documentUrl khớp một document.url đã lưu (l.228), mà user đặt tùy ý được qua update không kèm tệp (user_applications_controller.js:175-198). substring(8) -> path.join (l.25, 240-243) ra ngoài. Nhánh NODE_ENV=development (l.245)."
+  },
+  "BelkacemYerfa__Image-Uploader@70de14aec764|head|server/app.js|28:41": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "multer({ dest: 'uploads/' }) (server/app.js:21) dùng tên ngẫu nhiên 16 byte hex; req.file.path là uploads/<hex>, khách không điều khiển được. readFileSync l.28 chỉ đọc tệp vừa tải lên."
+  },
+  "bevatsal1122__MERN-Stack@8839648c57a8|head|REST-APIs/controllers/productsController.js|33:27": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "req.file.path do diskStorage tạo (productsController.js:9-14): 'uploads/' + `${Date.now()}-...Store...${path.extname(originalname)}`. Với busboy 1.6 thì originalname đã là basename nên extname không chứa dấu phân cách. unlink l.33 trên path.join(appRoot, 'uploads/<tên server>')."
+  },
+  "bevatsal1122__MERN-Stack@8839648c57a8|head|REST-APIs/controllers/productsController.js|73:31": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "Như l.33: filePath = req.file.path (l.65) từ cùng diskStorage tên do server sinh (l.9-14); unlink l.73 chỉ xóa tệp vừa tải trong uploads/."
+  },
+  "brandonktran__cinemago@687c9487d1e1|head|server/index.js|201:23": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "targetPath = path.join(__dirname, `public/images/user-images/${req.file.originalname}`) (server/index.js:199), không lọc. multer 1.4.2 (package.json:94) dùng busboy 0.2.x, chỉ cắt theo '/', nên '..\\..\\..\\index.js' còn nguyên; trên host Windows path.join coi '\\' là dấu phân cách và rename l.201 ghi đè tệp ngoài user-images. Trên POSIX tên chỉ nằm trong user-images; snapshot gợi ý POSIX (script start/db dùng cú pháp shell POSIX, README ghi AWS EC2) nhưng code không tự chặn."
+  },
+  "brandonktran__cinemago@687c9487d1e1|head|server/index.js|201:13": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "tempPath = req.file.path (server/index.js:198) do multer dest sinh (l.17-19): <public/images/user-images>/<16 byte hex>, khách không điều khiển. Đây là đối số nguồn của rename l.201."
+  },
+  "Budilovska__image-board@9d3e11f5bf6e|head|s3.js|40:21": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "path = req.file.path (s3.js:25) từ diskStorage (index.js:23-32): __dirname/uploads + uidSafe(24) + path.extname(originalname). extname không chứa dấu phân cách của nền tảng đang chạy; unlink l.40 chỉ xóa tệp vừa tải."
+  },
+  "Budilovska__image-board@9d3e11f5bf6e|head|s3.js|30:31": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "createReadStream(req.file.path) l.30, đường dẫn do diskStorage chọn: uploads/ + uid ngẫu nhiên + phần mở rộng (index.js:23-32, route index.js:64)."
+  },
+  "ChinmayKaitade__Learning-Management-System-Server@fa3ed471262e|head|controllers/course.controller.js|137:13": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "filename = file.originalname (multer.middleware.js:8-11). multer 1.4.5-lts.1 / busboy 1.6.0 (package-lock.json) chỉ giữ phần sau '/' hoặc '\\' cuối và đổi '.'/'..' thành rỗng, nên fs.rm(`uploads/${filename}`) l.137 chỉ chạm tệp trong uploads/ (tệp vừa ghi)."
+  },
+  "ChinmayKaitade__Learning-Management-System-Server@fa3ed471262e|head|controllers/course.controller.js|64:13": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "fs.rm(`uploads/${req.file.filename}`) l.64; filename là originalname đã được busboy 1.6 rút gọn về basename (multer.middleware.js:8-11), không có dấu phân cách hay '..', nên chỉ trong uploads/."
+  },
+  "ChinmayKaitade__Learning-Management-System-Server@fa3ed471262e|head|controllers/user.controller.js|72:15": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "fs.rm(`uploads/${req.file.filename}`) l.72 sau upload.single('avatar') (user.routes.js:17); filename = basename của originalname (busboy 1.6), chỉ là tên trong uploads/."
+  },
+  "ChinmayKaitade__Learning-Management-System-Server@fa3ed471262e|head|controllers/user.controller.js|347:15": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "fs.rm(`uploads/${req.file.filename}`) l.347 (route update user.routes.js:24); tên do busboy 1.6 rút gọn nên không thoát uploads/."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|253:38": {
+    "label": "An toàn",
+    "mechanism": "contained",
+    "note": "destPath = path.join(uploadsDir, `client_${clientId}_...${extname}`) (upload.js:250-251). clientId phải qua Client.findByPk(clientId) (l.228) trước; PK là UUID (models/Client.js:7-10) trên Postgres (config/database.js), nên giá trị có '/' hoặc '..' làm truy vấn lỗi và rơi vào catch (l.282). extname từ basename của busboy 1.6. copyFileSync l.253 nằm trong uploadsDir."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|419:36": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "permanentPath = path.join(uploadsDir, req.file.filename) (l.418). filename do diskStorage sinh: fieldname ('file', cố định bởi uploadFile.single('file') l.407) + timestamp + random + extname (l.64-71). Đích rename l.419 nằm trong uploadsDir."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|149:25": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "unlinkSync(req.file.path) l.149; path = tmpDir + 'image-<ts>-<rand><ext>' từ diskStorage (l.60-72), fieldname cố định bởi uploadImage.single('image') (l.131)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|167:25": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "existsSync(req.file.path) l.167, đường dẫn tạm do multer diskStorage chọn trong tmpDir (l.60-72)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|168:23": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "unlinkSync(req.file.path) l.168 xóa tệp tạm do server đặt tên trong tmpDir (l.60-72)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|442:25": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "unlinkSync(req.file.path) l.442 trong catch của POST /file; req.file.path là tmpDir + tên server sinh (fieldname 'file' cố định, l.64-71, 407)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|188:23": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "unlinkSync(req.file.path) l.188, tệp tạm do diskStorage tạo trong tmpDir (l.60-72)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|441:27": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "existsSync(req.file.path) l.441; đường dẫn tạm do server chọn (l.60-72)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|419:21": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "Đối số nguồn của renameSync l.419 là req.file.path = tmpDir/file-<ts>-<rand><ext> do diskStorage sinh (l.60-72)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|671:16": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "GET /api/upload/:filename (upload.js:658-671, server.js:97, không xác thực): req.params.filename là route param đã giải mã ('..%2F..%2Fserver.js' -> '../../server.js'), path.join(uploadsDir, filename) (l.660) không kiểm tra. sendFile l.671 nhận đường dẫn tuyệt đối đã chuẩn hóa nên đọc được tệp tùy ý (trừ tên bắt đầu bằng '.')."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|663:22": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "existsSync l.663 trên path.join(uploadsDir, req.params.filename) (l.659-660), filename giải mã chứa '../' thoát public/uploads; không xác thực."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|610:19": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "DELETE /api/upload/local/:filename (l.596-610, không xác thực): path.join(uploadsDir, req.params.filename) (l.599) với '..%2F' được giải mã; unlinkSync l.610 xóa tệp tùy ý ngoài public/uploads."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|187:37": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "existsSync(req.file.path) l.187; req.file.path do multer diskStorage chọn trong tmpDir (l.60-72)."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|602:24": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "existsSync l.602 trên path.join(uploadsDir, req.params.filename) (l.598-599), filename giải mã chứa '../' thoát public/uploads, ngay trước unlinkSync l.610; không xác thực."
+  },
+  "diorsolutions__dentist-cms-dashboard@5767e6bc95a3|head|backend/routes/upload.js|148:27": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "existsSync(req.file.path) l.148; đường dẫn tạm trong tmpDir với tên server sinh (l.60-72), fieldname cố định 'image' (l.131)."
+  }
+}

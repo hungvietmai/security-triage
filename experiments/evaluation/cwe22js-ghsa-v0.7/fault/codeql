@@ -1,0 +1,54 @@
+#!/bin/sh
+# Fault injection at the tool boundary, for the CWE-22 JavaScript checks on the real stack only.
+# A separate worker container puts this directory first on PATH; the application code, the
+# profiles and the real CodeQL are unchanged. /fault/mode holds "KIND LANGUAGE": KIND is the one
+# failure to inject, LANGUAGE is javascript. Only the CWE-22 JavaScript pass (the only analysis
+# that names Security/CWE-022 queries) is affected.
+real=/opt/codeql/codeql
+read -r kind target < /fault/mode 2>/dev/null || { kind=none; target=none; }
+case "$*" in
+  "database analyze"*CWE-022*) ;;
+  *) exec "$real" "$@" ;;
+esac
+case "$*" in
+  *python-queries*) language=python ;;
+  *javascript-queries*) language=javascript ;;
+  *) language=unknown ;;
+esac
+[ "$target" = both ] || [ "$target" = "$language" ] || exec "$real" "$@"
+case "$kind" in
+  pt-pass-hangs)
+    # The analysis never returns within its limit: the application must stop it at its own
+    # timeout (600 s for codeql-path-traversal-js). Nothing is written.
+    echo "injected fault: the CWE-22 queries ($language) hang" >&2
+    sleep 1200
+    exit 0
+    ;;
+  pt-pass-fails)
+    echo "injected fault: the CWE-22 queries ($language) fail before writing results" >&2
+    exit 2
+    ;;
+  pt-pass-exits-nonzero)
+    # The real analysis runs and writes its SARIF; only the exit status is a failure.
+    "$real" "$@"
+    echo "injected fault: non-zero exit after the CWE-22 queries ($language) were analyzed" >&2
+    exit 3
+    ;;
+  pt-pass-reports-incomplete)
+    # The real analysis runs and writes its results; its SARIF is then marked the way CodeQL
+    # marks a run that did not finish successfully (invocation.executionSuccessful = false).
+    "$real" "$@"
+    out=""; prev=""
+    for a in "$@"; do [ "$prev" = "--output" ] && out="$a"; prev="$a"; done
+    /opt/venv/bin/python3 -c 'import json,sys
+path=sys.argv[1]
+doc=json.load(open(path,encoding="utf-8"))
+for run in doc["runs"]:
+    for invocation in run.setdefault("invocations",[{}]):
+        invocation["executionSuccessful"]=False
+json.dump(doc,open(path,"w",encoding="utf-8"))' "$out"
+    echo "injected fault: the CWE-22 run ($language) is reported as not completed" >&2
+    exit 0
+    ;;
+esac
+exec "$real" "$@"

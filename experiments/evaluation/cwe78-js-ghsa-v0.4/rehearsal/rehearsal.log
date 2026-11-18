@@ -1,0 +1,568 @@
+$ C:\Users\Admin\AppData\Local\Programs\Python\Python311\python.exe -X utf8 -I D:\security-triage\artifacts\cwe78-js-eval\rehearsal\work\run_scans.py command-injection-v0.4
+2026-11-17T17:32:52+00:00 rehearsal__NodeGoat pre completed pinned=True 
+2026-11-17T17:33:24+00:00 rehearsal__NodeGoat post completed pinned=True 
+$ docker run --rm -v D:\security-triage:/repo:ro -v D:\security-triage\artifacts\cwe78-js-eval\rehearsal\work:/work --entrypoint python security-triage-worker:latest /work/diagnose.py
+rehearsal__NodeGoat pre done
+rehearsal__NodeGoat post done
+$ docker run --rm -v D:\security-triage:/repo:ro -v D:\security-triage\artifacts\cwe78-js-eval\rehearsal\work:/work --entrypoint python security-triage-worker:latest /work/locate_spans.py
+rehearsal__NodeGoat pre done
+rehearsal__NodeGoat post done
+$ C:\Users\Admin\AppData\Local\Programs\Python\Python311\python.exe -X utf8 -I D:\security-triage\artifacts\cwe78-js-eval\rehearsal\work\score.py --json D:\security-triage\artifacts\cwe78-js-eval\rehear
+{
+ "integration_rule": {
+  "units_filtered_only_by_new_rule": 0,
+  "of_which_safe_by_every_label": [],
+  "units_the_new_rule_filtered_with_a_vulnerable_or_undetermined_label": [],
+  "criterion_1_benefit": false,
+  "criterion_2_no_wrong_filter": true,
+  "integrate": false
+ },
+ "scans": {
+  "pre:completed": 1,
+  "post:completed": 1
+ },
+ "primary_pre_completed": {
+  "snapshots": 1,
+  "known_sites": 1,
+  "units": 1,
+  "configurations": {
+   "semgrep": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "eslint": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "semgrep -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "(semgrep | eslint) -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "union": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "after current filtering (v0.3)": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "after new evidence (v0.4)": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   }
+  },
+  "filtered_v03": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_v04": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_only_by_new_rule": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "new_rule_recorded": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "proven_kept_on_flow_claim": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  }
+ },
+ "pre_partial": {
+  "snapshots": 0,
+  "known_sites": 0,
+  "units": 0,
+  "configurations": {
+   "semgrep": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   },
+   "codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   },
+   "eslint": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   },
+   "semgrep -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   },
+   "(semgrep | eslint) -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   },
+   "union": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   },
+   "after current filtering (v0.3)": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   },
+   "after new evidence (v0.4)": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 0,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": null,
+    "f1": null
+   }
+  },
+  "filtered_v03": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_v04": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_only_by_new_rule": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "new_rule_recorded": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "proven_kept_on_flow_claim": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  }
+ },
+ "post_completed": {
+  "snapshots": 1,
+  "known_sites": 1,
+  "units": 1,
+  "configurations": {
+   "semgrep": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "eslint": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "semgrep -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "(semgrep | eslint) -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "union": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "after current filtering (v0.3)": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "after new evidence (v0.4)": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 1,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   }
+  },
+  "filtered_v03": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_v04": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_only_by_new_rule": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "new_rule_recorded": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "proven_kept_on_flow_claim": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  }
+ },
+ "patched_sites": [],
+ "wrong_merges": {
+  "checked_units": 2,
+  "wrong": []
+ },
+ "step_seconds": {
+  "codeql": {
+   "runs": 2,
+   "median": 7.81,
+   "max": 7.83
+  },
+  "codeql-create": {
+   "runs": 2,
+   "median": 5.25,
+   "max": 5.27
+  },
+  "codeql-evidence": {
+   "runs": 2,
+   "median": 3.85,
+   "max": 3.87
+  },
+  "codeql-version": {
+   "runs": 2,
+   "median": 0.41,
+   "max": 0.41
+  },
+  "eslint": {
+   "runs": 2,
+   "median": 1.02,
+   "max": 1.02
+  },
+  "eslint-version": {
+   "runs": 2,
+   "median": 0.11,
+   "max": 0.11
+  },
+  "semgrep": {
+   "runs": 2,
+   "median": 1.27,
+   "max": 1.27
+  },
+  "semgrep-evidence": {
+   "runs": 2,
+   "median": 3.83,
+   "max": 3.84
+  },
+  "semgrep-version": {
+   "runs": 2,
+   "median": 0.82,
+   "max": 0.82
+  },
+  "sink-locator": {
+   "runs": 2,
+   "median": 3.75,
+   "max": 3.77
+  }
+ }
+}
+
+{
+ "scans": {
+  "pre:completed": 1,
+  "post:completed": 1
+ },
+ "units_pre": 1,
+ "integration": {
+  "units_filtered_only_by_new_rule": 0,
+  "of_which_safe_by_every_label": [],
+  "units_the_new_rule_filtered_with_a_vulnerable_or_undetermined_label": [],
+  "criterion_1_benefit": false,
+  "criterion_2_no_wrong_filter": true,
+  "integrate": false
+ },
+ "steps": {
+  "codeql": {
+   "runs": 2,
+   "median": 7.81,
+   "max": 7.83
+  },
+  "codeql-create": {
+   "runs": 2,
+   "median": 5.25,
+   "max": 5.27
+  },
+  "codeql-evidence": {
+   "runs": 2,
+   "median": 3.85,
+   "max": 3.87
+  },
+  "codeql-version": {
+   "runs": 2,
+   "median": 0.41,
+   "max": 0.41
+  },
+  "eslint": {
+   "runs": 2,
+   "median": 1.02,
+   "max": 1.02
+  },
+  "eslint-version": {
+   "runs": 2,
+   "median": 0.11,
+   "max": 0.11
+  },
+  "semgrep": {
+   "runs": 2,
+   "median": 1.27,
+   "max": 1.27
+  },
+  "semgrep-evidence": {
+   "runs": 2,
+   "median": 3.83,
+   "max": 3.84
+  },
+  "semgrep-version": {
+   "runs": 2,
+   "median": 0.82,
+   "max": 0.82
+  },
+  "sink-locator": {
+   "runs": 2,
+   "median": 3.75,
+   "max": 3.77
+  }
+ },
+ "diagnostics": {
+  "rehearsal__NodeGoat|pre": {
+   "status": "done",
+   "locator": "completed",
+   "codeql_create": "completed",
+   "shell_string_sinks": 1,
+   "evidence_step": {
+    "status": "completed",
+    "seconds": 42.3737
+   },
+   "evidence": 1,
+   "guard_step": {
+    "status": "completed",
+    "seconds": 14.8039
+   },
+   "guard": 3
+  },
+  "rehearsal__NodeGoat|post": {
+   "status": "done",
+   "locator": "completed",
+   "codeql_create": "completed",
+   "shell_string_sinks": 1,
+   "evidence_step": {
+    "status": "completed",
+    "seconds": 6.8304
+   },
+   "evidence": 1,
+   "guard_step": {
+    "status": "completed",
+    "seconds": 3.5714
+   },
+   "guard": 3
+  }
+ },
+ "spans": 2
+}

@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "bb7c7cf8-8673-4144-abaf-b4271cd976fd"
+      },
+      "results": [
+        {
+          "ruleId": "js/shell-command-constructed-from-input",
+          "message": {
+            "text": "This string concatenation which depends on [library input](1) is later used in a [shell command](2)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "cacheInfo"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 240,
+                            "startColumn": 43
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "cacheInfo"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 53,
+                            "startLine": 242,
+                            "startColumn": 44
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ path: ... oName }"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 242,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "origin"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 242,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "origin"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 259,
+                            "startColumn": 46
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts"
+                },
+                "region": {
+                  "startLine": 259,
+                  "startColumn": 18,
+                  "endColumn": 54
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "library input"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 52,
+                  "startLine": 240,
+                  "startColumn": 43
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "shell command"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 64,
+                  "startLine": 259,
+                  "startColumn": 13
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 52,
+                  "startLine": 240,
+                  "startColumn": 43
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 52,
+                  "startLine": 259,
+                  "startColumn": 46
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4c0109ace26d03d3:1",
+            "primaryLocationStartColumnFingerprint": "11"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "7ad0081ffa3729d8264ae0e9469f0b3f5b04a88617d1bb83fc7609036c230577",
+              "unitKey": "547f460cd8880d7ccfb80dae22b3fd533e402764a3761c4085f354d2462ee426",
+              "priority": "P1",
+              "decisionId": "D20_STRONG",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-078",
+                "cwe-088"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        },
+        {
+          "ruleId": "js/shell-command-constructed-from-input",
+          "message": {
+            "text": "This string concatenation which depends on [library input](1) is later used in a [shell command](2)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "cacheInfo"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 240,
+                            "startColumn": 43
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "cacheInfo"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 241,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "branch"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 13,
+                            "startLine": 241,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "branch"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 277,
+                            "startColumn": 35
+                          },
+                          "artifactLocation": {
+                            "uri": "src/lib/file-utils.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts"
+                },
+                "region": {
+                  "startLine": 277,
+                  "startColumn": 16,
+                  "endColumn": 43
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "library input"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 52,
+                  "startLine": 240,
+                  "startColumn": 43
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "shell command"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 53,
+                  "startLine": 277,
+                  "startColumn": 11
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 52,
+                  "startLine": 240,
+                  "startColumn": 43
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 41,
+                  "startLine": 277,
+                  "startColumn": 35
+                },
+                "artifactLocation": {
+                  "uri": "src/lib/file-utils.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "b5b75196cabbc72c:1",
+            "primaryLocationStartColumnFingerprint": "11"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "f5c81aed61bed90affe3c31043addf24a3a3693c9177820c8430dad79940d192",
+              "unitKey": "5da6839f6cb6148457fe22ec4713da1dbc494a403acaa4fa87ecd27e25686805",
+              "priority": "P1",
+              "decisionId": "D20_STRONG",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-078",
+                "cwe-088"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

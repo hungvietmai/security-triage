@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "f788f0bd-0039-4434-a3a1-3360e1ff4743"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/deno/scripts/install-deps.js"
+                },
+                "region": {
+                  "startLine": 32,
+                  "startColumn": 7,
+                  "endLine": 42,
+                  "endColumn": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "6a9f1d2b36bf859c2a6129b1dfa66b99dcb3fcdd8f882577bc93a9ff580e3df2",
+              "unitKey": "f7871dfe0d00302627e570a58b026a2a046b77383348b7090bab165b77f203de",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

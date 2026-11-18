@@ -1,0 +1,1414 @@
+{
+  "scan_id": "84b2f2e9-45c8-4a92-8690-ff1a718d7b18",
+  "status": "partial",
+  "profile": "multi-cwe-v0.7",
+  "profile_sha256": "00a321e83a3bdec5a717f70b4633bb594d2ed80c300dafbcf9df13a9e65ab05b",
+  "policy_version": "family-composition-v0.1",
+  "reconciler_version": "family-composition-v0.1",
+  "snapshot": {
+    "id": "b56fae4f-a88f-4fc5-a520-99fd80125853",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:microsoft/typespec@ddb3519c8e1bba87b21fa0649f4ef8df9d9b8e52",
+    "sha256": "6a0d8608bcb9a52b4242672386eb70ce0ae74ef92d8ebfe6d550d0ff4f310704",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-18T03:25:38.913584Z",
+  "finished_at": "2026-11-18T03:29:57.369272Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-cross-site-scripting": "2.27.1",
+    "javascript/codeql-path-traversal-js": "2.27.1",
+    "javascript/codeql-sql-injection": "2.27.1",
+    "javascript/codeql-ssrf": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0",
+    "javascript/semgrep-sql-injection": "1.178.0",
+    "python/bandit": "1.9.4",
+    "python/bandit-sql-injection": "1.9.4",
+    "python/codeql": "2.27.1",
+    "python/codeql-evidence": "2.27.1",
+    "python/codeql-path-traversal": "2.27.1",
+    "python/codeql-sql-injection": "2.27.1",
+    "python/codeql-ssrf": "2.27.1",
+    "python/semgrep": "1.178.0",
+    "python/semgrep-evidence": "1.178.0",
+    "python/semgrep-sql-injection": "1.178.0"
+  },
+  "steps": {
+    "python": {
+      "bandit": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.7677,
+        "raw_findings": 23
+      },
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 10.3926,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 2.921,
+        "raw_findings": 2
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 6.1794,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "raw_findings": 20
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "path-traversal",
+          "sql-injection",
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 9.5097
+      },
+      "bandit-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1647
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "path-traversal",
+          "sql-injection",
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 0.415
+      },
+      "codeql-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 6.1349,
+        "raw_findings": 0
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.8175
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 4.0342,
+        "raw_findings": 30
+      },
+      "bandit-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.6169,
+        "raw_findings": 0
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 5.0247,
+        "raw_findings": 0
+      },
+      "codeql-path-traversal": {
+        "kind": "detection+evidence",
+        "serves": [
+          "path-traversal"
+        ],
+        "status": "completed",
+        "seconds": 5.726,
+        "raw_findings": 0
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 5.8757,
+        "raw_findings": 0
+      },
+      "sink-locator-sql-injection": {
+        "kind": "locator",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "raw_findings": 0
+      }
+    },
+    "javascript": {
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 56.6847,
+        "raw_findings": 1
+      },
+      "eslint": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 6.9337,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 3.9751,
+        "raw_findings": 30
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 14.7527,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "partial",
+        "seconds": 4.7742,
+        "raw_findings": 42
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 41.0214
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 0.4689
+      },
+      "eslint-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1145
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.7666
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "partial",
+        "seconds": 4.2256,
+        "raw_findings": 5
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 10.9197,
+        "raw_findings": 0
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "partial",
+        "seconds": 10.5459,
+        "raw_findings": 0
+      },
+      "codeql-path-traversal-js": {
+        "kind": "detection",
+        "serves": [
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 15.9101,
+        "raw_findings": 0
+      },
+      "codeql-cross-site-scripting": {
+        "kind": "detection",
+        "serves": [
+          "cross-site-scripting"
+        ],
+        "status": "completed",
+        "seconds": 34.2614,
+        "raw_findings": 0
+      }
+    }
+  },
+  "raw_alerts": {
+    "bandit": 23,
+    "codeql": 1,
+    "semgrep": 32
+  },
+  "stages": {
+    "raw_alerts": 56,
+    "evidence_results": 0,
+    "detection_alerts": 56,
+    "unranked_alerts": 0,
+    "units": 45,
+    "candidates": 45,
+    "main_list": 45,
+    "filtered": 0,
+    "demoted": 24
+  },
+  "sources": {
+    "bandit": {
+      "candidates": 20,
+      "only": 18
+    },
+    "codeql": {
+      "candidates": 1,
+      "only": 1
+    },
+    "semgrep": {
+      "candidates": 26,
+      "only": 24
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 21,
+    "U": 0,
+    "P3": 24,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 56,
+      "evidence_results": 0,
+      "detection_alerts": 56,
+      "units": 45,
+      "candidates": 45,
+      "main_list": 45,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 21,
+        "U": 0,
+        "P3": 24,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 20,
+        "unavailable": 25
+      }
+    }
+  ],
+  "composition": {
+    "members": [
+      {
+        "family": "command-injection",
+        "profile_id": "command-injection-v0.3",
+        "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406"
+      },
+      {
+        "family": "path-traversal",
+        "profile_id": "path-traversal-v0.2",
+        "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e"
+      },
+      {
+        "family": "sql-injection",
+        "profile_id": "sql-injection-v0.3",
+        "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38"
+      },
+      {
+        "family": "cross-site-scripting",
+        "profile_id": "cross-site-scripting-v0.1",
+        "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439"
+      },
+      {
+        "family": "ssrf",
+        "profile_id": "ssrf-v0.1",
+        "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3"
+      },
+      {
+        "family": "path-traversal-js",
+        "profile_id": "path-traversal-js-v0.1",
+        "profile_sha256": "c4ffa96b9bd962acf1b6175ddaaf62c8864b18f652418916f3a710662d3e8523"
+      }
+    ],
+    "version": "family-composition-v0.1",
+    "specification_sha256": "106028ed52b32bee71cb757999562f042591752dc986ea75275a419cd26ada09"
+  },
+  "candidates": [
+    {
+      "candidate_key": "01760f27b614ec52ec919137dddc489a864818cdcaf63d481944f1562e2bd778",
+      "basis": "same_call_site",
+      "path": "eng/common/scripts/utils/exec-async.ts",
+      "start_line": 15,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "eac6cce6-ef79-4aeb-b3e9-9834a1f85905"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "abdedc399e6d52a4549ea7ee3d285775402bfcc2d7e55511305c98c2722de83b",
+      "basis": "same_call_site",
+      "path": "eng/tsp-core/tpm/cli.ts",
+      "start_line": 36,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "a6df3887-d0b7-4466-8580-0bea0e695efc"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "a9261075db5d8ed1e33ced9552556bb40bedf8223fe059c47bec53e3dabd432f",
+      "basis": "same_call_site",
+      "path": "packages/compiler/src/core/cli/utils.ts",
+      "start_line": 150,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "21f454cd-fdeb-447d-804d-4043200efa97"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "f7a8fe16630cacd05bc3ef00e9e550bd680b16b1c661382e2b033cbda645291f",
+      "basis": "same_call_site",
+      "path": "packages/compiler/src/install/install.ts",
+      "start_line": 217,
+      "sink_kind": "child_process.fork",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "3c18d78e-59b8-4c11-a236-e509f2dba7b1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "489e7fffd5685f04072a2bad4d0b0e388876fa00e853de9bf677af2cc074eb0c",
+      "basis": "same_call_site",
+      "path": "packages/compiler/test/e2e/cli/cli.e2e.ts",
+      "start_line": 53,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "0734e2da-f614-49c6-92f4-f7522488dfec"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "dade38f774cc1e1db74d721da3c85da59afab234687cdcd6b6297926311c2023",
+      "basis": "same_call_site",
+      "path": "packages/compiler/test/e2e/init-templates.e2e.ts",
+      "start_line": 73,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "63157c5c-65ae-4618-9c5c-c367a4e5f83c"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "6dd07df38a6b200dad16a3a5b8dea37878f7ff0829ed4f40766bb6c9864efbd9",
+      "basis": "same_call_site",
+      "path": "packages/http-client-csharp/emitter/src/lib/exec-utils.ts",
+      "start_line": 112,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "56c03193-0aba-4ee0-91bc-354bd5497695"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "9ae8065fc4f8b43c84c7a2bc13813d8e0fdd154c01c4fec66198fb765565eecc",
+      "basis": "same_call_site",
+      "path": "packages/http-client-java/emitter/src/utils.ts",
+      "start_line": 80,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "ba4922c7-74d9-4aaf-afdf-2c67e8127757"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "b3a9fe90e9dd38bca4f8de651d8bd2af6e665db80e8a0726ac6fa5e9a4f31009",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/emitter/src/external-process.ts",
+      "start_line": 57,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "ce8b59d9-8815-44f1-8e1d-079e7f264de1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "38c56a22865530d6c39fee2bfa65b620d1ddbad1cfef6681fc4a74f09941c0c5",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/emitter/src/node-runner.ts",
+      "start_line": 116,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "e558941f-aab5-4681-83f8-d700a0147ff1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "99c5a7da00578f1ac7369532f266298b44bbfd15bd216f3660536a5cbe83725e",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/emitter/src/node-runner.ts",
+      "start_line": 119,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "39052a06-1ff8-4b82-bb47-b645b20e909b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "b8fe1ad47a0dca6f8b40ab543fec1d5ea2e3c70d07afd3d42d1b2c903aebad1f",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/emitter/src/system-requirements.ts",
+      "start_line": 15,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "cc0b0afc-ccdb-4c4f-b674-ed7d7afdae28"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "31ce5a6c57be3e5b653aa6a9d292632b27e2a3ee14eb79bf11b343e0f15fe02c",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/format.ts",
+      "start_line": 90,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "79a816fc-6f16-48b8-afd2-c66c41fc784c"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "c879d1fc8cfe7b5d2774309786f227ec3b8455276cff726dc554eab042dcd8fb",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/lint.ts",
+      "start_line": 111,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "2fa2c9f1-4da1-43a2-bacc-18e7ae1b3a48"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "a5c8102abe804a981ebfb53002e6593e73fb6ede39c492d5a21a2828a535a301",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/regenerate-common.ts",
+      "start_line": 673,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "0d4b676c-049d-49d3-b7dd-5f3c5071c93b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "56f96588da17e0628ec9941a3ea794d7f1cb8059464809ad4f84aa886ffc724d",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/regenerate.ts",
+      "start_line": 153,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "e0ee53ca-7c74-4e30-9071-1db6b8863f76"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "25966032c5e46e9120d28da0ee374feab9df96ce80c3deb749ac374a41b1a8f1",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/run-tests.ts",
+      "start_line": 128,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "1122d7c4-b518-402f-99b8-94296a83d5e3"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "7ac1fd4f5254851a6f9ccfdbd77064f2f83e68ae13404fd0312d002733ea096c",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/typecheck.ts",
+      "start_line": 81,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "85d0b286-1715-4294-abcd-b9c1fab8cc6d"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "cf57d3f67c74630ec83e1e12f59a7e0a93edb71cbabae89c7c2fdfcd0bcdd57c",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/setup/system-requirements.ts",
+      "start_line": 14,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "75011e3c-3ce4-4c91-bd9d-7ee38da8af62"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "5ba991841b8c060330b2760f87636e39d0c63bc925c05164d6f4838b8e15c02e",
+      "basis": "same_call_site",
+      "path": "packages/spector/src/utils/exec.ts",
+      "start_line": 9,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "91259488-b138-4a70-9f88-f43faa2ed144"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "fd25d97c84cd5c3988e823ae9fd30f1c949b0c674c3876b72bafc1dfe8ca53d0",
+      "basis": "same_call_site",
+      "path": "packages/tsp-integration/src/utils.ts",
+      "start_line": 20,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "feafe86f-2521-46ad-8b33-c4890d3563c5"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "d05431552144d51c3d8a130cb1951059c88fb5fabd62e29511a74ca5db0be353",
+      "basis": "same_call_site",
+      "path": "packages/http-client-js/eng/scripts/run-e2e-tests.ts",
+      "start_line": 88,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "dba6ca17-ef4c-456d-8fb6-44cf0eba34aa"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "dca8991728c32e13b8d5d2da3f15710db04b67106b2140b3b1f6a1ba1bc87778",
+      "basis": "same_call_site",
+      "path": "packages/http-client-js/eng/scripts/run-e2e-tests.ts",
+      "start_line": 125,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "b018591f-5655-4a6f-98ad-2503e4f57d30"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "74cf67df295f34979cd9a73582f3a5a67a019e261e73e7412c9c7d800606749c",
+      "basis": "same_call_site",
+      "path": "packages/http-client-js/eng/scripts/upload-spector-results.ts",
+      "start_line": 103,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "f79cb27b-e3ce-4a7b-a51a-e0b55042d8f9"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "492391d37c421f34210cdb10794068b31aa81b812da84bf29fa50ee38fcae169",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/run-tests.ts",
+      "start_line": 325,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "2c43de3b-0783-4c65-9844-ae4acdce301b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "41826835d6d58bc71e8a29cd8cbe6a7423f23ed714063981ed94f849284fcd54",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/run_apiview.py",
+      "start_line": 26,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "ff8a3692-f5c1-46d4-9576-1c7fa87fcfda"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "19e34a12d9514cc727f918071fdcb8b7f51027980bba16ffc27a16f1cf54889a",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/run_mypy.py",
+      "start_line": 36,
+      "sink_kind": "subprocess.check_call",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "55ab4a7e-9504-4da2-805a-d809d100a60b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "f4c298ae6f8700d4f5e6311e4f93df597f0441c63e5d8c4521b958145fb0221d",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/run_pylint.py",
+      "start_line": 62,
+      "sink_kind": "subprocess.check_call",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "1650d3d9-cd79-4f57-9b35-22d1d80aebb4"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "7bcf2a4f8f71eea3abaf299cabbc8034f96520a2488aa3e48b595ac39ef86196",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/run_pyright.py",
+      "start_line": 42,
+      "sink_kind": "subprocess.check_output",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "b12ee94a-d2dc-43d1-9042-f0c865a6e471"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "792cecc6b534370108001aa47231fcfd870d7f013c2a2a78412fa29b1b55ca23",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/ci/run_sphinx_build.py",
+      "start_line": 96,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "ae05a2f2-8683-47fa-bc6c-d0174d226fd8"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "f942e8b119e28d02365a6922b79d977169308d2d49a67d31e237ea31da18f23e",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/setup/package_manager.py",
+      "start_line": 26,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "00694dc4-d5dc-48fe-8606-c00b62ff8a57"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "9a62fa141624478134381e17e2e259bd789ce43a86e2979640719dab9e116224",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/setup/package_manager.py",
+      "start_line": 51,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "59b50e07-d38b-4f6c-8c0d-d4096be3dbca"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "914b468c75ea58cfac5dc527d3e7e56490b8e4ce8986e310b694beaa104b06fc",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/setup/package_manager.py",
+      "start_line": 103,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "00779c28-e09f-447f-b27f-3e5ec8fa15eb"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "f06b5850de26a26b73a30ae1d96b3c015f623f09334989cd23d17f7225581cac",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/setup/package_manager.py",
+      "start_line": 105,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "31782d8b-b307-49cf-a3b9-2c193fe64d21"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "c7f042da5036462161bd47ddbee5e6429df1ec170a1ad46b028dc11e5a90a4f6",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/setup/package_manager.py",
+      "start_line": 134,
+      "sink_kind": "subprocess.check_call",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "8fd702a1-bebc-4fc5-8536-3ece5ac4d2c6"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "8df6182b2733866498add2b1016559c691ec3f1e6f6998c85236666625ffa3cf",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/eng/scripts/setup/venvtools.py",
+      "start_line": 37,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "ab460a1f-524f-4290-8f0b-cd0eea1deb6b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "2e34e9de62d9da1e251d2e35dec9e35cdaea879cc79bff12ebcfcb9e10df9e67",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/conftest.py",
+      "start_line": 70,
+      "sink_kind": "subprocess.Popen",
+      "tools": [
+        "bandit",
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "9a3b076d-cc11-4946-9ed6-4e0d5f19f3a2"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "216ddda3d0ff2993518231ec78257c5345ee936dfcef54eb25fd8885d339c602",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/conftest.py",
+      "start_line": 71,
+      "sink_kind": "subprocess.Popen",
+      "tools": [
+        "bandit",
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "95f23a05-b0a1-49f8-b99a-690f3e8ac30e"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "97757812da69ccb6660eac6b93078a33f667353ad1eda157cdb08c227d8cae54",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/conftest.py",
+      "start_line": 82,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "77b47c9b-66dd-4666-84d2-88664f9c9559"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "da78e12a0e6c57a5ee8c4509977c654922788b021f10e43c4f1e0e2a5e296e50",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/install_packages.py",
+      "start_line": 47,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "63f4734e-8249-471a-ac5b-6711af96ebef"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "32b17e5517e6998dd3b01dbe1133912238b8ebcb78d739c6e5a1619d0714446e",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/install_packages.py",
+      "start_line": 52,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "919d17b3-7e58-4853-bc61-285bc51caa8d"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "c765a2e091fbae0289040935be0b6b48b336578976faa1f6602994f401579825",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/install_packages.py",
+      "start_line": 88,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "21723118-110f-488b-bf4c-dfff06d51947"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "2c619c4e0cd238af1656e7f6494de977f891afcf9163df6e20b09ef72d4d8a7c",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/install_packages.py",
+      "start_line": 95,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "531a4785-58ec-49c0-ad22-110243440bb8"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "d88bb2d6d13012a7e13356c084a8f93f8f703fdcfb292f749564a5a547ef1bf1",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/install_packages.py",
+      "start_line": 113,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "67907ce6-f106-4cbd-bf49-cc04e6a5bc1f"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "dfd97a2a6fe23db61de630f9f6bb0d20f24591f9c1014eb8d6ddc9950ccef30d",
+      "basis": "same_call_site",
+      "path": "packages/http-client-python/tests/install_packages.py",
+      "start_line": 122,
+      "sink_kind": "subprocess.run",
+      "tools": [
+        "bandit"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "1434dd0c-c973-4e86-b614-31ce649ca775"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    }
+  ]
+}

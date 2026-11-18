@@ -1,0 +1,2054 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "4f8b7162-a5f3-4339-827b-048a113b5a88"
+      },
+      "results": [
+        {
+          "ruleId": "js/shell-command-constructed-from-input",
+          "message": {
+            "text": "This string concatenation which depends on [library input](1) is later used in a [shell command](2).\nThis string concatenation which depends on [library input](1) is later used in a [shell command](3).\nThis string concatenation which depends on [library input](1) is later used in a [shell command](2).\nThis string concatenation which depends on [library input](4) is later used in a [shell command](2).\nThis string concatenation which depends on [library input](4) is later used in a [shell command](3).\nThis string concatenation which depends on [library input](4) is later used in a [shell command](2)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 62,
+                            "startColumn": 14
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 63,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 13,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... /i, '')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... it(':') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 58,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 18,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 25,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts[0]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 18,
+                            "startLine": 25,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{\\n    r ... 1],\\n  } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 27,
+                            "endColumn": 4,
+                            "startLine": 24,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "extractData(pointer) [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 63,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 63,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 63,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 63,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 64,
+                            "startColumn": 41
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 64,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 13,
+                            "startColumn": 35
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 31,
+                            "startLine": 16,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 6,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 6,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 6,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 7,
+                            "startColumn": 22
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 62,
+                            "startColumn": 14
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 63,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 13,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... /i, '')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... it(':') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 58,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 18,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 26,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts[1]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 19,
+                            "startLine": 26,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{\\n    r ... 1],\\n  } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 27,
+                            "endColumn": 4,
+                            "startLine": 24,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "extractData(pointer) [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 63,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 63,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 63,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 63,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 64,
+                            "startColumn": 46
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 64,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 13,
+                            "startColumn": 35
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 31,
+                            "startLine": 16,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 6,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 6,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 6,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 7,
+                            "startColumn": 29
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 19,
+                            "startLine": 79,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 80,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 13,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... /i, '')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... it(':') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 58,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 18,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 25,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts[0]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 18,
+                            "startLine": 25,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{\\n    r ... 1],\\n  } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 27,
+                            "endColumn": 4,
+                            "startLine": 24,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "extractData(pointer) [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 80,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 80,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 80,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 80,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 81,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 81,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 38,
+                            "startLine": 32,
+                            "startColumn": 33
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 34,
+                            "startColumn": 35
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [ref]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 6,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 6,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 6,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "ref"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 7,
+                            "startColumn": 22
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 19,
+                            "startLine": 79,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 80,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 13,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... /i, '')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "pointer ... it(':') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 58,
+                            "startLine": 18,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 18,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 26,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parts[1]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 19,
+                            "startLine": 26,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{\\n    r ... 1],\\n  } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 27,
+                            "endColumn": 4,
+                            "startLine": 24,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "extractData(pointer) [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 80,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 80,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 80,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 80,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 48,
+                            "startLine": 81,
+                            "startColumn": 44
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 81,
+                            "startColumn": 37
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/index.ts",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 38,
+                            "startLine": 32,
+                            "startColumn": 33
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "input [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 34,
+                            "startColumn": 35
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ ref, path } [path]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 6,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 6,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 6,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 7,
+                            "startColumn": 29
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/loaders/git/src/load-git.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 10,
+                  "endColumn": 35
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "library input"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 21,
+                  "startLine": 62,
+                  "startColumn": 14
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/index.ts",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "shell command"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endLine": 22,
+                  "endColumn": 9,
+                  "startLine": 16,
+                  "startColumn": 7
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 3,
+              "message": {
+                "text": "shell command"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 65,
+                  "startLine": 34,
+                  "startColumn": 12
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 4,
+              "message": {
+                "text": "library input"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 19,
+                  "startLine": 79,
+                  "startColumn": 12
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/index.ts",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 21,
+                  "startLine": 62,
+                  "startColumn": 14
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/index.ts",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 25,
+                  "startLine": 7,
+                  "startColumn": 22
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 33,
+                  "startLine": 7,
+                  "startColumn": 29
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 19,
+                  "startLine": 79,
+                  "startColumn": 12
+                },
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/index.ts",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "53ab0f387a0337cb:1",
+            "primaryLocationStartColumnFingerprint": "7"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "c37f452b040801b69a17a7cf275232481cc48b9b4424f3223f3d0f3027904057",
+              "unitKey": "c37f452b040801b69a17a7cf275232481cc48b9b4424f3223f3d0f3027904057",
+              "priority": "U",
+              "decisionId": "D00_UNRESOLVED",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "cwe-078",
+                "cwe-088"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "4f8b7162-a5f3-4339-827b-048a113b5a88"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 7,
+                  "endLine": 22,
+                  "endColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "c269bc41596115a576734575ff850d4b975e9c2d27c4bb6032eb02cfa0d13bf5",
+              "unitKey": "36f26464b7645a9e567a3db86cdd33e9e894f62cfa42bd3f60b2c5698521df4c",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "4f8b7162-a5f3-4339-827b-048a113b5a88"
+      },
+      "results": [
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `input`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 12,
+                  "endLine": 16,
+                  "endColumn": 32
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "c269bc41596115a576734575ff850d4b975e9c2d27c4bb6032eb02cfa0d13bf5",
+              "unitKey": "36f26464b7645a9e567a3db86cdd33e9e894f62cfa42bd3f60b2c5698521df4c",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `input`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/loaders/git/src/load-git.ts"
+                },
+                "region": {
+                  "startLine": 34,
+                  "startColumn": 21,
+                  "endLine": 34,
+                  "endColumn": 41
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "b085a196f74c39deb7a7ec26a9af3705683b911bcdc7787ac65e078c23c39b85",
+              "unitKey": "5f4613650e35870805b389ca75a0374ceab8ee9b7960623b6e23193ccc52175c",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

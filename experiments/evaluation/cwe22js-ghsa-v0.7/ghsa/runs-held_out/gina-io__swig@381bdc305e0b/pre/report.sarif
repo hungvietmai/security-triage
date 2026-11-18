@@ -1,0 +1,965 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-path-traversal-js",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "e50c7640-face-45df-91f0-143129143d3a"
+      },
+      "results": [
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/express/server.js"
+                },
+                "region": {
+                  "startLine": 31,
+                  "startColumn": 14,
+                  "endColumn": 27
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 27,
+                  "startLine": 31,
+                  "startColumn": 14
+                },
+                "artifactLocation": {
+                  "uri": "examples/express/server.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "234929b94d3b71d1:1",
+            "primaryLocationStartColumnFingerprint": "11"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "e3f92a6603d96c8df83c770168c4a39db6cfae47aa51882804a052e1e15edbe2",
+              "unitKey": "e3f92a6603d96c8df83c770168c4a39db6cfae47aa51882804a052e1e15edbe2",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal-js",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "e50c7640-face-45df-91f0-143129143d3a"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 46,
+                  "startColumn": 5,
+                  "endLine": 49,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "9d3afc5f252568aff5958ba77b9034139c1fc8e332f20e2a4b4c8f65f15bee75",
+              "unitKey": "ab15f4e4f1ee228f0f55ed5128363875f9a953731b7c361305a64d721eca2f1e",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 61,
+                  "startColumn": 5,
+                  "endLine": 64,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "a054c39fe33487c71643b420b2eab54bf08efcd47e5287da1a0fedc8aefbf22d",
+              "unitKey": "ac182384745f66f5f1d05642ac99794757a51fb93b93e2eecb1b6d8d5d93a063",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 77,
+                  "startColumn": 5,
+                  "endLine": 91,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "c26838a4bd1d0b3db0f1fc32538608914ebd1102f4832ffee1be9f38d5a1c286",
+              "unitKey": "c26838a4bd1d0b3db0f1fc32538608914ebd1102f4832ffee1be9f38d5a1c286",
+              "priority": "U",
+              "decisionId": "D00_UNRESOLVED",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 80,
+                  "startColumn": 7,
+                  "endLine": 90,
+                  "endColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "e3c8842286cb5882e8ef9c71f70e2440c18e50620ee41b4e9c80d30412507834",
+              "unitKey": "e3c8842286cb5882e8ef9c71f70e2440c18e50620ee41b4e9c80d30412507834",
+              "priority": "U",
+              "decisionId": "D00_UNRESOLVED",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 114,
+                  "startColumn": 5,
+                  "endLine": 118,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "f4f3a73ad23bf9cecb85bd8fe68123bfb53651a14206b0c08ac46ec34baa4baf",
+              "unitKey": "0bea0da7bef8d67fb88a03278876fdfabfaa745e15dae8a7fbecdca508ad4190",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 125,
+                  "startColumn": 5,
+                  "endLine": 135,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "04b120863a5bc1e30bad789f64947ba2b4cecba0ff4cf5f6cee4d1babb2c6074",
+              "unitKey": "04b120863a5bc1e30bad789f64947ba2b4cecba0ff4cf5f6cee4d1babb2c6074",
+              "priority": "U",
+              "decisionId": "D00_UNRESOLVED",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 142,
+                  "startColumn": 5,
+                  "endLine": 150,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "8cac2fd464c94defcfe6207aade99b124d602de771e14ba236760339c8a6e01b",
+              "unitKey": "83d60617548ec81f8e99fbc1a94acc82370e8bcca9b55985aa580377a1ca42b6",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 158,
+                  "startColumn": 5,
+                  "endLine": 163,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "782df18374bc24b7297ed8f5f63c75f44956d5c07bf7f686a5866290e442fe3b",
+              "unitKey": "23fd7391b68516a58394ebbcfe88d2f7f9b7123fc102087e6756c21d2af75a36",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 174,
+                  "startColumn": 5,
+                  "endLine": 177,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "0445b9d41e0aa2290de15a5eca1e2b18298dfdb2e799cde32eeb834838a6b451",
+              "unitKey": "3011ae65dfdc65074ac5b423965e10bee575d4f6b026d0b260588d23c6f3b860",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 184,
+                  "startColumn": 5,
+                  "endLine": 187,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "d9ec47ca8f3e5ab4b5ab5bb1106758856736692c1d1da3bd71c796e8ed54ba26",
+              "unitKey": "33723a1417a809bb42336edd145a7fee435bcfacded7dd5f620686abad925ac4",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 201,
+                  "startColumn": 5,
+                  "endLine": 204,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "f3366653cac940d461ee49a2f950fa62438529c388d77e33e0c05e2eb047ee2a",
+              "unitKey": "653464aeb01ead75274687911d5f0b72856467ac6b39149b8ea2ddc1c0ea33bf",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/bin.test.js"
+                },
+                "region": {
+                  "startLine": 210,
+                  "startColumn": 5,
+                  "endLine": 213,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "b8985f5fa21ed8d3652e05ed439bfe3dda54b9df68f306b63a8a127270f61417",
+              "unitKey": "7e4cf6c625f26ac7b65a9a58519f38a39f1d6a4b98136fa9af1848e1114bdb1c",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 32,
+                  "startColumn": 5,
+                  "endLine": 41,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "cc7c140271a5a583c657de8de4f2b283c251d37440fc30e974e9e9f34e08e19d",
+              "unitKey": "cc7c140271a5a583c657de8de4f2b283c251d37440fc30e974e9e9f34e08e19d",
+              "priority": "U",
+              "decisionId": "D00_UNRESOLVED",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 45,
+                  "startColumn": 5,
+                  "endLine": 52,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "20454da0eb56999727ebc6c6f298a32abb81b32da33ed3949dacb040a87792a7",
+              "unitKey": "e94ee52e3a15812b69e4be3bcaf666429b7c247c7c9f5e533bd223da074d369f",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 56,
+                  "startColumn": 5,
+                  "endLine": 62,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "be7379bc4e4d06af52fc5300499ce8a6c278d18931aa549380e4c13311d6c08e",
+              "unitKey": "39516c1a0e6bab20e9e953e1a4faa5130b40d425f8be499306a99196df01a24a",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 66,
+                  "startColumn": 5,
+                  "endLine": 70,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "2b9977ad8eedecabbde1fc5450304e7844dc1348347e502a41f1749ce386583e",
+              "unitKey": "23dfaa99625d04c91fe1de46063a0c0bf5d961fc034ea83d7d60f6cecd9dc622",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 74,
+                  "startColumn": 5,
+                  "endLine": 78,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "149403afbce3e876a9b07f3f5fcddedc2c3bf7e691d6186da0d242c150ae9a62",
+              "unitKey": "5725326831f9071a8062c84a535d5591670514b94339f448ea72dc181852467b",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 82,
+                  "startColumn": 5,
+                  "endLine": 86,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "e3419281f4fcf991c568daeeb3be17201e9ddbe8b336861ae4186ed0b7336c6d",
+              "unitKey": "7af9f888111c7ed4f5bdf9bb1736056863e21fe73a90fb56d7194c91052f6c49",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 90,
+                  "startColumn": 5,
+                  "endLine": 97,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "da643937bde47aa479deba14a8480bf23c33f99495ac22a128ac73037d31cf2a",
+              "unitKey": "489f6832da9f00a37ba648b29d2d4b20bfc2c0ddb337280d6b3e40ead556e87f",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/bin/recursive.test.js"
+                },
+                "region": {
+                  "startLine": 105,
+                  "startColumn": 5,
+                  "endLine": 114,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "0ed3e9d6fa33e8bdbb7e645878d49b58d0ab0468b3aeba97a9e21cbff081ea67",
+              "unitKey": "c910a6f62d77bba6b93c62c2a305654aa56a3810eb425b82574820d501385061",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

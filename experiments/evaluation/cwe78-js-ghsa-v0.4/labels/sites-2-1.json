@@ -1,0 +1,485 @@
+[
+  {
+    "case": "paypal__nemo-appium@aa271d36dd5c",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 27,
+        "call": "cp.exec(appiumPath, function (err) { ... })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 32,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Versions of the package nemo-appium before 0.0.9 are vulnerable to Command Injection due to improper input sanitization in the 'module.exports.setup' function.",
+        "evidence_patch": "+ if (apath.indexOf('appium') !== apath.length - 6 || apath.indexOf(' ') > -1) { return cb(new Error('Invalid path to appium executable')) }",
+        "reasoning": "Tham số apath của setup được gán nguyên vẹn cho appiumPath rồi đưa vào cp.exec khi Appium chưa chạy; đây là luồng mà advisory nêu, với điều kiện về appium-running trong advisory. Bản vá chỉ cấm dấu cách và buộc hậu tố appium; dấu chấm phẩy, xuống dòng và phép thế lệnh vẫn có thể xuất hiện, nên không đủ căn cứ gán hậu vá An toàn."
+      }
+    ]
+  },
+  {
+    "case": "snowflakedb__snowflake-connector-nodejs@0c9622ae12cd",
+    "case_label": "chưa xác định",
+    "weakness_kind": "other",
+    "sites": []
+  },
+  {
+    "case": "taoyuan__ntesseract@fcbc36f38179",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/tesseract.js",
+        "pre_line": 97,
+        "call": "child_process.exec(command, opts, function(err) { ... })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 101,
+        "post": "Chưa xác định",
+        "evidence_advisory": "The package ntesseract before 0.2.9 is vulnerable to Command Injection via lib/tesseract.js.",
+        "evidence_patch": "+ if (image.startsWith('\"')) { image = '\"' + image + '\"'; }",
+        "reasoning": "process(image, options, callback) ghép image và các trường options qua Tesseract.command(...).join(' ') rồi chạy bằng exec. Bản vá chỉ thêm ngoặc kép khi image đã bắt đầu bằng ngoặc kép, không xử lý ảnh thông thường chứa cú pháp shell và không vô hiệu hóa phép thế lệnh; lời gọi sau vá vẫn dùng chuỗi lệnh."
+      }
+    ]
+  },
+  {
+    "case": "acrontum__filesystem-template@baeb727b6099",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/lib/file-utils.ts",
+        "pre_line": 259,
+        "call": "exec(`git remote add -f origin ${origin}`, { cwd })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 259,
+        "post": "Chưa xác định",
+        "evidence_advisory": "The package @acrontum/filesystem-template before 0.0.2 is vulnerable to Arbitrary Command Injection due to the fetchRepo API missing sanitization of the href field of external input.",
+        "evidence_patch": "- export const fetchRepo = async (url: URL, cacheInfo: CacheInfo, options?: SourceOptions)\n+ export const fetchRepo = async (cacheInfo: CacheInfo, options?: SourceOptions)\nfetchSource đổi fetchRepo(url, cache, options) thành fetchRepo(cache, options); hai lời gọi exec không thay đổi.",
+        "reasoning": "fetchSource nhận URL bên ngoài; getCacheDir lấy origin từ url.href, bỏ hash/search nhưng không trích dẫn shell, rồi fetchRepo chèn origin trực tiếp vào exec được promisify từ child_process.exec. Dấu phân cách hoặc phép thế lệnh trong thành phần URL được giữ lại có thể trở thành cú pháp shell. Bản vá chỉ bỏ tham số url không được sử dụng; đường đi origin và lời gọi này giữ nguyên."
+      },
+      {
+        "file": "src/lib/file-utils.ts",
+        "pre_line": 277,
+        "call": "exec(`git pull origin ${branch}`, { cwd })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 277,
+        "post": "Chưa xác định",
+        "evidence_advisory": "The package @acrontum/filesystem-template before 0.0.2 is vulnerable to Arbitrary Command Injection due to the fetchRepo API missing sanitization of the href field of external input.",
+        "evidence_patch": "- export const fetchRepo = async (url: URL, cacheInfo: CacheInfo, options?: SourceOptions)\n+ export const fetchRepo = async (cacheInfo: CacheInfo, options?: SourceOptions)\nfetchSource đổi fetchRepo(url, cache, options) thành fetchRepo(cache, options); hai lời gọi exec không thay đổi.",
+        "reasoning": "getCacheDir lấy branch từ url.hash.slice(1) của URL do bên gọi cung cấp; fetchRepo chèn branch không trích dẫn vào exec. Đây là nhánh khác của cùng API fetchRepo tiếp nhận dữ liệu URL được advisory nêu. Bản vá không kiểm tra branch và không đổi lệnh này, nên không thể kết luận An toàn sau vá."
+      }
+    ]
+  },
+  {
+    "case": "electerm__electerm@aa778818843b",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 118,
+        "call": "runWinCmd(cmd)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "These functions construct shell commands by interpolating file paths directly into command strings without escaping shell metacharacters.",
+        "evidence_patch": "- return isWin ? runWinCmd(cmd) : run(cmd)\n+ return fss.rm(localFolderPath, { recursive: true, force: true })",
+        "reasoning": "rmrf nhận localFolderPath từ thao tác tệp và tạo lệnh PowerShell Remove-Item '${localFolderPath}' -Force -Recurse -ErrorAction SilentlyContinue mà không thoát dấu nháy trong tên tệp. Nhánh Windows gọi runWinCmd tại dòng này; wrapper ở dòng 52 đưa cmd vào execAsync với powershell.exe -Command, nên tên tệp do máy chủ SFTP kiểm soát có thể trở thành lệnh. Bản vá xóa lời gọi wrapper trong rmrf và dùng API hệ thống tệp."
+      },
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 118,
+        "call": "run(cmd)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "These functions construct shell commands by interpolating file paths directly into command strings without escaping shell metacharacters.",
+        "evidence_patch": "- return isWin ? runWinCmd(cmd) : run(cmd)\n+ return fss.rm(localFolderPath, { recursive: true, force: true })",
+        "reasoning": "rmrf nhận localFolderPath từ thao tác tệp và tạo lệnh rm -rf \"${localFolderPath}\" bằng nội suy không thoát ký tự shell. Nhánh POSIX gọi run tại dòng này; run chuyển cmd cho Bash.invokeCommand ở dòng 43, nên tên tệp có thể phá dấu nháy hoặc chứa phép thế lệnh. Bản vá xóa lời gọi wrapper trong rmrf và dùng API hệ thống tệp."
+      },
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 129,
+        "call": "runWinCmd(cmd)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "These functions construct shell commands by interpolating file paths directly into command strings without escaping shell metacharacters.",
+        "evidence_patch": "- mv tạo cmd rồi gọi runWinCmd(cmd) hoặc run(cmd)\n+ await fss.rename(from, to); khi EXDEV dùng cp(from, to) và fss.rm(from, ...).",
+        "reasoning": "mv nhận from/to từ thao tác tệp và tạo lệnh PowerShell Move-Item '${(from)}' '${to}' mà không thoát dấu nháy trong tên tệp. Nhánh Windows gọi runWinCmd tại dòng này; wrapper ở dòng 52 đưa cmd vào execAsync với powershell.exe -Command, nên tên tệp do máy chủ SFTP kiểm soát có thể trở thành lệnh. Bản vá xóa lời gọi wrapper trong mv và dùng API hệ thống tệp."
+      },
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 129,
+        "call": "run(cmd)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "These functions construct shell commands by interpolating file paths directly into command strings without escaping shell metacharacters.",
+        "evidence_patch": "- mv tạo cmd rồi gọi runWinCmd(cmd) hoặc run(cmd)\n+ await fss.rename(from, to); khi EXDEV dùng cp(from, to) và fss.rm(from, ...).",
+        "reasoning": "mv nhận from/to từ thao tác tệp và tạo lệnh mv '${from}' '${to}' bằng nội suy không thoát ký tự shell. Nhánh POSIX gọi run tại dòng này; run chuyển cmd cho Bash.invokeCommand ở dòng 43, nên tên tệp có thể phá dấu nháy. Bản vá xóa lời gọi wrapper trong mv và dùng API hệ thống tệp."
+      },
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 140,
+        "call": "runWinCmd(cmd)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "These functions construct shell commands by interpolating file paths directly into command strings without escaping shell metacharacters.",
+        "evidence_patch": "- cp tạo cmd rồi gọi runWinCmd(cmd) hoặc run(cmd)\n+ fss.cp(from, to, { recursive: true, force: true }); hoặc cpRecursive dùng fs/promises.",
+        "reasoning": "cp nhận from/to từ thao tác tệp và tạo lệnh PowerShell Copy-Item '${from}' -Destination '${to}' -Recurse mà không thoát dấu nháy trong tên tệp. Nhánh Windows gọi runWinCmd tại dòng này; wrapper ở dòng 52 đưa cmd vào execAsync với powershell.exe -Command, nên tên tệp do máy chủ SFTP kiểm soát có thể trở thành lệnh. Bản vá xóa lời gọi wrapper trong cp và dùng API hệ thống tệp."
+      },
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 140,
+        "call": "run(cmd)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "These functions construct shell commands by interpolating file paths directly into command strings without escaping shell metacharacters.",
+        "evidence_patch": "- cp tạo cmd rồi gọi runWinCmd(cmd) hoặc run(cmd)\n+ fss.cp(from, to, { recursive: true, force: true }); hoặc cpRecursive dùng fs/promises.",
+        "reasoning": "cp nhận from/to từ thao tác tệp và tạo lệnh cp -r \"${from}\" \"${to}\" bằng nội suy không thoát ký tự shell. Nhánh POSIX gọi run tại dòng này; run chuyển cmd cho Bash.invokeCommand ở dòng 43, nên tên tệp có thể phá dấu nháy hoặc chứa phép thế lệnh. Bản vá xóa lời gọi wrapper trong cp và dùng API hệ thống tệp."
+      }
+    ]
+  },
+  {
+    "case": "haxtheweb__haxcms-nodejs@5131fea6b6be",
+    "case_label": "chưa xác định",
+    "weakness_kind": "other",
+    "sites": []
+  },
+  {
+    "case": "feross__git-pull-or-clone@f9ce092be13c",
+    "case_label": "labeled",
+    "weakness_kind": "argument_injection",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 33,
+        "call": "spawn('git', args, {}, function (err) { ... })",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 33,
+        "post": "An toàn",
+        "evidence_advisory": "However, the outpath parameter passed to it may be a command-line argument to the git clone command and result in arbitrary command injection.",
+        "evidence_patch": "- const args = ['clone', flag, url, outPath]\n+ const args = ['clone', flag, '--', url, outPath]",
+        "reasoning": "gitPullOrClone nhận url/outPath từ bên gọi, đưa vào args rồi gọi wrapper spawn tại dòng 33; wrapper dùng crossSpawn(command, args, opts) ở dòng 52 mà không bật shell. Trước vá, outPath bắt đầu bằng --upload-pack có thể được Git hiểu là tùy chọn chạy chương trình; đây là chèn đối số thay vì chèn cú pháp shell. Bản vá thêm -- trước cả url và outPath, kết thúc xử lý tùy chọn clone."
+      }
+    ]
+  },
+  {
+    "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 17,
+        "call": "execSync(`git -C \"${folderPath}\" diff --numstat ${baseBranch}..${currentBranch}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 17,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" diff --numstat ${baseBranch}..${currentBranch}`, ...)\n+ execFileSync('git', ['-C', folderPath, 'diff', '--numstat', `${baseBranch}..${currentBranch}`], ...)",
+        "reasoning": "getFileChanges nhận folderPath/baseBranch/currentBranch từ luồng getBranchDiff và ghép thẳng vào lệnh diff. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 38,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse --abbrev-ref HEAD`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 39,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" rev-parse --abbrev-ref HEAD`, ...)\n+ execFileSync('git', ['-C', folderPath, 'rev-parse', '--abbrev-ref', 'HEAD'], ...)",
+        "reasoning": "getCurrentBranch nhận folderPath của bên gọi; ngoặc kép không ngăn phép thế lệnh hoặc dấu nháy được chèn vào đường dẫn. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 50,
+        "call": "execSync(`git -C \"${folderPath}\" branch --list \"${branchName}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 51,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" branch --list \"${branchName}\"`, ...)\n+ execFileSync('git', ['-C', folderPath, 'branch', '--list', branchName], ...)",
+        "reasoning": "getLocalBranches nội suy folderPath và branchName; validateBaseBranch gọi hàm này trước khi biết nhánh có hợp lệ hay không. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 58,
+        "call": "execSync(`git -C \"${folderPath}\" fetch origin ${branchName}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 59,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" fetch origin ${branchName}`, ...)\n+ execFileSync('git', ['-C', folderPath, 'fetch', 'origin', branchName], ...)",
+        "reasoning": "fetchSpecificBranch đưa branchName không trích dẫn và folderPath trong ngoặc kép vào shell; cả hai đến từ tham số của bên gọi. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 76,
+        "call": "execSync(`git -C \"${folderPath}\" branch -r --list \"*/${branchName}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 77,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" branch -r --list \"*/${branchName}\"`, ...)\n+ execFileSync('git', ['-C', folderPath, 'branch', '-r', '--list', `*/${branchName}`], ...)",
+        "reasoning": "getRemoteBranches nhận folderPath và tên nhánh từ validateBaseBranch; chuỗi trong ngoặc kép vẫn cho phép phép thế lệnh. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 91,
+        "call": "execSync(`git -C \"${folderPath}\" diff ${baseBranch}..${currentBranch} -- \"${filePath}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 92,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" diff ${baseBranch}..${currentBranch} -- \"${filePath}\"`, ...)\n+ execFileSync('git', ['-C', folderPath, 'diff', `${baseBranch}..${currentBranch}`, '--', filePath], ...)",
+        "reasoning": "getFileDiff ghép folderPath, baseBranch/currentBranch và filePath lấy từ kết quả Git vào chuỗi shell; dấu -- chỉ dành cho Git, không vô hiệu hóa cú pháp shell. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 312,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse --is-inside-work-tree`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 314,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" rev-parse --is-inside-work-tree`, ...)\n+ execFileSync('git', ['-C', folderPath, 'rev-parse', '--is-inside-work-tree'], ...)",
+        "reasoning": "checkIsGitRepo là bước đầu của getGitRepoInfo(folderPath); nó chạy folderPath chưa được thoát ngay trong bước kiểm tra kho. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 328,
+        "call": "execSync(`git -C \"${folderPath}\" branch -r --list \"origin/${branchName}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 330,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" branch -r --list \"origin/${branchName}\"`, ...)\n+ execFileSync('git', ['-C', folderPath, 'branch', '-r', '--list', `origin/${branchName}`], ...)",
+        "reasoning": "checkBranchPushedToRemote ghép folderPath của bên gọi và branchName lấy từ Git vào shell; không có bước thoát shell cho hai giá trị. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 340,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse ${branchName}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 343,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" rev-parse ${branchName}`, ...)\n+ execFileSync('git', ['-C', folderPath, 'rev-parse', branchName], ...)",
+        "reasoning": "Lời gọi tính localCommit nội suy folderPath và branchName; chuỗi nhánh không trích dẫn có thể chứa cú pháp shell dù là tên nhánh hợp lệ với Git. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 344,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse origin/${branchName}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 347,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" rev-parse origin/${branchName}`, ...)\n+ execFileSync('git', ['-C', folderPath, 'rev-parse', `origin/${branchName}`], ...)",
+        "reasoning": "Lời gọi tính remoteCommit nội suy folderPath và branchName không thoát; tiền tố origin/ không loại bỏ cú pháp shell. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 359,
+        "call": "execSync(`git -C \"${folderPath}\" remote get-url origin`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 366,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "- execSync(`git -C \"${folderPath}\" remote get-url origin`, ...)\n+ execFileSync('git', ['-C', folderPath, 'remote', 'get-url', 'origin'], ...)",
+        "reasoning": "getRemoteUrl nhận folderPath qua getGitRepoInfo; chuỗi đường dẫn trong ngoặc kép vẫn có thể chèn phép thế lệnh. Bản vá dùng execFileSync với mảng đối số và không bật shell, nên loại bỏ chèn cú pháp shell tại lời gọi này."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 18,
+        "call": "execSync(`gh pr view ${prUrl} --json files --jq ...`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 18,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "- execSync(`gh pr view ${prUrl} --json files --jq ...`)\n+ execFileSync('gh', ['pr', 'view', prUrl, '--json', 'files', '--jq', ...])",
+        "reasoning": "getFilesList chèn nguyên prUrl do bên gọi cung cấp vào lệnh không trích dẫn; ký tự shell trong URL có thể tạo lệnh mới. Bản vá truyền dữ liệu bằng mảng đối số tới execFileSync, không chạy qua shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 39,
+        "call": "execSync(`gh api repos/${owner}/${repo}/pulls/${prNumber}/files --jq '...${file.path}...'`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 47,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "- execSync(`gh api repos/${owner}/${repo}/pulls/${prNumber}/files --jq '...${file.path}...'`)\n+ execFileSync('gh', ['api', endpoint, '--jq', `.[] | select(.filename == ${JSON.stringify(file.path)}) | .patch`])",
+        "reasoning": "getNormalFilesDiff chèn owner/repo và tên tệp PR vào chuỗi shell; regex trong getRepoInfoFromUrl chỉ loại dấu /, còn tên tệp có thể phá ngoặc đơn bao quanh jq. Bản vá truyền dữ liệu bằng mảng đối số tới execFileSync, không chạy qua shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 71,
+        "call": "execSync(`gh api -X POST -F body=\"${formattedComment}\" /repos/${owner}/${repo}/issues/${prNumber}/comments`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 82,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "- execSync(`gh api -X POST -F body=\"${formattedComment}\" /repos/${owner}/${repo}/issues/${prNumber}/comments`)\n+ execFileSync('gh', ['api', '-X', 'POST', '-F', `body=${formattedComment}`, endpoint])",
+        "reasoning": "postPRSummaryComment chèn owner/repo lấy từ URL vào vị trí không trích dẫn. getRepoInfoFromUrl không loại ký tự shell, nên formatComment trên nội dung bình luận không bảo vệ các thành phần URL. Bản vá truyền dữ liệu bằng mảng đối số tới execFileSync, không chạy qua shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 102,
+        "call": "execSync(`gh api repos/${owner}/${repo}/pulls/${prNumber} --jq '.head.sha'`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 118,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "- execSync(`gh api repos/${owner}/${repo}/pulls/${prNumber} --jq '.head.sha'`)\n+ execFileSync('gh', ['api', endpoint, '--jq', '.head.sha'])",
+        "reasoning": "postPRLineComment lấy owner/repo từ regex chỉ phân tách dấu / rồi chèn trực tiếp vào lệnh gh; prNumber chỉ gồm chữ số nhưng owner/repo vẫn có thể chứa cú pháp shell. Bản vá truyền dữ liệu bằng mảng đối số tới execFileSync, không chạy qua shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 109,
+        "call": "execSync(`gh api -X POST -F body=\"${formattedComment}\" -F commit_id=\"${commitId}\" -F path=\"${filePath}\" -F line=${line} ...`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 130,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "- execSync(`gh api -X POST -F body=\"${formattedComment}\" -F commit_id=\"${commitId}\" -F path=\"${filePath}\" -F line=${line} ...`)\n+ execFileSync('gh', ['api', '-X', 'POST', '-F', `body=${formattedComment}`, '-F', `commit_id=${commitId}`, '-F', `path=${filePath}`, '-F', `line=${line}`, endpoint])",
+        "reasoning": "postPRLineComment chèn filePath không thoát vào ngoặc kép và owner/repo không trích dẫn vào shell; formatComment chỉ xử lý nội dung bình luận, không bảo vệ các trường này. Bản vá truyền dữ liệu bằng mảng đối số tới execFileSync, không chạy qua shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 162,
+        "call": "execSync(command)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 202,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "- execSync(command)\n+ execFileSync('gh', args) với args chứa riêng owner/repo, title, body, baseBranch, currentBranch và milestone",
+        "reasoning": "createPRImplementation ghép tham số vào command qua escapeShellArg. Hàm này chỉ thêm dấu gạch chéo trước ngoặc kép, dấu huyền và $, nhưng không thoát dấu gạch chéo có sẵn; chuỗi gạch chéo rồi ngoặc kép có thể kết thúc vùng trích dẫn và chèn cú pháp shell. Bản vá truyền dữ liệu bằng mảng đối số tới execFileSync, không chạy qua shell."
+      }
+    ]
+  },
+  {
+    "case": "lifion__lifion-verify-deps@be1133d5b78e",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/index.js",
+        "pre_line": 16,
+        "call": "execAsync(`npm view ${name} versions --json`)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 25,
+        "post": "An toàn",
+        "evidence_advisory": "lifion-verify-dependencies through 1.1.0 is vulnerable to OS command injection via a crafted dependency name on the scanned project's package.json file.",
+        "evidence_patch": "+ const validatePackageName = require('validate-npm-package-name');\n+ isValidNpmPackageName(name) gọi validatePackageName(name), ném lỗi nếu có errors.\n+ getLatestVersions(name) và getLatestTag(name) đều kiểm tra tên trước execAsync.",
+        "reasoning": "Tên khóa dependencies/devDependencies trong package.json đi từ verifyDeps qua pushPkgs/getLatestVersion tới getLatestVersions; name được chèn không trích dẫn vào npm view. execAsync là promisify(child_process.exec). Sau vá, tên có ký tự shell bị từ chối trước khi chạy truy vấn hoặc thêm vào pkgs, nên đường chèn qua tên dependency này bị chặn."
+      },
+      {
+        "file": "lib/index.js",
+        "pre_line": 26,
+        "call": "execAsync(`npm view ${name} dist-tags --json`)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 36,
+        "post": "An toàn",
+        "evidence_advisory": "lifion-verify-dependencies through 1.1.0 is vulnerable to OS command injection via a crafted dependency name on the scanned project's package.json file.",
+        "evidence_patch": "+ const validatePackageName = require('validate-npm-package-name');\n+ isValidNpmPackageName(name) gọi validatePackageName(name), ném lỗi nếu có errors.\n+ getLatestVersions(name) và getLatestTag(name) đều kiểm tra tên trước execAsync.",
+        "reasoning": "Cùng tên gói do dự án cung cấp đi qua getLatestVersion tới getLatestTag rồi được chèn không trích dẫn vào npm view. execAsync là promisify(child_process.exec). Sau vá, tên có ký tự shell bị từ chối trước khi chạy truy vấn hoặc thêm vào pkgs, nên đường chèn qua tên dependency này bị chặn."
+      },
+      {
+        "file": "lib/index.js",
+        "pre_line": 112,
+        "call": "execAsync(`npm i ${getPkgIds(prodPkgs)}`)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 122,
+        "post": "An toàn",
+        "evidence_advisory": "lifion-verify-dependencies through 1.1.0 is vulnerable to OS command injection via a crafted dependency name on the scanned project's package.json file.",
+        "evidence_patch": "+ const validatePackageName = require('validate-npm-package-name');\n+ isValidNpmPackageName(name) gọi validatePackageName(name), ném lỗi nếu có errors.\n+ getLatestVersions(name) và getLatestTag(name) đều kiểm tra tên trước execAsync.",
+        "reasoning": "Khi autoUpgrade bật, tên dependency được giữ trong pkgs và ghép vào npm i qua getPkgIds mà không thoát shell; đây là đường tiếp tục của tên gói mà advisory nêu. execAsync là promisify(child_process.exec). Sau vá, tên có ký tự shell bị từ chối trước khi chạy truy vấn hoặc thêm vào pkgs, nên đường chèn qua tên dependency này bị chặn."
+      },
+      {
+        "file": "lib/index.js",
+        "pre_line": 113,
+        "call": "execAsync(`npm i -D ${getPkgIds(devPkgs)}`)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 123,
+        "post": "An toàn",
+        "evidence_advisory": "lifion-verify-dependencies through 1.1.0 is vulnerable to OS command injection via a crafted dependency name on the scanned project's package.json file.",
+        "evidence_patch": "+ const validatePackageName = require('validate-npm-package-name');\n+ isValidNpmPackageName(name) gọi validatePackageName(name), ném lỗi nếu có errors.\n+ getLatestVersions(name) và getLatestTag(name) đều kiểm tra tên trước execAsync.",
+        "reasoning": "Khi autoUpgrade bật, tên devDependency được giữ trong pkgs và ghép vào npm i -D qua getPkgIds mà không thoát shell; đây là đường tiếp tục của tên gói mà advisory nêu. execAsync là promisify(child_process.exec). Sau vá, tên có ký tự shell bị từ chối trước khi chạy truy vấn hoặc thêm vào pkgs, nên đường chèn qua tên dependency này bị chặn."
+      }
+    ]
+  },
+  {
+    "case": "snyk__snyk-php-plugin@9189f093b94f",
+    "case_label": "chưa xác định",
+    "weakness_kind": "other",
+    "sites": []
+  }
+]

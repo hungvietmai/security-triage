@@ -1,0 +1,974 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "f7b9f8f9-5691-491e-a1b0-1c2ef63b4f50"
+      },
+      "results": [
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-scripts/src/build/index.ts"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 19,
+                  "endLine": 20,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "1781b05cf8d2ed6a4d1ee32a41810b37ab6f50865919efe3b6140e8943a61e98",
+              "unitKey": "537871c308d3ee3acb5b95f72cc6deb3ff3f2f1f9bea5d9ad8097202aab359ca",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `tag`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 162,
+                  "startColumn": 12,
+                  "endLine": 162,
+                  "endColumn": 44
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ff947bd6b58000f6906bc5eaff2079a149f0ccfa404b1f2076f430ebcb9dbc76",
+              "unitKey": "296868d6af40df68e6e0734d488afe3c94ef6a214f113294774d70a86cf421c3",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `workspaceDirectory`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 162,
+                  "startColumn": 12,
+                  "endLine": 162,
+                  "endColumn": 44
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ff947bd6b58000f6906bc5eaff2079a149f0ccfa404b1f2076f430ebcb9dbc76",
+              "unitKey": "296868d6af40df68e6e0734d488afe3c94ef6a214f113294774d70a86cf421c3",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `workspaceName`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 162,
+                  "startColumn": 12,
+                  "endLine": 162,
+                  "endColumn": 44
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ff947bd6b58000f6906bc5eaff2079a149f0ccfa404b1f2076f430ebcb9dbc76",
+              "unitKey": "296868d6af40df68e6e0734d488afe3c94ef6a214f113294774d70a86cf421c3",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `tag`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 201,
+                  "startColumn": 14,
+                  "endLine": 201,
+                  "endColumn": 92
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "0a3db480581cc642a44bce8e72d37484b34bd49def2f6d00824f88e800e9fc96",
+              "unitKey": "a9233e693ad46410482162ff0bf92b019a2d6ad937d70d4feab32f8d78661155",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `workspaceDirectory`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 201,
+                  "startColumn": 14,
+                  "endLine": 201,
+                  "endColumn": 92
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "0a3db480581cc642a44bce8e72d37484b34bd49def2f6d00824f88e800e9fc96",
+              "unitKey": "a9233e693ad46410482162ff0bf92b019a2d6ad937d70d4feab32f8d78661155",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `workspaceName`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 201,
+                  "startColumn": 14,
+                  "endLine": 201,
+                  "endColumn": 92
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "0a3db480581cc642a44bce8e72d37484b34bd49def2f6d00824f88e800e9fc96",
+              "unitKey": "a9233e693ad46410482162ff0bf92b019a2d6ad937d70d4feab32f8d78661155",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `tag`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 203,
+                  "startColumn": 14,
+                  "endLine": 203,
+                  "endColumn": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "45fd428e2dc9fe3c236bce9d233eff5c9e3c4ba256d6418eb839af1a7085e9ea",
+              "unitKey": "f5133801b2c0a885cba433a2c4780ea33b241fe131820d4e0d7d1bec43531dd0",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `workspaceDirectory`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 203,
+                  "startColumn": 14,
+                  "endLine": 203,
+                  "endColumn": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "45fd428e2dc9fe3c236bce9d233eff5c9e3c4ba256d6418eb839af1a7085e9ea",
+              "unitKey": "f5133801b2c0a885cba433a2c4780ea33b241fe131820d4e0d7d1bec43531dd0",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `workspaceName`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "release_workspace.js"
+                },
+                "region": {
+                  "startLine": 203,
+                  "startColumn": 14,
+                  "endLine": 203,
+                  "endColumn": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "45fd428e2dc9fe3c236bce9d233eff5c9e3c4ba256d6418eb839af1a7085e9ea",
+              "unitKey": "f5133801b2c0a885cba433a2c4780ea33b241fe131820d4e0d7d1bec43531dd0",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep-sql-injection",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "f7b9f8f9-5691-491e-a1b0-1c2ef63b4f50"
+      },
+      "results": [
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/clickhouse.ts"
+                },
+                "region": {
+                  "startLine": 146,
+                  "startColumn": 52,
+                  "endLine": 146,
+                  "endColumn": 71
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "c974472cf126f207eb24a9334d81f55b4e16372f9c58527406a3d7af69a7747a",
+              "unitKey": "c974472cf126f207eb24a9334d81f55b4e16372f9c58527406a3d7af69a7747a",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2/promise` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 188,
+                  "startColumn": 18,
+                  "endLine": 194,
+                  "endColumn": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "3b603267f7b915a86949feffa1b75013d3ea1700b8ca5a6f5c0a068ffb40dbab",
+              "unitKey": "3b603267f7b915a86949feffa1b75013d3ea1700b8ca5a6f5c0a068ffb40dbab",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 188,
+                  "startColumn": 18,
+                  "endLine": 194,
+                  "endColumn": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "3b603267f7b915a86949feffa1b75013d3ea1700b8ca5a6f5c0a068ffb40dbab",
+              "unitKey": "3b603267f7b915a86949feffa1b75013d3ea1700b8ca5a6f5c0a068ffb40dbab",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2/promise` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 197,
+                  "startColumn": 18,
+                  "endLine": 202,
+                  "endColumn": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "aad56caf86b8627f9b6d4ca30ff78376775fa535fb02c0af1481dc3099196aaa",
+              "unitKey": "aad56caf86b8627f9b6d4ca30ff78376775fa535fb02c0af1481dc3099196aaa",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 197,
+                  "startColumn": 18,
+                  "endLine": 202,
+                  "endColumn": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "aad56caf86b8627f9b6d4ca30ff78376775fa535fb02c0af1481dc3099196aaa",
+              "unitKey": "aad56caf86b8627f9b6d4ca30ff78376775fa535fb02c0af1481dc3099196aaa",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2/promise` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 250,
+                  "startColumn": 13,
+                  "endLine": 261,
+                  "endColumn": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "7dad9699225b6bddba389601cf9414b722f565395e980ccb5aff94267a1eebf9",
+              "unitKey": "7dad9699225b6bddba389601cf9414b722f565395e980ccb5aff94267a1eebf9",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 250,
+                  "startColumn": 13,
+                  "endLine": 261,
+                  "endColumn": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "7dad9699225b6bddba389601cf9414b722f565395e980ccb5aff94267a1eebf9",
+              "unitKey": "7dad9699225b6bddba389601cf9414b722f565395e980ccb5aff94267a1eebf9",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2/promise` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 449,
+                  "startColumn": 41,
+                  "endLine": 449,
+                  "endColumn": 50
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "b2f68078c69125e1b1113096cba9d321fd8aae551a2143102000fbd0a8fa89bf",
+              "unitKey": "b2f68078c69125e1b1113096cba9d321fd8aae551a2143102000fbd0a8fa89bf",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli",
+          "message": {
+            "text": "Detected a `mysql2` SQL statement that comes from a function argument. This could lead to SQL injection if the variable is user-controlled and is not properly sanitized. In order to prevent SQL injection, it is recommended to use parameterized queries or prepared statements."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/singlestore.ts"
+                },
+                "region": {
+                  "startLine": 449,
+                  "startColumn": 41,
+                  "endLine": 449,
+                  "endColumn": 50
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "b2f68078c69125e1b1113096cba9d321fd8aae551a2143102000fbd0a8fa89bf",
+              "unitKey": "b2f68078c69125e1b1113096cba9d321fd8aae551a2143102000fbd0a8fa89bf",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "javascript.express.security.injection.tainted-sql-string.tainted-sql-string",
+          "message": {
+            "text": "Detected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available by default in most database engines. Alternatively, consider using an object-relational mapper (ORM) such as Sequelize which will protect your queries."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "libs/langchain-community/src/vectorstores/tests/neo4j_vector.int.test.ts"
+                },
+                "region": {
+                  "startLine": 50,
+                  "startColumn": 39,
+                  "endLine": 50,
+                  "endColumn": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ea5ba160df35f41e95e65066c2f6805e15669b45c3f08bbee4142a73fd5344cc",
+              "unitKey": "ea5ba160df35f41e95e65066c2f6805e15669b45c3f08bbee4142a73fd5344cc",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

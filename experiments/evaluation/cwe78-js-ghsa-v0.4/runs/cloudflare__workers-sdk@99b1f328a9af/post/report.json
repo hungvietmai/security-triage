@@ -1,0 +1,535 @@
+{
+  "scan_id": "e653240f-430a-4605-943a-82e7bbe83ce0",
+  "status": "partial",
+  "profile": "command-injection-v0.4",
+  "profile_sha256": "dbc6b595d38bf1e74641c8f921633f92173df7222c51b33f28b53e9a35961e69",
+  "policy_version": "0.2",
+  "reconciler_version": "reconcile-v0.1",
+  "snapshot": {
+    "id": "442ae63f-6b8d-426b-bbfc-56637f483bf6",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:cloudflare/workers-sdk@99b1f328a9afe181b49f1114ed47f15f6d25f0be",
+    "sha256": "0e4855208df93b0815abbaee96851ef320c1717f43bcf7f21e0d0e2dbc3453fa",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-17T18:35:02.193266Z",
+  "finished_at": "2026-11-17T18:37:03.104110Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0",
+    "python/bandit": "1.9.4",
+    "python/codeql": "2.27.1",
+    "python/codeql-evidence": "2.27.1",
+    "python/semgrep": "1.178.0",
+    "python/semgrep-evidence": "1.178.0"
+  },
+  "steps": {
+    "python": {
+      "bandit": {
+        "status": "completed",
+        "seconds": 0.1641,
+        "raw_findings": 0
+      },
+      "codeql": {
+        "status": "completed",
+        "seconds": 5.5333,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "status": "completed",
+        "seconds": 1.4167,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "status": "completed",
+        "raw_findings": 0
+      },
+      "codeql-create": {
+        "status": "completed",
+        "seconds": 3.9218
+      },
+      "bandit-version": {
+        "status": "completed",
+        "seconds": 0.1645
+      },
+      "codeql-version": {
+        "status": "completed",
+        "seconds": 0.4147
+      },
+      "codeql-evidence": {
+        "status": "completed",
+        "seconds": 4.7243,
+        "raw_findings": 0
+      },
+      "semgrep-version": {
+        "status": "completed",
+        "seconds": 0.7658
+      },
+      "semgrep-evidence": {
+        "status": "completed",
+        "seconds": 1.2162,
+        "raw_findings": 0
+      }
+    },
+    "javascript": {
+      "codeql": {
+        "status": "partial",
+        "seconds": 48.8856,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "status": "partial",
+        "seconds": 6.5296,
+        "raw_findings": 3
+      },
+      "semgrep": {
+        "status": "partial",
+        "seconds": 4.8265,
+        "raw_findings": 13
+      },
+      "sink-locator": {
+        "status": "completed",
+        "seconds": 7.1282,
+        "raw_findings": 139
+      },
+      "codeql-create": {
+        "status": "completed",
+        "seconds": 39.6489
+      },
+      "codeql-version": {
+        "status": "completed",
+        "seconds": 0.4146
+      },
+      "eslint-version": {
+        "status": "completed",
+        "seconds": 0.1143
+      },
+      "semgrep-version": {
+        "status": "completed",
+        "seconds": 0.7658
+      },
+      "semgrep-evidence": {
+        "status": "partial",
+        "seconds": 4.394,
+        "raw_findings": 72
+      }
+    }
+  },
+  "raw_alerts": {
+    "eslint": 3,
+    "semgrep": 13
+  },
+  "stages": {
+    "raw_alerts": 16,
+    "evidence_results": 0,
+    "detection_alerts": 16,
+    "unranked_alerts": 0,
+    "units": 16,
+    "candidates": 16,
+    "main_list": 16,
+    "filtered": 0,
+    "demoted": 15
+  },
+  "sources": {
+    "eslint": {
+      "candidates": 3,
+      "only": 3
+    },
+    "semgrep": {
+      "candidates": 13,
+      "only": 13
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 1,
+    "U": 0,
+    "P3": 15,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 16,
+      "evidence_results": 0,
+      "detection_alerts": 16,
+      "units": 16,
+      "candidates": 16,
+      "main_list": 16,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 1,
+        "U": 0,
+        "P3": 15,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 16
+      }
+    }
+  ],
+  "composition": null,
+  "candidates": [
+    {
+      "candidate_key": "e31097e0a312320832e423ecb92bb6a21079665c6512ba10b5add64b25c44f26",
+      "basis": "same_call_site",
+      "path": "packages/create-cloudflare/scripts/e2e/run-tests.ts",
+      "start_line": 18,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "5239789e-a36e-433a-8702-c03d666a7e54"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "791e0af70226b8ed0ab942cc275ba37d2f9ee24c248133241c97ade2de15d239",
+      "basis": "same_call_site",
+      "path": "fixtures/miniflare-node-test/src/index-build.test.js",
+      "start_line": 7,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "91fbf290-d36a-453f-8485-b4862e7d08b5"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "a3e32dbeee07fcc32539c2aa4fdfc04cb39e620a3c4c115ca4a03bbdc85c8a21",
+      "basis": "same_call_site",
+      "path": "fixtures/node-env/tests/node-env.test.ts",
+      "start_line": 54,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "3a375a18-0a2d-4df2-bd79-440954256e1e"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "770427bc9b8074dcd617e46a6002c0664d38442a897fa6f1cfd38b3923931886",
+      "basis": "same_call_site",
+      "path": "fixtures/node-env/tests/node-env.test.ts",
+      "start_line": 84,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "40f30fe4-c294-4bf4-8e71-29dc998d052f"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "3064f792a9e2a7150cc6baa9579f6e42b5677afac5ea5e5465528b0eb8c3063e",
+      "basis": "same_call_site",
+      "path": "fixtures/node-env/tests/node-env.test.ts",
+      "start_line": 114,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "65d6ef13-c9fa-4f42-9797-c5d32ce5bd02"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "c9d70eeaff29be14d93c34923a6c428ab55290493d053c843af16731627317a7",
+      "basis": "same_call_site",
+      "path": "fixtures/pages-ws-app/tests/index.test.ts",
+      "start_line": 19,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "e646f985-46af-4e4b-9c66-c842ce14b48d"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "09b77693d966851cac4c89d7707c528917476874957b0ad31692a71378696c53",
+      "basis": "same_call_site",
+      "path": "fixtures/redirected-config-worker/tests/index.test.ts",
+      "start_line": 107,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "8dae9572-1991-4fc1-b836-cba7c78653da"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "6e2281b39a7acdea35fda2405b482f6111056adab11329cd99da4dc024a78eac",
+      "basis": "same_call_site",
+      "path": "fixtures/vitest-pool-workers-examples/pages-functions-unit-integration-self/global-setup.ts",
+      "start_line": 11,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "c2a1dd62-61b0-4545-9702-65633e2ac3d1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "8605c79d73eacdcdd0cba15b294ff436890974960354390c3538b7738fa421bf",
+      "basis": "same_call_site",
+      "path": "fixtures/vitest-pool-workers-examples/tsc-all.mjs",
+      "start_line": 26,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "d87d81f3-f97d-42da-ba5d-2613c6f652d5"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "966cd93f5a1f33a6ac0631a2aa84ead71cb765ecc0bc8d3844dce8a8720cbbc2",
+      "basis": "same_call_site",
+      "path": "packages/vite-plugin-cloudflare/e2e/helpers.ts",
+      "start_line": 101,
+      "sink_kind": "child_process.exec",
+      "tools": [
+        "eslint"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "b951d8e1-27f4-4ab4-8ccb-5002d95425da"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "2473c3eb46bc046027a713346ae419b11130df7db79944958aca7abb37d8f349",
+      "basis": "same_call_site",
+      "path": "packages/vitest-pool-workers/test/helpers.ts",
+      "start_line": 109,
+      "sink_kind": "child_process.exec",
+      "tools": [
+        "eslint"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "65ccceee-f6ee-47e1-aabf-fe01355a1ffc"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "2130fcc1b368f873b215130add38bb7aafbdda9b6d51e3fcc0735fcfb0f94b60",
+      "basis": "same_call_site",
+      "path": "packages/vitest-pool-workers/test/helpers.ts",
+      "start_line": 128,
+      "sink_kind": "child_process.exec",
+      "tools": [
+        "eslint"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "695871f4-30b8-43d9-a5c8-3eeb8ff00587"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "094bfd9060689fe82343709e796abb3a7a86d155a329a7dd312ed3bc74eaf971",
+      "basis": "same_call_site",
+      "path": "packages/wrangler/e2e/helpers/command.ts",
+      "start_line": 37,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "cd057d6a-aec5-4041-9810-d3b5fdcb51b5"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "11b6606887077e094af18ead438ce480fbd2ccda86783053f3b566d364562463",
+      "basis": "same_call_site",
+      "path": "packages/wrangler/e2e/helpers/command.ts",
+      "start_line": 89,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "be3a3a2d-a366-45fb-88d1-8d5afc64d2e4"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "9c21f05c0da4787f04e81164de7bebca0ae50823398c8c9d28fbb871bb8131df",
+      "basis": "same_call_site",
+      "path": "packages/wrangler/src/pages/dev.ts",
+      "start_line": 1065,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "119dabaf-970f-4130-ad35-8c35b6d04ce4"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "977bebfd9be10a299d867708065b1110dac699fad9ee3faf4ce13aa1d62a29af",
+      "basis": "same_call_site",
+      "path": "tools/e2e/common.ts",
+      "start_line": 355,
+      "sink_kind": "child_process.spawnSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "4a7057bb-c6aa-4015-8de1-8f1b28af20d2"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+== injected fault: none none
+   scan: 8eeb6599-647c-42a0-b218-934d0539d4bc
+   status: completed
+   error_message: None
+   pt_tool_runs: [('javascript', 'completed')]
+   families: {'command-injection': {'runs': [('javascript', 'completed', 15), ('python', 'completed', 13)], 'units': 10, 'review': 9, 'filtered': 1, 'held': 0}, 'path-traversal': {'runs': [('python', 'completed', 6)], 'units': 3, 'review': 3, 'filtered': 0, 'held': 0}, 'sql-injection': {'runs': [('javascript', 'completed', 12), ('python', 'completed', 22)], 'units': 16, 'review': 16, 'filtered': 0, 'held': 0}, 'cross-site-scripting': {'runs': [('javascript', 'completed', 7)], 'units': 7, 'review': 7, 'filtered': 0, 'held': 0}, 'ssrf': {'runs': [('javascript', 'completed', 6), ('python', 'completed', 5)], 'units': 11, 'review': 11, 'filtered': 0, 'held': 0}, 'path-traversal-js': {'runs': [('javascript', 'completed', 5)], 'units': 5, 'review': 5, 'filtered': 0, 'held': 0}}
+   pt_units: {"('U', 'K10_DETECTED_KEPT', 'review', 'insufficient', ('no_filter_condition_for_family',))": 5}
+   pt_alerts: 5
+   pt_sarif_results: 5
+   pt_sarif_suppressed: 0
+   findings_in_units: 91
+   raw_alerts: 91
+   sarif_results: 91
+   units_mixing_families: 0
+   other_families_equal_the_clean_scan: {'command-injection': True, 'path-traversal': True, 'sql-injection': True, 'cross-site-scripting': True, 'ssrf': True}
+   pt_alerts_equal_clean: True
+   passed: True
+== injected fault: pt-pass-fails javascript
+   scan: 4ed35b9b-6ab6-4f1b-b903-766a83387d1c
+   status: partial
+   error_message: javascript/codeql-path-traversal-js: Evidence queries produced no SARIF output
+   pt_tool_runs: [('javascript', 'failed')]
+   families: {'command-injection': {'runs': [('javascript', 'completed', 15), ('python', 'completed', 13)], 'units': 10, 'review': 9, 'filtered': 1, 'held': 0}, 'path-traversal': {'runs': [('python', 'completed', 6)], 'units': 3, 'review': 3, 'filtered': 0, 'held': 0}, 'sql-injection': {'runs': [('javascript', 'completed', 12), ('python', 'completed', 22)], 'units': 16, 'review': 16, 'filtered': 0, 'held': 0}, 'cross-site-scripting': {'runs': [('javascript', 'completed', 7)], 'units': 7, 'review': 7, 'filtered': 0, 'held': 0}, 'ssrf': {'runs': [('javascript', 'completed', 6), ('python', 'completed', 5)], 'units': 11, 'review': 11, 'filtered': 0, 'held': 0}, 'path-traversal-js': {'runs': [('javascript', 'failed', 0)], 'units': 0, 'review': 0, 'filtered': 0, 'held': 0}}
+   pt_units: {}
+   pt_alerts: 0
+   pt_sarif_results: 0
+   pt_sarif_suppressed: 0
+   findings_in_units: 86
+   raw_alerts: 86
+   sarif_results: 86
+   units_mixing_families: 0
+   other_families_equal_the_clean_scan: {'command-injection': True, 'path-traversal': True, 'sql-injection': True, 'cross-site-scripting': True, 'ssrf': True}
+   pt_alerts_equal_clean: False
+   passed: True
+== injected fault: pt-pass-exits-nonzero javascript
+   scan: 3a876846-736d-4390-b005-677686c8d1b0
+   status: partial
+   error_message: javascript/codeql-path-traversal-js: failed
+   pt_tool_runs: [('javascript', 'failed')]
+   families: {'command-injection': {'runs': [('javascript', 'completed', 15), ('python', 'completed', 13)], 'units': 10, 'review': 9, 'filtered': 1, 'held': 0}, 'path-traversal': {'runs': [('python', 'completed', 6)], 'units': 3, 'review': 3, 'filtered': 0, 'held': 0}, 'sql-injection': {'runs': [('javascript', 'completed', 12), ('python', 'completed', 22)], 'units': 16, 'review': 16, 'filtered': 0, 'held': 0}, 'cross-site-scripting': {'runs': [('javascript', 'completed', 7)], 'units': 7, 'review': 7, 'filtered': 0, 'held': 0}, 'ssrf': {'runs': [('javascript', 'completed', 6), ('python', 'completed', 5)], 'units': 11, 'review': 11, 'filtered': 0, 'held': 0}, 'path-traversal-js': {'runs': [('javascript', 'failed', 5)], 'units': 5, 'review': 5, 'filtered': 0, 'held': 5}}
+   pt_units: {"('U', 'F10_FAMILY_NOT_RANKED', 'review', 'unavailable', ('family_not_ranked',))": 5}
+   pt_alerts: 5
+   pt_sarif_results: 5
+   pt_sarif_suppressed: 0
+   findings_in_units: 91
+   raw_alerts: 91
+   sarif_results: 91
+   units_mixing_families: 0
+   other_families_equal_the_clean_scan: {'command-injection': True, 'path-traversal': True, 'sql-injection': True, 'cross-site-scripting': True, 'ssrf': True}
+   pt_alerts_equal_clean: True
+   passed: True
+== injected fault: pt-pass-reports-incomplete javascript
+   scan: 68f6eab0-b878-415d-89d8-3f06e3f1f1a3
+   status: partial
+   error_message: None
+   pt_tool_runs: [('javascript', 'partial')]
+   families: {'command-injection': {'runs': [('javascript', 'completed', 15), ('python', 'completed', 13)], 'units': 10, 'review': 9, 'filtered': 1, 'held': 0}, 'path-traversal': {'runs': [('python', 'completed', 6)], 'units': 3, 'review': 3, 'filtered': 0, 'held': 0}, 'sql-injection': {'runs': [('javascript', 'completed', 12), ('python', 'completed', 22)], 'units': 16, 'review': 16, 'filtered': 0, 'held': 0}, 'cross-site-scripting': {'runs': [('javascript', 'completed', 7)], 'units': 7, 'review': 7, 'filtered': 0, 'held': 0}, 'ssrf': {'runs': [('javascript', 'completed', 6), ('python', 'completed', 5)], 'units': 11, 'review': 11, 'filtered': 0, 'held': 0}, 'path-traversal-js': {'runs': [('javascript', 'partial', 5)], 'units': 5, 'review': 5, 'filtered': 0, 'held': 0}}
+   pt_units: {"('U', 'K10_DETECTED_KEPT', 'review', 'unavailable', ('run_incomplete', 'no_filter_condition_for_family'))": 5}
+   pt_alerts: 5
+   pt_sarif_results: 5
+   pt_sarif_suppressed: 0
+   findings_in_units: 91
+   raw_alerts: 91
+   sarif_results: 91
+   units_mixing_families: 0
+   other_families_equal_the_clean_scan: {'command-injection': True, 'path-traversal': True, 'sql-injection': True, 'cross-site-scripting': True, 'ssrf': True}
+   pt_alerts_equal_clean: True
+   passed: True
+ALL PASS

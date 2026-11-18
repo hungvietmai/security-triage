@@ -1,0 +1,2042 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-path-traversal",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "bbfb2974-7ad4-46b7-aa7d-b399ac25a766"
+      },
+      "results": [
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 63,
+                            "startLine": 115,
+                            "startColumn": 51
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.di ... lePath)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 115,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... tamp}`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 96,
+                            "startLine": 115,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 115,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 123,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... .json')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 70,
+                            "startLine": 123,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "manifestPath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 123,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "manifestPath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 38,
+                            "startLine": 124,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 124,
+                  "startColumn": 26,
+                  "endColumn": 38
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "45335f3407bfed23:1",
+            "primaryLocationStartColumnFingerprint": "19"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "43c76b8bdf285f705283c5864cad319191a45ae660ae32bb1f41ffaec25f0fd5",
+              "unitKey": "43c76b8bdf285f705283c5864cad319191a45ae660ae32bb1f41ffaec25f0fd5",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 63,
+                            "startLine": 115,
+                            "startColumn": 51
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.di ... lePath)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 115,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... tamp}`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 96,
+                            "startLine": 115,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 115,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 52,
+                            "startLine": 123,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... .json')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 70,
+                            "startLine": 123,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "manifestPath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 123,
+                            "startColumn": 13
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "manifestPath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 59,
+                            "startLine": 128,
+                            "startColumn": 47
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 128,
+                  "startColumn": 47,
+                  "endColumn": 59
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "8caccbb53491a536:1",
+            "primaryLocationStartColumnFingerprint": "40"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ee873bf6c0614485f9fd4eea5a2a915ff0d3a05ffd2a06c8ef82e2370ebd7f71",
+              "unitKey": "ee873bf6c0614485f9fd4eea5a2a915ff0d3a05ffd2a06c8ef82e2370ebd7f71",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 63,
+                            "startLine": 115,
+                            "startColumn": 51
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.di ... lePath)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 115,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... tamp}`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 96,
+                            "startLine": 115,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 115,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 157,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 157,
+                  "startColumn": 21,
+                  "endColumn": 35
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "44d0f355b08f57ab:1",
+            "primaryLocationStartColumnFingerprint": "14"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ac18f852d591b1461bc955601c2b33c1e9c5facea435db38770e69c75729fc6e",
+              "unitKey": "ac18f852d591b1461bc955601c2b33c1e9c5facea435db38770e69c75729fc6e",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 161,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 161,
+                  "startColumn": 21,
+                  "endColumn": 33
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "26f4a1f6e26bc63e:1",
+            "primaryLocationStartColumnFingerprint": "14"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "cf8bccae33b5a5f76627d7fb09a16a8bbd7834a52784b9ddaacce86088ef746c",
+              "unitKey": "cf8bccae33b5a5f76627d7fb09a16a8bbd7834a52784b9ddaacce86088ef746c",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 174,
+                            "startColumn": 25
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 174,
+                  "startColumn": 25,
+                  "endColumn": 37
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f5574ef89425990e:1",
+            "primaryLocationStartColumnFingerprint": "18"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "b402168353a7697dfdb7b777d29c2840e7e6e81c74c5c0c73208200f86674c80",
+              "unitKey": "b402168353a7697dfdb7b777d29c2840e7e6e81c74c5c0c73208200f86674c80",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 175,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 175,
+                  "startColumn": 23,
+                  "endColumn": 35
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "b11cf99e8837a064:1",
+            "primaryLocationStartColumnFingerprint": "14"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "085bba7227c241c4f1fd1f362e127b41c20aa164bc8530d03007203e88258c56",
+              "unitKey": "085bba7227c241c4f1fd1f362e127b41c20aa164bc8530d03007203e88258c56",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 63,
+                            "startLine": 115,
+                            "startColumn": 51
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.di ... lePath)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 115,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... tamp}`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 96,
+                            "startLine": 115,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 115,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 177,
+                            "startColumn": 25
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 177,
+                  "startColumn": 25,
+                  "endColumn": 39
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5ba4a938491930d6:1",
+            "primaryLocationStartColumnFingerprint": "18"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "05bf3edf7d84bd1cb43e5fdbb65ea9fd857680445b38fb645c4849f2c17d15d4",
+              "unitKey": "05bf3edf7d84bd1cb43e5fdbb65ea9fd857680445b38fb645c4849f2c17d15d4",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.file"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "req.file.path"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 39,
+                            "startLine": 113,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 23,
+                            "startLine": 113,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "mcpbFilePath"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 63,
+                            "startLine": 115,
+                            "startColumn": 51
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.di ... lePath)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 64,
+                            "startLine": 115,
+                            "startColumn": 38
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "path.jo ... tamp}`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 96,
+                            "startLine": 115,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 25,
+                            "startLine": 115,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "tempExtractDir"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 178,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "src/controllers/mcpbController.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts"
+                },
+                "region": {
+                  "startLine": 178,
+                  "startColumn": 19,
+                  "endColumn": 33
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "startLine": 113,
+                  "startColumn": 26
+                },
+                "artifactLocation": {
+                  "uri": "src/controllers/mcpbController.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "85d3a9a7b679f03b:1",
+            "primaryLocationStartColumnFingerprint": "10"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "b7b8ea93c76979616f9b4053694c5f44847cee8e5532ac01d26b78bf6124850b",
+              "unitKey": "b7b8ea93c76979616f9b4053694c5f44847cee8e5532ac01d26b78bf6124850b",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

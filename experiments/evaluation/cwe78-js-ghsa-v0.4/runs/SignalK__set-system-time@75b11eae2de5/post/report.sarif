@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "6910cbbf-f155-4976-8d17-c9fd1ea4e579"
+      },
+      "results": [
+        {
+          "ruleId": "dangerous-spawn-shell",
+          "message": {
+            "text": "Detected non-literal calls to require('child_process').spawn(). This could lead to a command injection vulnerability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.js"
+                },
+                "region": {
+                  "startLine": 77,
+                  "startColumn": 65,
+                  "endLine": 77,
+                  "endColumn": 72
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ce2201c89058a00c48649b83479c525d38baf8618ff34a1d1d22d63644526e3f",
+              "unitKey": "bffff7223efef87915b8ed3a0b721211f527e4ecd0cf4d8885bec659b243f4e7",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "dangerous-spawn-shell",
+          "message": {
+            "text": "Detected non-literal calls to require('child_process').spawn(). This could lead to a command injection vulnerability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "index.js"
+                },
+                "region": {
+                  "startLine": 86,
+                  "startColumn": 79,
+                  "endLine": 86,
+                  "endColumn": 90
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "333c19f429c09e334728dd1c79b72822600cebc207f61aa833f2d4f294f60316",
+              "unitKey": "2e9b92c362e7878a29319cfad1c04d42a91cfbc112a39eade3f835f5867d5a63",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

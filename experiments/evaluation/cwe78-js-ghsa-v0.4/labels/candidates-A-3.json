@@ -1,0 +1,72 @@
+[
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|344",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "folderPath là tham số folderPath của công cụ MCP createPR (createPR.ts:21, 52 -> getGitRepoInfo -> dòng 283) và được chèn vào execSync ở dòng 344 trong dấu nháy kép, nơi $(...), dấu ` và \" vẫn có tác dụng; không có bước trích dẫn hay kiểm tra nào. branchName ở đây là đầu ra của git (dòng 275) và cũng không được trích dẫn.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/githubProvider/cliProvider.ts|18",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "prUrl là tham số url của công cụ codeReviewWithGithubUrl (chỉ qua z.string().url()) và được chèn không trích dẫn vào `gh pr view ${prUrl}` ở dòng 19. Kiểm tra isValidGitHubPrUrl (baseProvider.ts:154) dùng regex không neo cuối chuỗi, nên `https://github.com/a/b/pull/1;lệnh` vẫn qua.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|58",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "branchName là baseBranch do công cụ MCP codeReview/getLocalGitDiff/createPR nhận vào (z.string().min(1)), đi qua validateBaseBranch (dòng 189) và được chèn không trích dẫn vào `git ... fetch origin ${branchName}` ở dòng 58; folderPath nằm trong nháy kép nên $(...) vẫn chạy.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "acrontum__filesystem-template@baeb727b6099|pre|src/lib/file-utils.ts|259",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "origin = url.href lấy từ recipe.from (tệp recipe hay đối số dòng lệnh, qua fetchSource -> getCacheDir dòng 192) và được chèn không trích dẫn vào `git remote add -f origin ${origin}` ở dòng 259. Chuẩn hóa URL không mã hóa ; $ ( ) | & trong đường dẫn nên cú pháp shell còn nguyên.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "genieacs__genieacs@7f295beeecc1|post|lib/ping.ts|75",
+    "label": "Chưa xác định",
+    "class": null,
+    "reasoning": "host đến từ yêu cầu HTTP (ui/api.ts:656, nbi.ts:722) và được chèn không trích dẫn vào cmd (dòng 54, 64). Danh sách cho phép ở dòng 36 là chặt, nhưng nhánh dòng 40 kiểm tra domainToASCII(host) trong khi lệnh dùng host gốc, nên an toàn phụ thuộc vào việc domainToASCII của Node không bỏ hay cắt ký tự (ví dụ xuống dòng, phần sau '/'), điều mã của kho không cho thấy.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|340",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "folderPath là tham số của công cụ MCP createPR (createPR.ts:21, 52 -> getGitRepoInfo -> dòng 283) và được chèn vào execSync ở dòng 340 trong nháy kép, nơi $(...) và \" vẫn có tác dụng; branchName (đầu ra git ở dòng 275) được chèn không trích dẫn. Không có bước trích dẫn hay kiểm tra.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|328",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "folderPath là tham số của công cụ MCP createPR (createPR.ts:21, 52 -> getGitRepoInfo -> dòng 283) và được chèn vào chuỗi lệnh ở dòng 329 trong nháy kép, nơi $(...), dấu ` và \" vẫn có tác dụng; không có bước trích dẫn hay kiểm tra nào.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "saeedseyfi__exec-local-bin@d425866375c8|post|index.js|24",
+    "label": "Chưa xác định",
+    "class": null,
+    "reasoning": "bin (tham số của hàm được xuất) đi vào cmd = path.join(binDir, bin) ở dòng 8; kiểm tra startsWith ở dòng 10 chỉ chặn thoát thư mục, không chặn ; hay $(...). Rào chắn duy nhất còn lại là `await fs.access(cmd, X_OK)` ở dòng 16 với API callback mà không có callback, nên nó hoặc ném lỗi (dòng 24 không tới được) hoặc không kiểm tra gì; điều nào đúng tùy hành vi của Node, không phải mã của kho.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "saeedseyfi__exec-local-bin@d425866375c8|pre|index.js|9",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "bin là tham số của hàm được xuất (dòng 3) và được ghép không trích dẫn hay kiểm tra vào cmd ở dòng 5 rồi chạy qua shell bằng exec ở dòng 9, nên `x; lệnh` chạy lệnh bất kỳ ngoài node_modules/.bin.",
+    "labeler": "A-3"
+  },
+  {
+    "key": "commenthol__versionn@2ca128823efe|pre|lib/gitfn.js|30",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Lệnh ở dòng 18/22 ghép this._version không trích dẫn (dòng 26 trong nháy kép, nơi $(...) và \" vẫn có tác dụng) rồi chạy qua shell ở dòng 30, và GitFn được xuất từ module chính (lib/index.js: module.exports._.GitFn) nên tham số version của người dùng thư viện đi thẳng vào lệnh. Đường đi của CLI thì an toàn vì version qua semver.valid (versionn.js:83) và inc chuẩn hóa lại (versionn.js:105).",
+    "labeler": "A-3"
+  }
+]

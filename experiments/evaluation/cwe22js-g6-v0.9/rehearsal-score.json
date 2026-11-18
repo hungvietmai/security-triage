@@ -1,0 +1,251 @@
+{
+ "main_table": {
+  "snapshots": 4,
+  "codeql_alone": 26,
+  "after_merge": 26,
+  "after_filter": 5,
+  "filtered": 21,
+  "filtered_correct": {
+   "items": 21,
+   "independent_checks": 3,
+   "repositories": 3
+  },
+  "filtered_wrong": 0,
+  "filtered_unlabeled": 0,
+  "kept_by_label": {
+   "Có lỗi": 4,
+   "None": 1
+  },
+  "seconds": {
+   "codeql-path-traversal": {
+    "total": 67.4,
+    "median": 6.3,
+    "n": 4
+   },
+   "codeql-evidence-path-traversal": {
+    "total": 76.4,
+    "median": 6.8,
+    "n": 4
+   },
+   "wall": {
+    "total": 183.3,
+    "median": 52.4,
+    "n": 4
+   }
+  },
+  "threshold_two_checks_in_two_repositories": true,
+  "threshold_no_wrong_filter": true
+ },
+ "old_criterion": {
+  "filtered_correct_items": 21,
+  "repositories": 3
+ },
+ "unfinished_runs": [],
+ "snapshots": [
+  {
+   "case": "alibia-phanuel__Integrate-Whatsapp-API-with-Node.js@34ceb297be8b",
+   "role": "head",
+   "scan_status": "completed",
+   "pinned_bytes": true,
+   "passes": {
+    "codeql-path-traversal": "completed",
+    "codeql-evidence-path-traversal": "completed"
+   },
+   "units": 3,
+   "codeql_alone": 3,
+   "after_merge": 3,
+   "after_filter": 1
+  },
+  {
+   "case": "samanhappy__mcphub@af5b013c09bb",
+   "role": "post",
+   "scan_status": "partial",
+   "pinned_bytes": true,
+   "passes": {
+    "codeql-path-traversal": "completed",
+    "codeql-evidence-path-traversal": "completed"
+   },
+   "units": 8,
+   "codeql_alone": 8,
+   "after_merge": 8,
+   "after_filter": 0
+  },
+  {
+   "case": "samanhappy__mcphub@af5b013c09bb",
+   "role": "pre",
+   "scan_status": "partial",
+   "pinned_bytes": true,
+   "passes": {
+    "codeql-path-traversal": "completed",
+    "codeql-evidence-path-traversal": "completed"
+   },
+   "units": 11,
+   "codeql_alone": 11,
+   "after_merge": 11,
+   "after_filter": 4
+  },
+  {
+   "case": "SayanSaha2003__careerpilot-ai@6cdf91461108",
+   "role": "head",
+   "scan_status": "completed",
+   "pinned_bytes": true,
+   "passes": {
+    "codeql-path-traversal": "completed",
+    "codeql-evidence-path-traversal": "completed"
+   },
+   "units": 4,
+   "codeql_alone": 4,
+   "after_merge": 4,
+   "after_filter": 0
+  }
+ ],
+ "filtered_units": [
+  {
+   "unit": "alibia-phanuel__Integrate-Whatsapp-API-with-Node.js@34ceb297be8b|head|src/controllers/whatsapp.controller.ts|130:45",
+   "repository": "alibia-phanuel/Integrate-Whatsapp-API-with-Node.js",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "dest : S"
+  },
+  {
+   "unit": "alibia-phanuel__Integrate-Whatsapp-API-with-Node.js@34ceb297be8b|head|src/controllers/whatsapp.controller.ts|166:19",
+   "repository": "alibia-phanuel/Integrate-Whatsapp-API-with-Node.js",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "dest : S"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|177:25",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|175:23",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|124:26",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|157:21",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|174:25",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|178:19",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|161:21",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|128:47",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|136:25",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|137:19",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|133:25",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|134:23",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|89:47",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|85:26",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|120:21",
+   "repository": "samanhappy/mcphub",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { const V5 = path . join ( process . cwd ( ) , S ) ; if ( ! fs . existsSync ( V5 ) ) { fs . mkdirSync ( V5 , { recursive : true } ) ; } V4 ( null , V5 ) ; } ; filename : ( V2 , V6 , V4 ) => { const V7 = Date . now ( ) ; const V8 = path . parse ( V6 . originalname ) . name ; V4 ( null , S ) ; } || storage"
+  },
+  {
+   "unit": "SayanSaha2003__careerpilot-ai@6cdf91461108|head|server/controllers/interview.controller.js|76:27",
+   "repository": "SayanSaha2003/careerpilot-ai",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V5 = Date . now ( ) + S + V3 . originalname ; V4 ( null , V5 ) ; } || storage"
+  },
+  {
+   "unit": "SayanSaha2003__careerpilot-ai@6cdf91461108|head|server/controllers/interview.controller.js|59:23",
+   "repository": "SayanSaha2003/careerpilot-ai",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V5 = Date . now ( ) + S + V3 . originalname ; V4 ( null , V5 ) ; } || storage"
+  },
+  {
+   "unit": "SayanSaha2003__careerpilot-ai@6cdf91461108|head|server/controllers/interview.controller.js|75:39",
+   "repository": "SayanSaha2003/careerpilot-ai",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V5 = Date . now ( ) + S + V3 . originalname ; V4 ( null , V5 ) ; } || storage"
+  },
+  {
+   "unit": "SayanSaha2003__careerpilot-ai@6cdf91461108|head|server/controllers/interview.controller.js|15:55",
+   "repository": "SayanSaha2003/careerpilot-ai",
+   "label": "An toàn",
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "check": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V5 = Date . now ( ) + S + V3 . originalname ; V4 ( null , V5 ) ; } || storage"
+  }
+ ]
+}

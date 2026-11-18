@@ -1,0 +1,247 @@
+[
+  {
+    "case": "fastify__fastify-static@db4276f846ba",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 291,
+        "pre_end_line": 291,
+        "call": "send(request.raw, encodeURI(pathnameForSend), options)",
+        "operation": "serve",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 302,
+        "post_end_line": 302,
+        "post": "An toàn",
+        "evidence_advisory": "`..` and `%2E%2E` survive the `decodeURI` + `encodeURI` round-trip and are then collapsed away by `@fastify/send`'s `path.normalize` before its own traversal guard runs.",
+        "evidence_patch": "pumpSendToReply: +    if (dotDotSegmentRegex.test(pathname) && !leadingDotDotSegmentRegex.test(pathname)) { +      return reply.send(forbiddenPathError()) +    } (fix index.js:262-264, before send at 302); getPathnameForSend: +    if (dotDotSegmentRegex.test(decodedUrlPathname) && !leadingDotDotSegmentRegex.test(decodedPathname)) { +      return null; wildcard handler: +          if (pathname === null) { +            return reply.send(forbiddenPathError())",
+        "reasoning": "Đường dẫn URL (req.raw.url qua getPathnameForSend ở index.js:142, hoặc đường dẫn của reply.sendFile/reply.download ở index.js:100-107, 121) đi tới send() mà không có kiểm tra; @fastify/send gộp đoạn `..` không đứng đầu, nên `/foo/../deep/secret.txt` khớp route catch-all nhưng phục vụ tệp trong cây con `/deep/*` mà ứng dụng chặn bằng route guard. Bản vá chặn đoạn `..` không đứng đầu ngay trước lời gọi này (403); `..` đứng đầu vẫn để guard của send xử lý. Độ chắc trung bình vì ranh giới bị vượt là cây con được guard bảo vệ, không phải thư mục root."
+      },
+      {
+        "file": "index.js",
+        "pre_line": 567,
+        "pre_end_line": 567,
+        "call": "statSync(p) // p = path.join(root, pathname, filename) trong findIndexFile",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 588,
+        "post_end_line": 588,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Applications that rely on route-based middleware or guards to protect files served by `@fastify/static` can be bypassed with non-leading dot-dot path segments.",
+        "evidence_patch": "+    // @fastify/send rejects leading \"..\" segments, but it normalizes +    // non-leading ones away before its guard runs. +    if (dotDotSegmentRegex.test(pathname) && !leadingDotDotSegmentRegex.test(pathname)) { (fix index.js:260-264, before findIndexFile at 284)",
+        "reasoning": "findIndexFile nhận cùng pathname từ pumpSendToReply (index.js:273 khi preCompressed và đường dẫn kết thúc bằng `/`, và index.js:315, 346); path.join gộp `..` nên statSync chạm tệp index trong cây con bị guard. Advisory không nêu lời gọi này; bản vá chặn `..` không đứng đầu trước lời gọi, nhưng cố ý để `..` đứng đầu (ví dụ sau tiền tố `/static/../x/`) đi qua cho guard của send, mà guard đó không bảo vệ statSync này, nên chỉ là giảm bớt."
+      },
+      {
+        "file": "lib/dirList.js",
+        "pre_line": 82,
+        "pre_end_line": 82,
+        "call": "fs.readdir(dir)",
+        "operation": "list",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 82,
+        "post_end_line": 82,
+        "post": "An toàn",
+        "evidence_advisory": "Applications that rely on route-based middleware or guards to protect files served by `@fastify/static` can be bypassed with non-leading dot-dot path segments.",
+        "evidence_patch": "+    if (dotDotSegmentRegex.test(pathname) && !leadingDotDotSegmentRegex.test(pathname)) { +      return reply.send(forbiddenPathError()) +    } (fix index.js:262-264, before the directory-list branches of pumpSendToReply)",
+        "reasoning": "Khi bật tùy chọn list, dirList.send gọi dirList.list với dir lấy từ pathname (dirList.path(opts.root, pathname) ở index.js:207, hoặc metadata.path của send ở index.js:294-297), nên `/foo/../deep/` liệt kê thư mục bị guard. Advisory không nêu lời gọi này; bản vá chặn `..` không đứng đầu trước các nhánh đó, và dirList.path (isPathInsideRoot) giữ dir trong root với `..` đứng đầu."
+      }
+    ]
+  },
+  {
+    "case": "patrickjuchli__basic-ftp@2a2a0e651435",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "src/Client.ts",
+        "pre_line": 512,
+        "pre_end_line": 512,
+        "call": "fsOpen(localPath, fileSystemFlags)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 512,
+        "post_end_line": 512,
+        "post": "An toàn",
+        "evidence_advisory": "5. FILE WRITE: Client.ts:512 opens file └─> fsOpen(localPath, \"w\") → writes to /etc/passwd (outside intended directory)",
+        "evidence_patch": "+            const hasInvalidName = !file.name || basename(file.name) !== file.name +            if (hasInvalidName) { ... +                continue +            } (in _downloadFromWorkingDir before const localPath = join(localDirPath, file.name))",
+        "reasoning": "_downloadFromWorkingDir ghép tên tệp từ danh sách LIST của máy chủ FTP (file.name) vào localDirPath (Client.ts:707) rồi gọi downloadTo → _downloadToFile, nơi fsOpen mở localPath để ghi; tên `../../../etc/passwd` ghi ra ngoài thư mục tải về. Bản vá bỏ qua mọi tên có thành phần thư mục (basename khác tên), còn `.`/`..` đã bị các parser loại."
+      },
+      {
+        "file": "src/Client.ts",
+        "pre_line": 522,
+        "pre_end_line": 522,
+        "call": "fsStat(localPath)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 522,
+        "post_end_line": 522,
+        "post": "An toàn",
+        "evidence_advisory": "A malicious FTP server can send directory listings with filenames containing path traversal sequences (`../`) that cause files to be written outside the intended download directory.",
+        "evidence_patch": "+            const hasInvalidName = !file.name || basename(file.name) !== file.name +            if (hasInvalidName) { ... +                continue",
+        "reasoning": "Trong nhánh lỗi của _downloadToFile, fsStat nhận cùng localPath do tên từ máy chủ FTP tạo ra (Client.ts:707, 714). Advisory không nêu lời gọi này; kiểm tra basename của bản vá chặn tên đó trước khi tới đây."
+      },
+      {
+        "file": "src/Client.ts",
+        "pre_line": 526,
+        "pre_end_line": 526,
+        "call": "fsUnlink(localPath)",
+        "operation": "delete",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 526,
+        "post_end_line": 526,
+        "post": "An toàn",
+        "evidence_advisory": "A malicious FTP server can send directory listings with filenames containing path traversal sequences (`../`) that cause files to be written outside the intended download directory.",
+        "evidence_patch": "+            const hasInvalidName = !file.name || basename(file.name) !== file.name +            if (hasInvalidName) { ... +                continue",
+        "reasoning": "Khi tải thất bại và tệp rỗng, _downloadToFile xóa localPath, tức đường dẫn ngoài thư mục đích mà fsOpen vừa cắt cụt khi tên từ máy chủ chứa `../`. Advisory không nêu lời gọi này; bản vá chặn tên đó ở _downloadFromWorkingDir."
+      },
+      {
+        "file": "src/Client.ts",
+        "pre_line": 854,
+        "pre_end_line": 854,
+        "call": "fsStat(path) // ensureLocalDirectory",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 860,
+        "post_end_line": 860,
+        "post": "An toàn",
+        "evidence_advisory": "A malicious FTP server can send directory listings with filenames containing path traversal sequences (`../`) that cause files to be written outside the intended download directory.",
+        "evidence_patch": "+            const hasInvalidName = !file.name || basename(file.name) !== file.name +            if (hasInvalidName) { ... +                continue",
+        "reasoning": "Với mục thư mục, _downloadFromWorkingDir đệ quy với localPath = join(localDirPath, file.name) (Client.ts:707, 710), và ensureLocalDirectory (Client.ts:705) stat đường dẫn đó. Advisory không nêu lời gọi này; bản vá bỏ qua tên có thành phần thư mục trước lời gọi đệ quy."
+      },
+      {
+        "file": "src/Client.ts",
+        "pre_line": 857,
+        "pre_end_line": 857,
+        "call": "fsMkDir(path, { recursive: true }) // ensureLocalDirectory",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 863,
+        "post_end_line": 863,
+        "post": "An toàn",
+        "evidence_advisory": "A malicious FTP server can send directory listings with filenames containing path traversal sequences (`../`) that cause files to be written outside the intended download directory.",
+        "evidence_patch": "+            const hasInvalidName = !file.name || basename(file.name) !== file.name +            if (hasInvalidName) { ... +                continue",
+        "reasoning": "Cùng đường đệ quy cho mục thư mục: ensureLocalDirectory tạo thư mục localPath (đệ quy) ngoài thư mục đích khi tên chứa `../`, rồi các tệp bên trong được ghi qua fsOpen. Advisory không nêu lời gọi này; bản vá chặn tên đó trước lời gọi đệ quy."
+      }
+    ]
+  },
+  {
+    "case": "elwerene__libreoffice-convert@b78f17df9b91",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 52,
+        "pre_end_line": 52,
+        "call": "fs.writeFile(path.join(tempDir.name, fileName), document, callback)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 52,
+        "post_end_line": 52,
+        "post": "An toàn",
+        "evidence_advisory": "options.fileName is used to build a filesystem path (path.join(tempDir.name, fileName)) and the caller-supplied document buffer is written there, but fileName is never reduced to a base name.",
+        "evidence_patch": "-    const fileName = (options || {}).fileName || 'source'; +    const fileName = path.basename((options || {}).fileName || 'source');",
+        "reasoning": "fileName lấy thẳng từ options.fileName của bên gọi (index.js:14) và được ghép vào thư mục tạm cho fs.writeFile ghi buffer document; `../` thoát thư mục tạm. Bản vá rút fileName về basename nên lời gọi chỉ còn ghi trong tempDir."
+      },
+      {
+        "file": "index.js",
+        "pre_line": 77,
+        "pre_end_line": 77,
+        "call": "fs.readFile(path.join(tempDir.name, `${fileName.slice(0, fileName.length - path.extname(fileName).length)}.${format.split(\":\")[0]}`), callback)",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 77,
+        "post_end_line": 77,
+        "post": "An toàn",
+        "evidence_advisory": "A fileName containing \"../\" escapes the temporary directory",
+        "evidence_patch": "-    const fileName = (options || {}).fileName || 'source'; +    const fileName = path.basename((options || {}).fileName || 'source');",
+        "reasoning": "Cùng fileName (bỏ đuôi) được ghép vào tempDir để fs.readFile đọc kết quả và trả cho bên gọi, nên `../` làm lời gọi đọc tệp ngoài thư mục tạm. Advisory chỉ nêu việc ghi; bản vá đổi fileName thành basename nên phần fileName không còn thoát được (tham số format là trường khác, không thuộc advisory)."
+      }
+    ]
+  },
+  {
+    "case": "payloadcms__payload@6b74418f628f",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "packages/payload/src/uploads/deleteAssociatedFiles.ts",
+        "pre_line": 37,
+        "pre_end_line": 37,
+        "call": "fs.unlink(fileToDelete) // fileToDelete = `${staticPath}/${doc.filename as string}`",
+        "operation": "delete",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 54,
+        "post_end_line": 54,
+        "post": "An toàn",
+        "evidence_advisory": "Under certain conditions, an authenticated user with permission to modify uploads could cause unintended files to be removed during file cleanup.",
+        "evidence_patch": "-    const fileToDelete = `${staticPath}/${doc.filename as string}` ... -        await fs.unlink(fileToDelete) +      await deleteFile({ filename: doc.filename as string | undefined, staticPath }); the unlink is relocated into deleteFile as +    await fs.unlink(filePath) (fix line 54) after +  if (!isPathWithin(resolvedStaticPath, filePath)) { +    throw new Error('Invalid filename') and the realpath check",
+        "reasoning": "doc.filename là trường tài liệu upload mà người dùng có quyền sửa đặt được, được ghép thẳng vào staticDir rồi xóa bằng fs.unlink; `../` xóa tệp ngoài thư mục upload. Bản vá chuyển lời gọi vào deleteFile (dòng 54 ở commit sửa), resolve và kiểm đường dẫn (cả realpath của thư mục cha) nằm trong staticDir, đồng thời thêm validateUploadFilename cho trường filename."
+      },
+      {
+        "file": "packages/payload/src/uploads/deleteAssociatedFiles.ts",
+        "pre_line": 53,
+        "pre_end_line": 53,
+        "call": "fs.unlink(sizeToDelete) // sizeToDelete = `${staticPath}/${size.filename}`",
+        "operation": "delete",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 54,
+        "post_end_line": 54,
+        "post": "An toàn",
+        "evidence_advisory": "Payload now validates uploaded filenames and ensures file cleanup remains within the configured upload directory.",
+        "evidence_patch": "-        const sizeToDelete = `${staticPath}/${size.filename}` ... -            await fs.unlink(sizeToDelete) +          await deleteFile({ filename: size.filename, staticPath }); relocated into deleteFile as +    await fs.unlink(filePath) (fix line 54) after the isPathWithin checks",
+        "reasoning": "Tên tệp của từng kích thước ảnh (doc.sizes[*].filename) cũng được ghép vào staticDir rồi xóa mà không kiểm tra. Bản vá thay bằng deleteFile, nơi lời gọi unlink duy nhất (dòng 54) chỉ chạy khi đường dẫn đã resolve nằm trong staticDir."
+      },
+      {
+        "file": "packages/payload/src/uploads/fileExists.ts",
+        "pre_line": 5,
+        "pre_end_line": 5,
+        "call": "fs.stat(filename)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 5,
+        "post_end_line": 5,
+        "post": "An toàn",
+        "evidence_advisory": "Payload now validates uploaded filenames and ensures file cleanup remains within the configured upload directory.",
+        "evidence_patch": "-      if (await fileExists(fileToDelete)) { ... +  if (!isPathWithin(resolvedStaticPath, filePath)) { +    throw new Error('Invalid filename') +  } +  if (await fileExists(filePath)) {",
+        "reasoning": "fileExists là hàm bao của gói; deleteAssociatedFiles.ts:36 và :52 truyền fileToDelete/sizeToDelete chưa kiểm tra vào, và lời gọi fs.stat bên trong stat đường dẫn ngoài staticDir. Advisory không nêu lời gọi này; ở commit sửa fileExists chỉ được gọi sau kiểm tra isPathWithin (tệp fileExists.ts không đổi)."
+      }
+    ]
+  },
+  {
+    "case": "DCKT__localhost-now@30b004c7f145",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "lib/app.js",
+        "pre_line": 18,
+        "pre_end_line": 39,
+        "call": "fs.readFile(path.normalize(process.cwd()) + file, function(err, data) { ... })",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 20,
+        "post_end_line": 37,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Versions of `localhost-now` before 1.0.2 are vulnerable to path traversal. This allows a remote attacker to read the content of an arbitrary file.",
+        "evidence_patch": "-\t\tvar file = url === \"/\" ? \"/index.html\" : url; +      const file = url === '/' ? '/index.html' : url.replace(/(\\.\\.[\\/\\\\])+/g, '')",
+        "reasoning": "req.url (bỏ query) được nối thẳng vào process.cwd() rồi fs.readFile trả nội dung cho máy khách, nên `/../../etc/passwd` đọc tệp ngoài thư mục phục vụ. Bản vá chỉ xóa một lượt các chuỗi `../` hay `..\\`; `/....//etc/passwd` sau khi xóa còn `/../etc/passwd`, nên đây chỉ là giảm bớt."
+      }
+    ]
+  }
+]

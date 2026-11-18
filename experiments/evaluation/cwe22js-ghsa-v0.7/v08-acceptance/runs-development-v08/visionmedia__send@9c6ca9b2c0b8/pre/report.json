@@ -1,0 +1,421 @@
+{
+  "scan_id": "a50a9ec5-37a0-4656-a634-302b94d5e6af",
+  "status": "completed",
+  "profile": "multi-cwe-v0.8",
+  "profile_sha256": "28152d5a70593d1e6dda9618890404842055f726f81485489477ccf03050079c",
+  "policy_version": "family-composition-v0.1",
+  "reconciler_version": "family-composition-v0.1",
+  "snapshot": {
+    "id": "ee64fb74-98c9-4007-9127-71d55cf221a9",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:visionmedia/send@463d1c92267d0b84e5df27f2aecad62859d5a57b",
+    "sha256": "276b01dff341560dce21ae7abd8f0837781d09b80a308963d5f274124f065799",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-18T05:53:36.151323Z",
+  "finished_at": "2026-11-18T05:54:18.042612Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-cross-site-scripting": "2.27.1",
+    "javascript/codeql-path-traversal": "2.27.1",
+    "javascript/codeql-sql-injection": "2.27.1",
+    "javascript/codeql-ssrf": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0",
+    "javascript/semgrep-sql-injection": "1.178.0"
+  },
+  "steps": {
+    "javascript": {
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 7.9855,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.4647,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.2663,
+        "raw_findings": 0
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 4.4737,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.0658,
+        "raw_findings": 0
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal"
+        ],
+        "status": "completed",
+        "seconds": 4.9741
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal"
+        ],
+        "status": "completed",
+        "seconds": 0.4147
+      },
+      "eslint-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1146
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.8162
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.1162,
+        "raw_findings": 0
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 4.686,
+        "raw_findings": 0
+      },
+      "codeql-path-traversal": {
+        "kind": "detection",
+        "serves": [
+          "path-traversal"
+        ],
+        "status": "completed",
+        "seconds": 6.478,
+        "raw_findings": 4
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.8675,
+        "raw_findings": 0
+      },
+      "codeql-cross-site-scripting": {
+        "kind": "detection",
+        "serves": [
+          "cross-site-scripting"
+        ],
+        "status": "completed",
+        "seconds": 8.1847,
+        "raw_findings": 1
+      }
+    }
+  },
+  "raw_alerts": {
+    "codeql-cross-site-scripting": 1,
+    "codeql-path-traversal": 4
+  },
+  "stages": {
+    "raw_alerts": 5,
+    "evidence_results": 0,
+    "detection_alerts": 5,
+    "unranked_alerts": 0,
+    "units": 5,
+    "candidates": 5,
+    "main_list": 5,
+    "filtered": 0,
+    "demoted": 0
+  },
+  "sources": {
+    "codeql": {
+      "candidates": 5,
+      "only": 5
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 0,
+    "U": 5,
+    "P3": 0,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "path-traversal",
+      "cwe": "CWE-22",
+      "label": "Path traversal",
+      "raw_alerts": 4,
+      "evidence_results": 0,
+      "detection_alerts": 4,
+      "units": 4,
+      "candidates": 4,
+      "main_list": 4,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 4,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 4
+      },
+      "languages": [
+        {
+          "language": "javascript",
+          "profile_id": "path-traversal-js-v0.2",
+          "status": "completed",
+          "detection_alerts": 4,
+          "candidates": 4,
+          "main_list": 4,
+          "filtered": 0
+        }
+      ]
+    },
+    {
+      "family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "label": "Cross-site scripting",
+      "raw_alerts": 1,
+      "evidence_results": 0,
+      "detection_alerts": 1,
+      "units": 1,
+      "candidates": 1,
+      "main_list": 1,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 1,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 1
+      },
+      "languages": [
+        {
+          "language": "javascript",
+          "profile_id": "cross-site-scripting-v0.1",
+          "status": "completed",
+          "detection_alerts": 1,
+          "candidates": 1,
+          "main_list": 1,
+          "filtered": 0
+        }
+      ]
+    }
+  ],
+  "composition": {
+    "members": [
+      {
+        "family": "command-injection",
+        "profile_id": "command-injection-v0.3",
+        "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406"
+      },
+      {
+        "family": "path-traversal",
+        "profile_id": "path-traversal-v0.2",
+        "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e"
+      },
+      {
+        "family": "sql-injection",
+        "profile_id": "sql-injection-v0.3",
+        "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38"
+      },
+      {
+        "family": "cross-site-scripting",
+        "profile_id": "cross-site-scripting-v0.1",
+        "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439"
+      },
+      {
+        "family": "ssrf",
+        "profile_id": "ssrf-v0.1",
+        "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3"
+      },
+      {
+        "family": "path-traversal",
+        "profile_id": "path-traversal-js-v0.2",
+        "profile_sha256": "e2c9283d4c0ac2fcacf1851f3187464077a424d2120aa4b4e5df652bbb56986e"
+      }
+    ],
+    "version": "family-composition-v0.2",
+    "specification_sha256": "d503dc1bdb7ec97b3a6cfec17875cc75141d449f66fab24904c61246aabc334d"
+  },
+  "candidates": [
+    {
+      "candidate_key": "8ca63f2d6a5ffdb5e987bf536dead9fc3d4df459120ce1d53c418a2928eaf18a",
+      "basis": "single_location",
+      "path": "lib/send.js",
+      "start_line": 570,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "fc454411-928a-4da9-886a-0f4cd300ee51"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient",
+      "language": "javascript",
+      "profile_id": "path-traversal-js-v0.2"
+    },
+    {
+      "candidate_key": "6fa98a784ccfe45d8069e2bae9e14f9f9c0e3c3503f6e652027fcbf7ff800dbe",
+      "basis": "single_location",
+      "path": "lib/send.js",
+      "start_line": 593,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "9066dedc-9562-492d-87f0-4e522508c129"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient",
+      "language": "javascript",
+      "profile_id": "path-traversal-js-v0.2"
+    },
+    {
+      "candidate_key": "d2cde2c4e20775a0320341619eb43cb3ef46d8ca5840402bbfc72601932c1693",
+      "basis": "single_location",
+      "path": "lib/send.js",
+      "start_line": 621,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "9d252af8-e436-415a-9a93-df781339d90f"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient",
+      "language": "javascript",
+      "profile_id": "path-traversal-js-v0.2"
+    },
+    {
+      "candidate_key": "644db88d3859ba75707114fed01aee8f5d98cf9adf5565d9ccd9a1533fc1bc74",
+      "basis": "single_location",
+      "path": "lib/send.js",
+      "start_line": 648,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "83342de1-4d11-4fd5-8194-6c2b363354e3"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal",
+      "cwe": "CWE-22",
+      "evidence_state": "insufficient",
+      "language": "javascript",
+      "profile_id": "path-traversal-js-v0.2"
+    },
+    {
+      "candidate_key": "5f5391be02a0e2ab626e9e66df406583130d98ff158222d22a88e9eec0de9093",
+      "basis": "single_location",
+      "path": "test/send.js",
+      "start_line": 25,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà.",
+      "unit_ids": [
+        "2dc8588f-fd46-4461-b85c-78e0591efdb2"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "insufficient",
+      "language": "javascript",
+      "profile_id": "cross-site-scripting-v0.1"
+    }
+  ]
+}

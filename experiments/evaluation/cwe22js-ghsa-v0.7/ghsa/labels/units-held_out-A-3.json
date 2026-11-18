@@ -1,0 +1,156 @@
+[
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/index.ts|275",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Line 271 takes req.params.fileName, which Express decodes, so '..%2F..%2Fetc%2Fpasswd' becomes '../../etc/passwd'. Line 273 path.join(uploadsFolderPath, fileName) then normalizes it out of private/uploads (data/utils.ts:248). res.sendFile at 275 has no root option and no containment check, and the only middleware before line 270 is body/cookie/cors/helmet/static (app.use at 62-134).",
+    "labeler": "A"
+  },
+  {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|pre|src/content/content-manager.ts|430",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "file_path from the add_source tool or HTTP /content/sources (http-wrapper.ts:684-698) is path.resolve'd at line 415, and the call returns early unless the result startsWith the resolved dataDir or cwd (lines 416-428), so '..' and absolute paths outside those roots never reach existsSync at 430. Residual weakness: the prefix test has no trailing separator, so a sibling directory whose name starts with the dataDir/cwd name would pass.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|post|packages/core/src/index.ts|275",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "The code is unchanged at this commit: line 271 takes the Express-decoded req.params.fileName ('..%2F' becomes '../'), and line 273 path.join(uploadsFolderPath, fileName) normalizes it outside private/uploads. res.sendFile at 275 has no root option and no check, and the only middleware before line 270 is body/cookie/cors/helmet/static (app.use at 62-134).",
+    "labeler": "A"
+  },
+  {
+    "key": "thgh__rollup-plugin-serve@3d144f2f47e8|pre|src/index.js|107",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "urlPath is decodeURI(request.url) (line 29), so a raw '/../' or '%2e%2e/' survives. Line 100 resolve(contentBase[0], '.' + urlPath) then normalizes the path outside contentBase, and readFile at 107 runs with no containment check.",
+    "labeler": "A"
+  },
+  {
+    "key": "actualbudget__actual@18072e1d8b52|post|packages/sync-server/src/app-sync.ts|307",
+    "label": "An toàn",
+    "class": "name_only",
+    "reasoning": "fileId comes from the x-actual-file-id header (line 258) and is rejected unless it matches FILE_ID_PATTERN /^[A-Za-z0-9_-]+$/ (lines 52, 59, 264). getPathForUserFile builds file-${fileId}.blob under the userFiles directory (util/paths.js:7), so only a safe name reaches writeFile at 307.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/transformRequest.ts|287",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "For client requests, the fs fallback read at 287 runs only when isFileLoadingAllowed(config, file) is true (line 284). That function applies fs.deny and requires the file to be under a server.fs.allow directory, using isParentDirectory with a trailing slash (static.ts:269-284, utils.ts:283-288). The consumer === 'server' branch is not reached from HTTP requests, because the HTTP transform middleware always uses server.environments.client (middlewares/transform.ts:91, 128).",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|631",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "uploadFileCloudflare is reached only through uploadFile from the upload middleware (utils.ts:1099, fileMiddleware.ts:20-41). There file.path is the temp path formidable 1.2.6 generates for the upload (library behaviour), not a client value. The client's file.name feeds only the R2 key (line 628), not the readFileSync path at 631.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/indexHtml.ts|459",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "url = cleanUrl(req.url) (line 443) is decodeURIComponent'ed and path.join'ed to root at line 450, so '/..%2F..%2Fsecret.html' resolves outside root. Nothing checks root or fs.allow before readFile at 459: only the /@fs/ form is checked earlier, by serveRawFsMiddleware, and the static middleware skips .html (static.ts:121).",
+    "labeler": "A"
+  },
+  {
+    "key": "NodeBB__NodeBB@c8b2fc46dc69|post|src/file.js|108",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "file.delete is a wrapper; at this commit its callers pass multipart temp paths from req.files (admin/uploads.js:110, accounts/edit.js:145, controllers/uploads.js:199), generated names, split('/').pop() basenames (groups/cover.js, user/picture.js getPicturePath), or thumb paths that must already be set members. The remaining caller passes path.join(upload_path, name) checked with startsWith(upload_path) (user/uploads.js:21-22, middleware/assert.js:76-80). Residual weakness: those startsWith checks have no trailing separator, so a sibling directory sharing the upload_path prefix would pass.",
+    "labeler": "A"
+  },
+  {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|pre|src/utils/vault-writer.ts|263",
+    "label": "An toàn",
+    "class": "no_boundary_intended",
+    "reasoning": "The boundary question here is vault_dir itself. mkdir at 263 creates that directory, which the code documents as a caller-chosen destination, 'absolute or relative' (tools/index.ts:1355, http-wrapper.ts:148-151), and the code defines no root that vault_dir must stay inside.",
+    "labeler": "A"
+  },
+  {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|pre|src/utils/vault-writer.ts|311",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "The boundary here is vault_dir: line 305 sets jsonPath = path.join(absVaultDir, slug + '.json') so that answers are written inside it. makeSlug sanitizes only the question (line 69) and returns slug_prefix concatenated raw (line 77), so slug_prefix '../../x' from the HTTP body or MCP arguments makes writeFile at 311 write outside vault_dir, and nothing checks the joined path.",
+    "labeler": "A"
+  },
+  {
+    "key": "gina-io__swig@381bdc305e0b|pre|examples/express/server.js|31",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "req.params[0] of the '/*' route is the decoded request path, and it is passed as the view name to res.render at line 31. Express's view lookup resolves it against the views directory set at line 14 with no containment check (library behaviour), so '..%2F..%2Fother' renders a .html template from outside views.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|playground/ssr-html/server.js|84",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "url is req.originalUrl split at '?' (line 73), which is never normalized, so resolve('.' + url) at 83 lets raw '/../' segments leave the playground root before readFileSync at 84. The vite middlewares in front skip .html requests (static.ts:121) and appType is 'custom' (line 51), so nothing earlier checks the path.",
+    "labeler": "A"
+  },
+  {
+    "key": "youngerheart__nodeserver@c4c0f0138ab5|post|nodeserver.js|81",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "Line 31 builds nowTemp = (host.frondend + request.url.replace('/', '')) and then removes every '..' with a global replace, which leaves at most one dot of any dot run, so no parent segment survives. frondend ends in '/' (config.js:12) and is concatenated rather than joined, so a leading '/' cannot make the path absolute, and fs.exists at 81 stays under frondend.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/htmlFallback.ts|38",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "pathname = decodeURIComponent(cleanUrl(req.url)) (lines 31-32) is path.join'ed to root at line 37, so '/..%2F..%2Fx.html' points outside root. existsSync at 38 then probes that path and, if the file exists, passes the request on to indexHtml, with no root or fs.allow check first.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/htmlFallback.ts|47",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "For a pathname ending in '/', line 46 builds path.join(root, pathname, 'index.html') from the decodeURIComponent'ed path (line 32), so '/..%2F..%2Fdir%2F' makes existsSync at 47 probe outside root. On success the request is rewritten to that file (lines 48-50), and there is no containment check.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|pre|playground/css-lightningcss-proxy/server.js|60",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "url is req.originalUrl split at '?' (line 52), which is never normalized, so resolve('.' + url) at 59 lets raw '/../' segments leave the playground root before readFileSync at 60. The vite middlewares in front skip .html requests (static.ts:121) and appType is 'custom' (line 45), so no check precedes the read.",
+    "labeler": "A"
+  },
+  {
+    "key": "youngerheart__nodeserver@c4c0f0138ab5|pre|nodeserver.js|81",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "nowTemp = host.frondend + request.url.replace('/', '') (line 31) puts the raw request path into the template path with no check. A request for '/../../etc/passwd' therefore makes fs.exists at 81, and then fs.readFile at 85, access files outside frondend.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|300",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "checkFile is called only from the upload middleware, with formidable's parsed file object (fileMiddleware.ts:20, 38). file.path is the temp path formidable generates (library behaviour), not a client value, so readFileSync at 300 reads no externally chosen path.",
+    "labeler": "A"
+  },
+  {
+    "key": "erxes__erxes@d626070a0fcd|post|packages/core/src/data/utils.ts|689",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "uploadFileAWS reads file.path at 689, the temp path formidable generates, passed in through uploadFile from fileMiddleware.ts:20-41 (library behaviour). The client's filename feeds only sanitizeFilename for the S3 key (lines 673, 686).",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|post|playground/css-lightningcss-proxy/server.js|60",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "The code is unchanged at this commit: url is the unnormalized req.originalUrl (line 52), and resolve('.' + url) at 59 lets raw '/../' segments escape the playground root before readFileSync at 60. The static middleware still skips .html (static.ts:144) and appType is 'custom' (line 45), so nothing checks the path first.",
+    "labeler": "A"
+  },
+  {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/sourcemap.ts|172",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "filename comes from the sourceMappingURL comment inside code that transformRequest has just read from a project file, after the isFileLoadingAllowed check; transformRequest.ts:284-307 is the only caller. It is file content of the developer's own sources, not a value an HTTP client or uploader supplies.",
+    "labeler": "A"
+  }
+]

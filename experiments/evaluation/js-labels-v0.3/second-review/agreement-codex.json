@@ -1,0 +1,159 @@
+{
+  "selected": 38,
+  "answered": 38,
+  "all": {
+    "units": 38,
+    "agreed": 34,
+    "observed_agreement": 0.8947,
+    "cohen_kappa": 0.7865,
+    "first_by_second": {
+      "vulnerable": {
+        "vulnerable": 24,
+        "safe": 0,
+        "undetermined": 1
+      },
+      "safe": {
+        "vulnerable": 0,
+        "safe": 9,
+        "undetermined": 2
+      },
+      "undetermined": {
+        "vulnerable": 1,
+        "safe": 0,
+        "undetermined": 1
+      }
+    },
+    "disagreements": [
+      {
+        "id": "node-gyp_13.0.2|lib/node-gyp.js|175",
+        "first": "undetermined",
+        "second": "vulnerable",
+        "second_note": "Phương thức spawn của lớp Gyp được xuất công khai chuyển nguyên command cùng args và opts nên bên gọi có thể bật shell mà không có bước escape."
+      },
+      {
+        "id": "node-notifier_10.0.1|lib/utils.js|59",
+        "first": "safe",
+        "second": "undetermined",
+        "second_note": "Luồng notify đã escape đối số nhưng tiện ích command được xuất riêng nhận options thô nên chưa rõ ranh giới API công khai cần xét."
+      },
+      {
+        "id": "nodemon_3.1.14|lib/monitor/run.js|430",
+        "first": "safe",
+        "second": "undetermined",
+        "second_note": "Signal được child.kill kiểm tra nhưng chưa xác minh được nội dung các pid do dependency pstree.remy trả về từ mã package hiện có."
+      },
+      {
+        "id": "roar-pidusage_1.1.6|lib/helpers.js|12",
+        "first": "vulnerable",
+        "second": "undetermined",
+        "second_note": "Các lời gọi nội bộ chỉ truyền hằng CLK_TCK và PAGESIZE nhưng getconf được xuất riêng nhận keyword thô nên chưa rõ ranh giới API công khai cần xét."
+      }
+    ]
+  },
+  "by_first_label_source": {
+    "known_cve_sites": {
+      "units": 15,
+      "agreed": 15,
+      "observed_agreement": 1.0,
+      "cohen_kappa": null,
+      "first_by_second": {
+        "vulnerable": {
+          "vulnerable": 15,
+          "safe": 0,
+          "undetermined": 0
+        },
+        "safe": {
+          "vulnerable": 0,
+          "safe": 0,
+          "undetermined": 0
+        },
+        "undetermined": {
+          "vulnerable": 0,
+          "safe": 0,
+          "undetermined": 0
+        }
+      },
+      "disagreements": []
+    },
+    "reviewed_labels": {
+      "units": 23,
+      "agreed": 19,
+      "observed_agreement": 0.8261,
+      "cohen_kappa": 0.7143,
+      "first_by_second": {
+        "vulnerable": {
+          "vulnerable": 9,
+          "safe": 0,
+          "undetermined": 1
+        },
+        "safe": {
+          "vulnerable": 0,
+          "safe": 9,
+          "undetermined": 2
+        },
+        "undetermined": {
+          "vulnerable": 1,
+          "safe": 0,
+          "undetermined": 1
+        }
+      },
+      "disagreements": [
+        {
+          "id": "node-gyp_13.0.2|lib/node-gyp.js|175",
+          "first": "undetermined",
+          "second": "vulnerable"
+        },
+        {
+          "id": "node-notifier_10.0.1|lib/utils.js|59",
+          "first": "safe",
+          "second": "undetermined"
+        },
+        {
+          "id": "nodemon_3.1.14|lib/monitor/run.js|430",
+          "first": "safe",
+          "second": "undetermined"
+        },
+        {
+          "id": "roar-pidusage_1.1.6|lib/helpers.js|12",
+          "first": "vulnerable",
+          "second": "undetermined"
+        }
+      ]
+    }
+  },
+  "units_first_labeled_safe": {
+    "units": 11,
+    "agreed": 9,
+    "observed_agreement": 0.8182,
+    "cohen_kappa": 0.0,
+    "first_by_second": {
+      "vulnerable": {
+        "vulnerable": 0,
+        "safe": 0,
+        "undetermined": 0
+      },
+      "safe": {
+        "vulnerable": 0,
+        "safe": 9,
+        "undetermined": 2
+      },
+      "undetermined": {
+        "vulnerable": 0,
+        "safe": 0,
+        "undetermined": 0
+      }
+    },
+    "disagreements": [
+      {
+        "id": "node-notifier_10.0.1|lib/utils.js|59",
+        "first": "safe",
+        "second": "undetermined"
+      },
+      {
+        "id": "nodemon_3.1.14|lib/monitor/run.js|430",
+        "first": "safe",
+        "second": "undetermined"
+      }
+    ]
+  }
+}

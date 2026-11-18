@@ -1,0 +1,1755 @@
+{
+  "scan_id": "012f57d6-00a3-4c11-aeeb-704aa7462769",
+  "status": "partial",
+  "profile": "multi-cwe-v0.7",
+  "profile_sha256": "00a321e83a3bdec5a717f70b4633bb594d2ed80c300dafbcf9df13a9e65ab05b",
+  "policy_version": "family-composition-v0.1",
+  "reconciler_version": "family-composition-v0.1",
+  "snapshot": {
+    "id": "bcd30dcc-a1fc-4ab7-bb69-157b008c7016",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:erxes/erxes@d53c361cd4f1d5b23001105d5cdcd782b523cb62",
+    "sha256": "d84ee01d9a8d84fb22b904bd46509b4133e21b94a61016ba01d7aa81c58bc082",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-18T03:25:44.630539Z",
+  "finished_at": "2026-11-18T03:33:52.099224Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-cross-site-scripting": "2.27.1",
+    "javascript/codeql-path-traversal-js": "2.27.1",
+    "javascript/codeql-sql-injection": "2.27.1",
+    "javascript/codeql-ssrf": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0",
+    "javascript/semgrep-sql-injection": "1.178.0",
+    "python/bandit": "1.9.4",
+    "python/bandit-sql-injection": "1.9.4",
+    "python/codeql": "2.27.1",
+    "python/codeql-evidence": "2.27.1",
+    "python/codeql-path-traversal": "2.27.1",
+    "python/codeql-sql-injection": "2.27.1",
+    "python/codeql-ssrf": "2.27.1",
+    "python/semgrep": "1.178.0",
+    "python/semgrep-evidence": "1.178.0",
+    "python/semgrep-sql-injection": "1.178.0"
+  },
+  "steps": {
+    "python": {
+      "bandit": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.2144,
+        "raw_findings": 1
+      },
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 6.1311,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.7176,
+        "raw_findings": 1
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 5.2132,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "raw_findings": 1
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "path-traversal",
+          "sql-injection",
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 4.1237
+      },
+      "bandit-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1644
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "path-traversal",
+          "sql-injection",
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 0.4693
+      },
+      "codeql-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 5.4878,
+        "raw_findings": 0
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.8176
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.6236,
+        "raw_findings": 0
+      },
+      "bandit-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.2144,
+        "raw_findings": 0
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 6.1452,
+        "raw_findings": 0
+      },
+      "codeql-path-traversal": {
+        "kind": "detection+evidence",
+        "serves": [
+          "path-traversal"
+        ],
+        "status": "completed",
+        "seconds": 5.0394,
+        "raw_findings": 0
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 2.9704,
+        "raw_findings": 0
+      },
+      "sink-locator-sql-injection": {
+        "kind": "locator",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "raw_findings": 0
+      }
+    },
+    "javascript": {
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "partial",
+        "seconds": 129.909,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "partial",
+        "seconds": 16.4093,
+        "raw_findings": 1
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 5.2809,
+        "raw_findings": 5
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "partial",
+        "seconds": 30.0238,
+        "raw_findings": 3
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 11.4876,
+        "raw_findings": 39
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 76.4491
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 0.4649
+      },
+      "eslint-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1165
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.8667
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 10.0423,
+        "raw_findings": 25
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "partial",
+        "seconds": 35.3014,
+        "raw_findings": 23
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "partial",
+        "seconds": 38.1967,
+        "raw_findings": 0
+      },
+      "codeql-path-traversal-js": {
+        "kind": "detection",
+        "serves": [
+          "path-traversal-js"
+        ],
+        "status": "partial",
+        "seconds": 33.9342,
+        "raw_findings": 13
+      },
+      "codeql-cross-site-scripting": {
+        "kind": "detection",
+        "serves": [
+          "cross-site-scripting"
+        ],
+        "status": "partial",
+        "seconds": 73.3476,
+        "raw_findings": 10
+      }
+    }
+  },
+  "raw_alerts": {
+    "bandit": 1,
+    "codeql-cross-site-scripting": 10,
+    "codeql-path-traversal-js": 13,
+    "codeql-sql-injection": 23,
+    "codeql-ssrf": 3,
+    "eslint": 1,
+    "semgrep": 6
+  },
+  "stages": {
+    "raw_alerts": 57,
+    "evidence_results": 0,
+    "detection_alerts": 57,
+    "unranked_alerts": 0,
+    "units": 56,
+    "candidates": 56,
+    "main_list": 56,
+    "filtered": 0,
+    "demoted": 2
+  },
+  "sources": {
+    "bandit": {
+      "candidates": 1,
+      "only": 0
+    },
+    "codeql": {
+      "candidates": 49,
+      "only": 49
+    },
+    "eslint": {
+      "candidates": 1,
+      "only": 1
+    },
+    "semgrep": {
+      "candidates": 6,
+      "only": 5
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 5,
+    "U": 49,
+    "P3": 2,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 8,
+      "evidence_results": 0,
+      "detection_alerts": 8,
+      "units": 7,
+      "candidates": 7,
+      "main_list": 7,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 5,
+        "U": 0,
+        "P3": 2,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 1,
+        "unavailable": 6
+      }
+    },
+    {
+      "family": "sql-injection",
+      "cwe": "CWE-89",
+      "label": "SQL injection",
+      "raw_alerts": 23,
+      "evidence_results": 0,
+      "detection_alerts": 23,
+      "units": 23,
+      "candidates": 23,
+      "main_list": 23,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 23,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 23
+      }
+    },
+    {
+      "family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "label": "Cross-site scripting",
+      "raw_alerts": 10,
+      "evidence_results": 0,
+      "detection_alerts": 10,
+      "units": 10,
+      "candidates": 10,
+      "main_list": 10,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 10,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 10
+      }
+    },
+    {
+      "family": "ssrf",
+      "cwe": "CWE-918",
+      "label": "Server-side request forgery",
+      "raw_alerts": 3,
+      "evidence_results": 0,
+      "detection_alerts": 3,
+      "units": 3,
+      "candidates": 3,
+      "main_list": 3,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 3,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 3
+      }
+    },
+    {
+      "family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "label": "Path traversal (JavaScript/TypeScript)",
+      "raw_alerts": 13,
+      "evidence_results": 0,
+      "detection_alerts": 13,
+      "units": 13,
+      "candidates": 13,
+      "main_list": 13,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 13,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 13
+      }
+    }
+  ],
+  "composition": {
+    "members": [
+      {
+        "family": "command-injection",
+        "profile_id": "command-injection-v0.3",
+        "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406"
+      },
+      {
+        "family": "path-traversal",
+        "profile_id": "path-traversal-v0.2",
+        "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e"
+      },
+      {
+        "family": "sql-injection",
+        "profile_id": "sql-injection-v0.3",
+        "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38"
+      },
+      {
+        "family": "cross-site-scripting",
+        "profile_id": "cross-site-scripting-v0.1",
+        "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439"
+      },
+      {
+        "family": "ssrf",
+        "profile_id": "ssrf-v0.1",
+        "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3"
+      },
+      {
+        "family": "path-traversal-js",
+        "profile_id": "path-traversal-js-v0.1",
+        "profile_sha256": "c4ffa96b9bd962acf1b6175ddaaf62c8864b18f652418916f3a710662d3e8523"
+      }
+    ],
+    "version": "family-composition-v0.1",
+    "specification_sha256": "106028ed52b32bee71cb757999562f042591752dc986ea75275a419cd26ada09"
+  },
+  "candidates": [
+    {
+      "candidate_key": "d36503274e109fe873c4cd1506d7a5a48aa82cf83c6c0fac8318ee635962a1e8",
+      "basis": "same_call_site",
+      "path": "cli/installer/index.js",
+      "start_line": 47,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "14dc5120-30a2-449f-9668-2e880b1b7505"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "61551896e6d57cd4fd0a4380684459c17aaeeb2a331e39018024ed3729a2a0a1",
+      "basis": "same_call_site",
+      "path": "cli/installer/index.js",
+      "start_line": 54,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "f82a2a9a-ccc9-4a97-b758-837c353d779a"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "fa6e5b339685b61b9d1960406c36f273502e31005ed2fb82322c3e6d89d22644",
+      "basis": "same_call_site",
+      "path": "cli/installer/index.js",
+      "start_line": 71,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "0806c2de-ca42-4468-b375-54f0d174fa71"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "e4800b82f83983437d8d79ec27f28648919df8e2388f2734243ac15f8c0fca14",
+      "basis": "same_call_site",
+      "path": "scripts/create-plugin.js",
+      "start_line": 193,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "d7e817e6-80bc-4848-842d-a1864d2425ca"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "4354487a94c919eef406883e6567740b882917d8a548f5ee642de1349fbff60e",
+      "basis": "same_call_site",
+      "path": "scripts/create-plugin.js",
+      "start_line": 194,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "3e3e7060-e0d9-4016-a78c-83e89426a645"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "7f08d1b084a753636f23a247e5bbe8d3fb47e9c78276c0ac54ea0da89144782e",
+      "basis": "single_location",
+      "path": "client-portal/modules/knowledgeBase/components/SingleArticle.tsx",
+      "start_line": 88,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "92d2614c-2bd6-4cb2-bee5-03016df24c8c"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "63fbb1244687e25c83103e5b03083cd070cac965bfe4fcd4e7451ae788e6e36b",
+      "basis": "single_location",
+      "path": "email-verifier/src/api.ts",
+      "start_line": 74,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "3c2525bb-a863-4fd8-b533-1006c161b7d2"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "625158fc56a00e8cc800122bdaecc66e0b0c05fefd69b4ad695f29f1a1e27ec2",
+      "basis": "single_location",
+      "path": "email-verifier/src/apiPhoneVerifier.ts",
+      "start_line": 147,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "99448802-99c9-4a52-aa84-bc89eb19424c"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "17fbe4c498a52bc0dca09dae46eb5a02505fe185362aa12dd76200ae4fd5f079",
+      "basis": "single_location",
+      "path": "email-verifier/src/utils.ts",
+      "start_line": 51,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "47ddc981-03b2-464e-891e-cea386836b11"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "ssrf",
+      "cwe": "CWE-918",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "a0a33fd1d8f7993ee5bcf45d391f66bc24c0273eb8bc21ca4df6e8bbba894e7a",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 300,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "8618a04c-9108-4cb5-a5b1-19eeb58953f5"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "54d0a0456828ac731c988c50505c4e444c98748e777ab976738a2c5ce6317a30",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 517,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "c4e2fbec-f57a-470b-8a28-135ea9458417"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "06149401c7e9da807df2b836a910cdfb3420b78488fefbcdd72b31b67049a11f",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 565,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "8f3556fd-daea-4b44-804e-e925c150e3e2"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "82c26c7b6a2f1d34d4c80a7ab5298d68da8ec5f7a1c11a572170ba5f81556715",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 604,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "a378191b-b643-495d-a2d9-727e5ca369d9"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "4d525773d71c007ef774c1e9c03c9c18d61a91bc293d533a1a1bfad849b5f647",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 631,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "1b91621d-c741-4972-bb16-40e9863e967f"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "0cc45eba0dab264aaffbf058ea3660b84b79a04f83d659c49c31e9d0d8e67ddf",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 683,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "f5e808d1-4a2e-4f7a-a7bd-67b6431a2109"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "9b98bac29269392cd3235ef515be8c993d902d203152fcb28c8369c0e4b0eb78",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 774,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "c4a69698-959f-411a-8141-d875970332c7"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "e08b6aa44f3c2c332e37a8ca51132277fb8005b22291c9802cf5573a2d62b7da",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 777,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "0c2c969e-1eca-4a4b-8592-eb9c800a5f57"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "b175158145eade113b151dbc7064bac66aa05f4d6456d62fe572b188fa2b383c",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 838,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "44b599e0-62b7-47b6-bacb-416bfd2510fb"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "1e50f459bde53516aab3beb18d643e3213b55ff59818b481f8a90f9bb1015915",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 909,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "cd701701-50c6-43ef-8b65-393304917620"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "ssrf",
+      "cwe": "CWE-918",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "26def4441e0de8efe105de3818407f763e8f79816ed29048a55e5641f102d464",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 1061,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "fba8923d-af65-4e0f-a1c6-f8059bb0de48"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "f79b58c8354e403d0240deb5ac8555cbb084eadf21f8e2041b58e5c0b97c0cd9",
+      "basis": "single_location",
+      "path": "packages/core/src/data/utils.ts",
+      "start_line": 1450,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "3f7c4f5d-10f9-4f44-bd2c-298b4ab2a6ae"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "7251ec95dbdec3c9eef5676d22a0ddfd8d8d6a118a3784754653a2761064aeef",
+      "basis": "single_location",
+      "path": "packages/core/src/index.ts",
+      "start_line": 275,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "4b67ac06-ada4-46fb-89d7-951f136286d2"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "53c315f475253550e2d0488d2605e1ec903da0ec14354917f55c9998b35bbe72",
+      "basis": "single_location",
+      "path": "packages/erxes-ui/src/components/Attachment.tsx",
+      "start_line": 212,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "c24b50ba-dd68-4256-be9e-9b2994d4769b"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "388d53aa46b057d79fbe9144c30143f22051d31aba3d366868cfde6f8cd24adf",
+      "basis": "single_location",
+      "path": "packages/erxes-ui/src/components/AttachmentWithPreview.tsx",
+      "start_line": 185,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "8553d6db-6107-4a8a-8a01-1474a30bf5cc"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "e618570798587da1c5350096e60e80c54303c3100cff0d43015ae9f539673463",
+      "basis": "single_location",
+      "path": "packages/erxes-ui/src/components/AttachmentWithPreview.tsx",
+      "start_line": 206,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "e4aad6b9-4d5a-4b5c-9d46-688049e25536"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "2d0ba47160980378b9cc31e70f46c38fb1c8b580e94593e5fffbcab9f5902aae",
+      "basis": "single_location",
+      "path": "packages/erxes-ui/src/components/AttachmentWithPreview.tsx",
+      "start_line": 241,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "6141a2be-d329-4ad0-85bb-8ae79fecc48c"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "04a6d58f386df9266afe44c2a6ba061ad0ff902ffcb581b605cf3e96463066db",
+      "basis": "single_location",
+      "path": "packages/erxes-ui/src/components/AttachmentWithPreview.tsx",
+      "start_line": 251,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "2671bd22-a29e-46ea-8840-426062876228"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "5c236d7c459ace8d57a21a731e70bb2448ddf7bd71a9e9824c035295c5e0ef14",
+      "basis": "single_location",
+      "path": "packages/plugin-contacts-api/src/verifierUtils.ts",
+      "start_line": 58,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "5edc51fc-e33b-45c6-aab4-cbb39fda5dc1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "0987616e25c070d1944d8c3fdd177944199eaaec81002eccb04539e50b12dd17",
+      "basis": "single_location",
+      "path": "packages/plugin-contacts-api/src/verifierUtils.ts",
+      "start_line": 65,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "7b33694e-2558-44ea-93d1-f5e3971fdafd"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "e3eb4bf31efd7322046ba88f4e320224b449eec746cd5d7bbad53d982019d954",
+      "basis": "single_location",
+      "path": "packages/plugin-engages-api/src/telnyxUtils.ts",
+      "start_line": 42,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "2e652535-d743-4330-b06f-39bcf794f755"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "8eb0f187322f0a15ecb5c69e54ce36bce5c1dc39d4621a196973fc8a36313e3b",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/controller.ts",
+      "start_line": 71,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "98b4cffb-5a79-4cc3-9c25-d8d9033e6806"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "1f27b3b44e5e16c704ee4d06a613c74d9398a51c104dcbea2b2062303e97e457",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/logUtils.ts",
+      "start_line": 22,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "1fc86582-5f0c-47ba-a0a9-02480060bddf"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "e757735bf6b9ac486569139681236dd167a37328383dab8d62e466cb840d2d35",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/store.ts",
+      "start_line": 171,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "b26ec2ad-da33-4126-81ac-fd64a45de287"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "ad82902b601f75fa9b5b7a43125861efa8d6276ede3995be4e13423dafb6d850",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/store.ts",
+      "start_line": 194,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "ea69ede1-a0ce-478f-b836-d1f054781882"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "8bb27b8d3863d6f196f460a5882220702b5579631e476604762546f34d51c19b",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/store.ts",
+      "start_line": 240,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "f5f90ca3-580d-4c64-afc3-4068d4f6c3b1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "464eead42092dfc6dd56e6b25754b5cfcc9e1a1aa8887f4c9c21bda3ef2b6fb9",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/store.ts",
+      "start_line": 245,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "9961a1b7-9a78-4c83-8e67-5a77fb4f7ab1"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "ed33319febbee99b6431a6564f2ab800a0e5c817c46de2bde09644bdb5f038b2",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/store.ts",
+      "start_line": 314,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "146c4e72-b917-4dc8-b901-c11cb2a82ef2"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "4d785186d9a45805cdd208af0795b5a5fbf0e230b01d780db30ef06ac7743b8d",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/store.ts",
+      "start_line": 318,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "8bbda839-4021-4ad9-a65d-038681438a61"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "bac22035202bd260b05d18613ea2afe25854a101e843fcd2e08f567fcdf7068b",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/store.ts",
+      "start_line": 394,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "4ca79475-689d-43ab-a294-cac55975a5d8"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "4dd05758619d5dc4e3179d4cd48ed580e03bd1e586faa2de6daeb6bf991b2ab1",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/utils.ts",
+      "start_line": 209,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "e801d4fa-eb92-4fdb-a304-a1bc47013ccd"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "103f7f751ea9c6deca5d4f014dc51ef09ca0563d48c2aff158068bc4855cc972",
+      "basis": "single_location",
+      "path": "packages/plugin-facebook-api/src/utils.ts",
+      "start_line": 228,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "f4ea6073-5e26-4b24-9a1d-9dd18881f86e"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "ssrf",
+      "cwe": "CWE-918",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "92473223fc5d22ee4639c0e7ac627d4c0b83851a7f3057d0926ecc29237afc4b",
+      "basis": "single_location",
+      "path": "packages/plugin-instagram-api/src/controller.ts",
+      "start_line": 66,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "3c890c0f-c7a9-4fa7-9e58-c0cde9075060"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "ac8052f90292a45636edd0051152ac55ec8ab9fc35828d8e96e2abdcddeb20d9",
+      "basis": "single_location",
+      "path": "packages/plugin-instagram-api/src/receiveMessage.ts",
+      "start_line": 37,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "5d07e171-a2fe-48b4-948d-3ee9a8311e69"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "7a737073c9532a60a95eb7faed3b7af3077cfbac84b323cecb70ff6f472cebac",
+      "basis": "single_location",
+      "path": "packages/plugin-instagram-api/src/receiveMessage.ts",
+      "start_line": 95,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "216b80c2-8d13-406b-9e58-929c1f763d77"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "76b7854dbecbff7dd27e739307c1ed51df3bb3cd7c85855260f08da82d2ae9d6",
+      "basis": "single_location",
+      "path": "packages/plugin-instagram-api/src/store.ts",
+      "start_line": 14,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "7b36c847-79b9-4544-aa28-e9d1bb0c5689"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "c92e8ebb52a251f9adcb1335e71f1b731f9041945b4e1bf15a5cbfdbe3b340d9",
+      "basis": "single_location",
+      "path": "packages/plugin-viber-api/src/viber/messageListen.ts",
+      "start_line": 48,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "f2222b28-6dc1-4b7b-82aa-d73f9e8e2530"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "5fa4189c01323c8c64cd2b975004da67142b9130662aae02b3e3bff2e15a5947",
+      "basis": "single_location",
+      "path": "packages/plugin-zalo-api/src/server/controllers/connectAccount.ts",
+      "start_line": 107,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "7a9531df-8459-462b-9219-60fdb16b1eda"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "81c3a759ce619a16169ac570205e84d8449ff6112530ee4d75cb2a40f30f8e0e",
+      "basis": "single_location",
+      "path": "packages/plugin-zalo-api/src/server/controllers/conversations.ts",
+      "start_line": 23,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "8f127b2c-be09-42e2-9a2d-cfa812155e6d"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "2b7c3c1eddc6a5f691f39a566d2e7816ef9a6eb4a59b95eb4a9cc999ef183244",
+      "basis": "single_location",
+      "path": "packages/plugin-zalo-api/src/server/controllers/conversations.ts",
+      "start_line": 95,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "9a300512-7940-43b2-9f5c-9c8bcca534a6"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "97077914fb10f76769fa7a9296c71a6c06498287f0af55d5c82509fb4e515b42",
+      "basis": "single_location",
+      "path": "packages/plugin-zalo-api/src/server/controllers/customers.ts",
+      "start_line": 22,
+      "sink_kind": "reported-location",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "2c0d0b55-55b1-4aee-b5cf-6c756ac0d648"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "b7d1d048d4c0aedf9b5b2dfe748c0310beb6483d833228e065f7dd61b9459ff0",
+      "basis": "single_location",
+      "path": "packages/workers/src/worker/export/utils.ts",
+      "start_line": 73,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "dd161a40-04c4-4894-8d78-1ee56438d3ee"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "050e9fdd5fa706ffc5c591248e9977a469e9598cb91372edf098f6ac19a4240c",
+      "basis": "single_location",
+      "path": "widgets/client/form/multipleSelectScript.js",
+      "start_line": 464,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "ebcc9e1f-d7f0-4671-b0c2-e7048f7bf58d"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "0969b2b0a0e64d8abe70887c1074f6a15bfd0627c60bde3d61333d14ca4d5702",
+      "basis": "single_location",
+      "path": "widgets/server/index.ts",
+      "start_line": 71,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "cd12a9ab-cb32-4283-8b2a-6a91bd99275c"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "path-traversal-js",
+      "cwe": "CWE-22",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "2c03f02d110fe1b624a1440173b922d7d3e5a5197dff7c42f5ba17bc0817874b",
+      "basis": "single_location",
+      "path": "widgets/server/views/widget.ejs",
+      "start_line": 14,
+      "sink_kind": "codeql-reported-sink",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "529dd415-eacb-47fb-85bd-9863bfb3e597"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "331f309afcd8202b502901a2c8b60da002427d04e994856aab787aa85de8dbe6",
+      "basis": "same_call_site",
+      "path": "cli/commands/utils.js",
+      "start_line": 51,
+      "sink_kind": "child_process.exec",
+      "tools": [
+        "eslint"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Lượt quét chưa hoàn tất nên không gạn cảnh báo nào.",
+      "unit_ids": [
+        "07520cf3-1f32-417c-b1fd-9e454e2a7882"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "fbdfb14f84b88cfa1eee7068885fce1811bcbf1cc9966f8146849c44ee0f2668",
+      "basis": "same_call_site",
+      "path": "essyncer/main.py",
+      "start_line": 246,
+      "sink_kind": "subprocess.Popen",
+      "tools": [
+        "bandit",
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "8521bd91-18ac-4560-80ec-81349e497cea"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    }
+  ]
+}

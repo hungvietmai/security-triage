@@ -1,0 +1,228 @@
+{
+  "scan_id": "bd1a991f-96d6-43c8-b6bb-280e41fc2783",
+  "status": "completed",
+  "profile": "command-injection-v0.4",
+  "profile_sha256": "dbc6b595d38bf1e74641c8f921633f92173df7222c51b33f28b53e9a35961e69",
+  "policy_version": "0.2",
+  "reconciler_version": "reconcile-v0.1",
+  "snapshot": {
+    "id": "7da9d701-6857-4a29-a444-15c8c8458d1d",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:rosen-vladimirov/global-modules-path@8c8ede0a6051b8128b769116144ade801b0afa76",
+    "sha256": "0ab1098d704adafcc82aef3c68ba04b1845dd43ab68f4c4b2490819e430f443c",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-17T18:41:29.544682Z",
+  "finished_at": "2026-11-17T18:41:48.286932Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-evidence": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0"
+  },
+  "steps": {
+    "javascript": {
+      "codeql": {
+        "status": "completed",
+        "seconds": 7.4803,
+        "raw_findings": 3
+      },
+      "eslint": {
+        "status": "completed",
+        "seconds": 0.4148,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "status": "completed",
+        "seconds": 1.2663,
+        "raw_findings": 4
+      },
+      "sink-locator": {
+        "status": "completed",
+        "seconds": 1.0661,
+        "raw_findings": 4
+      },
+      "codeql-create": {
+        "status": "completed",
+        "seconds": 4.6231
+      },
+      "codeql-version": {
+        "status": "completed",
+        "seconds": 0.4147
+      },
+      "eslint-version": {
+        "status": "completed",
+        "seconds": 0.1144
+      },
+      "codeql-evidence": {
+        "status": "completed",
+        "seconds": 4.022,
+        "raw_findings": 4
+      },
+      "semgrep-version": {
+        "status": "completed",
+        "seconds": 0.7659
+      },
+      "semgrep-evidence": {
+        "status": "completed",
+        "seconds": 1.066,
+        "raw_findings": 0
+      }
+    }
+  },
+  "raw_alerts": {
+    "codeql": 3,
+    "semgrep": 4
+  },
+  "stages": {
+    "raw_alerts": 7,
+    "evidence_results": 0,
+    "detection_alerts": 7,
+    "unranked_alerts": 0,
+    "units": 4,
+    "candidates": 4,
+    "main_list": 4,
+    "filtered": 0,
+    "demoted": 0
+  },
+  "sources": {
+    "codeql": {
+      "candidates": 3,
+      "only": 0
+    },
+    "semgrep": {
+      "candidates": 4,
+      "only": 1
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 3,
+    "P2": 1,
+    "U": 0,
+    "P3": 0,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 7,
+      "evidence_results": 0,
+      "detection_alerts": 7,
+      "units": 4,
+      "candidates": 4,
+      "main_list": 4,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 3,
+        "P2": 1,
+        "U": 0,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 4
+      }
+    }
+  ],
+  "composition": null,
+  "candidates": [
+    {
+      "candidate_key": "306452eb52897adc1b15619722c0b7c8c0c3201a7920fc5550b8bdcb26066d86",
+      "basis": "same_call_site",
+      "path": "lib/index.js",
+      "start_line": 110,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "codeql",
+        "semgrep"
+      ],
+      "priority": "P1",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "c23a8022-6c08-4f50-ae86-7943af9de869"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "e13d54e3fbfc91cccf818906c41b2bec47ee8cb1aedc35ade9597ae75c0355b1",
+      "basis": "same_call_site",
+      "path": "lib/index.js",
+      "start_line": 148,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "codeql",
+        "semgrep"
+      ],
+      "priority": "P1",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "ff157f79-1a5c-4b00-8ef9-0cb2964cb258"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "50a0c140b4a6b4c66903cba4b5eae0a1ce3512aa7219271cb2921bcf38d7c7ce",
+      "basis": "same_call_site",
+      "path": "lib/index.js",
+      "start_line": 149,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "codeql",
+        "semgrep"
+      ],
+      "priority": "P1",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "f537e5aa-7091-49c2-8827-d90ab86f91bc"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "6b840e27e3ce35752647c2c7233971c92d94c6d6f800d92511a652328e8a5dc5",
+      "basis": "same_call_site",
+      "path": "lib/index.js",
+      "start_line": 30,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "73a0bba5-92cc-4c71-b33e-46bac426ec80"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    }
+  ]
+}

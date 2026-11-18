@@ -1,0 +1,250 @@
+{
+  "id": "dd25eaa8-c5dc-45ce-bc52-13035cf2c242",
+  "project_id": "51d7e692-8e21-42c3-978b-1728770da3d3",
+  "status": "completed",
+  "profile": "multi-cwe-v0.9",
+  "created_at": "2026-11-18T13:20:41.084605Z",
+  "started_at": "2026-11-18T13:20:41.093103Z",
+  "finished_at": "2026-11-18T13:21:31.957519Z",
+  "error_message": null,
+  "reconciler_version": "family-composition-v0.1",
+  "policy_version": "family-composition-v0.1",
+  "snapshot": {
+    "id": "f3ebfbd2-840f-4d4d-9f78-0cff384931b1",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:alibia-phanuel/Integrate-Whatsapp-API-with-Node.js@34ceb297be8b43615decc7c55747135c05d860b8",
+    "sha256": "7d6e3481404e31befcc1b2bf8f96752e51c15812cd7c7ecf34bde597b5816123",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "tool_runs": [
+    {
+      "tool": "codeql",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-cross-site-scripting",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-evidence-path-traversal",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-path-traversal",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-sql-injection",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-ssrf",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "eslint",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "10.15.0",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "semgrep",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "1.178.0",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "semgrep-evidence",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "1.178.0",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "semgrep-sql-injection",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "1.178.0",
+      "exit_code": 0,
+      "error_message": null
+    }
+  ],
+  "unit_counts": {
+    "P1": 0,
+    "P2": 0,
+    "U": 5,
+    "P3": 0,
+    "P4": 0
+  },
+  "disposition_counts": {
+    "review": 3,
+    "filtered": 2
+  },
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "profile_id": "command-injection-v0.3",
+      "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 0,
+          "evidence_steps": {
+            "semgrep-evidence": "completed"
+          },
+          "profile_id": "command-injection-v0.3",
+          "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
+          "units": 0,
+          "review": 0,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 0,
+      "review": 0,
+      "filtered": 0,
+      "held": 0
+    },
+    {
+      "family": "path-traversal",
+      "cwe": "CWE-22",
+      "label": "Path traversal",
+      "profile_id": "path-traversal-js-v0.3",
+      "profile_sha256": "70907c13d51a171cbce1511a49f4e4b2db02dc9f1daaa8880ddb4de2fba1ef8a",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 3,
+          "evidence_steps": {
+            "codeql-evidence-path-traversal": "completed"
+          },
+          "profile_id": "path-traversal-js-v0.3",
+          "profile_sha256": "70907c13d51a171cbce1511a49f4e4b2db02dc9f1daaa8880ddb4de2fba1ef8a",
+          "units": 3,
+          "review": 1,
+          "filtered": 2,
+          "held": 0
+        }
+      ],
+      "units": 3,
+      "review": 1,
+      "filtered": 2,
+      "held": 0
+    },
+    {
+      "family": "sql-injection",
+      "cwe": "CWE-89",
+      "label": "SQL injection",
+      "profile_id": "sql-injection-v0.3",
+      "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 0,
+          "evidence_steps": {},
+          "profile_id": "sql-injection-v0.3",
+          "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38",
+          "units": 0,
+          "review": 0,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 0,
+      "review": 0,
+      "filtered": 0,
+      "held": 0
+    },
+    {
+      "family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "label": "Cross-site scripting",
+      "profile_id": "cross-site-scripting-v0.1",
+      "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 1,
+          "evidence_steps": {},
+          "profile_id": "cross-site-scripting-v0.1",
+          "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439",
+          "units": 1,
+          "review": 1,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 1,
+      "review": 1,
+      "filtered": 0,
+      "held": 0
+    },
+    {
+      "family": "ssrf",
+      "cwe": "CWE-918",
+      "label": "Server-side request forgery",
+      "profile_id": "ssrf-v0.1",
+      "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 1,
+          "evidence_steps": {},
+          "profile_id": "ssrf-v0.1",
+          "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3",
+          "units": 1,
+          "review": 1,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 1,
+      "review": 1,
+      "filtered": 0,
+      "held": 0
+    }
+  ]
+}

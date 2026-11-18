@@ -1,0 +1,1903 @@
+[
+ {
+  "id": "7f8c9860-e3bb-4db7-ad24-b4273293d126",
+  "unit_key": "0fd654f619bcd3ef4239df10e453dc57b96bcdc147d53a7060d37a783eead6ca",
+  "path": "server/routers/gram.js",
+  "start_line": 129,
+  "end_line": 129,
+  "start_column": 23,
+  "end_column": 55,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "0fd654f619bcd3ef4239df10e453dc57b96bcdc147d53a7060d37a783eead6ca",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:2",
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "0fd654f619bcd3ef4239df10e453dc57b96bcdc147d53a7060d37a783eead6ca",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "0fd654f619bcd3ef4239df10e453dc57b96bcdc147d53a7060d37a783eead6ca"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     129,
+     11,
+     131,
+     13
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "6da19cd7-2ea0-4edd-9644-9ff9cd984570",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:2",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/routers/gram.js",
+    "start_line": 129,
+    "end_line": null,
+    "start_column": 23,
+    "end_column": 55,
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 57,
+              "startLine": 80,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`./serv ... .path}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 80,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 80,
+              "startColumn": 9
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 28,
+              "startLine": 81,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 32,
+              "startLine": 129,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`${fold ... ename}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 129,
+              "startColumn": 23
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 57,
+              "startLine": 80,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`./serv ... .path}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 80,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 80,
+              "startColumn": 9
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 24,
+              "startLine": 82,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 32,
+              "startLine": 129,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`${fold ... ename}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 129,
+              "startColumn": 23
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 44,
+              "startLine": 129,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.filename"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 129,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`${fold ... ename}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 129,
+              "startColumn": 23
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 55,
+         "startLine": 129,
+         "startColumn": 23
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "id": 2,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 44,
+         "startLine": 129,
+         "startColumn": 36
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 44,
+         "startLine": 129,
+         "startColumn": 36
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "e8f5688812c379aa:1",
+      "primaryLocationStartColumnFingerprint": "12"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "359bfa36-ae3d-424c-9b87-5c1d7977872f",
+  "unit_key": "5988cb3293eb1179b4d906c9d132cf673c17e1b679f0856a6746d016e43b1ad1",
+  "path": "server/routers/gram.js",
+  "start_line": 82,
+  "end_line": 82,
+  "start_column": 18,
+  "end_column": 24,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "5988cb3293eb1179b4d906c9d132cf673c17e1b679f0856a6746d016e43b1ad1",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:1",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "5988cb3293eb1179b4d906c9d132cf673c17e1b679f0856a6746d016e43b1ad1",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "5988cb3293eb1179b4d906c9d132cf673c17e1b679f0856a6746d016e43b1ad1"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     82,
+     5,
+     82,
+     46
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "e15ef2f8-ae9a-43de-bc80-f12ab2595580",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:1",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/routers/gram.js",
+    "start_line": 82,
+    "end_line": null,
+    "start_column": 18,
+    "end_column": 24,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 57,
+              "startLine": 80,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`./serv ... .path}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 80,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 80,
+              "startColumn": 9
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 24,
+              "startLine": 82,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 57,
+              "startLine": 80,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`./serv ... .path}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 80,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 80,
+              "startColumn": 9
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 28,
+              "startLine": 81,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 24,
+              "startLine": 82,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 24,
+         "startLine": 82,
+         "startColumn": 18
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "27301572d965c149:1",
+      "primaryLocationStartColumnFingerprint": "13"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "ad50c6b8-0753-4b64-a114-c80e5348e180",
+  "unit_key": "bfb1f8fa823c896bd72407ab94116ca925e5252092bce814e264692b0beba64f",
+  "path": "server/routers/gram.js",
+  "start_line": 129,
+  "end_line": 129,
+  "start_column": 57,
+  "end_column": 99,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "bfb1f8fa823c896bd72407ab94116ca925e5252092bce814e264692b0beba64f",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:3",
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "bfb1f8fa823c896bd72407ab94116ca925e5252092bce814e264692b0beba64f",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "bfb1f8fa823c896bd72407ab94116ca925e5252092bce814e264692b0beba64f"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     129,
+     11,
+     131,
+     13
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "fd4f69d1-79ed-470a-8f4e-a156684d911e",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:3",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/routers/gram.js",
+    "start_line": 129,
+    "end_line": null,
+    "start_column": 57,
+    "end_column": 99,
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 57,
+              "startLine": 80,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`./serv ... .path}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 80,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 80,
+              "startColumn": 9
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 28,
+              "startLine": 81,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 66,
+              "startLine": 129,
+              "startColumn": 60
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`${fold ... ename}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 99,
+              "startLine": 129,
+              "startColumn": 57
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 57,
+              "startLine": 80,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`./serv ... .path}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 80,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 80,
+              "startColumn": 9
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 24,
+              "startLine": 82,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 66,
+              "startLine": 129,
+              "startColumn": 60
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`${fold ... ename}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 99,
+              "startLine": 129,
+              "startColumn": 57
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 88,
+              "startLine": 129,
+              "startColumn": 80
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.filename"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 97,
+              "startLine": 129,
+              "startColumn": 80
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`${fold ... ename}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 99,
+              "startLine": 129,
+              "startColumn": 57
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 99,
+         "startLine": 129,
+         "startColumn": 57
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "id": 2,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 88,
+         "startLine": 129,
+         "startColumn": 80
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 88,
+         "startLine": 129,
+         "startColumn": 80
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "e8f5688812c379aa:1",
+      "primaryLocationStartColumnFingerprint": "46"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "2b87cf8b-2345-404d-9788-22264d55420f",
+  "unit_key": "c51d2a1f9fa76404f57a24611cd1d99d6e72eaf5e62157bc114d9f3f2c29a62e",
+  "path": "server/routers/gram.js",
+  "start_line": 81,
+  "end_line": 81,
+  "start_column": 22,
+  "end_column": 28,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "c51d2a1f9fa76404f57a24611cd1d99d6e72eaf5e62157bc114d9f3f2c29a62e",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:0",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "c51d2a1f9fa76404f57a24611cd1d99d6e72eaf5e62157bc114d9f3f2c29a62e",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "c51d2a1f9fa76404f57a24611cd1d99d6e72eaf5e62157bc114d9f3f2c29a62e"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     81,
+     8,
+     81,
+     29
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "b5c60eeb-6d90-4f69-b302-e9b0a679ff78",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:0",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/routers/gram.js",
+    "start_line": 81,
+    "end_line": null,
+    "start_column": 22,
+    "end_column": 28,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 57,
+              "startLine": 80,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`./serv ... .path}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 59,
+              "startLine": 80,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 80,
+              "startColumn": 9
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "folder"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 28,
+              "startLine": 81,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "server/routers/gram.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 28,
+         "startLine": 81,
+         "startColumn": 22
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 57,
+         "startLine": 80,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/routers/gram.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "21924adaa146dd45:1",
+      "primaryLocationStartColumnFingerprint": "19"
+     }
+    }
+   }
+  ]
+ }
+]

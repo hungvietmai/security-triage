@@ -1,0 +1,6807 @@
+[
+ {
+  "id": "ccf06517-9d66-43dc-99b4-62c9602809b2",
+  "unit_key": "4490f9205bcb9772d06ad9688e5f061567c585ad8a43c5f059edbeff6d18fe23",
+  "path": "server/api/command/index.js",
+  "start_line": 44,
+  "end_line": 44,
+  "start_column": 44,
+  "end_column": 54,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "4490f9205bcb9772d06ad9688e5f061567c585ad8a43c5f059edbeff6d18fe23",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:0",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "4490f9205bcb9772d06ad9688e5f061567c585ad8a43c5f059edbeff6d18fe23",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "4490f9205bcb9772d06ad9688e5f061567c585ad8a43c5f059edbeff6d18fe23"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     44,
+     30,
+     44,
+     55
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "7e2df11f-47ce-48ad-97eb-d6bd368f6208",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:0",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/command/index.js",
+    "start_line": 44,
+    "end_line": null,
+    "start_column": 44,
+    "end_column": 54,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.query.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.que ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 92,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 42,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 89,
+              "startLine": 43,
+              "startColumn": 81
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 90,
+              "startLine": 43,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 43,
+              "startColumn": 29
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 44,
+              "startColumn": 44
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 54,
+         "startLine": 44,
+         "startColumn": 44
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 56,
+         "startLine": 42,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 56,
+         "startLine": 42,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "282609c4c12bcf9a:1",
+      "primaryLocationStartColumnFingerprint": "19"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "4a621d3f-ff7b-4e4f-acbd-0ef34ac5cc07",
+  "unit_key": "51783f7a7feaea87be88ab7bc2e7e91dd028da402ff0272d95f315d5f8ddd445",
+  "path": "server/api/resources/index.js",
+  "start_line": 121,
+  "end_line": 121,
+  "start_column": 39,
+  "end_column": 47,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "51783f7a7feaea87be88ab7bc2e7e91dd028da402ff0272d95f315d5f8ddd445",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:8",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "51783f7a7feaea87be88ab7bc2e7e91dd028da402ff0272d95f315d5f8ddd445",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "51783f7a7feaea87be88ab7bc2e7e91dd028da402ff0272d95f315d5f8ddd445"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     121,
+     25,
+     121,
+     48
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "2bef6b36-45f1-4614-aaba-61febe6cf202",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:8",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/resources/index.js",
+    "start_line": 121,
+    "end_line": null,
+    "start_column": 39,
+    "end_column": 47,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 44,
+              "startLine": 119,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 49,
+              "startLine": 119,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.bod ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 85,
+              "startLine": 119,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 33,
+              "startLine": 119,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 91,
+              "startLine": 120,
+              "startColumn": 83
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 92,
+              "startLine": 120,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 120,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 47,
+              "startLine": 121,
+              "startColumn": 39
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 47,
+         "startLine": 121,
+         "startColumn": 39
+        },
+        "artifactLocation": {
+         "uri": "server/api/resources/index.js",
+         "index": 4,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 44,
+         "startLine": 119,
+         "startColumn": 36
+        },
+        "artifactLocation": {
+         "uri": "server/api/resources/index.js",
+         "index": 4,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 44,
+         "startLine": 119,
+         "startColumn": 36
+        },
+        "artifactLocation": {
+         "uri": "server/api/resources/index.js",
+         "index": 4,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "b09d9ba138a78a1c:1",
+      "primaryLocationStartColumnFingerprint": "18"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "8ef56e81-6fbd-4e54-9583-8d7da9fda253",
+  "unit_key": "53e68791548349e992559516618c95a14394b50cc098c4b1a1f89e74bac371a1",
+  "path": "server/api/projects/index.js",
+  "start_line": 219,
+  "end_line": 219,
+  "start_column": 40,
+  "end_column": 43,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "53e68791548349e992559516618c95a14394b50cc098c4b1a1f89e74bac371a1",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:4",
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "53e68791548349e992559516618c95a14394b50cc098c4b1a1f89e74bac371a1",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "53e68791548349e992559516618c95a14394b50cc098c4b1a1f89e74bac371a1"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     219,
+     26,
+     219,
+     44
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "70ebec8d-fee3-4c08-9415-8a0696ef6fbf",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:4",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/projects/index.js",
+    "start_line": 219,
+    "end_line": null,
+    "start_column": 40,
+    "end_column": 43,
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 34,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.resource"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 23,
+              "startLine": 194,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 36,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.na ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 77,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 201,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 78,
+              "startLine": 217,
+              "startColumn": 70
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fullPath || fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 78,
+              "startLine": 217,
+              "startColumn": 58
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 218,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.di ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 218,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 218,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 219,
+              "startColumn": 40
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 195,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 95,
+              "startLine": 212,
+              "startColumn": 84
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`_${destination}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 97,
+              "startLine": 212,
+              "startColumn": 80
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.re ... tion}`)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 98,
+              "startLine": 212,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 212,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 217,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 218,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.di ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 218,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 218,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 219,
+              "startColumn": 40
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 195,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 80,
+              "startLine": 215,
+              "startColumn": 69
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`_${destination}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 82,
+              "startLine": 215,
+              "startColumn": 65
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... tion}`)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 83,
+              "startLine": 215,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 215,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 217,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 218,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.di ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 218,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 218,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 219,
+              "startColumn": 40
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 43,
+         "startLine": 219,
+         "startColumn": 40
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 194,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "id": 2,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 195,
+         "startColumn": 33
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 194,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 195,
+         "startColumn": 33
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "672ef0e3cc7cd87f:1",
+      "primaryLocationStartColumnFingerprint": "19"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "7ff3ed55-415a-490f-88ca-7792726edff2",
+  "unit_key": "5aa5ffdd653de8bdbc74f4b1a68f0ff6e1e9c0624ba41417f00bea9105e0bd7e",
+  "path": "server/api/command/index.js",
+  "start_line": 48,
+  "end_line": 48,
+  "start_column": 42,
+  "end_column": 52,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "5aa5ffdd653de8bdbc74f4b1a68f0ff6e1e9c0624ba41417f00bea9105e0bd7e",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:2",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "5aa5ffdd653de8bdbc74f4b1a68f0ff6e1e9c0624ba41417f00bea9105e0bd7e",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "5aa5ffdd653de8bdbc74f4b1a68f0ff6e1e9c0624ba41417f00bea9105e0bd7e"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     48,
+     29,
+     52,
+     31
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "a6374cb6-89c0-4ae1-a6a8-26d71c334595",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:2",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/command/index.js",
+    "start_line": 48,
+    "end_line": null,
+    "start_column": 42,
+    "end_column": 52,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.query.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.que ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 92,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 42,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 89,
+              "startLine": 43,
+              "startColumn": 81
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 90,
+              "startLine": 43,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 43,
+              "startColumn": 29
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 52,
+              "startLine": 48,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.query.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.que ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 92,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 42,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 104,
+              "startLine": 45,
+              "startColumn": 96
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 105,
+              "startLine": 45,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 45,
+              "startColumn": 29
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 52,
+              "startLine": 48,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 52,
+         "startLine": 48,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 56,
+         "startLine": 42,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 56,
+         "startLine": 42,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "c2bfd98baffa5238:1",
+      "primaryLocationStartColumnFingerprint": "13"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "9c1b9021-c97b-4fd8-8028-2894a037cbf8",
+  "unit_key": "6249e2a7002ac4220caa19749e62a2fe052505dc50f48a780b67db9db7f61f05",
+  "path": "server/api/projects/index.js",
+  "start_line": 220,
+  "end_line": 220,
+  "start_column": 38,
+  "end_column": 41,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "6249e2a7002ac4220caa19749e62a2fe052505dc50f48a780b67db9db7f61f05",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:5",
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "6249e2a7002ac4220caa19749e62a2fe052505dc50f48a780b67db9db7f61f05",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "6249e2a7002ac4220caa19749e62a2fe052505dc50f48a780b67db9db7f61f05"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     220,
+     25,
+     220,
+     63
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "b5437fd8-4204-4451-b134-9daa7e5efb7d",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:5",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/projects/index.js",
+    "start_line": 220,
+    "end_line": null,
+    "start_column": 38,
+    "end_column": 41,
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 34,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.resource"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 23,
+              "startLine": 194,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 36,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.na ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 77,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 201,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 78,
+              "startLine": 217,
+              "startColumn": 70
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fullPath || fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 78,
+              "startLine": 217,
+              "startColumn": 58
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 218,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.di ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 218,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 218,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 220,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 195,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 95,
+              "startLine": 212,
+              "startColumn": 84
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`_${destination}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 97,
+              "startLine": 212,
+              "startColumn": 80
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.re ... tion}`)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 98,
+              "startLine": 212,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 212,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 217,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 218,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.di ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 218,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 218,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 220,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 195,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 80,
+              "startLine": 215,
+              "startColumn": 69
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`_${destination}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 82,
+              "startLine": 215,
+              "startColumn": 65
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... tion}`)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 83,
+              "startLine": 215,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 215,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 217,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 218,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.di ... lePath)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 55,
+              "startLine": 218,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 218,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "dir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 220,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 220,
+         "startColumn": 38
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 194,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "id": 2,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 195,
+         "startColumn": 33
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 194,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 195,
+         "startColumn": 33
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "6e8b8b81a9580428:1",
+      "primaryLocationStartColumnFingerprint": "13"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "573f7da5-f3ac-4a01-9fd8-4b4a4bafac48",
+  "unit_key": "6952f4a25c9c54467be3c8e89e7811b4f653d95ab58de02f4921053ba0e46e31",
+  "path": "server/api/reports/reports.service.ts",
+  "start_line": 125,
+  "end_line": 125,
+  "start_column": 35,
+  "end_column": 43,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "6952f4a25c9c54467be3c8e89e7811b4f653d95ab58de02f4921053ba0e46e31",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:7",
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "6952f4a25c9c54467be3c8e89e7811b4f653d95ab58de02f4921053ba0e46e31",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "6952f4a25c9c54467be3c8e89e7811b4f653d95ab58de02f4921053ba0e46e31"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     125,
+     21,
+     125,
+     44
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "4b10e644-f914-42ca-8893-d7fbf19f474c",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:7",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/reports/reports.service.ts",
+    "start_line": 125,
+    "end_line": null,
+    "start_column": 35,
+    "end_column": 43,
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.params"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 107,
+              "startLine": 122,
+              "startColumn": 97
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... params)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 108,
+              "startLine": 122,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 122,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 58,
+              "startLine": 124,
+              "startColumn": 48
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 86,
+              "startLine": 124,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 124,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 125,
+              "startColumn": 35
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 68,
+              "startLine": 124,
+              "startColumn": 60
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.params"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 75,
+              "startLine": 124,
+              "startColumn": 60
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.bod ... ileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 85,
+              "startLine": 124,
+              "startColumn": 60
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 86,
+              "startLine": 124,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 124,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 125,
+              "startColumn": 35
+             },
+             "artifactLocation": {
+              "uri": "server/api/reports/reports.service.ts",
+              "index": 3,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 43,
+         "startLine": 125,
+         "startColumn": 35
+        },
+        "artifactLocation": {
+         "uri": "server/api/reports/reports.service.ts",
+         "index": 3,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 107,
+         "startLine": 122,
+         "startColumn": 97
+        },
+        "artifactLocation": {
+         "uri": "server/api/reports/reports.service.ts",
+         "index": 3,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "id": 2,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 68,
+         "startLine": 124,
+         "startColumn": 60
+        },
+        "artifactLocation": {
+         "uri": "server/api/reports/reports.service.ts",
+         "index": 3,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 107,
+         "startLine": 122,
+         "startColumn": 97
+        },
+        "artifactLocation": {
+         "uri": "server/api/reports/reports.service.ts",
+         "index": 3,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 68,
+         "startLine": 124,
+         "startColumn": 60
+        },
+        "artifactLocation": {
+         "uri": "server/api/reports/reports.service.ts",
+         "index": 3,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "3dc635507b6d7cfb:1",
+      "primaryLocationStartColumnFingerprint": "14"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "bd03f6ad-1ff0-4641-b94d-d038a5022f1a",
+  "unit_key": "9b0ed2f13bb2085a33e11a5bdba1f19c5ab94ed4dd0ac2174ec5b029154a7ce9",
+  "path": "server/api/resources/index.js",
+  "start_line": 122,
+  "end_line": 122,
+  "start_column": 39,
+  "end_column": 47,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "9b0ed2f13bb2085a33e11a5bdba1f19c5ab94ed4dd0ac2174ec5b029154a7ce9",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:9",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "9b0ed2f13bb2085a33e11a5bdba1f19c5ab94ed4dd0ac2174ec5b029154a7ce9",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "9b0ed2f13bb2085a33e11a5bdba1f19c5ab94ed4dd0ac2174ec5b029154a7ce9"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     122,
+     25,
+     122,
+     48
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "cc00a4ae-8c5b-468c-bbbd-ac6fb863e809",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:9",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/resources/index.js",
+    "start_line": 122,
+    "end_line": null,
+    "start_column": 39,
+    "end_column": 47,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 44,
+              "startLine": 119,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 49,
+              "startLine": 119,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.bod ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 85,
+              "startLine": 119,
+              "startColumn": 36
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 33,
+              "startLine": 119,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 91,
+              "startLine": 120,
+              "startColumn": 83
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 92,
+              "startLine": 120,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 120,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 47,
+              "startLine": 122,
+              "startColumn": 39
+             },
+             "artifactLocation": {
+              "uri": "server/api/resources/index.js",
+              "index": 4,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 47,
+         "startLine": 122,
+         "startColumn": 39
+        },
+        "artifactLocation": {
+         "uri": "server/api/resources/index.js",
+         "index": 4,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 44,
+         "startLine": 119,
+         "startColumn": 36
+        },
+        "artifactLocation": {
+         "uri": "server/api/resources/index.js",
+         "index": 4,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 44,
+         "startLine": 119,
+         "startColumn": 36
+        },
+        "artifactLocation": {
+         "uri": "server/api/resources/index.js",
+         "index": 4,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "d1389b5d5bb733f4:1",
+      "primaryLocationStartColumnFingerprint": "14"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "7d77babb-d7ea-4cb2-9a9e-c5185a39241a",
+  "unit_key": "ab786374ccd3fcdfb59f199ae20bb9560e9f4d20231de35f5f145577be7811ce",
+  "path": "server/api/diagnose/index.js",
+  "start_line": 79,
+  "end_line": 79,
+  "start_column": 34,
+  "end_column": 41,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "ab786374ccd3fcdfb59f199ae20bb9560e9f4d20231de35f5f145577be7811ce",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:3",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "ab786374ccd3fcdfb59f199ae20bb9560e9f4d20231de35f5f145577be7811ce",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "ab786374ccd3fcdfb59f199ae20bb9560e9f4d20231de35f5f145577be7811ce"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     79,
+     21,
+     86,
+     23
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "9e428f65-582a-44f7-913e-40bd47d149ed",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:3",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/diagnose/index.js",
+    "start_line": 79,
+    "end_line": null,
+    "start_column": 34,
+    "end_column": 41,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.query.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 52,
+              "startLine": 70,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.que ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 88,
+              "startLine": 70,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 70,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 47,
+              "startLine": 71,
+              "startColumn": 39
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "logFileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 36,
+              "startLine": 71,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "logFileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 65,
+              "startLine": 77,
+              "startColumn": 54
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 66,
+              "startLine": 77,
+              "startColumn": 35
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "logFile"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 32,
+              "startLine": 77,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "logFile"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 79,
+              "startColumn": 34
+             },
+             "artifactLocation": {
+              "uri": "server/api/diagnose/index.js",
+              "index": 1,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 79,
+         "startColumn": 34
+        },
+        "artifactLocation": {
+         "uri": "server/api/diagnose/index.js",
+         "index": 1,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 52,
+         "startLine": 70,
+         "startColumn": 38
+        },
+        "artifactLocation": {
+         "uri": "server/api/diagnose/index.js",
+         "index": 1,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 52,
+         "startLine": 70,
+         "startColumn": 38
+        },
+        "artifactLocation": {
+         "uri": "server/api/diagnose/index.js",
+         "index": 1,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "2f53047bcf265653:1",
+      "primaryLocationStartColumnFingerprint": "13"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "8815ffca-ff95-44f3-bb07-ad066318155c",
+  "unit_key": "bf98d9bf34fc2927c9c0a98ee453c8cb6aefe52ca132533d9be2c2579343694b",
+  "path": "server/api/projects/index.js",
+  "start_line": 223,
+  "end_line": 223,
+  "start_column": 34,
+  "end_column": 42,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "bf98d9bf34fc2927c9c0a98ee453c8cb6aefe52ca132533d9be2c2579343694b",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:6",
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "bf98d9bf34fc2927c9c0a98ee453c8cb6aefe52ca132533d9be2c2579343694b",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "bf98d9bf34fc2927c9c0a98ee453c8cb6aefe52ca132533d9be2c2579343694b"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     223,
+     17,
+     223,
+     63
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "01ebe4dd-b92d-40f5-a128-7ba3b0d0cd79",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:6",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/projects/index.js",
+    "start_line": 223,
+    "end_line": null,
+    "start_column": 34,
+    "end_column": 42,
+    "message": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 34,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.resource"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 23,
+              "startLine": 194,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 36,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.na ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 77,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 201,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 94,
+              "startLine": 210,
+              "startColumn": 86
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fullPath || fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 94,
+              "startLine": 210,
+              "startColumn": 74
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 95,
+              "startLine": 210,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 210,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 223,
+              "startColumn": 34
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 34,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.resource"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 194,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 23,
+              "startLine": 194,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 36,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "file.na ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 77,
+              "startLine": 201,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 201,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 78,
+              "startLine": 217,
+              "startColumn": 70
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fullPath || fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 78,
+              "startLine": 217,
+              "startColumn": 58
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 223,
+              "startColumn": 34
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 195,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 95,
+              "startLine": 212,
+              "startColumn": 84
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`_${destination}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 97,
+              "startLine": 212,
+              "startColumn": 80
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.re ... tion}`)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 98,
+              "startLine": 212,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 212,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 217,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 223,
+              "startColumn": 34
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.body"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 41,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.body.destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 195,
+              "startColumn": 33
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 195,
+              "startColumn": 19
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destination"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 80,
+              "startLine": 215,
+              "startColumn": 69
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "`_${destination}`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 82,
+              "startLine": 215,
+              "startColumn": 65
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... tion}`)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 83,
+              "startLine": 215,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 215,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "destinationDir"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 217,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 79,
+              "startLine": 217,
+              "startColumn": 32
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 29,
+              "startLine": 217,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filePath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 223,
+              "startColumn": 34
+             },
+             "artifactLocation": {
+              "uri": "server/api/projects/index.js",
+              "index": 2,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 42,
+         "startLine": 223,
+         "startColumn": 34
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 194,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "id": 2,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 195,
+         "startColumn": 33
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 194,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 41,
+         "startLine": 195,
+         "startColumn": 33
+        },
+        "artifactLocation": {
+         "uri": "server/api/projects/index.js",
+         "index": 2,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "73aba51e596c0cb:1",
+      "primaryLocationStartColumnFingerprint": "17"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "a20498ce-4efd-4c13-b6b3-dd8ca9911628",
+  "unit_key": "f658799d17d6d9c56e7186dc6a99fbf5ca054c1ce3cee5023bcf92f49395d361",
+  "path": "server/api/command/index.js",
+  "start_line": 47,
+  "end_line": 47,
+  "start_column": 43,
+  "end_column": 53,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "f658799d17d6d9c56e7186dc6a99fbf5ca054c1ce3cee5023bcf92f49395d361",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "path_not_proven_server_chosen"
+  ],
+  "matched_conditions": [
+   "detected",
+   "path_not_proven_server_chosen"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:1",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "f658799d17d6d9c56e7186dc6a99fbf5ca054c1ce3cee5023bcf92f49395d361",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "f658799d17d6d9c56e7186dc6a99fbf5ca054c1ce3cee5023bcf92f49395d361"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Truy vấn bằng chứng không chứng minh được toàn bộ đường dẫn này do máy chủ chọn.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": [
+     47,
+     29,
+     47,
+     54
+    ],
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "completed"
+   },
+   "kept_because": [
+    "path_not_proven_server_chosen"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "194c0a09-4cff-45ca-8a57-27b5f7b661fc",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:1",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/api/command/index.js",
+    "start_line": 47,
+    "end_line": null,
+    "start_column": 43,
+    "end_column": 53,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.query.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.que ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 92,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 42,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 89,
+              "startLine": 43,
+              "startColumn": 81
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 90,
+              "startLine": 43,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 43,
+              "startColumn": 29
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 47,
+              "startColumn": 43
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.query.name"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.que ... '), '')"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 92,
+              "startLine": 42,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 42,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "fileName"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 104,
+              "startLine": 45,
+              "startColumn": 96
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path.jo ... leName)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 105,
+              "startLine": 45,
+              "startColumn": 42
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 45,
+              "startColumn": 29
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "reportPath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 53,
+              "startLine": 47,
+              "startColumn": 43
+             },
+             "artifactLocation": {
+              "uri": "server/api/command/index.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 53,
+         "startLine": 47,
+         "startColumn": 43
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 56,
+         "startLine": 42,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 56,
+         "startLine": 42,
+         "startColumn": 42
+        },
+        "artifactLocation": {
+         "uri": "server/api/command/index.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "8fbcf8ea94857bac:1",
+      "primaryLocationStartColumnFingerprint": "18"
+     }
+    }
+   }
+  ]
+ }
+]

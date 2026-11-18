@@ -1,0 +1,1142 @@
+[
+ {
+  "id": "1a1247f0-a259-43db-a412-7cae54f8e48c",
+  "unit_key": "2929b260c77cce1f154ef13a2e7365d249ef70b0c57da35b42a9574d8b9689c7",
+  "path": "server/controllers/interview.controller.js",
+  "start_line": 76,
+  "end_line": 76,
+  "start_column": 27,
+  "end_column": 40,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "F6_SERVER_CHOSEN_PATH",
+  "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "filtered",
+  "candidate_key": "2929b260c77cce1f154ef13a2e7365d249ef70b0c57da35b42a9574d8b9689c7",
+  "filter_rule": "G6_JS_SERVER_CHOSEN_PATH",
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "refuted",
+  "kept_because": [],
+  "matched_conditions": [
+   "detected",
+   "server_chosen_path_proven"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": true,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:3",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "2929b260c77cce1f154ef13a2e7365d249ef70b0c57da35b42a9574d8b9689c7",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "2929b260c77cce1f154ef13a2e7365d249ef70b0c57da35b42a9574d8b9689c7"
+   ]
+  },
+  "adjudication": {
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "rules": [
+    "G6_JS_SERVER_CHOSEN_PATH"
+   ],
+   "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+   "status": "filtered",
+   "version": "adjudicate-v0.5",
+   "evidence": [
+    {
+     "call": [
+      76,
+      13,
+      76,
+      41
+     ],
+     "kind": "server_chosen_path_proven",
+     "pass": "codeql-evidence-path-traversal",
+     "rule": "G6_JS_SERVER_CHOSEN_PATH",
+     "tool": "codeql-evidence",
+     "message": "This path is built only from values the server chooses; multer configurations: server/middlewares/multer.js:13, server/middlewares/multer.js:3.",
+     "control_rule": "st/cwe-22-js/reported-path",
+     "query_sha256": {
+      "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+      "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+     },
+     "evidence_rule": "st/cwe-22-js/server-chosen-path",
+     "evidence_raw_id": "codeql-evidence-path-traversal:0:7",
+     "evidence_status": "completed",
+     "refuted_raw_ids": [
+      "codeql-path-traversal:0:3"
+     ]
+    }
+   ],
+   "kept_because": []
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "d4ec032d-f906-47bb-a4a4-9f7c883a37df",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:3",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/controllers/interview.controller.js",
+    "start_line": 76,
+    "end_line": null,
+    "start_column": 27,
+    "end_column": 40,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 76,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 40,
+              "startLine": 76,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 40,
+         "startLine": 76,
+         "startColumn": 27
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 35,
+         "startLine": 76,
+         "startColumn": 27
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 35,
+         "startLine": 76,
+         "startColumn": 27
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "80f6d3b6bb3409da:1",
+      "primaryLocationStartColumnFingerprint": "14"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "48579c8a-b0c7-42d5-9a10-0cc3034e858e",
+  "unit_key": "42a08eda7693b82a87850e4a4dde23c094b70368d94baa47956acf040032cf01",
+  "path": "server/controllers/interview.controller.js",
+  "start_line": 59,
+  "end_line": 59,
+  "start_column": 23,
+  "end_column": 31,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "F6_SERVER_CHOSEN_PATH",
+  "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "filtered",
+  "candidate_key": "42a08eda7693b82a87850e4a4dde23c094b70368d94baa47956acf040032cf01",
+  "filter_rule": "G6_JS_SERVER_CHOSEN_PATH",
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "refuted",
+  "kept_because": [],
+  "matched_conditions": [
+   "detected",
+   "server_chosen_path_proven"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": true,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:1",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "42a08eda7693b82a87850e4a4dde23c094b70368d94baa47956acf040032cf01",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "42a08eda7693b82a87850e4a4dde23c094b70368d94baa47956acf040032cf01"
+   ]
+  },
+  "adjudication": {
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "rules": [
+    "G6_JS_SERVER_CHOSEN_PATH"
+   ],
+   "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+   "status": "filtered",
+   "version": "adjudicate-v0.5",
+   "evidence": [
+    {
+     "call": [
+      59,
+      9,
+      59,
+      32
+     ],
+     "kind": "server_chosen_path_proven",
+     "pass": "codeql-evidence-path-traversal",
+     "rule": "G6_JS_SERVER_CHOSEN_PATH",
+     "tool": "codeql-evidence",
+     "message": "This path is built only from values the server chooses; multer configurations: server/middlewares/multer.js:13, server/middlewares/multer.js:3.",
+     "control_rule": "st/cwe-22-js/reported-path",
+     "query_sha256": {
+      "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+      "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+     },
+     "evidence_rule": "st/cwe-22-js/server-chosen-path",
+     "evidence_raw_id": "codeql-evidence-path-traversal:0:5",
+     "evidence_status": "completed",
+     "refuted_raw_ids": [
+      "codeql-path-traversal:0:1"
+     ]
+    }
+   ],
+   "kept_because": []
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "709e7994-94d1-485b-900d-49b0c9777e38",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:1",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/controllers/interview.controller.js",
+    "start_line": 59,
+    "end_line": null,
+    "start_column": 23,
+    "end_column": 31,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 34,
+              "startLine": 14,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 14,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filepath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 23,
+              "startLine": 14,
+              "startColumn": 15
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filepath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 31,
+              "startLine": 59,
+              "startColumn": 23
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 31,
+         "startLine": 59,
+         "startColumn": 23
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 14,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 14,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "83cf220d3ca96b8e:1",
+      "primaryLocationStartColumnFingerprint": "14"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "9e5d8976-db2b-4314-b676-a5a06b152a9b",
+  "unit_key": "8773c1c1ab82a7b27d5810efb39294b039119c21ab9969e3b1111b3e8f04c48b",
+  "path": "server/controllers/interview.controller.js",
+  "start_line": 75,
+  "end_line": 75,
+  "start_column": 39,
+  "end_column": 52,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "F6_SERVER_CHOSEN_PATH",
+  "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "filtered",
+  "candidate_key": "8773c1c1ab82a7b27d5810efb39294b039119c21ab9969e3b1111b3e8f04c48b",
+  "filter_rule": "G6_JS_SERVER_CHOSEN_PATH",
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "refuted",
+  "kept_because": [],
+  "matched_conditions": [
+   "detected",
+   "server_chosen_path_proven"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": true,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:2",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "8773c1c1ab82a7b27d5810efb39294b039119c21ab9969e3b1111b3e8f04c48b",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "8773c1c1ab82a7b27d5810efb39294b039119c21ab9969e3b1111b3e8f04c48b"
+   ]
+  },
+  "adjudication": {
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "rules": [
+    "G6_JS_SERVER_CHOSEN_PATH"
+   ],
+   "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+   "status": "filtered",
+   "version": "adjudicate-v0.5",
+   "evidence": [
+    {
+     "call": [
+      75,
+      25,
+      75,
+      53
+     ],
+     "kind": "server_chosen_path_proven",
+     "pass": "codeql-evidence-path-traversal",
+     "rule": "G6_JS_SERVER_CHOSEN_PATH",
+     "tool": "codeql-evidence",
+     "message": "This path is built only from values the server chooses; multer configurations: server/middlewares/multer.js:13, server/middlewares/multer.js:3.",
+     "control_rule": "st/cwe-22-js/reported-path",
+     "query_sha256": {
+      "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+      "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+     },
+     "evidence_rule": "st/cwe-22-js/server-chosen-path",
+     "evidence_raw_id": "codeql-evidence-path-traversal:0:6",
+     "evidence_status": "completed",
+     "refuted_raw_ids": [
+      "codeql-path-traversal:0:2"
+     ]
+    }
+   ],
+   "kept_because": []
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "60311de5-802b-409d-9b5b-eeaff8978266",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:2",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/controllers/interview.controller.js",
+    "start_line": 75,
+    "end_line": null,
+    "start_column": 39,
+    "end_column": 52,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 47,
+              "startLine": 75,
+              "startColumn": 39
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 52,
+              "startLine": 75,
+              "startColumn": 39
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 52,
+         "startLine": 75,
+         "startColumn": 39
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 47,
+         "startLine": 75,
+         "startColumn": 39
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 47,
+         "startLine": 75,
+         "startColumn": 39
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "c3b7aa865b2bf661:1",
+      "primaryLocationStartColumnFingerprint": "30"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "325ffacf-b3ca-419a-a817-21ed0494cda6",
+  "unit_key": "ef036b53a8e2d7a1b0685597afdd92d916a01ca964c7cd6588c5e718f763ea6d",
+  "path": "server/controllers/interview.controller.js",
+  "start_line": 15,
+  "end_line": 15,
+  "start_column": 55,
+  "end_column": 63,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "F6_SERVER_CHOSEN_PATH",
+  "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "filtered",
+  "candidate_key": "ef036b53a8e2d7a1b0685597afdd92d916a01ca964c7cd6588c5e718f763ea6d",
+  "filter_rule": "G6_JS_SERVER_CHOSEN_PATH",
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "refuted",
+  "kept_because": [],
+  "matched_conditions": [
+   "detected",
+   "server_chosen_path_proven"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": true,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:0",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "ef036b53a8e2d7a1b0685597afdd92d916a01ca964c7cd6588c5e718f763ea6d",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "ef036b53a8e2d7a1b0685597afdd92d916a01ca964c7cd6588c5e718f763ea6d"
+   ]
+  },
+  "adjudication": {
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "rules": [
+    "G6_JS_SERVER_CHOSEN_PATH"
+   ],
+   "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+   "status": "filtered",
+   "version": "adjudicate-v0.5",
+   "evidence": [
+    {
+     "call": [
+      15,
+      34,
+      15,
+      64
+     ],
+     "kind": "server_chosen_path_proven",
+     "pass": "codeql-evidence-path-traversal",
+     "rule": "G6_JS_SERVER_CHOSEN_PATH",
+     "tool": "codeql-evidence",
+     "message": "This path is built only from values the server chooses; multer configurations: server/middlewares/multer.js:13, server/middlewares/multer.js:3.",
+     "control_rule": "st/cwe-22-js/reported-path",
+     "query_sha256": {
+      "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+      "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+     },
+     "evidence_rule": "st/cwe-22-js/server-chosen-path",
+     "evidence_raw_id": "codeql-evidence-path-traversal:0:4",
+     "evidence_status": "completed",
+     "refuted_raw_ids": [
+      "codeql-path-traversal:0:0"
+     ]
+    }
+   ],
+   "kept_because": []
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "c723cccc-9dea-41ab-ae89-c922e6f1fb1b",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:0",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "server/controllers/interview.controller.js",
+    "start_line": 15,
+    "end_line": null,
+    "start_column": 55,
+    "end_column": 63,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 34,
+              "startLine": 14,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 39,
+              "startLine": 14,
+              "startColumn": 26
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filepath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 23,
+              "startLine": 14,
+              "startColumn": 15
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "filepath"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 63,
+              "startLine": 15,
+              "startColumn": 55
+             },
+             "artifactLocation": {
+              "uri": "server/controllers/interview.controller.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 63,
+         "startLine": 15,
+         "startColumn": 55
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 14,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 34,
+         "startLine": 14,
+         "startColumn": 26
+        },
+        "artifactLocation": {
+         "uri": "server/controllers/interview.controller.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "919b2d3c0442f7bd:1",
+      "primaryLocationStartColumnFingerprint": "46"
+     }
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,200 @@
+[
+  {
+    "case": "akoskm__create-mcp-server-stdio@48c26bbe1f8c",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/index.ts",
+        "pre_line": 26,
+        "call": "exec(`lsof -t -i tcp:${port}`, (error, pidStdout) => {...})",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 26,
+        "post": "An toàn",
+        "evidence_advisory": "The MCP Server exposes the tool `which-app-on-port` which relies on Node.js child process API `exec` which is an unsafe and vulnerable API if concatenated with untrusted user input.",
+        "evidence_patch": "-    exec(`lsof -t -i tcp:${port}`, (error, pidStdout) => {\n+    execFile('lsof', ['-t', '-i', `tcp:${port}`], (error, pidStdout) => {",
+        "reasoning": "Công cụ MCP which-app-on-port nội suy tham số port vào chuỗi lệnh lsof chạy qua shell bởi exec; advisory trích đúng lời gọi này và bản vá đổi nó sang execFile với mảng đối số, không qua shell. Lưu ý: schema { port: z.number() } giới hạn port là số nên khả năng khai thác thực tế qua lời gọi này đáng ngờ, nhưng đây là lời gọi advisory chỉ ra."
+      },
+      {
+        "file": "src/index.ts",
+        "pre_line": 32,
+        "call": "exec(`ps -p ${pid} -o comm=`, (error, stdout) => {...})",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 32,
+        "post": "An toàn",
+        "evidence_advisory": "the full command-line text will be interepted by the shell and result in other commands except of `ps` executing on the host running the MCP Server.",
+        "evidence_patch": "-      exec(`ps -p ${pid} -o comm=`, (error, stdout) => {\n+      execFile('ps', ['-o', 'comm=', '-p', pid], (error, stdout) => {",
+        "reasoning": "pid lấy từ stdout của lsof (chạy theo port của công cụ) được nội suy vào chuỗi lệnh ps chạy qua shell bởi exec; advisory trích lời gọi này trong đoạn mã dễ bị tấn công và mô tả payload làm chạy lệnh khác ngoài ps. Bản vá đổi sang execFile('ps', [...]) không qua shell."
+      }
+    ]
+  },
+  {
+    "case": "SignalK__set-system-time@75b11eae2de5",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 71,
+        "call": "require('child_process').spawn('sh', ['-c', setDate])",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 77,
+        "post": "An toàn",
+        "evidence_advisory": "**Shell Execution**: The command is executed via `spawn('sh', ['-c', command])`, which interprets shell metacharacters",
+        "evidence_patch": "+            // Validate datetime format to prevent command injection\n+            if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/.test(datetime)) {\n+              lastMessage = 'Invalid datetime format received: ' + String(datetime).substring(0, 50)\n+              logError(lastMessage)\n+              return\n+            }",
+        "reasoning": "datetime nhận từ delta navigation.datetime (WebSocket) được nội suy vào setDate (date -u -s \"${dateStr}\") rồi chạy bằng spawn('sh', ['-c', setDate]), nên ký tự shell trong datetime được shell diễn giải. Đoạn mã trong advisory là phiên bản cũ hơn (một spawn gộp sudo); ở commit trước bản vá lệnh đã tách thành hai spawn cùng dùng setDate, đây là lần chạy đầu không sudo. Bản vá thêm regex ISO-8601 neo ^...$ trước khi xây lệnh, chỉ còn chữ số, '-', 'T', ':', '.', 'Z', nên không còn cú pháp shell."
+      },
+      {
+        "file": "index.js",
+        "pre_line": 80,
+        "call": "require('child_process').spawn('sh', ['-c', sudoCommand])",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 86,
+        "post": "An toàn",
+        "evidence_advisory": "**Unsanitized Input**: The `datetime` value from `navigation.datetime` Signal K path is directly interpolated into a shell command without validation",
+        "evidence_patch": "+            // Validate datetime format to prevent command injection\n+            if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/.test(datetime)) {\n+              lastMessage = 'Invalid datetime format received: ' + String(datetime).substring(0, 50)\n+              logError(lastMessage)\n+              return\n+            }",
+        "reasoning": "Nhánh dự phòng sudo xây sudoCommand = `if sudo -n date &> /dev/null ; then sudo ${setDate} ; else exit 3 ; fi`, nhúng cùng setDate chứa datetime, rồi chạy qua spawn('sh', ['-c', sudoCommand]); đây là dạng lệnh sudo advisory trích (có thể chạy với quyền root). Kiểm tra regex neo của bản vá đứng trước cả hai spawn nên lời gọi này cũng không còn nhận cú pháp shell."
+      }
+    ]
+  },
+  {
+    "case": "matrix-org__matrix-appservice-irc@74f02c8e11f1",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "sites": []
+  },
+  {
+    "case": "simenkid__mt7688-wiscan@ff6d6567c65b",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 22,
+        "call": "exec('iwinfo ' + intf + ' scan', function (error, stdout, stderr) {...})",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 37,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Versions of the package mt7688-wiscan before 0.8.3 are vulnerable to Command Injection due to improper input sanitization in the 'wiscan.scan' function.",
+        "evidence_patch": "+  if (!/[0-9a-zA-Z]/.test(intf.charAt(0)))\n+    return callback(new Error('Bad intf.'));\n+\n+  child = exec('iwinfo ' + intf + ' scan', function (error, stdout, stderr) {",
+        "reasoning": "wiscan.scan được xuất; tham số intf chỉ được kiểm tra kiểu string rồi nối thẳng vào chuỗi lệnh exec chạy qua shell. Bản vá chỉ kiểm tra ký tự đầu tiên là chữ hay số và vẫn dùng exec với chuỗi nối, nên giá trị như 'ra0; <lệnh>' vẫn lọt qua: bản vá chỉ giảm bớt."
+      }
+    ]
+  },
+  {
+    "case": "pkrumins__node-tree-kill@ff73dbf144c4",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 20,
+        "call": "exec('taskkill /pid ' + pid + ' /T /F', callback)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 24,
+        "post": "An toàn",
+        "evidence_advisory": "A Code Injection exists in treekill and tree-kill on Windows which allows a remote code execution when an attacker is able to control the input into the command.",
+        "evidence_patch": "+    if (typeof pid !== \"number\") {\n+        throw new Error(\"pid must be a number\");\n+    }",
+        "reasoning": "Trên win32, pid (tham số của hàm được xuất) nối thẳng vào chuỗi lệnh taskkill chạy qua shell bởi exec; PoC của advisory truyền '3333332 & echo \"HACKED\" > HACKED.txt & '. Bản vá buộc pid là number ở đầu hàm, nên chuỗi lệnh chỉ còn biểu diễn số, không còn cú pháp shell. Các lời gọi spawn pgrep/ps (dòng 24, 36) không qua shell và không phải điểm advisory nói tới."
+      }
+    ]
+  },
+  {
+    "case": "giggio__node-chromedriver@de961e34e023",
+    "case_label": "labeled",
+    "weakness_kind": "argument_injection",
+    "sites": [
+      {
+        "file": "lib/chromedriver.js",
+        "pre_line": 28,
+        "call": "require('child_process').spawn(command, args)",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 28,
+        "post": "An toàn",
+        "evidence_advisory": "Versions of the package chromedriver before 119.0.1 are vulnerable to Command Injection when setting the chromedriver.path to an arbitrary system binary.",
+        "evidence_patch": "-exports.start = function (args, returnPromise) {\n-  let command = exports.path;\n+const crpath = process.platform === 'win32' ? path.join(__dirname, 'chromedriver', 'chromedriver.exe') : path.join(__dirname, 'chromedriver', 'chromedriver');\n+function start(args, returnPromise) {\n+  let command = crpath;",
+        "reasoning": "start() lấy command = exports.path, một thuộc tính được xuất mà bên gọi có thể gán thành tệp nhị phân bất kỳ, rồi chạy spawn(command, args) không qua shell: giá trị bên ngoài là đường dẫn chương trình được chạy, không phải cú pháp shell. Bản vá dùng hằng nội bộ crpath nên lời gọi spawn cùng dòng chỉ còn chạy chromedriver đi kèm hoặc 'chromedriver' toàn cục. Xếp argument_injection vì lệnh không qua shell và bản vá có sửa đầu vào của lời gọi chạy lệnh; điểm yếu là chọn chương trình chứ không hẳn là đối số, nên mức chắc chắn trung bình."
+      }
+    ]
+  },
+  {
+    "case": "saeedseyfi__exec-local-bin@d425866375c8",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 9,
+        "call": "exec(cmd, options, (error, stdout, stderr) => {...})",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 24,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Versions of the package exec-local-bin before 1.2.0 are vulnerable to Command Injection via the `theProcess()` functionality due to improper user-input sanitization.",
+        "evidence_patch": "-        const cmd = `${process.cwd()}/node_modules/.bin/${bin}`;\n+        const binDir = `${process.cwd()}/node_modules/.bin`;\n+        const cmd = path.join(binDir, bin);\n+\n+        if (!cmd.startsWith(binDir)) {\n+            reject(new Error(`${cmd} within the expected directory`));\n+            return;\n+        }\n+\n+        try {\n+            await fs.access(cmd, fs.constants.X_OK);",
+        "reasoning": "Hàm được xuất nhận bin, nối vào cmd = `${process.cwd()}/node_modules/.bin/${bin}` rồi chạy const theProcess = exec(cmd, options) qua shell; advisory trỏ tới dòng 9 của commit này. Bản vá chỉ thêm path.join, kiểm tra startsWith(binDir) và fs.access; bin không được trích dẫn và lời gọi vẫn là exec, nên ký tự shell như '; ...' vẫn có thể nằm trong cmd; việc chặn phụ thuộc kiểm tra tệp tồn tại (fs.access còn được gọi không có callback), nên bản vá chỉ giảm bớt."
+      }
+    ]
+  },
+  {
+    "case": "natelong__p4@ae42e251beab",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "p4.js",
+        "pre_line": 12,
+        "call": "exec(\"p4 \" + command + \" \" + (args || \"\"), function(err, stdOut, stdErr) {...})",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 17,
+        "post": "An toàn",
+        "evidence_advisory": "The package p4 before 0.0.7 is vulnerable to Command Injection via the run() function due to improper input sanitization",
+        "evidence_patch": "-    exec(\"p4 \" + command + \" \" + (args || \"\"), function(err, stdOut, stdErr) {\n+    if(!Array.isArray(args)) {\n+        args = [args];\n+    }\n+    args.unshift(command);\n+\n+    var child = spawn(\"p4\", args);",
+        "reasoning": "runCommand (xuất là run) và edit/add nối command và args từ bên gọi vào chuỗi lệnh chạy qua shell bởi exec. Bản vá đổi sang spawn(\"p4\", args) với mảng đối số, không qua shell. Ghi chú: tệp sau bản vá gán child_process.spawn cho biến exec nhưng gọi spawn chưa khai báo, và chứa `${}` rỗng (lỗi cú pháp), nên mã sau bản vá không chạy được; nhãn An toàn theo tiêu chí lời gọi không qua shell, args vẫn có thể thành tùy chọn của p4."
+      }
+    ]
+  },
+  {
+    "case": "PhialsBasement__nmap-mcp-server@30a6b9e1c7fa",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/index.ts",
+        "pre_line": 63,
+        "call": "await execAsync(command)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 111,
+        "post": "An toàn",
+        "evidence_advisory": "Affected by this issue is the function child_process.exec of the file src/index.ts of the component Nmap CLI Command Handler. The manipulation results in command injection.",
+        "evidence_patch": "-const execAsync = promisify(exec);\n+const execFileAsync = promisify(execFile);\n-        const { stdout, stderr } = await execAsync(command);\n+        const { stdout, stderr } = await execFileAsync('nmap', args);",
+        "reasoning": "runNmapScan nối target, ports và additionalFlags (tham số của công cụ MCP run_nmap_scan, schema chỉ yêu cầu chuỗi) vào chuỗi command rồi chạy execAsync = promisify(exec) qua shell; đây là lời gọi child_process.exec duy nhất trong src/index.ts. Bản vá đổi sang execFileAsync('nmap', args) không qua shell; additionalFlags vẫn có thể thêm tùy chọn nmap nhưng không còn chèn cú pháp shell."
+      }
+    ]
+  },
+  {
+    "case": "ljharb__shell-quote@5799416ed454",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "sites": []
+  }
+]

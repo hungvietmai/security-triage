@@ -1,0 +1,408 @@
+[
+  {
+    "case": "paypal__nemo-appium@aa271d36dd5c",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 27,
+        "call": "cp.exec(appiumPath, function (err) { ... })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 32,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Versions of the package nemo-appium before 0.0.9 are vulnerable to Command Injection due to improper input sanitization in the 'module.exports.setup' function.",
+        "evidence_patch": "+    // validate apath since we are going to execute it\n+    // should end in appium, and contain no spaces\n+    if (apath.indexOf('appium') !== apath.length - 6 || apath.indexOf(' ') > -1) {\n+        return cb(new Error('Invalid path to appium executable'))\n+    }",
+        "reasoning": "The exported setup(apath, nemo, cb) copies apath into appiumPath (line 26) and passes it unchanged as the whole command string to cp.exec at line 27, which runs it through the shell. The fix only adds a check at the top of setup that apath ends in 'appium' and has no space; the cp.exec call is unchanged (line 32) and values such as 'x;id;appium' or '$(id)appium' still pass the check, so the patch only narrows the input."
+      }
+    ]
+  },
+  {
+    "case": "snowflakedb__snowflake-connector-nodejs@0c9622ae12cd",
+    "case_label": "chưa xác định",
+    "weakness_kind": "other",
+    "sites": []
+  },
+  {
+    "case": "taoyuan__ntesseract@fcbc36f38179",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/tesseract.js",
+        "pre_line": 97,
+        "call": "child_process.exec(command, opts, function(err) { ... })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 101,
+        "post": "Chưa xác định",
+        "evidence_advisory": "The package ntesseract before 0.2.9 is vulnerable to Command Injection via lib/tesseract.js.",
+        "evidence_patch": "   command: function (image, options) {\n+    if (image.startsWith('\"')) {\n+      image = '\"' + image + '\"';\n+    }\n+\n     // assemble tesseract command\n     const command = [options.binary, image, options.output];",
+        "reasoning": "The exported process(image, options, callback) builds the command with Tesseract.command, which joins options.binary, image, options.output, '-l ' + options.l, '--psm ' + options.psm, options.config and '-'-prefixed option keys and values with spaces and no quoting (lines 38-61), and runs it with child_process.exec at line 97 (shell). The fix only wraps image in double quotes when it already starts with a double quote, which leaves ordinary image values and all other options unquoted; the exec call is unchanged at line 101."
+      }
+    ]
+  },
+  {
+    "case": "acrontum__filesystem-template@baeb727b6099",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/lib/file-utils.ts",
+        "pre_line": 259,
+        "call": "exec(`git remote add -f origin ${origin}`, { cwd })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 259,
+        "post": "Chưa xác định",
+        "evidence_advisory": "The package @acrontum/filesystem-template before 0.0.2 is vulnerable to Arbitrary Command Injection due to the fetchRepo API missing sanitization of the href field of external input.",
+        "evidence_patch": "-export const fetchRepo = async (url: URL, cacheInfo: CacheInfo, options?: SourceOptions): Promise<string> => {\n+export const fetchRepo = async (cacheInfo: CacheInfo, options?: SourceOptions): Promise<string> => {\n...\n-  logger.debug({ url, branch, repo, origin });\n+  logger.debug({ branch, repo, origin });",
+        "reasoning": "The exported fetchSource(pathlike) parses the caller's string as a URL; getCacheDir sets origin = url.href with hash and search removed (line 192), and fetchRepo interpolates origin unquoted into the command run by promisified child_process.exec at line 259 (shell). The fix only removes the url parameter and its debug logging from fetchRepo; the command string at line 259 is unchanged at the fix commit and origin still comes from url.href, so the call is not made safe."
+      }
+    ]
+  },
+  {
+    "case": "electerm__electerm@aa778818843b",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 43,
+        "call": "ps.invokeCommand(cmd)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 43,
+        "post": "Chưa xác định",
+        "evidence_advisory": "These functions construct shell commands by interpolating file paths directly into command strings without escaping shell metacharacters.",
+        "evidence_patch": " const rmrf = (localFolderPath) => {\n-  const cmd = isWin\n-    ? `Remove-Item '${localFolderPath}' -Force -Recurse -ErrorAction SilentlyContinue`\n-    : `rm -rf \"${localFolderPath}\"`\n-  return isWin ? runWinCmd(cmd) : run(cmd)\n+  return fss.rm(localFolderPath, { recursive: true, force: true })\n (mv and cp are rewritten the same way with fss.rename, fss.cp and cpRecursive)",
+        "reasoning": "On POSIX, rmrf, mv and cp (lines 114-141) build `rm -rf \"${localFolderPath}\"`, `mv '${from}' '${to}'` and `cp -r \"${from}\" \"${to}\"` and pass them through run(cmd) at lines 118, 129 and 140 to the node-bash invokeCommand call at line 43, which runs the string in bash; a file name from the remote server containing a matching quote and $(...) runs a command. The fix replaces the three functions with fs/promises calls, removing these flows, but run() and the call at line 43 remain and still receive an interpolated folderPath from getFolderSize (line 106), so the call itself is not made safe."
+      },
+      {
+        "file": "src/app/lib/fs.js",
+        "pre_line": 52,
+        "call": "execAsync(`powershell.exe -Command \"${cmd}\"`)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 52,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Both POSIX (bash) and Windows (PowerShell) platforms are affected",
+        "evidence_patch": "-const mv = (from, to) => {\n-  const cmd = isWin\n-    ? `Move-Item '${(from)}' '${to}'`\n-    : `mv '${from}' '${to}'`\n-  return isWin ? runWinCmd(cmd) : run(cmd)\n+const mv = async (from, to) => {\n+  try {\n+    await fss.rename(from, to)\n (rmrf and cp are rewritten the same way)",
+        "reasoning": "On Windows, rmrf, mv and cp build Remove-Item, Move-Item and Copy-Item commands with the paths in single quotes and pass them through runWinCmd(cmd) at lines 118, 129 and 140; runWinCmd interpolates the string into `powershell.exe -Command \"${cmd}\"` and runs it with promisified child_process.exec at line 52 (shell), so a single quote in a file name ends the PowerShell string. The fix removes those callers, but runWinCmd and the call at line 52 remain and still receive folderPath from getFolderSizeWin (line 97), so the call itself is not made safe."
+      }
+    ]
+  },
+  {
+    "case": "haxtheweb__haxcms-nodejs@5131fea6b6be",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/routes/gitImportSite.js",
+        "pre_line": 61,
+        "call": "repo.set_remote(\"origin\", repoUrl)",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "The 'gitImportSite' functionality obtains a URL string from a POST request and insufficiently validates user input. The ’set_remote’ function later passes this input into ’proc_open’, yielding OS command injection.",
+        "evidence_patch": "diff --git a/src/routes/gitImportSite.js b/src/routes/gitImportSite.js\ndeleted file mode 100644\n...\n-            repo.set_remote(\"origin\", repoUrl);\n-            repo.pull('origin', 'master');\n(and RoutesMap.js: -    gitImportSite: require('../routes/gitImportSite.js'),)",
+        "reasoning": "The gitImportSite route takes repoUrl from req.body.site.git.url, checks only filter_var FILTER_VALIDATE_URL and that it contains '.git' (lines 44-48), and passes it to repo.set_remote at line 61; the advisory (written for the PHP version) says set_remote hands the URL to a shell, and its payload uses ';' and $(...) inside a valid URL. Here repo comes from git.open() on a GitPlus object that extends the git-interface dependency, so the body of set_remote is not in this repository and the shell step cannot be confirmed from the code, hence trung bình. The fix deletes the route file and its registration, so the call no longer exists."
+      }
+    ]
+  },
+  {
+    "case": "feross__git-pull-or-clone@f9ce092be13c",
+    "case_label": "labeled",
+    "weakness_kind": "argument_injection",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 52,
+        "call": "crossSpawn(command, args, opts)",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 52,
+        "post": "An toàn",
+        "evidence_advisory": "The source includes the use of the secure child process API spawn(). However, the outpath parameter passed to it may be a command-line argument to the git clone command and result in arbitrary command injection.",
+        "evidence_patch": "-    const args = ['clone', flag, url, outPath]\n+    const args = ['clone', flag, '--', url, outPath]",
+        "reasoning": "The exported gitPullOrClone(url, outPath, opts, cb) builds args = ['clone', flag, url, outPath] (line 31), and gitClone passes them through the local spawn('git', args, ...) at line 33 to crossSpawn at line 52, which runs git without a shell. A url or outPath starting with '-', such as '--upload-pack=<command>', becomes a git clone option that executes a command. The fix inserts '--' before url and outPath, so both are taken as positional arguments; the call at line 52 is unchanged."
+      }
+    ]
+  },
+  {
+    "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 17,
+        "call": "execSync(`git -C \"${folderPath}\" diff --numstat ${baseBranch}..${currentBranch}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 17,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-  const numstatOutput = execSync(\n-    `git -C \"${folderPath}\" diff --numstat ${baseBranch}..${currentBranch}`,\n+  const numstatOutput = execFileSync(\n+    'git',\n+    ['-C', folderPath, 'diff', '--numstat', `${baseBranch}..${currentBranch}`],",
+        "reasoning": "getFileChanges is reached from the codeReview and getLocalGitDiff MCP tools through performGitDiff/getBranchDiff with the tool arguments folderPath and baseBranch; folderPath sits in double quotes (where $(...) still runs) and baseBranch is unquoted in a string run by execSync through /bin/sh. The fix uses execFileSync('git', [...]) with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 38,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse --abbrev-ref HEAD`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 39,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-  return execSync(`git -C \"${folderPath}\" rev-parse --abbrev-ref HEAD`, {\n+  return execFileSync('git', ['-C', folderPath, 'rev-parse', '--abbrev-ref', 'HEAD'], {",
+        "reasoning": "getCurrentBranch is called by validateCurrentBranch from the codeReview, getLocalGitDiff and createPR tools and by getGitRepoInfo, with the tool argument folderPath placed in double quotes in a shell string, so a folderPath with a double quote or $(...) runs commands. The fix passes folderPath as an execFileSync argument with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 50,
+        "call": "execSync(`git -C \"${folderPath}\" branch --list \"${branchName}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 51,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-  return execSync(`git -C \"${folderPath}\" branch --list \"${branchName}\"`, {\n+  return execFileSync('git', ['-C', folderPath, 'branch', '--list', branchName], {",
+        "reasoning": "getLocalBranches is called by validateBaseBranch with the tool arguments folderPath and baseBranch (as branchName), both in double quotes in a shell string run by execSync, so $(...) or a closing quote runs commands. The fix passes both as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 58,
+        "call": "execSync(`git -C \"${folderPath}\" fetch origin ${branchName}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 59,
+        "post": "An toàn",
+        "evidence_advisory": "A crafted value such as `baseBranch = \"main; <arbitrary command> #\"` (or a `$(...)` command substitution, or a `folderPath` that breaks out of the surrounding quotes) results in **arbitrary command execution** on the host running the MCP server.",
+        "evidence_patch": "-    execSync(`git -C \"${folderPath}\" fetch origin ${branchName}`, {\n+    execFileSync('git', ['-C', folderPath, 'fetch', 'origin', branchName], {",
+        "reasoning": "fetchSpecificBranch is called by validateBaseBranch with the tool argument baseBranch unquoted in the shell string, which is exactly the advisory's 'main; <command> #' example; folderPath is also interpolated. The fix passes both as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 76,
+        "call": "execSync(`git -C \"${folderPath}\" branch -r --list \"*/${branchName}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 77,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-  return execSync(`git -C \"${folderPath}\" branch -r --list \"*/${branchName}\"`, {\n+  return execFileSync('git', ['-C', folderPath, 'branch', '-r', '--list', `*/${branchName}`], {",
+        "reasoning": "getRemoteBranches is called by validateBaseBranch with the tool arguments folderPath and baseBranch in double quotes in a shell string run by execSync. The fix passes them as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 91,
+        "call": "execSync(`git -C \"${folderPath}\" diff ${baseBranch}..${currentBranch} -- \"${filePath}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 92,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-    return execSync(\n-      `git -C \"${folderPath}\" diff ${baseBranch}..${currentBranch} -- \"${filePath}\"`,\n+    return execFileSync(\n+      'git',\n+      ['-C', folderPath, 'diff', `${baseBranch}..${currentBranch}`, '--', filePath],",
+        "reasoning": "getFileDiff is reached from performGitDiff/getNormalFilesDiff with the tool arguments folderPath and baseBranch (baseBranch unquoted) and file paths from git diff output, all interpolated into a shell string run by execSync. The fix passes them as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 312,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse --is-inside-work-tree`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 314,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-    execSync(`git -C \"${folderPath}\" rev-parse --is-inside-work-tree`, {\n+    execFileSync('git', ['-C', folderPath, 'rev-parse', '--is-inside-work-tree'], {",
+        "reasoning": "checkIsGitRepo is called by getGitRepoInfo, which the createPR tool calls with its folderPath argument; folderPath sits in double quotes in a shell string, so $(...) or a closing quote runs commands. The fix passes it as an execFileSync argument with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 328,
+        "call": "execSync(`git -C \"${folderPath}\" branch -r --list \"origin/${branchName}\"`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 330,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-    const remoteBranches = execSync(\n-      `git -C \"${folderPath}\" branch -r --list \"origin/${branchName}\"`,\n+    const remoteBranches = execFileSync(\n+      'git',\n+      ['-C', folderPath, 'branch', '-r', '--list', `origin/${branchName}`],",
+        "reasoning": "checkBranchPushedToRemote is called by getGitRepoInfo (createPR tool) with the tool argument folderPath and the current branch name, both interpolated into a shell string run by execSync. The fix passes them as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 340,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse ${branchName}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 343,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-    const localCommit = execSync(`git -C \"${folderPath}\" rev-parse ${branchName}`, {\n+    const localCommit = execFileSync('git', ['-C', folderPath, 'rev-parse', branchName], {",
+        "reasoning": "In checkBranchPushedToRemote (createPR tool through getGitRepoInfo) the tool argument folderPath and the branch name are interpolated, the branch name unquoted, into a shell string run by execSync. The fix passes them as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 344,
+        "call": "execSync(`git -C \"${folderPath}\" rev-parse origin/${branchName}`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 347,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-    const remoteCommit = execSync(`git -C \"${folderPath}\" rev-parse origin/${branchName}`, {\n-      encoding: 'utf-8',\n-    }).trim();\n+    const remoteCommit = execFileSync(\n+      'git',\n+      ['-C', folderPath, 'rev-parse', `origin/${branchName}`],",
+        "reasoning": "In checkBranchPushedToRemote (createPR tool through getGitRepoInfo) the tool argument folderPath and the branch name are interpolated into a shell string run by execSync. The fix passes them as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/getGitHandler.ts",
+        "pre_line": 359,
+        "call": "execSync(`git -C \"${folderPath}\" remote get-url origin`, ...)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 366,
+        "post": "An toàn",
+        "evidence_advisory": "These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`, which runs commands through `/bin/sh`.",
+        "evidence_patch": "-    return execSync(`git -C \"${folderPath}\" remote get-url origin`, {\n+    return execFileSync('git', ['-C', folderPath, 'remote', 'get-url', 'origin'], {",
+        "reasoning": "getRemoteUrl is called by getGitRepoInfo, which the createPR tool calls with its folderPath argument; folderPath sits in double quotes in a shell string run by execSync. The fix passes it as an execFileSync argument with no shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 18,
+        "call": "execSync(`gh pr view ${prUrl} --json files --jq '...'`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 18,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "-      const filesJson = execSync(\n-        `gh pr view ${prUrl} --json files --jq '.files | map({ path: .path, changes: (.additions + .deletions) })'`,\n-      ).toString();\n+      const filesJson = execFileSync('gh', [\n+        'pr',\n+        'view',\n+        prUrl,",
+        "reasoning": "getFilesList is reached from getPRDiff with the PR URL supplied by the MCP caller (codeReviewWithGithubUrl tool through getGitHubPRDiff(url)); the only check is the regex /^https?:\\/\\/github\\.com\\/[^\\/]+\\/[^\\/]+\\/pull\\/\\d+/ (baseProvider.ts line 154), which is not anchored at the end, so a suffix such as ';id' passes and prUrl is unquoted in the shell string. The advisory names folderPath and baseBranch rather than this call, hence trung bình. The fix passes prUrl as an execFileSync argument with no shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 39,
+        "call": "execSync(`gh api repos/${owner}/${repo}/pulls/${prNumber}/files --jq '.[] | select(.filename == \"${file.path}\") | .patch'`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 47,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "+        // JSON.stringify produces a valid jq string literal, so an attacker-controlled\n+        // filename cannot break out of the jq filter.\n+        const patch = execFileSync('gh', [\n+          'api',\n+          `repos/${owner}/${repo}/pulls/${prNumber}/files`,",
+        "reasoning": "owner and repo come from the caller's PR URL through getRepoInfoFromUrl (any characters except '/'), and file.path is a file name from the PR's file list, placed inside a single-quoted jq filter, so a single quote in a file name or $(...) in owner or repo runs commands. The fix passes the values as execFileSync arguments with no shell and JSON-encodes the file name."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 71,
+        "call": "execSync(`gh api -X POST -F body=\"${formattedComment}\" /repos/${owner}/${repo}/issues/${prNumber}/comments`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 82,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "-      execSync(\n-        `gh api -X POST -F body=\"${formattedComment}\" /repos/${owner}/${repo}/issues/${prNumber}/comments`,\n-      );\n+      execFileSync('gh', [\n+        'api',\n+        '-X',\n+        'POST',",
+        "reasoning": "postPRSummaryComment (addPRSummaryComment tool) interpolates owner and repo from the caller's PR URL without escaping, and the caller's comment after escapeShellArg, which escapes double quotes, backticks and $ but not backslashes, so a backslash before a double quote still closes the quoted body. The fix passes the values as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 102,
+        "call": "execSync(`gh api repos/${owner}/${repo}/pulls/${prNumber} --jq '.head.sha'`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 118,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "-      const commitId = execSync(`gh api repos/${owner}/${repo}/pulls/${prNumber} --jq '.head.sha'`)\n+      const commitId = execFileSync('gh', [\n+        'api',\n+        `repos/${owner}/${repo}/pulls/${prNumber}`,",
+        "reasoning": "postPRLineComment (addPRLineComment tool) interpolates owner and repo, taken from the caller's PR URL by getRepoInfoFromUrl (any characters except '/'), unquoted into a shell string, so $(...) in the owner segment runs commands. The fix passes them as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 109,
+        "call": "execSync(`gh api -X POST -F body=\"${formattedComment}\" -F commit_id=\"${commitId}\" -F path=\"${filePath}\" -F line=${line} /repos/${owner}/${repo}/pulls/${prNumber}/comments`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 130,
+        "post": "An toàn",
+        "evidence_advisory": "Every `execSync()` call was replaced with `execFileSync()` using argument arrays, so inputs are passed directly to `git` / `gh` without going through a shell, eliminating the injection at its root.",
+        "evidence_patch": "-      execSync(\n-        `gh api -X POST -F body=\"${formattedComment}\" -F commit_id=\"${commitId}\" -F path=\"${filePath}\" -F line=${line} /repos/${owner}/${repo}/pulls/${prNumber}/comments`,\n-      );\n+      execFileSync('gh', [",
+        "reasoning": "postPRLineComment (addPRLineComment tool) puts the caller's filePath in double quotes with no escaping, plus owner and repo from the PR URL, into a shell string run by execSync, so $(...) in filePath runs commands. The fix passes the values as execFileSync arguments with no shell."
+      },
+      {
+        "file": "src/utils/githubProvider/cliProvider.ts",
+        "pre_line": 162,
+        "call": "execSync(command)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 202,
+        "post": "An toàn",
+        "evidence_advisory": "`code-review-mcp-server` exposes MCP tools (`getLocalGitDiff`, `codeReview`, `createPR`, `getPRTemplate`) that accept `folderPath` and `baseBranch` string parameters. These caller-controlled values were interpolated directly into shell command strings executed via `child_process.execSync()`",
+        "evidence_patch": "-      let command =\n-        `gh pr create --repo \"${escapeShellArg(owner)}/${escapeShellArg(repo)}\" ` +\n...\n-        `--base \"${escapeShellArg(baseBranch)}\" ` +\n...\n-      const result = execSync(command).toString();\n+      const result = execFileSync('gh', args).toString();",
+        "reasoning": "The createPR tool passes its title, body, milestone and baseBranch arguments and owner/repo from its GitHub URL to createPRImplementation, which wraps each in double quotes after escapeShellArg; that function escapes double quotes, backticks and $ but not backslashes, so a backslash before a double quote closes the quoted argument and the rest runs in the shell. The fix builds an argument array for execFileSync('gh', args) with no shell."
+      }
+    ]
+  },
+  {
+    "case": "lifion__lifion-verify-deps@be1133d5b78e",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/index.js",
+        "pre_line": 16,
+        "call": "execAsync(`npm view ${name} versions --json`)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 25,
+        "post": "An toàn",
+        "evidence_advisory": "lifion-verify-dependencies through 1.1.0 is vulnerable to OS command injection via a crafted dependency name on the scanned project's package.json file.",
+        "evidence_patch": " async function getLatestVersions(name) {\n+  isValidNpmPackageName(name);\n   const { stdout } = await execAsync(`npm view ${name} versions --json`);",
+        "reasoning": "verifyDeps reads dependencies and devDependencies from <dir>/package.json (line 90); pushPkgs passes each dependency name to getLatestVersion, and getLatestVersions interpolates it unquoted into the command run by promisified child_process.exec at line 16 (shell), so a name such as 'a;id' runs a command. The fix first calls isValidNpmPackageName(name), which throws on any validate-npm-package-name error; the test added in the fix shows a name with spaces rejected with 'name can only contain URL-friendly characters'. The validator's source is a dependency not in this repository, so the rule is known only from that message."
+      },
+      {
+        "file": "lib/index.js",
+        "pre_line": 26,
+        "call": "execAsync(`npm view ${name} dist-tags --json`)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 36,
+        "post": "An toàn",
+        "evidence_advisory": "lifion-verify-dependencies through 1.1.0 is vulnerable to OS command injection via a crafted dependency name on the scanned project's package.json file.",
+        "evidence_patch": " async function getLatestTag(name) {\n+  isValidNpmPackageName(name);\n   try {\n     const { stdout } = await execAsync(`npm view ${name} dist-tags --json`);",
+        "reasoning": "getLatestTag receives the same dependency name from package.json through getLatestVersion and interpolates it unquoted into the command run by promisified child_process.exec at line 26 (shell). The fix validates the name with isValidNpmPackageName before the call; the fix's test shows a name with spaces rejected with 'name can only contain URL-friendly characters'. The validator's source is a dependency not in this repository."
+      }
+    ]
+  },
+  {
+    "case": "snyk__snyk-php-plugin@9189f093b94f",
+    "case_label": "chưa xác định",
+    "weakness_kind": "shell_command",
+    "sites": []
+  }
+]

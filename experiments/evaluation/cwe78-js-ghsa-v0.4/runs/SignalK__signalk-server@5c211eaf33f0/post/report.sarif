@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "06dbf75d-64c3-4c16-8fc9-509163cfcd02"
+      },
+      "results": [
+        {
+          "ruleId": "dangerous-spawn-shell",
+          "message": {
+            "text": "Detected non-literal calls to require('child_process').spawn(). This could lead to a command injection vulnerability."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/streams/execute.js"
+                },
+                "region": {
+                  "startLine": 60,
+                  "startColumn": 69,
+                  "endLine": 60,
+                  "endColumn": 76
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "e3038a2876e78b125a3bacbb3953d39ea728e6b29e72ea4bd67d7662e896f41a",
+              "unitKey": "fc4dacd3d6417916c85b42e4adb839367b5d92164e8b5eb171685e7396f6a5b6",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

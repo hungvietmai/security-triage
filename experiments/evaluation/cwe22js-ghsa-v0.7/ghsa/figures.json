@@ -1,0 +1,869 @@
+{
+ "cases": 25,
+ "by_weakness_kind": {
+  "path_traversal:labeled": 17,
+  "other:labeled": 5,
+  "other:chưa xác định": 2,
+  "path_traversal:chưa xác định": 1
+ },
+ "primary": {
+  "cases": 22,
+  "cases_with_known_sites": 15,
+  "cases_hit": 4,
+  "cases_with_units": 6,
+  "cases_with_known_sites_and_no_unit": 9
+ },
+ "safe_reasons": {
+  "primary_pre": {
+   "contained": 1
+  },
+  "post_usable": {
+   "name_only": 3,
+   "contained": 3,
+   "no_boundary_intended": 1
+  },
+  "excluded_cases": {
+   "not_external": 16,
+   "no_boundary_intended": 6,
+   "contained": 2
+  }
+ },
+ "excluded": [
+  {
+   "case": "erxes__erxes@d626070a0fcd",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 6,
+   "pre": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 13,
+    "places": 13,
+    "labels": {
+     "An toàn": 7,
+     "Có lỗi": 6
+    },
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 11,
+    "places": 11,
+    "labels": {
+     "An toàn": 7,
+     "Có lỗi": 4
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": false
+  },
+  {
+   "case": "vitejs__vite@c22c43de612e",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 1,
+   "pre": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 13,
+    "places": 13,
+    "labels": {
+     "An toàn": 5,
+     "Có lỗi": 8
+    },
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 13,
+    "places": 13,
+    "labels": {
+     "An toàn": 5,
+     "Có lỗi": 8
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": false
+  },
+  {
+   "case": "ChromeDevTools__chrome-devtools-mcp@176eb695137d",
+   "weakness_kind": "other",
+   "case_label": "labeled",
+   "known_sites": 0,
+   "pre": {
+    "scan": "partial",
+    "pass": "failed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": "javascript/codeql: CodeQL extraction failed; javascript/codeql-sql-injection: Evidence queries produced no SARIF output; javascript/codeql-cross-site-scripting: Evidence queries produced no SARIF output; javascript/codeql-ssrf: Evidence queries produced no SARIF output; javascript/codeql-path-traversal-js: Evidence queries produced no SARIF output"
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "failed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": "javascript/codeql: CodeQL extraction failed; javascript/codeql-sql-injection: Evidence queries produced no SARIF output; javascript/codeql-cross-site-scripting: Evidence queries produced no SARIF output; javascript/codeql-ssrf: Evidence queries produced no SARIF output; javascript/codeql-path-traversal-js: Evidence queries produced no SARIF output"
+   },
+   "in_primary_table": false
+  }
+ ],
+ "agreement": {
+  "compared": 15,
+  "same": 14,
+  "rows": [
+   {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/middlewares/htmlFallback.ts|47",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/utils.ts|750",
+    "a": "An toàn",
+    "b": "An toàn"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|post|playground/ssr-html/server.js|84",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/indexHtml.ts|453",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "NodeBB__NodeBB@c8b2fc46dc69|pre|src/file.js|108",
+    "a": "An toàn",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "erxes__erxes@d626070a0fcd|post|packages/core/src/data/utils.ts|611",
+    "a": "An toàn",
+    "b": "An toàn"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/utils.ts|430",
+    "a": "An toàn",
+    "b": "An toàn"
+   },
+   {
+    "key": "erxes__erxes@d626070a0fcd|pre|widgets/server/index.ts|71",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/data/utils.ts|517",
+    "a": "An toàn",
+    "b": "An toàn"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/utils.ts|575",
+    "a": "An toàn",
+    "b": "An toàn"
+   },
+   {
+    "key": "erxes__erxes@d626070a0fcd|pre|packages/core/src/index.ts|275",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|post|packages/vite/src/node/server/transformRequest.ts|287",
+    "a": "An toàn",
+    "b": "An toàn"
+   },
+   {
+    "key": "roomi-fields__notebooklm-mcp@13828d9ff393|pre|src/utils/vault-writer.ts|311",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|pre|packages/vite/src/node/server/middlewares/htmlFallback.ts|47",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   },
+   {
+    "key": "vitejs__vite@c22c43de612e|post|playground/css-lightningcss-proxy/server.js|60",
+    "a": "Có lỗi",
+    "b": "Có lỗi"
+   }
+  ]
+ },
+ "per_case": [
+  {
+   "case": "actualbudget__actual@18072e1d8b52",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 2,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 1,
+    "places": 1,
+    "labels": {
+     "Có lỗi": 1
+    },
+    "known_sites_hit": 1,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 1,
+    "places": 1,
+    "labels": {
+     "An toàn": 1
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "erxes__erxes@d626070a0fcd",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 6,
+   "pre": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 13,
+    "places": 13,
+    "labels": {
+     "An toàn": 7,
+     "Có lỗi": 6
+    },
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 11,
+    "places": 11,
+    "labels": {
+     "An toàn": 7,
+     "Có lỗi": 4
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": false
+  },
+  {
+   "case": "Jovancoding__Network-AI@a59c13a1f0ce",
+   "weakness_kind": "other",
+   "case_label": "labeled",
+   "known_sites": 0,
+   "pre": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "That1Drifter__browse-mcp@5352a4a56f62",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 11,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "vitejs__vite@c22c43de612e",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 1,
+   "pre": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 13,
+    "places": 13,
+    "labels": {
+     "An toàn": 5,
+     "Có lỗi": 8
+    },
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "partial",
+    "units": 13,
+    "places": 13,
+    "labels": {
+     "An toàn": 5,
+     "Có lỗi": 8
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": false
+  },
+  {
+   "case": "mjmlio__mjml@517b376b068e",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 3,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "DangerBlack__n8n-node-sqlite3@145a8876ff12",
+   "weakness_kind": "other",
+   "case_label": "labeled",
+   "known_sites": 0,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "unshiftio__url-parse@d1e7e8822f26",
+   "weakness_kind": "other",
+   "case_label": "chưa xác định",
+   "known_sites": 0,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "tinacms__tinacms@f124eabaca10",
+   "weakness_kind": "other",
+   "case_label": "labeled",
+   "known_sites": 0,
+   "pre": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "honojs__node-server@cd076e117cfe",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 3,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "roomi-fields__notebooklm-mcp@13828d9ff393",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 3,
+   "pre": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 4,
+    "places": 4,
+    "labels": {
+     "An toàn": 1,
+     "Có lỗi": 2,
+     "disputed": 1
+    },
+    "known_sites_hit": 3,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 4,
+    "places": 4,
+    "labels": {
+     "An toàn": 3,
+     "Có lỗi": 1
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "thgh__rollup-plugin-serve@3d144f2f47e8",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 1,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 1,
+    "places": 1,
+    "labels": {
+     "Có lỗi": 1
+    },
+    "known_sites_hit": 1,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 1,
+    "places": 1,
+    "labels": {
+     "Có lỗi": 1
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "yuda-lyu__w-zip@d7039d034e02",
+   "weakness_kind": "other",
+   "case_label": "chưa xác định",
+   "known_sites": 0,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "h3js__h3@0e751b405906",
+   "weakness_kind": "path_traversal",
+   "case_label": "chưa xác định",
+   "known_sites": 0,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "google__clasp@ba6bd666fe74",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 2,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "oakserver__oak@4b2f27efd5cb",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 4,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "NodeBB__NodeBB@c8b2fc46dc69",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 1,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 2,
+    "places": 2,
+    "labels": {
+     "Có lỗi": 1,
+     "disputed": 1
+    },
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 2,
+    "places": 2,
+    "labels": {
+     "An toàn": 1,
+     "Có lỗi": 1
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "youngerheart__nodeserver@c4c0f0138ab5",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 2,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 2,
+    "places": 2,
+    "labels": {
+     "Có lỗi": 2
+    },
+    "known_sites_hit": 2,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 2,
+    "places": 2,
+    "labels": {
+     "An toàn": 2
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "simonsmith__cypress-image-snapshot@ef49519795da",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 7,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "unjs__ipx@81693ddbfc06",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 2,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "gina-io__swig@381bdc305e0b",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 2,
+   "pre": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 1,
+    "places": 1,
+    "labels": {
+     "Có lỗi": 1
+    },
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "completed",
+    "units": 1,
+    "places": 1,
+    "labels": {
+     "Có lỗi": 1
+    },
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "mockoon__mockoon@b42bdfb7f82e",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 8,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "louislam__uptime-kuma@6cfae01a0d37",
+   "weakness_kind": "other",
+   "case_label": "labeled",
+   "known_sites": 0,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  },
+  {
+   "case": "ChromeDevTools__chrome-devtools-mcp@176eb695137d",
+   "weakness_kind": "other",
+   "case_label": "labeled",
+   "known_sites": 0,
+   "pre": {
+    "scan": "partial",
+    "pass": "failed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": "javascript/codeql: CodeQL extraction failed; javascript/codeql-sql-injection: Evidence queries produced no SARIF output; javascript/codeql-cross-site-scripting: Evidence queries produced no SARIF output; javascript/codeql-ssrf: Evidence queries produced no SARIF output; javascript/codeql-path-traversal-js: Evidence queries produced no SARIF output"
+   },
+   "post": {
+    "scan": "partial",
+    "pass": "failed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": "javascript/codeql: CodeQL extraction failed; javascript/codeql-sql-injection: Evidence queries produced no SARIF output; javascript/codeql-cross-site-scripting: Evidence queries produced no SARIF output; javascript/codeql-ssrf: Evidence queries produced no SARIF output; javascript/codeql-path-traversal-js: Evidence queries produced no SARIF output"
+   },
+   "in_primary_table": false
+  },
+  {
+   "case": "GladysAssistant__Gladys@4f56ba250ff9",
+   "weakness_kind": "path_traversal",
+   "case_label": "labeled",
+   "known_sites": 1,
+   "pre": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": 0,
+    "error": null
+   },
+   "post": {
+    "scan": "completed",
+    "pass": "completed",
+    "units": 0,
+    "places": 0,
+    "labels": {},
+    "known_sites_hit": null,
+    "error": null
+   },
+   "in_primary_table": true
+  }
+ ]
+}

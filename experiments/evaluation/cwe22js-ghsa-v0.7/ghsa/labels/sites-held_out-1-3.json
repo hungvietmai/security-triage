@@ -1,0 +1,283 @@
+[
+  {
+    "case": "h3js__h3@0e751b405906",
+    "case_label": "chưa xác định",
+    "weakness_kind": "path_traversal",
+    "sites": []
+  },
+  {
+    "case": "google__clasp@ba6bd666fe74",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "src/core/files.ts",
+        "pre_line": 531,
+        "pre_end_line": 531,
+        "call": "fs.writeFile(file.localPath, file.source)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 562,
+        "post_end_line": 562,
+        "post": "An toàn",
+        "evidence_advisory": "Allows an attacker to perform a \"Path Traversal\" attack to modify files outside the projects directory, potentially allowing for running attacker code on the developer's machine.",
+        "evidence_patch": "-        const localPath = path.relative(process.cwd(), path.resolve(contentDir, `${f.name}${ext}`)); +        const resolvedPath = path.resolve(contentDir, `${f.name}${ext}`); +        if (!isInside(absoluteContentDir, resolvedPath)) { throw new Error(`Security Error: Remote file name \"${f.name}\" attempts to write outside the project directory.`); }",
+        "reasoning": "fetchRemote builds localPath from the remote script file name f.name (files.ts 217) without any containment check, and pull() passes those files to WriteFiles, which writes file.source to file.localPath here; a name with ../ writes outside contentDir. The fix rejects any resolved path not inside path.resolve(contentDir) before localPath is built, so this write can no longer leave the project directory."
+      },
+      {
+        "file": "src/core/files.ts",
+        "pre_line": 529,
+        "pre_end_line": 529,
+        "call": "fs.mkdir(localDirname, {recursive: true})",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 560,
+        "post_end_line": 560,
+        "post": "An toàn",
+        "evidence_advisory": "Allows an attacker to perform a \"Path Traversal\" attack to modify files outside the projects directory, potentially allowing for running attacker code on the developer's machine.",
+        "evidence_patch": "+        if (!isInside(absoluteContentDir, resolvedPath)) { throw new Error(`Security Error: Remote file name \"${f.name}\" attempts to write outside the project directory.`); } +        const localPath = path.relative(process.cwd(), resolvedPath);",
+        "reasoning": "localDirname = path.dirname(file.localPath) (files.ts 527) comes from the same remote file name, so the recursive mkdir creates directories outside contentDir before the write at 531. The isInside check added in fetchRemote guards this call as well."
+      }
+    ]
+  },
+  {
+    "case": "oakserver__oak@4b2f27efd5cb",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "send.ts",
+        "pre_line": 145,
+        "pre_end_line": 145,
+        "call": "Deno.open(path, { read: true })",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 145,
+        "post_end_line": 145,
+        "post": "Chưa xác định",
+        "evidence_advisory": "By default `oak` does not allow transferring of hidden files with `Context.send` API. However, this can be bypassed by encoding `/` as its URL encoded form `%2F`.",
+        "evidence_patch": "-  path = decodeComponent(path.substring(parse(path).root.length)); +  path = decode(path.substring(parse(path).root.length));",
+        "reasoning": "send() decodes the request path with decodeURIComponent (line 182), so poc%2f../.env becomes poc/../.env, passes isHidden (lines 117-125 only test the first segment) and resolvePath normalizes it to root/.env, which getEntity opens and transfers here. The read stays inside root; the breached boundary is the hidden-file exclusion. The fix uses decodeURI, which leaves %2F encoded, but isHidden is unchanged at the fix commit, so subdir/.env (advisory point 2) is still served: the patch only reduces the weakness."
+      },
+      {
+        "file": "send.ts",
+        "pre_line": 228,
+        "pre_end_line": 228,
+        "call": "Deno.stat(path)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 228,
+        "post_end_line": 228,
+        "post": "Chưa xác định",
+        "evidence_advisory": "By default `oak` does not allow transferring of hidden files with `Context.send` API. However, this can be bypassed by encoding `/` as its URL encoded form `%2F`.",
+        "evidence_patch": "-  path = decodeComponent(path.substring(parse(path).root.length)); +  path = decode(path.substring(parse(path).root.length));",
+        "reasoning": "The same decoded path reaches this stat of the target file, which gates the transfer and reports existence of the hidden file inside root. The decode change alters the path here too; isHidden still misses hidden segments after the first, so the fix only reduces the weakness."
+      },
+      {
+        "file": "send.ts",
+        "pre_line": 233,
+        "pre_end_line": 233,
+        "call": "Deno.stat(path)  // path += `/${index}`",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 233,
+        "post_end_line": 233,
+        "post": "Chưa xác định",
+        "evidence_advisory": "By default `oak` does not allow transferring of hidden files with `Context.send` API. However, this can be bypassed by encoding `/` as its URL encoded form `%2F`.",
+        "evidence_patch": "-  path = decodeComponent(path.substring(parse(path).root.length)); +  path = decode(path.substring(parse(path).root.length));",
+        "reasoning": "When the decoded path names a directory (for example a hidden directory such as .git reached through poc%2f../.git), the index file inside it is stat-ed here before being opened. The path derives from the same decoded input; isHidden is unchanged at the fix, so the fix only reduces the weakness."
+      },
+      {
+        "file": "send.ts",
+        "pre_line": 129,
+        "pre_end_line": 129,
+        "call": "Deno.stat(path)  // in exists()",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 129,
+        "post_end_line": 129,
+        "post": "Chưa xác định",
+        "evidence_advisory": "By default `oak` does not allow transferring of hidden files with `Context.send` API. However, this can be bypassed by encoding `/` as its URL encoded form `%2F`.",
+        "evidence_patch": "-  path = decodeComponent(path.substring(parse(path).root.length)); +  path = decode(path.substring(parse(path).root.length));",
+        "reasoning": "exists() is called with `${path}.br`, `${path}.gz` and `${path}${ext}` (lines 197, 206, 219) built from the same decoded path, and its stat here probes the hidden-file variants inside root. The decode change alters these paths too; isHidden is unchanged, so the fix only reduces the weakness."
+      }
+    ]
+  },
+  {
+    "case": "NodeBB__NodeBB@c8b2fc46dc69",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "src/languages.js",
+        "pre_line": 16,
+        "pre_end_line": 16,
+        "call": "fs.promises.readFile(path.join(languagesPath, language, `${namespace}.json`), 'utf8')",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 20,
+        "post_end_line": 20,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Prior to v1.18.5, a path traversal vulnerability was present that allowed users to access JSON files outside of the expected `languages/` directory.",
+        "evidence_patch": "-\tconst data = await fs.promises.readFile(path.join(languagesPath, language, `${namespace}.json`), 'utf8'); +\tconst pathToLanguageFile = path.join(languagesPath, language, `${namespace}.json`); +\tif (!pathToLanguageFile.startsWith(languagesPath)) { +\t\tthrow new Error('[[error:invalid-path]]'); +\t} +\tconst data = await fs.promises.readFile(pathToLanguageFile, 'utf8');",
+        "reasoning": "Languages.get joins the caller-supplied language and namespace onto languagesPath and reads the result with no check, so ../ segments read any .json file outside build/public/language. The fix adds a startsWith(languagesPath) check on the normalized path, but without a trailing separator: language = '../language-x' resolves to build/public/language-x/... and still passes, so the patch only narrows the escape to sibling paths sharing the prefix."
+      }
+    ]
+  },
+  {
+    "case": "youngerheart__nodeserver@c4c0f0138ab5",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "nodeserver.js",
+        "pre_line": 85,
+        "pre_end_line": 91,
+        "call": "fs.readFile(nowTemp, function(err, file) { ... })",
+        "operation": "read",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 85,
+        "post_end_line": 91,
+        "post": "An toàn",
+        "evidence_advisory": "The manipulation leads to path traversal. The name of the patch is c4c0f0138ab5afbac58e03915d446680421bde28.",
+        "evidence_patch": "-    var nowTemp = host.frondend + (request.url.replace('/', '') || host.baseTemp); +    var nowTemp = (host.frondend + (request.url.replace('/', '') || host.baseTemp)).replace(/\\.\\./g, '');",
+        "reasoning": "nowTemp concatenates the front-end directory with the raw request URL (line 31), and the file is read here and written to the response, so ../ in the URL reads files outside host.frondend. The fix removes every '..' from nowTemp in one global pass; any run of dots collapses to zero or one dot, so no '..' segment can remain and the path stays under host.frondend."
+      },
+      {
+        "file": "nodeserver.js",
+        "pre_line": 81,
+        "pre_end_line": 93,
+        "call": "fs.exists(nowTemp, function(exists) { ... })",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 81,
+        "post_end_line": 93,
+        "post": "An toàn",
+        "evidence_advisory": "The manipulation leads to path traversal. The name of the patch is c4c0f0138ab5afbac58e03915d446680421bde28.",
+        "evidence_patch": "-    var nowTemp = host.frondend + (request.url.replace('/', '') || host.baseTemp); +    var nowTemp = (host.frondend + (request.url.replace('/', '') || host.baseTemp)).replace(/\\.\\./g, '');",
+        "reasoning": "The same request-derived nowTemp is checked for existence here before the read, so ../ probes paths outside host.frondend. The '..' removal added by the fix applies to this call too."
+      }
+    ]
+  },
+  {
+    "case": "simonsmith__cypress-image-snapshot@ef49519795da",
+    "case_label": "labeled",
+    "weakness_kind": "path_traversal",
+    "sites": [
+      {
+        "file": "src/plugin.ts",
+        "pre_line": 152,
+        "pre_end_line": 152,
+        "call": "fs.copyFile(snapshotNameFullPath, snapshotDotPath)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 151,
+        "post_end_line": 151,
+        "post": "An toàn",
+        "evidence_advisory": "It's possible for a user to pass a relative file path for the snapshot name and reach outside of the project directory into the machine running the test.",
+        "evidence_patch": "-  // name of the screenshot without the Cypress suffixes for test failures -  const snapshotName = screenshotConfig.name.replace(/ \\(attempt [0-9]+\\)/, '') +  const snapshotName = path.basename(screenshotConfig.path, '.png')",
+        "reasoning": "snapshotName is the name passed to matchImageSnapshot (screenshotConfig.name, line 59) and is joined into snapshotDotPath (line 84), so '../../../x' makes this copy write the .snap.png outside the snapshots directory. The fix takes only path.basename of the screenshot path, so no directory component reaches the destination."
+      },
+      {
+        "file": "src/plugin.ts",
+        "pre_line": 106,
+        "pre_end_line": 106,
+        "call": "fs.copyFile(snapshotDotPath, snapshotNameFullPath)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 105,
+        "post_end_line": 105,
+        "post": "An toàn",
+        "evidence_advisory": "It's possible for a user to pass a relative file path for the snapshot name and reach outside of the project directory into the machine running the test.",
+        "evidence_patch": "-  const snapshotName = screenshotConfig.name.replace(/ \\(attempt [0-9]+\\)/, '') +  const snapshotName = path.basename(screenshotConfig.path, '.png')",
+        "reasoning": "Both source and destination (lines 80-84) are joined from snapshotName, so a relative name reads and writes outside the snapshots directory. With the basename fix only a file name remains."
+      },
+      {
+        "file": "src/plugin.ts",
+        "pre_line": 130,
+        "pre_end_line": 130,
+        "call": "fs.copyFile(diffOutputPath, diffDotPath)",
+        "operation": "write",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 129,
+        "post_end_line": 129,
+        "post": "An toàn",
+        "evidence_advisory": "It's possible for a user to pass a relative file path for the snapshot name and reach outside of the project directory into the machine running the test.",
+        "evidence_patch": "-  const snapshotName = screenshotConfig.name.replace(/ \\(attempt [0-9]+\\)/, '') +  const snapshotName = path.basename(screenshotConfig.path, '.png')",
+        "reasoning": "The destination diffDotPath = path.join(diffDir, `${snapshotName}${DIFF_EXT}`) (line 90) carries the relative name, so the diff image is written outside the diff directory when the images differ. The basename fix leaves only a file name."
+      },
+      {
+        "file": "src/plugin.ts",
+        "pre_line": 132,
+        "pre_end_line": 132,
+        "call": "fs.rm(snapshotNameFullPath)",
+        "operation": "delete",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 131,
+        "post_end_line": 131,
+        "post": "An toàn",
+        "evidence_advisory": "It's possible for a user to pass a relative file path for the snapshot name and reach outside of the project directory into the machine running the test.",
+        "evidence_patch": "-  const snapshotName = screenshotConfig.name.replace(/ \\(attempt [0-9]+\\)/, '') +  const snapshotName = path.basename(screenshotConfig.path, '.png')",
+        "reasoning": "snapshotNameFullPath (lines 80-83) is joined from snapshotName, so this delete removes a file outside the snapshots directory. The basename fix leaves only a file name."
+      },
+      {
+        "file": "src/plugin.ts",
+        "pre_line": 153,
+        "pre_end_line": 153,
+        "call": "fs.rm(snapshotNameFullPath)",
+        "operation": "delete",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 152,
+        "post_end_line": 152,
+        "post": "An toàn",
+        "evidence_advisory": "It's possible for a user to pass a relative file path for the snapshot name and reach outside of the project directory into the machine running the test.",
+        "evidence_patch": "-  const snapshotName = screenshotConfig.name.replace(/ \\(attempt [0-9]+\\)/, '') +  const snapshotName = path.basename(screenshotConfig.path, '.png')",
+        "reasoning": "snapshotNameFullPath (lines 80-83) is joined from snapshotName, so this delete targets a path outside the snapshots directory. The basename fix leaves only a file name."
+      },
+      {
+        "file": "src/plugin.ts",
+        "pre_line": 165,
+        "pre_end_line": 165,
+        "call": "fs.stat(path)  // in pathExists(snapshotDotPath)",
+        "operation": "stat",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 164,
+        "post_end_line": 164,
+        "post": "An toàn",
+        "evidence_advisory": "It's possible for a user to pass a relative file path for the snapshot name and reach outside of the project directory into the machine running the test.",
+        "evidence_patch": "-  const snapshotName = screenshotConfig.name.replace(/ \\(attempt [0-9]+\\)/, '') +  const snapshotName = path.basename(screenshotConfig.path, '.png')",
+        "reasoning": "pathExists(snapshotDotPath) at line 104 stats a path joined from snapshotName (line 84), probing outside the snapshots directory. The basename fix leaves only a file name."
+      },
+      {
+        "file": "src/plugin.ts",
+        "pre_line": 46,
+        "pre_end_line": 46,
+        "call": "fs.rm(path)  // removeSnapshot task",
+        "operation": "delete",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 46,
+        "post_end_line": 46,
+        "post": "An toàn",
+        "evidence_advisory": "It's possible for a user to pass a relative file path for the snapshot name and reach outside of the project directory into the machine running the test.",
+        "evidence_patch": "-  const snapshotName = screenshotConfig.name.replace(/ \\(attempt [0-9]+\\)/, '') +  const snapshotName = path.basename(screenshotConfig.path, '.png')",
+        "reasoning": "When a snapshot is added with requireSnapshots, command.ts 85 sends snapshotResult.diffOutputPath to the RM task, and plugin.ts 155 sets that value to snapshotDotPath, joined from snapshotName; this delete then removes a file outside the snapshots directory. The basename fix leaves only a file name."
+      }
+    ]
+  }
+]

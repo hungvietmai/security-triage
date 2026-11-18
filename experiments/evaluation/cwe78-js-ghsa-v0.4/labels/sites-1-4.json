@@ -1,0 +1,241 @@
+[
+  {
+    "case": "SignalK__signalk-server@5c211eaf33f0",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/modules.ts",
+        "pre_line": 198,
+        "call": "spawn('cmd', ['/c', `npm ${command} -g ${packageString} `], opts)",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 206,
+        "post": "An toàn",
+        "evidence_advisory": "Using the new admin account, the attacker exploits a separate Command Injection vulnerability in the App Store (`/skServer/appstore/install/...`) to execute arbitrary system commands (e.g., `npm install` injection). PoC payload (Windows example): cmd_payload = \"1.0.0 & echo RCE_SUCCESS > rce_proof.txt &\"",
+        "evidence_patch": "-      npm = spawn('cmd', ['/c', `npm ${command} -g ${packageString} `], opts)\n+      npm = spawn('npm.cmd', npmArgs, opts)  (npmArgs = [command, '-g', packageString])",
+        "reasoning": "On Windows, runNpm puts packageString = `${name}@${version}` (name and version come from the App Store route /appstore/install/:name/:version) into one string that cmd /c parses, so &, |, > in it run extra commands; this branch serves the server-module update (name === config.name). The fix passes the values as separate argv entries to npm.cmd. Certainty is medium because at the pre-patch commit runNpm already rejects a version that fails semver.valid (modules.ts:178) and the route checks the name against the server/plugin/webapp list, so the advisory's version payload would already be refused here; the patch nonetheless removes the cmd /c command string at this call."
+      },
+      {
+        "file": "src/modules.ts",
+        "pre_line": 206,
+        "call": "spawn('cmd', ['/c', `npm --save ${command} ${packageString}`], opts)",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 214,
+        "post": "An toàn",
+        "evidence_advisory": "Using the new admin account, the attacker exploits a separate Command Injection vulnerability in the App Store (`/skServer/appstore/install/...`) to execute arbitrary system commands (e.g., `npm install` injection). PoC payload (Windows example): cmd_payload = \"1.0.0 & echo RCE_SUCCESS > rce_proof.txt &\"",
+        "evidence_patch": "-      npm = spawn('cmd', ['/c', `npm --save ${command} ${packageString}`], opts)\n+      npm = spawn('npm.cmd', npmArgs, opts)  (npmArgs = ['--save', command, packageString])",
+        "reasoning": "Plugin/webapp installs from the App Store (the PoC installs @signalk/freeboard-sk) reach this Windows branch, which builds `npm --save install ${name}@${version}` as one string for cmd /c, so shell metacharacters in packageString are interpreted. The fix spawns npm.cmd with an argv list. Certainty is medium for the same reason as line 198: the pre-patch runNpm already validates version with semver.valid (modules.ts:178) and the route checks the name against the plugin/webapp list."
+      }
+    ]
+  },
+  {
+    "case": "cloudflare__workers-sdk@99b1f328a9af",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "packages/wrangler/src/pages/deploy.ts",
+        "pre_line": 364,
+        "call": "execSync(`git show -s --format=%B ${commitHash}`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 364,
+        "post": "An toàn",
+        "evidence_advisory": "The `commitHash` variable, derived from user input via the `--commit-hash` CLI argument, is interpolated directly into a shell command using template literals (e.g., ``execSync(`git show -s --format=%B ${commitHash}`)``). Shell metacharacters are interpreted by the shell, enabling command execution.",
+        "evidence_patch": "-\t\t\t\t\tcommitMessage = execSync(`git show -s --format=%B ${commitHash}`)\n+\t\t\t\t\tcommitMessage = execFileSync(\"git\", [\"show\", \"-s\", \"--format=%B\", commitHash])",
+        "reasoning": "commitHash comes from args (--commit-hash, deploy.ts:117) and is interpolated into a shell command string run by execSync when no --commit-message is given; this is exactly the call the advisory quotes. The fix runs git via execFileSync with commitHash as a separate argv entry, so no shell parses it (a value starting with '-' could still be read by git as an option, but shell syntax is no longer possible)."
+      }
+    ]
+  },
+  {
+    "case": "danger__danger-js@087a7290264c",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "source/platforms/git/localGetFileAtSHA.ts",
+        "pre_line": 11,
+        "call": "exec(call, ...) with call = `git show ${sha}:\"${path}\"`",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 13,
+        "post": "An toàn",
+        "evidence_advisory": "Impacted is the function danger.git.diffForFile of the file source/platforms/git/localGetFileAtSHA.ts of the component CLI. Such manipulation of the argument File leads to os command injection.",
+        "evidence_patch": "-    const call = `git show ${sha}:\"${path}\"`\n-    exec(call, (err, stdout, _stderr) => {\n+    const args = [\"show\", `${sha}:${path}`]\n+    execFile(\"git\", args, (err, stdout, _stderr) => {",
+        "reasoning": "The file path passed to diffForFile is placed inside double quotes in a shell command string and run by exec; a path containing a double quote, $(...) or backticks breaks out of the quotes and runs commands. The fix uses execFile with an argv array, so the path is a single argument that no shell parses."
+      }
+    ]
+  },
+  {
+    "case": "tojocky__node-printer@e001e38738c1",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/printer.js",
+        "pre_line": 96,
+        "call": "child_process.exec('lpr -P'+printer+' -oraw -r'+' '+temp_file_name, ...)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 96,
+        "post": "An toàn",
+        "evidence_advisory": "Versions 0.0.1 and earlier of `printer` are affected by a command injection vulnerability resulting from a failure to sanitize command arguments properly in the `printDirect()` function.",
+        "evidence_patch": "-        child_process.exec('lpr -P'+printer+' -oraw -r'+' '+temp_file_name, function(err, stdout, stderr){\n+        child_process.execFile('lpr', ['-P' + printer, '-oraw', '-r', temp_file_name], function(err, stdout, stderr){",
+        "reasoning": "In the POSIX branch of the exported printDirect(), printer comes from parameters.printer or arguments[1] (printer.js:46, 52) and is concatenated into the lpr command string run by exec through a shell. The fix calls execFile('lpr', [...]) with '-P' + printer as one argv entry, so shell syntax in the printer name is not interpreted and the value stays the option argument of -P."
+      }
+    ]
+  },
+  {
+    "case": "jhuckaby__pixl-class@47677a3638e3",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "sites": [
+      {
+        "file": "class.js",
+        "pre_line": 26,
+        "call": "eval('constructor = function ('+args+') {'+inner_code+'};')",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "pixl-class prior to 1.0.3 allows execution of arbitrary commands. The members argument of the create function can be controlled by users without any sanitization.",
+        "evidence_patch": "-\t\t\tvar code = members.__parent.toString();\n-\t\t\tvar args = code.substring( code.indexOf(\"(\")+1, code.indexOf(\")\") );\n-\t\t\tvar inner_code = code.substring( code.indexOf(\"{\")+1, code.lastIndexOf(\"}\") );\n-\t\t\teval('constructor = function ('+args+') {'+inner_code+'};');\n+\t\t\tvar parent = members.__parent;\n+\t\t\tconstructor = function() { var args = Array.prototype.slice.call(arguments); parent.apply( this, args ); };",
+        "reasoning": "This is JavaScript code injection through eval, not an OS-command call: create(members) builds source text from members.__parent.toString() and evaluates it, so a crafted __parent value runs arbitrary JavaScript (which can then run commands). The patch changes no child_process call (the repository has none); it removes the eval and calls the parent constructor directly. Recorded with sink 'other' so consumers can filter it out of CWE-78 command-call recall."
+      }
+    ]
+  },
+  {
+    "case": "yarkeev__git-interface@f828aa790016",
+    "case_label": "labeled",
+    "weakness_kind": "argument_injection",
+    "sites": [
+      {
+        "file": "src/index.ts",
+        "pre_line": 25,
+        "call": "spawn('git', commandArgs, { cwd: this.dir })",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 25,
+        "post": "Chưa xác định",
+        "evidence_advisory": "If both the git remote and destination directory are provided by user input, then the use of an `--upload-pack` command-line argument feature of git is also supported for `git clone`, which would then allow for any operating system command to be spawned by the attacker.",
+        "evidence_patch": "-\t\treturn this.gitExec(`clone ${repository} ${dest}${depthOption}`);\n+\t\treturn this.gitExec(`clone ${depthOption} -- ${repository} ${dest}`);",
+        "reasoning": "clone(repository, dest) (index.ts:69) builds `clone ${repository} ${dest}...`, which gitExec splits on whitespace into argv and runs with spawn('git', commandArgs) at line 25 without a shell; a repository value such as --upload-pack=<cmd> becomes a git option and runs a command (CWE-88). The fix only inserts `--` in clone (post index.ts:67); the same spawn still receives unseparated caller values from other public methods (e.g. checkout(branchName) post :71, pull(remote, branch) post :110, push post :124), so at this call the patch only reduces exposure."
+      }
+    ]
+  },
+  {
+    "case": "rosen-vladimirov__global-modules-path@edbdaff077ea",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/index.js",
+        "pre_line": 110,
+        "call": "childProcess.execSync(`where ${executableName}`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 29,
+        "post": "An toàn",
+        "evidence_advisory": "Versions of the package global-modules-path before 3.0.0 are vulnerable to Command Injection due to missing input sanitization or other checks and sandboxes being employed to the getPath function.",
+        "evidence_patch": "-\t\tconst whereResult = (childProcess.execSync(`where ${executableName}`) || \"\").toString().split(\"\\n\");\n+\t\tconst whereResult = (spawnSyncWrapper(\"where\", executableName) || \"\").split(\"\\n\");\n+\tconst result = childProcess.spawnSync(command, commandArgs);",
+        "reasoning": "executableName is the second parameter of the exported getPath(packageName, executableName) (index.js:194, 205) and is interpolated into a shell command run by execSync on Windows. In the fix the call is replaced by spawnSyncWrapper(\"where\", executableName) at post line 128, whose command-running call is childProcess.spawnSync(command, commandArgs) at post line 29; no shell is used (the string passed as args would even make spawnSync throw), so shell syntax in executableName is no longer interpreted."
+      },
+      {
+        "file": "lib/index.js",
+        "pre_line": 148,
+        "call": "childProcess.execSync(`which ${executableName}`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 29,
+        "post": "An toàn",
+        "evidence_advisory": "Versions of the package global-modules-path before 3.0.0 are vulnerable to Command Injection due to missing input sanitization or other checks and sandboxes being employed to the getPath function.",
+        "evidence_patch": "-\t\tconst whichResult = (childProcess.execSync(`which ${executableName}`) || \"\").toString().trim(),\n+\t\tconst whichResult = spawnSyncWrapper(\"which\", [executableName]);\n+\tconst result = childProcess.spawnSync(command, commandArgs);",
+        "reasoning": "On non-Windows platforms getPath passes executableName to getPathFromExecutableNameOnNonWindows, which interpolates it into the shell command `which ${executableName}` run by execSync. The fix replaces it with spawnSyncWrapper(\"which\", [executableName]) at post line 167, whose spawnSync call at post line 29 runs without a shell, so the value is a single argv entry."
+      },
+      {
+        "file": "lib/index.js",
+        "pre_line": 149,
+        "call": "childProcess.execSync(`ls -l \\`which ${executableName}\\``)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 29,
+        "post": "An toàn",
+        "evidence_advisory": "Versions of the package global-modules-path before 3.0.0 are vulnerable to Command Injection due to missing input sanitization or other checks and sandboxes being employed to the getPath function.",
+        "evidence_patch": "-\t\t\tlsLResult = (childProcess.execSync(`ls -l \\`which ${executableName}\\``) || \"\").toString().trim();\n+\t\tconst lsLResult = spawnSyncWrapper(\"ls\", [\"-l\", whichResult]);\n+\tconst result = childProcess.spawnSync(command, commandArgs);",
+        "reasoning": "The same executableName from getPath is interpolated inside a backtick command substitution in the shell command run by execSync, so shell syntax in it is executed. The fix replaces it with spawnSyncWrapper(\"ls\", [\"-l\", whichResult]) at post line 168, whose spawnSync call at post line 29 runs without a shell."
+      }
+    ]
+  },
+  {
+    "case": "genieacs__genieacs@7f295beeecc1",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/ping.ts",
+        "pre_line": 62,
+        "call": "exec(cmd, ...) with cmd = `ping -w 1 -i 0.2 -c 3 ${host}` / `ping -t 1 -c 3 ${host}`",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 75,
+        "post": "Chưa xác định",
+        "evidence_advisory": "In GenieACS 1.2.x before 1.2.8, the UI interface API is vulnerable to unauthenticated OS command injection via the ping host argument (lib/ui/api.ts and lib/ping.ts). The vulnerability arises from insufficient input validation combined with a missing authorization check.",
+        "evidence_patch": "+function isValidHost(host: string): boolean {\n+  if (/^[a-zA-Z0-9\\-.:[\\]-]+$/.test(host)) return true;\n+  return /^[a-zA-Z0-9\\-.:[\\]-]+$/.test(domainToASCII(host));\n+}\n+  if (!isValidHost(host)) return callback(new Error(\"Invalid host\"));",
+        "reasoning": "host comes from the request path (ctx.params.host in lib/ui/api.ts:656; also lib/nbi.ts:723) and is interpolated into the ping command string run by exec through a shell. The fix adds isValidHost before the command is built: the raw host passes if it contains only letters, digits, '-', '.', ':', '[' and ']', but it also passes when only domainToASCII(host) matches that regex, and the command then interpolates the raw host, not the converted value. exec still runs through a shell, and nothing in the patch shows that every host accepted by the second branch is free of shell syntax (URL host handling can drop or truncate text after '/', '?', '#' or control characters), so the patch reduces the injection surface without clearly closing it."
+      }
+    ]
+  },
+  {
+    "case": "CycloneDX__cyclonedx-node-npm@15d3beb5bcd2",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/npmRunner.ts",
+        "pre_line": 117,
+        "call": "execFileSync('cmd.exe', ['/c', execPath, ...args], options)",
+        "sink": "execFileSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": null,
+        "post": "không còn lời gọi",
+        "evidence_advisory": "The CLI fallback execution path on **Windows** constructed a shell command using untrusted input from the `--workspace` option. Because the fallback code path does not sanitize or escape the workspace value, special shell metacharacters (e.g., `>`, `&`, `|`) are interpreted by the shell, enabling command injection.",
+        "evidence_patch": "-    if (NpmRunner.#isWindows(process_) && NpmRunner.#winCmdMatcher.test(execPath)) {\n-      console_.debug('DEBUG | makeNpmRunner caused execFileSync \"cmd.exe\" with \"/c %s\"', execPath)\n-      return (args, options) => execFileSync('cmd.exe', ['/c', execPath, ...args], options)\n-    }",
+        "reasoning": "fetchNpmLs pushes `--workspace=${workspace}` from the CLI option into args (builders.ts:146) and calls npmRunner.run(args); on Windows, when the npm path (npm_execpath or `where npm`) is a .cmd/.bat file, run passes those args to cmd.exe /c, which parses &, |, > in the workspace value. The fix deletes this branch: the runner now always calls execFileSync(nodeExecPath, ['--', npmJsPath, ...args], {shell:false}) and throws when npm is not a .js path."
+      }
+    ]
+  },
+  {
+    "case": "microsoft__workspace-tools@9bc7e65ce497",
+    "case_label": "labeled",
+    "weakness_kind": "argument_injection",
+    "sites": [
+      {
+        "file": "src/git.ts",
+        "pre_line": 44,
+        "call": "spawnSync(\"git\", args, { maxBuffer: MaxBufferOption, ...options })",
+        "sink": "spawnSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 44,
+        "post": "Chưa xác định",
+        "evidence_advisory": "When calling the fetchRemoteBranch(remote: string, remoteBranch: string, cwd: string) function, both the remote and remoteBranch parameters are passed to the git fetch subcommand in a way that additional flags can be set. The additional flags can be used to perform a command injection.",
+        "evidence_patch": "-  const results = git([\"fetch\", remote], { cwd });\n+  const results = git([\"fetch\", \"--\", remote], { cwd });\n-  const results = git([\"fetch\", remote, remoteBranch], { cwd });\n+  const results = git([\"fetch\", \"--\", remote, remoteBranch], { cwd });",
+        "reasoning": "The exported fetchRemote (git.ts:121) and fetchRemoteBranch (git.ts:129) pass remote/remoteBranch to git(), which runs spawnSync(\"git\", args) at line 44 without a shell; a value such as --upload-pack=<cmd> becomes a git fetch option that runs a command (CWE-88). The fix adds `--` only in these two callers; the same spawnSync still receives caller values without `--` from other exported functions (e.g. post git.ts:150 diff with branch + \"...\", :304 add pattern, :492 ls-files patterns), so at this call the patch only reduces exposure."
+      }
+    ]
+  }
+]

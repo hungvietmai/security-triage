@@ -1,0 +1,154 @@
+{
+  "scan_id": "daee2653-51b4-4ff9-bcc7-a00abba8724e",
+  "status": "completed",
+  "profile": "command-injection-v0.4",
+  "profile_sha256": "dbc6b595d38bf1e74641c8f921633f92173df7222c51b33f28b53e9a35961e69",
+  "policy_version": "0.2",
+  "reconciler_version": "reconcile-v0.1",
+  "snapshot": {
+    "id": "2a6aab1c-521a-4429-b896-5f14e185fe60",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:SignalK/signalk-server@f06140bed702de93a5dbb6b33dc2486960764d1d",
+    "sha256": "e8011db3739cec270d9185ca5bceb4c30957bd0377852977ebdf79f64137659e",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-17T18:31:24.704692Z",
+  "finished_at": "2026-11-17T18:31:55.107315Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-evidence": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0"
+  },
+  "steps": {
+    "javascript": {
+      "codeql": {
+        "status": "completed",
+        "seconds": 11.9409,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "status": "completed",
+        "seconds": 1.417,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "status": "completed",
+        "seconds": 1.4675,
+        "raw_findings": 1
+      },
+      "sink-locator": {
+        "status": "completed",
+        "seconds": 1.2168,
+        "raw_findings": 9
+      },
+      "codeql-create": {
+        "status": "completed",
+        "seconds": 8.6345
+      },
+      "codeql-version": {
+        "status": "completed",
+        "seconds": 0.4647
+      },
+      "eslint-version": {
+        "status": "completed",
+        "seconds": 0.1144
+      },
+      "codeql-evidence": {
+        "status": "completed",
+        "seconds": 4.674,
+        "raw_findings": 2
+      },
+      "semgrep-version": {
+        "status": "completed",
+        "seconds": 0.8161
+      },
+      "semgrep-evidence": {
+        "status": "completed",
+        "seconds": 1.1662,
+        "raw_findings": 0
+      }
+    }
+  },
+  "raw_alerts": {
+    "semgrep": 1
+  },
+  "stages": {
+    "raw_alerts": 1,
+    "evidence_results": 0,
+    "detection_alerts": 1,
+    "unranked_alerts": 0,
+    "units": 1,
+    "candidates": 1,
+    "main_list": 1,
+    "filtered": 0,
+    "demoted": 0
+  },
+  "sources": {
+    "semgrep": {
+      "candidates": 1,
+      "only": 1
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 1,
+    "U": 0,
+    "P3": 0,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 1,
+      "evidence_results": 0,
+      "detection_alerts": 1,
+      "units": 1,
+      "candidates": 1,
+      "main_list": 1,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 1,
+        "U": 0,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 1
+      }
+    }
+  ],
+  "composition": null,
+  "candidates": [
+    {
+      "candidate_key": "90d0f25f9d06dc093cc84d288361dbfa268b7f676388c79faacf9985969d7efa",
+      "basis": "same_call_site",
+      "path": "packages/streams/execute.js",
+      "start_line": 60,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "b20664ae-3a33-47e0-8fd5-0000358a2a73"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    }
+  ]
+}

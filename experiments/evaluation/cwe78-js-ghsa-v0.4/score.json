@@ -1,0 +1,997 @@
+{
+ "integration_rule": {
+  "units_filtered_only_by_new_rule": 0,
+  "of_which_safe_by_every_label": [],
+  "units_the_new_rule_filtered_with_a_vulnerable_or_undetermined_label": [],
+  "criterion_1_benefit": false,
+  "criterion_2_no_wrong_filter": true,
+  "integrate": false
+ },
+ "scans": {
+  "pre:completed": 35,
+  "post:completed": 34,
+  "pre:other_profile": 2,
+  "post:other_profile": 2,
+  "pre:partial": 3,
+  "post:partial": 4
+ },
+ "primary_pre_completed": {
+  "snapshots": 35,
+  "known_sites": 44,
+  "units": 48,
+  "configurations": {
+   "semgrep": {
+    "review_items": 38,
+    "known_sites_detected": 25,
+    "known_sites_missed": 19,
+    "labeled_vulnerable": 25,
+    "labeled_safe": 11,
+    "labeled_undetermined_or_disputed": 2,
+    "unlabeled": 0,
+    "precision_labeled": 0.6944,
+    "recall_known_sites": 0.5682,
+    "f1": 0.625
+   },
+   "codeql": {
+    "review_items": 14,
+    "known_sites_detected": 12,
+    "known_sites_missed": 32,
+    "labeled_vulnerable": 13,
+    "labeled_safe": 1,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": 0.9286,
+    "recall_known_sites": 0.2727,
+    "f1": 0.4216
+   },
+   "eslint": {
+    "review_items": 15,
+    "known_sites_detected": 11,
+    "known_sites_missed": 33,
+    "labeled_vulnerable": 10,
+    "labeled_safe": 4,
+    "labeled_undetermined_or_disputed": 1,
+    "unlabeled": 0,
+    "precision_labeled": 0.7143,
+    "recall_known_sites": 0.25,
+    "f1": 0.3704
+   },
+   "semgrep -> codeql": {
+    "review_items": 7,
+    "known_sites_detected": 6,
+    "known_sites_missed": 38,
+    "labeled_vulnerable": 6,
+    "labeled_safe": 1,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": 0.8571,
+    "recall_known_sites": 0.1364,
+    "f1": 0.2353
+   },
+   "(semgrep | eslint) -> codeql": {
+    "review_items": 11,
+    "known_sites_detected": 10,
+    "known_sites_missed": 34,
+    "labeled_vulnerable": 10,
+    "labeled_safe": 1,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": 0.9091,
+    "recall_known_sites": 0.2273,
+    "f1": 0.3637
+   },
+   "union": {
+    "review_items": 48,
+    "known_sites_detected": 31,
+    "known_sites_missed": 13,
+    "labeled_vulnerable": 32,
+    "labeled_safe": 14,
+    "labeled_undetermined_or_disputed": 2,
+    "unlabeled": 0,
+    "precision_labeled": 0.6957,
+    "recall_known_sites": 0.7045,
+    "f1": 0.7001
+   },
+   "after current filtering (v0.3)": {
+    "review_items": 48,
+    "known_sites_detected": 31,
+    "known_sites_missed": 13,
+    "labeled_vulnerable": 32,
+    "labeled_safe": 14,
+    "labeled_undetermined_or_disputed": 2,
+    "unlabeled": 0,
+    "precision_labeled": 0.6957,
+    "recall_known_sites": 0.7045,
+    "f1": 0.7001
+   },
+   "after new evidence (v0.4)": {
+    "review_items": 48,
+    "known_sites_detected": 31,
+    "known_sites_missed": 13,
+    "labeled_vulnerable": 32,
+    "labeled_safe": 14,
+    "labeled_undetermined_or_disputed": 2,
+    "unlabeled": 0,
+    "precision_labeled": 0.6957,
+    "recall_known_sites": 0.7045,
+    "f1": 0.7001
+   }
+  },
+  "filtered_v03": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_v04": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_only_by_new_rule": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "new_rule_recorded": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "proven_kept_on_flow_claim": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  }
+ },
+ "pre_partial": {
+  "snapshots": 3,
+  "known_sites": 4,
+  "units": 19,
+  "configurations": {
+   "semgrep": {
+    "review_items": 15,
+    "known_sites_detected": 2,
+    "known_sites_missed": 2,
+    "labeled_vulnerable": 2,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 13,
+    "precision_labeled": 1.0,
+    "recall_known_sites": 0.5,
+    "f1": 0.6667
+   },
+   "codeql": {
+    "review_items": 1,
+    "known_sites_detected": 0,
+    "known_sites_missed": 4,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "eslint": {
+    "review_items": 4,
+    "known_sites_detected": 1,
+    "known_sites_missed": 3,
+    "labeled_vulnerable": 1,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 3,
+    "precision_labeled": 1.0,
+    "recall_known_sites": 0.25,
+    "f1": 0.4
+   },
+   "semgrep -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 4,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "(semgrep | eslint) -> codeql": {
+    "review_items": 0,
+    "known_sites_detected": 0,
+    "known_sites_missed": 4,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 0,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0,
+    "f1": null
+   },
+   "union": {
+    "review_items": 19,
+    "known_sites_detected": 2,
+    "known_sites_missed": 2,
+    "labeled_vulnerable": 2,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 17,
+    "precision_labeled": 1.0,
+    "recall_known_sites": 0.5,
+    "f1": 0.6667
+   },
+   "after current filtering (v0.3)": {
+    "review_items": 19,
+    "known_sites_detected": 2,
+    "known_sites_missed": 2,
+    "labeled_vulnerable": 2,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 17,
+    "precision_labeled": 1.0,
+    "recall_known_sites": 0.5,
+    "f1": 0.6667
+   },
+   "after new evidence (v0.4)": {
+    "review_items": 19,
+    "known_sites_detected": 2,
+    "known_sites_missed": 2,
+    "labeled_vulnerable": 2,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 0,
+    "unlabeled": 17,
+    "precision_labeled": 1.0,
+    "recall_known_sites": 0.5,
+    "f1": 0.6667
+   }
+  },
+  "filtered_v03": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_v04": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_only_by_new_rule": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "new_rule_recorded": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "proven_kept_on_flow_claim": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  }
+ },
+ "post_completed": {
+  "snapshots": 34,
+  "known_sites": 43,
+  "units": 27,
+  "configurations": {
+   "semgrep": {
+    "review_items": 20,
+    "known_sites_detected": 10,
+    "known_sites_missed": 33,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 5,
+    "labeled_undetermined_or_disputed": 4,
+    "unlabeled": 11,
+    "precision_labeled": 0.0,
+    "recall_known_sites": 0.2326,
+    "f1": null
+   },
+   "codeql": {
+    "review_items": 6,
+    "known_sites_detected": 4,
+    "known_sites_missed": 39,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 4,
+    "unlabeled": 2,
+    "precision_labeled": null,
+    "recall_known_sites": 0.093,
+    "f1": null
+   },
+   "eslint": {
+    "review_items": 10,
+    "known_sites_detected": 6,
+    "known_sites_missed": 37,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 2,
+    "labeled_undetermined_or_disputed": 4,
+    "unlabeled": 4,
+    "precision_labeled": 0.0,
+    "recall_known_sites": 0.1395,
+    "f1": null
+   },
+   "semgrep -> codeql": {
+    "review_items": 3,
+    "known_sites_detected": 2,
+    "known_sites_missed": 41,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 2,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0465,
+    "f1": null
+   },
+   "(semgrep | eslint) -> codeql": {
+    "review_items": 4,
+    "known_sites_detected": 3,
+    "known_sites_missed": 40,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 0,
+    "labeled_undetermined_or_disputed": 3,
+    "unlabeled": 1,
+    "precision_labeled": null,
+    "recall_known_sites": 0.0698,
+    "f1": null
+   },
+   "union": {
+    "review_items": 27,
+    "known_sites_detected": 13,
+    "known_sites_missed": 30,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 6,
+    "labeled_undetermined_or_disputed": 6,
+    "unlabeled": 15,
+    "precision_labeled": 0.0,
+    "recall_known_sites": 0.3023,
+    "f1": null
+   },
+   "after current filtering (v0.3)": {
+    "review_items": 27,
+    "known_sites_detected": 13,
+    "known_sites_missed": 30,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 6,
+    "labeled_undetermined_or_disputed": 6,
+    "unlabeled": 15,
+    "precision_labeled": 0.0,
+    "recall_known_sites": 0.3023,
+    "f1": null
+   },
+   "after new evidence (v0.4)": {
+    "review_items": 27,
+    "known_sites_detected": 13,
+    "known_sites_missed": 30,
+    "labeled_vulnerable": 0,
+    "labeled_safe": 6,
+    "labeled_undetermined_or_disputed": 6,
+    "unlabeled": 15,
+    "precision_labeled": 0.0,
+    "recall_known_sites": 0.3023,
+    "f1": null
+   }
+  },
+  "filtered_v03": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_v04": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "filtered_only_by_new_rule": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "new_rule_recorded": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  },
+  "proven_kept_on_flow_claim": {
+   "units": 0,
+   "by_label": {},
+   "wrongly_filtered_any_labeler": 0
+  }
+ },
+ "patched_sites": [
+  {
+   "case": "paypal__nemo-appium@aa271d36dd5c",
+   "file": "index.js",
+   "post": "Chưa xác định",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "taoyuan__ntesseract@fcbc36f38179",
+   "file": "lib/tesseract.js",
+   "post": "Chưa xác định",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "acrontum__filesystem-template@baeb727b6099",
+   "file": "src/lib/file-utils.ts",
+   "post": "Chưa xác định",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "electerm__electerm@aa778818843b",
+   "file": "src/app/lib/fs.js",
+   "post": "Chưa xác định",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "electerm__electerm@aa778818843b",
+   "file": "src/app/lib/fs.js",
+   "post": "Chưa xác định",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/getGitHandler.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/githubProvider/cliProvider.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/githubProvider/cliProvider.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/githubProvider/cliProvider.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/githubProvider/cliProvider.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/githubProvider/cliProvider.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "Orcus2021__code-review-mcp-server@d11642322b60",
+   "file": "src/utils/githubProvider/cliProvider.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "lifion__lifion-verify-deps@be1133d5b78e",
+   "file": "lib/index.js",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "lifion__lifion-verify-deps@be1133d5b78e",
+   "file": "lib/index.js",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "akoskm__create-mcp-server-stdio@48c26bbe1f8c",
+   "file": "src/index.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "akoskm__create-mcp-server-stdio@48c26bbe1f8c",
+   "file": "src/index.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "SignalK__set-system-time@75b11eae2de5",
+   "file": "index.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "SignalK__set-system-time@75b11eae2de5",
+   "file": "index.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "simenkid__mt7688-wiscan@ff6d6567c65b",
+   "file": "index.js",
+   "post": "Chưa xác định",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "pkrumins__node-tree-kill@ff73dbf144c4",
+   "file": "index.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "saeedseyfi__exec-local-bin@d425866375c8",
+   "file": "index.js",
+   "post": "Chưa xác định",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "natelong__p4@ae42e251beab",
+   "file": "p4.js",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "PhialsBasement__nmap-mcp-server@30a6b9e1c7fa",
+   "file": "src/index.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "commenthol__versionn@2ca128823efe",
+   "file": "lib/gitfn.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "lovell__sharp@a6aeef612be5",
+   "file": "lib/libvips.js",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "rejetto__hfs@305381bd36ee",
+   "file": "src/util-os.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "pedroetb__tts-api@29d9c2541591",
+   "file": "app.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "ardatan__graphql-tools@6a966beee8ca",
+   "file": "packages/loaders/git/src/load-git.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "ardatan__graphql-tools@6a966beee8ca",
+   "file": "packages/loaders/git/src/load-git.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "shime__find-exec@74fb108097c2",
+   "file": "index.js",
+   "post": "Chưa xác định",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "SignalK__signalk-server@5c211eaf33f0",
+   "file": "src/modules.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "SignalK__signalk-server@5c211eaf33f0",
+   "file": "src/modules.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "cloudflare__workers-sdk@99b1f328a9af",
+   "file": "packages/wrangler/src/pages/deploy.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "danger__danger-js@087a7290264c",
+   "file": "source/platforms/git/localGetFileAtSHA.ts",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "tojocky__node-printer@e001e38738c1",
+   "file": "lib/printer.js",
+   "post": "An toàn",
+   "reported": false,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "rosen-vladimirov__global-modules-path@edbdaff077ea",
+   "file": "lib/index.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "rosen-vladimirov__global-modules-path@edbdaff077ea",
+   "file": "lib/index.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "rosen-vladimirov__global-modules-path@edbdaff077ea",
+   "file": "lib/index.js",
+   "post": "An toàn",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  },
+  {
+   "case": "genieacs__genieacs@7f295beeecc1",
+   "file": "lib/ping.ts",
+   "post": "Chưa xác định",
+   "reported": true,
+   "filtered": false,
+   "rules": []
+  }
+ ],
+ "wrong_merges": {
+  "checked_units": 109,
+  "wrong": [
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "alert_line": 40,
+    "call": [
+     97,
+     130
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "alert_line": 40,
+    "call": [
+     97,
+     130
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "alert_line": 40,
+    "call": [
+     97,
+     130
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "alert_line": 43,
+    "call": [
+     97,
+     130
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "alert_line": 47,
+    "call": [
+     97,
+     130
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "alert_line": 51,
+    "call": [
+     97,
+     130
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "alert_line": 57,
+    "call": [
+     97,
+     130
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "alert_line": 44,
+    "call": [
+     101,
+     134
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "alert_line": 44,
+    "call": [
+     101,
+     134
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "alert_line": 44,
+    "call": [
+     101,
+     134
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "alert_line": 47,
+    "call": [
+     101,
+     134
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "alert_line": 51,
+    "call": [
+     101,
+     134
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "alert_line": 55,
+    "call": [
+     101,
+     134
+    ]
+   },
+   {
+    "unit": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "alert_line": 61,
+    "call": [
+     101,
+     134
+    ]
+   },
+   {
+    "unit": "saeedseyfi__exec-local-bin@d425866375c8|pre|index.js|9",
+    "alert_line": 5,
+    "call": [
+     9,
+     16
+    ]
+   },
+   {
+    "unit": "saeedseyfi__exec-local-bin@d425866375c8|post|index.js|24",
+    "alert_line": 8,
+    "call": [
+     24,
+     31
+    ]
+   },
+   {
+    "unit": "shime__find-exec@74fb108097c2|pre|index.js|20",
+    "alert_line": 30,
+    "call": [
+     20,
+     20
+    ]
+   },
+   {
+    "unit": "shime__find-exec@74fb108097c2|pre|index.js|20",
+    "alert_line": 32,
+    "call": [
+     20,
+     20
+    ]
+   }
+  ]
+ },
+ "step_seconds": {
+  "codeql": {
+   "runs": 69,
+   "median": 7.58,
+   "max": 11.94
+  },
+  "codeql-create": {
+   "runs": 69,
+   "median": 4.78,
+   "max": 8.63
+  },
+  "codeql-evidence": {
+   "runs": 69,
+   "median": 3.97,
+   "max": 4.73
+  },
+  "codeql-version": {
+   "runs": 69,
+   "median": 0.41,
+   "max": 0.47
+  },
+  "eslint": {
+   "runs": 69,
+   "median": 0.41,
+   "max": 6.13
+  },
+  "eslint-version": {
+   "runs": 69,
+   "median": 0.11,
+   "max": 0.11
+  },
+  "semgrep": {
+   "runs": 69,
+   "median": 1.27,
+   "max": 1.62
+  },
+  "semgrep-evidence": {
+   "runs": 69,
+   "median": 1.12,
+   "max": 6.13
+  },
+  "semgrep-version": {
+   "runs": 69,
+   "median": 0.77,
+   "max": 0.87
+  },
+  "sink-locator": {
+   "runs": 69,
+   "median": 1.07,
+   "max": 6.28
+  }
+ }
+}

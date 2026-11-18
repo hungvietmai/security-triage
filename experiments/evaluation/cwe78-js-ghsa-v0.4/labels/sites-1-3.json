@@ -1,0 +1,187 @@
+[
+  {
+    "case": "JPeer264__node-git-commit-info@f7c491ede51f",
+    "case_label": "labeled",
+    "weakness_kind": "argument_injection",
+    "sites": [
+      {
+        "file": "index.ts",
+        "pre_line": 37,
+        "call": "execa.commandSync(`git --no-pager show ${thisCommit} --summary`, { cwd })",
+        "sink": "other",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 42,
+        "post": "An toàn",
+        "evidence_advisory": "the package-exported method gitCommitInfo() fails to sanitize its parameter commit, which later flows into a sensitive command execution API. As a result, attackers may inject arguments to the git binary.",
+        "evidence_patch": "+const hashRegex = /^[0-9a-f]{7,40}$/;\n+  if ((thisCommit && !(new RegExp(hashRegex).test(thisCommit)))) {\n+    return { error: new Error('Not a valid commit hash') };\n+  }\n   const { stdout } = execa.commandSync(`git --no-pager show ${thisCommit} --summary`, { cwd });",
+        "reasoning": "options.commit của hàm được xuất gitCommitInfo() (dòng 24-29) đi thẳng vào chuỗi lệnh ở dòng 37; execa.commandSync tách chuỗi theo khoảng trắng và chạy git không qua shell, nên giá trị như '--output=/tmp/x' hay nhiều từ thành tùy chọn và đối số của git, đúng như advisory nói. Bản vá chỉ cho qua mã băm hex 7-40 ký tự (biểu thức neo ^...$) trước lời gọi, nay ở dòng 42, nên dữ liệu vào không còn thành tùy chọn hay đối số thêm."
+      }
+    ]
+  },
+  {
+    "case": "jwadhams__json-logic-js@c1dd82f5b15d",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "sites": []
+  },
+  {
+    "case": "commenthol__versionn@2ca128823efe",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/gitfn.js",
+        "pre_line": 30,
+        "call": "child.exec(cmd, this._options, cb)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 12,
+        "post": "An toàn",
+        "evidence_advisory": "Command Injection Vulnerability. All versions <1.1.0 are affected.",
+        "evidence_patch": "+const assertVersionValid = version => {\n+  if (!semver.valid(version)) {\n+    throw new Error('version is invalid')\n+const exec = (cmd, options, cb) => child.exec(cmd, options, cb)\n+    assertVersionValid(this._version)\n+    const cmd = ['git', 'tag', 'v' + this._version].join(' ')\n+    exec(cmd, this._options, cb)",
+        "reasoning": "tag/untag/commit (dòng 17-28) ghép this._version (phiên bản do người dùng đặt qua CLI hay đọc từ tệp, bin/versionn.js dòng 116-150; GitFn cũng được xuất qua lib/index.js) vào chuỗi lệnh git rồi gọi _exec, và child.exec ở dòng 30 chạy chuỗi đó qua shell, nên phiên bản chứa ;, $() hay dấu nháy chèn được lệnh. Bản vá gọi assertVersionValid (semver.valid) trước khi dựng mỗi lệnh và chuyển child.exec vào hàm bọc ở dòng 12; chuỗi semver hợp lệ chỉ gồm chữ số, chữ cái, dấu chấm, gạch nối và dấu cộng nên không còn cú pháp shell."
+      }
+    ]
+  },
+  {
+    "case": "lovell__sharp@a6aeef612be5",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "lib/libvips.js",
+        "pre_line": 68,
+        "call": "spawnSync(`PKG_CONFIG_PATH=\"${pkgConfigPath()}\" pkg-config --modversion vips-cpp`, spawnSyncOptions)",
+        "sink": "spawnSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 68,
+        "post": "An toàn",
+        "evidence_advisory": "If an attacker has the ability to set the value of the `PKG_CONFIG_PATH` environment variable in a build environment then they might be able to use this to inject an arbitrary command at `npm install` time.",
+        "evidence_patch": "-    const globalLibvipsVersion = spawnSync(`PKG_CONFIG_PATH=\"${pkgConfigPath()}\" pkg-config --modversion vips-cpp`, spawnSyncOptions).stdout;\n+    const globalLibvipsVersion = spawnSync('pkg-config --modversion vips-cpp', {\n+      ...spawnSyncOptions,\n+      env: {\n+        PKG_CONFIG_PATH: pkgConfigPath()\n+      }\n+    }).stdout;",
+        "reasoning": "pkgConfigPath() (dòng 86-100) nối env.PKG_CONFIG_PATH vào chuỗi trả về, và dòng 68 chèn chuỗi đó trong dấu nháy kép vào dòng lệnh chạy với spawnSyncOptions có shell: true (dòng 18-21), nên biến môi trường chứa \" hay $() chèn được lệnh lúc npm install. Bản vá để dòng lệnh là hằng và truyền PKG_CONFIG_PATH qua env của tiến trình con ở cùng dòng 68, nên giá trị không còn đi qua cú pháp shell. Lời gọi spawnSync ở dòng 88 (eval $(brew --env)) cũng được sửa nhưng dòng lệnh của nó là hằng, không mang dữ liệu vào, nên không tính là vị trí lỗi."
+      }
+    ]
+  },
+  {
+    "case": "actions__toolkit@4beda9cbc00b",
+    "case_label": "labeled",
+    "weakness_kind": "other",
+    "sites": []
+  },
+  {
+    "case": "steveukx__git-js@f7042088aa2d",
+    "case_label": "labeled",
+    "weakness_kind": "argument_injection",
+    "sites": [
+      {
+        "file": "simple-git/src/lib/runners/git-executor-chain.ts",
+        "pre_line": 211,
+        "call": "spawn(command, args, spawnOptions)",
+        "sink": "spawn",
+        "pre": "Có lỗi",
+        "certainty": "trung bình",
+        "post_line": 211,
+        "post": "Chưa xác định",
+        "evidence_advisory": "An attacker who controls arguments passed to git operations can enable the `ext::` protocol by passing `-c PROTOCOL.ALLOW=always`, which executes an arbitrary OS command on the host machine.",
+        "evidence_patch": "-   if (!/^\\s*protocol(.[a-z]+)?.allow/.test(next)) {\n+   if (!/^\\s*protocol(.[a-z]+)?.allow/i.test(next)) {",
+        "reasoning": "customArgs của clone()/fetch()/pull()/push() đi vào args, qua plugin 'spawn.args' blockUnsafeOperationsPlugin rồi tới spawn ở dòng 211 (không qua shell); ở commit trước bản vá preventProtocolOverride (block-unsafe-operations-plugin.ts dòng 24) so khóa cấu hình phân biệt hoa thường, nên '-c PROTOCOL.ALLOW=always' lọt tới git và bật ext:: để chạy lệnh tùy ý, tức là chèn đối số. Bản vá chỉ thêm cờ /i vào danh sách chặn; isConfigSwitch (dòng 6-8) vẫn chỉ nhận đúng token '-c', nên các dạng '--config protocol.allow=...' hay '-cprotocol.allow=...' không bị kiểm tra (tìm '--config' ở commit vá không thấy xử lý nào), vì vậy bản vá chỉ giảm bớt. Lời gọi nằm ngoài diff nên độ chắc chắn là trung bình."
+      }
+    ]
+  },
+  {
+    "case": "rejetto__hfs@305381bd36ee",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "src/util-os.ts",
+        "pre_line": 21,
+        "call": "execSync(`df -k \"${path}\"`)",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 21,
+        "post": "An toàn",
+        "evidence_advisory": "allows OS command execution by remote authenticated users (if they have Upload permissions). This occurs because a shell is used to execute df (i.e., with execSync instead of spawnSync in child_process in Node.js).",
+        "evidence_patch": "-    const out = try_(() => execSync(`df -k \"${path}\"`).toString(),\n+    const out = try_(() => spawnSync('df', ['-k', path]).stdout.toString(),",
+        "reasoning": "uploadWriter tính dir = dirname(join(base.source, path)) từ đường dẫn trong yêu cầu tải lên và gọi getDiskSpaceSync(dir) (upload.ts dòng 46-53), rồi tạo thư mục đó bằng mkdirSync (dòng 67); dòng 21 của util-os.ts chèn path vào dòng lệnh trong dấu nháy kép và chạy qua shell bằng execSync, nên tên thư mục chứa \" hay $() do người có quyền Upload tạo chèn được lệnh ở lượt tải sau. Bản vá thay bằng spawnSync('df', ['-k', path]) không qua shell ở cùng dòng 21."
+      }
+    ]
+  },
+  {
+    "case": "pedroetb__tts-api@29d9c2541591",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "app.js",
+        "pre_line": 46,
+        "call": "exec(cmd, cbk)",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 162,
+        "post": "An toàn",
+        "evidence_advisory": "This vulnerability affects the function onSpeechDone of the file app.js. The manipulation leads to os command injection.",
+        "evidence_patch": "-  exec = childProcess.exec,\n-  cmd = getCmdWithArgs(body),\n-  exec(cmd, cbk);\n+  runLastSpeechProcess(cmdWithArgs, httpArgs);\n-  cmd = 'google_speech' + ' -l ' + language + ' \\\"' + text + '\\\"' + ' -e overdrive 10 speed ' + speed;\n+  var newProcess = childProcess.spawn(cmdWithArgs.cmd, cmdWithArgs.args);",
+        "reasoning": "processData (dòng 33-48) lấy req.body; các hàm get*CmdWithArgs ghép textToSpeech, language, speed vào chuỗi lệnh (ví dụ dòng 73) và exec = childProcess.exec (dòng 36) chạy chuỗi đó qua shell ở dòng 46 với callback onSpeechDone mà advisory nêu, nên trường của yêu cầu HTTP chèn được lệnh. Bản vá bỏ exec, dựng cặp cmd/args và chạy bằng childProcess.spawn không qua shell ở dòng 162 (runSpeechProcess); các ống gtts-cli | play và echo | festival được nối bằng stdin/stdout của tiến trình."
+      }
+    ]
+  },
+  {
+    "case": "ardatan__graphql-tools@6a966beee8ca",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "packages/loaders/git/src/load-git.ts",
+        "pre_line": 16,
+        "call": "exec(createCommand(input), { encoding: 'utf-8', maxBuffer: 1024 * 1024 * 1024 }, (error, stdout) => { ... })",
+        "sink": "exec",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 16,
+        "post": "An toàn",
+        "evidence_advisory": "The use of exec and execSync in packages/loaders/git/src/load-git.ts allows arbitrary command injection.",
+        "evidence_patch": "-  return `git show ${ref}:${path}`;\n+  return ['show', `${ref}:${path}`];\n-      exec(createCommand(input), { encoding: 'utf-8', maxBuffer: 1024 * 1024 * 1024 }, (error, stdout) => {\n+      execFile('git', createCommand(input), { encoding: 'utf-8', maxBuffer: 1024 * 1024 * 1024 }, (error, stdout) => {",
+        "reasoning": "loadFromGit nhận ref và path tách từ con trỏ lược đồ 'git:ref:path' do người dùng thư viện đưa vào (index.ts dòng 18-27, 63-64); createCommand (dòng 6-8) ghép chúng thành `git show ${ref}:${path}` và exec ở dòng 16 chạy chuỗi qua shell, nên con trỏ chứa ; hay $() chèn được lệnh. Bản vá đổi sang execFile('git', ['show', `${ref}:${path}`]) không qua shell ở cùng dòng; ref bắt đầu bằng '-' vẫn có thể thành tùy chọn của git show nhưng không còn chèn được cú pháp shell."
+      },
+      {
+        "file": "packages/loaders/git/src/load-git.ts",
+        "pre_line": 34,
+        "call": "execSync(createCommand(input), { encoding: 'utf-8' })",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 34,
+        "post": "An toàn",
+        "evidence_advisory": "The use of exec and execSync in packages/loaders/git/src/load-git.ts allows arbitrary command injection.",
+        "evidence_patch": "-  return `git show ${ref}:${path}`;\n+  return ['show', `${ref}:${path}`];\n-    return execSync(createCommand(input), { encoding: 'utf-8' });\n+    return execFileSync('git', createCommand(input), { encoding: 'utf-8' });",
+        "reasoning": "loadFromGitSync nhận ref và path từ con trỏ 'git:ref:path' (index.ts dòng 79-81); chuỗi `git show ${ref}:${path}` của createCommand được execSync ở dòng 34 chạy qua shell, nên con trỏ chứa ; hay $() chèn được lệnh. Bản vá đổi sang execFileSync('git', [...]) không qua shell ở cùng dòng; ref bắt đầu bằng '-' vẫn có thể thành tùy chọn của git show nhưng không còn chèn được cú pháp shell."
+      }
+    ]
+  },
+  {
+    "case": "shime__find-exec@74fb108097c2",
+    "case_label": "labeled",
+    "weakness_kind": "shell_command",
+    "sites": [
+      {
+        "file": "index.js",
+        "pre_line": 20,
+        "call": "exec(command, { stdio: 'ignore' })",
+        "sink": "execSync",
+        "pre": "Có lỗi",
+        "certainty": "cao",
+        "post_line": 21,
+        "post": "Chưa xác định",
+        "evidence_advisory": "Older versions of the package are vulnerable to Command Injection as an attacker controlled parameter. As a result, attackers may run malicious commands.",
+        "evidence_patch": "+var quote = require(\"shell-quote\").quote\n-    exec(command, { stdio: 'ignore' })\n+    exec(quote(command.split(\" \")), { stdio: 'ignore' })",
+        "reasoning": "Tên lệnh do bên gọi hàm được xuất đưa vào được findCommand (dòng 28-34) ghép thành 'command -v ' + c hay 'where ' + c, và exec = child_process.execSync (dòng 1) chạy chuỗi đó qua shell ở dòng 20, nên find(\"mplayer; touch hacked\") chạy thêm lệnh. Bản vá tách theo dấu cách và trích dẫn từng phần bằng quote của shell-quote, đủ cho shell POSIX; nhưng nhánh Windows vẫn chạy 'where ...' qua cmd.exe, nơi cách trích dẫn POSIX (nháy đơn, gạch chéo ngược) không vô hiệu & hay |, nên bản vá chỉ giảm bớt."
+      }
+    ]
+  }
+]

@@ -1,0 +1,4016 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-path-traversal-js",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "7cbbac1f-c42f-4184-825b-7d5777e3167a"
+      },
+      "results": [
+        {
+          "ruleId": "js/path-injection",
+          "message": {
+            "text": "This path depends on a [user-provided value](1)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.hea ... le-id']"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 253,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-sync.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "fileId"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 253,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-sync.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "fileId"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 298,
+                            "startColumn": 43
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-sync.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "fileId"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 6,
+                            "startColumn": 36
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/util/paths.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "fileId"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 63,
+                            "startLine": 7,
+                            "startColumn": 57
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/util/paths.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "`file-$ ... }.blob`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 70,
+                            "startLine": 7,
+                            "startColumn": 49
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/util/paths.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "join(re ... .blob`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 71,
+                            "startLine": 7,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/util/paths.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "getPath ... fileId)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 298,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-sync.ts",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-sync.ts"
+                },
+                "region": {
+                  "startLine": 298,
+                  "startColumn": 24,
+                  "endColumn": 50
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 49,
+                  "startLine": 253,
+                  "startColumn": 18
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-sync.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 49,
+                  "startLine": 253,
+                  "startColumn": 18
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-sync.ts",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5ae7716950128271:1",
+            "primaryLocationStartColumnFingerprint": "19"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "08639fd1b61600cf3287b713fe0e183f9b484404386ad6b9fd25505e5e11c7c2",
+              "unitKey": "08639fd1b61600cf3287b713fe0e183f9b484404386ad6b9fd25505e5e11c7c2",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "path-traversal-js",
+              "cwe": "CWE-22",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-022",
+                "cwe-023",
+                "cwe-036",
+                "cwe-073",
+                "cwe-099"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-22"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-ssrf",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "7cbbac1f-c42f-4184-825b-7d5777e3167a"
+      },
+      "results": [
+        {
+          "ruleId": "js/request-forgery",
+          "message": {
+            "text": "The [URL](1) of this request depends on a [user-provided value](2)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.query.url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 139,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-cors-proxy.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "targetUrlString"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 139,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-cors-proxy.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "targetUrlString"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 153,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-cors-proxy.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "new URL ... String)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 153,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-cors-proxy.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 8,
+                            "startLine": 153,
+                            "startColumn": 5
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-cors-proxy.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 220,
+                            "startColumn": 34
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-cors-proxy.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url.href"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 220,
+                            "startColumn": 34
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-cors-proxy.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-cors-proxy.js"
+                },
+                "region": {
+                  "startLine": 220,
+                  "startColumn": 28,
+                  "endLine": 228,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "URL"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 42,
+                  "startLine": 220,
+                  "startColumn": 34
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-cors-proxy.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 40,
+                  "startLine": 139,
+                  "startColumn": 27
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-cors-proxy.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 40,
+                  "startLine": 139,
+                  "startColumn": 27
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-cors-proxy.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 42,
+                  "startLine": 220,
+                  "startColumn": 34
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-cors-proxy.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "a3bc390066b5727b:1",
+            "primaryLocationStartColumnFingerprint": "23"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "3e4f9656c929344d498f9810dcf9c3f20375e794227be329fb3a94bd9fa66eb0",
+              "unitKey": "3e4f9656c929344d498f9810dcf9c3f20375e794227be329fb3a94bd9fa66eb0",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "ssrf",
+              "cwe": "CWE-918",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-918"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-918"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/request-forgery",
+          "message": {
+            "text": "The [URL](1) of this request depends on a [user-provided value](2)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 32,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ name, value }"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 32,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 32,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 48,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 77,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 45,
+                            "startLine": 78,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] secretsDb [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 78,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "new SecretsDb() [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 56,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secretsDb [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 56,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secretsDb [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 68,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secretsDb.get(name)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 59,
+                            "startLine": 68,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... ?? null"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 74,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secrets ... _token)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 69,
+                            "startLine": 40,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 40,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 44,
+                            "startColumn": 42
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "base64Token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 315,
+                            "startColumn": 29
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "base64Token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 316,
+                            "startColumn": 29
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Buffer. ... ase64')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 51,
+                            "startLine": 316,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Buffer. ... tring()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 62,
+                            "startLine": 316,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 316,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 323,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "new URL(token)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 45,
+                            "startLine": 323,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 32,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ name, value }"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 32,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 32,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 48,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 77,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 81,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] _cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 81,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "new Map() [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 57,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 57,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 26,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... t(name)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 36,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... ?? null"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 74,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secrets ... _token)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 69,
+                            "startLine": 40,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 40,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 47,
+                            "startLine": 44,
+                            "startColumn": 42
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "base64Token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 315,
+                            "startColumn": 29
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "base64Token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 316,
+                            "startColumn": 29
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Buffer. ... ase64')"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 51,
+                            "startLine": 316,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Buffer. ... tring()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 62,
+                            "startLine": 316,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 316,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "token"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 44,
+                            "startLine": 323,
+                            "startColumn": 39
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "new URL(token)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 45,
+                            "startLine": 323,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js"
+                },
+                "region": {
+                  "startLine": 323,
+                  "startColumn": 17,
+                  "endLine": 327,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "URL"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 45,
+                  "startLine": 323,
+                  "startColumn": 31
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 35,
+                  "startLine": 32,
+                  "startColumn": 27
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-secrets.js",
+                  "index": 2,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 35,
+                  "startLine": 32,
+                  "startColumn": 27
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-secrets.js",
+                  "index": 2,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 45,
+                  "startLine": 323,
+                  "startColumn": 31
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "a1e191b922a61e64:1",
+            "primaryLocationStartColumnFingerprint": "12"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "33e6c75e2551c5c2e9b1ff7677bd32619d212d2242b6dff9bf8e728026553a59",
+              "unitKey": "33e6c75e2551c5c2e9b1ff7677bd32619d212d2242b6dff9bf8e728026553a59",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "ssrf",
+              "cwe": "CWE-918",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-918"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-918"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/request-forgery",
+          "message": {
+            "text": "The [URL](1) of this request depends on a [user-provided value](2)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 32,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ name, value }"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 32,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 32,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 48,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 77,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 45,
+                            "startLine": 78,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] secretsDb [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 78,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "new SecretsDb() [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 56,
+                            "startColumn": 19
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secretsDb [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 56,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secretsDb [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 68,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secretsDb.get(name)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 59,
+                            "startLine": 68,
+                            "startColumn": 40
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... ?? null"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 74,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secrets ... essKey)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 71,
+                            "startLine": 36,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 18,
+                            "startLine": 36,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 51,
+                            "startLine": 57,
+                            "startColumn": 42
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 352,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 358,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 293,
+                            "startColumn": 25
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 304,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessK ... t('//') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 304,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[scheme, rest] [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 304,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "scheme"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 304,
+                            "startColumn": 4
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "scheme"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 304,
+                            "startColumn": 4
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "scheme"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 307,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 307,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 309,
+                            "startColumn": 5
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{\\n    b ... rd,\\n  } [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 312,
+                            "endColumn": 4,
+                            "startLine": 308,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parseAc ... essKey) [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 358,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 13,
+                            "startLine": 358,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 30,
+                            "startLine": 385,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin.baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 38,
+                            "startLine": 385,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`${sfin ... counts`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 385,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "new URL ... ounts`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 385,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 385,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 388,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url.toString()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 388,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 32,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ name, value }"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 32,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 32,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 48,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 77,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 81,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] _cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 81,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "new Map() [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 57,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 57,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 26,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... t(name)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 36,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... ?? null"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 74,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secrets ... essKey)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 73,
+                            "startLine": 77,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 77,
+                            "startColumn": 11
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 18,
+                            "startLine": 101,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 335,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 340,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 352,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 358,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 293,
+                            "startColumn": 25
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 304,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessK ... t('//') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 304,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[scheme, rest] [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 304,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "rest"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 304,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "rest"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 16,
+                            "startLine": 304,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "rest"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 305,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "rest.split('@') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 305,
+                            "startColumn": 18
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[auth, rest] [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 15,
+                            "startLine": 305,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "rest"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 305,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "rest"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 14,
+                            "startLine": 305,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "rest"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 31,
+                            "startLine": 307,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 307,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 309,
+                            "startColumn": 5
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{\\n    b ... rd,\\n  } [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 312,
+                            "endColumn": 4,
+                            "startLine": 308,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parseAc ... essKey) [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 358,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 13,
+                            "startLine": 358,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 30,
+                            "startLine": 385,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin.baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 38,
+                            "startLine": 385,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`${sfin ... counts`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 385,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "new URL ... ounts`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 385,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 385,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 388,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url.toString()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 388,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 32,
+                            "startColumn": 27
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{ name, value }"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 24,
+                            "startLine": 32,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 32,
+                            "startColumn": 17
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 48,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-secrets.js",
+                            "index": 2,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 77,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 37,
+                            "startLine": 81,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[post update] _cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 81,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "new Map() [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 33,
+                            "startLine": 57,
+                            "startColumn": 24
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 57,
+                            "startColumn": 7
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cachedSecrets [MapValue]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 26,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... t(name)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 36,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "_cached ... ?? null"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 74,
+                            "startLine": 68,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/services/secrets-service.js",
+                            "index": 3,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "secrets ... essKey)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 71,
+                            "startLine": 36,
+                            "startColumn": 21
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 18,
+                            "startLine": 36,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 51,
+                            "startLine": 57,
+                            "startColumn": 42
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 352,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 40,
+                            "startLine": 358,
+                            "startColumn": 31
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 34,
+                            "startLine": 293,
+                            "startColumn": 25
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessKey"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 29,
+                            "startLine": 304,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "accessK ... t('//') [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 304,
+                            "startColumn": 20
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "[scheme, rest] [ArrayElement]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 17,
+                            "startLine": 304,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "scheme"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 304,
+                            "startColumn": 4
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "scheme"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 304,
+                            "startColumn": 4
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "scheme"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 307,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 10,
+                            "startLine": 307,
+                            "startColumn": 3
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 309,
+                            "startColumn": 5
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "{\\n    b ... rd,\\n  } [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endLine": 312,
+                            "endColumn": 4,
+                            "startLine": 308,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "parseAc ... essKey) [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 41,
+                            "startLine": 358,
+                            "startColumn": 16
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 13,
+                            "startLine": 358,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin [baseUrl]"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 30,
+                            "startLine": 385,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "sfin.baseUrl"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 38,
+                            "startLine": 385,
+                            "startColumn": 26
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`${sfin ... counts`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 49,
+                            "startLine": 385,
+                            "startColumn": 23
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "taxa": [
+                        {
+                          "id": "Config",
+                          "properties": {
+                            "CodeQL/DataflowRole": "step"
+                          }
+                        }
+                      ],
+                      "location": {
+                        "message": {
+                          "text": "new URL ... ounts`)"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 50,
+                            "startLine": 385,
+                            "startColumn": 15
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 12,
+                            "startLine": 385,
+                            "startColumn": 9
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 35,
+                            "startLine": 388,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "url.toString()"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 46,
+                            "startLine": 388,
+                            "startColumn": 32
+                          },
+                          "artifactLocation": {
+                            "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js"
+                },
+                "region": {
+                  "startLine": 388,
+                  "startColumn": 26,
+                  "endLine": 392,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "URL"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 46,
+                  "startLine": 388,
+                  "startColumn": 32
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 35,
+                  "startLine": 32,
+                  "startColumn": 27
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-secrets.js",
+                  "index": 2,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 35,
+                  "startLine": 32,
+                  "startColumn": 27
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-secrets.js",
+                  "index": 2,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 46,
+                  "startLine": 388,
+                  "startColumn": 32
+                },
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-simplefin/app-simplefin.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7191cf2a66ed198b:1",
+            "primaryLocationStartColumnFingerprint": "23"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "82bf1b583633a74a7b52d998125751aded99da51b6b0c342b349393b076766a7",
+              "unitKey": "82bf1b583633a74a7b52d998125751aded99da51b6b0c342b349393b076766a7",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "ssrf",
+              "cwe": "CWE-918",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-918"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-918"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "7cbbac1f-c42f-4184-825b-7d5777e3167a"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/release-note-generator.ts"
+                },
+                "region": {
+                  "startLine": 170,
+                  "startColumn": 5,
+                  "endLine": 177,
+                  "endColumn": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "8d813e70eb1b67095877f0687e121fd83660cd28db3d8bd181cc4991f98cf492",
+              "unitKey": "470c35c0e01ecf0e382061e49f75a7fcbc31fa3183209c300837391f9794dc90",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "insufficient",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-78"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep-sql-injection",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "7cbbac1f-c42f-4184-825b-7d5777e3167a"
+      },
+      "results": [
+        {
+          "ruleId": "javascript.express.security.injection.tainted-sql-string.tainted-sql-string",
+          "message": {
+            "text": "Detected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available by default in most database engines. Alternatively, consider using an object-relational mapper (ORM) such as Sequelize which will protect your queries."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/sync-server/src/app-sync.ts"
+                },
+                "region": {
+                  "startLine": 237,
+                  "startColumn": 60,
+                  "endLine": 237,
+                  "endColumn": 67
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "e56f90a118277b7ae77c03dda71b5498505dab6bde1be22867c693e8df305ca7",
+              "unitKey": "e56f90a118277b7ae77c03dda71b5498505dab6bde1be22867c693e8df305ca7",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "sql-injection",
+              "cwe": "CWE-89",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "CWE-89"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-89"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

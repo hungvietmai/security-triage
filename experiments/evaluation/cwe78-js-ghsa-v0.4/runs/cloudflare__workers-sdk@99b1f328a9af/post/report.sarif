@@ -1,0 +1,694 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "eslint",
+          "version": "10.15.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "e653240f-430a-4605-943a-82e7bbe83ce0"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/vite-plugin-cloudflare/e2e/helpers.ts"
+                },
+                "region": {
+                  "startLine": 101,
+                  "startColumn": 18,
+                  "endLine": 107,
+                  "endColumn": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "966cd93f5a1f33a6ac0631a2aa84ead71cb765ecc0bc8d3844dce8a8720cbbc2",
+              "unitKey": "43b6fa3fac857c31c76d3493cd4a1d535ae6c85f6c8cc9a1c0d05b9363da5db9",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/vitest-pool-workers/test/helpers.ts"
+                },
+                "region": {
+                  "startLine": 109,
+                  "startColumn": 17,
+                  "endLine": 116,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "2473c3eb46bc046027a713346ae419b11130df7db79944958aca7abb37d8f349",
+              "unitKey": "fb9a61ff5a911a76b2abff85c968bf0580b2389cdfb8b06ea46e0372f7633c85",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        },
+        {
+          "level": "warning",
+          "ruleId": "security/detect-child-process",
+          "message": {
+            "text": "Found child_process.exec() with non Literal first argument"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/vitest-pool-workers/test/helpers.ts"
+                },
+                "region": {
+                  "startLine": 128,
+                  "startColumn": 17,
+                  "endLine": 135,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "2130fcc1b368f873b215130add38bb7aafbdda9b6d51e3fcc0735fcfb0f94b60",
+              "unitKey": "5929a6f28e32fbe6db15f8936b6d20a639bd46acf4ab9a8b176d430dd085ac9f",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "version": "1.178.0"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "e653240f-430a-4605-943a-82e7bbe83ce0"
+      },
+      "results": [
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/miniflare-node-test/src/index-build.test.js"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 2,
+                  "endLine": 10,
+                  "endColumn": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "791e0af70226b8ed0ab942cc275ba37d2f9ee24c248133241c97ade2de15d239",
+              "unitKey": "3e036949e215e0d06e86b931d1cd5a40ad30840bf2ffcdf8f77a2316fe556584",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/node-env/tests/node-env.test.ts"
+                },
+                "region": {
+                  "startLine": 54,
+                  "startColumn": 3,
+                  "endLine": 57,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "a3e32dbeee07fcc32539c2aa4fdfc04cb39e620a3c4c115ca4a03bbdc85c8a21",
+              "unitKey": "0c0701193f260ea01c5170c96962bd88de7c60e0df8a67f0b8ef6801046b991d",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/node-env/tests/node-env.test.ts"
+                },
+                "region": {
+                  "startLine": 84,
+                  "startColumn": 3,
+                  "endLine": 87,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "770427bc9b8074dcd617e46a6002c0664d38442a897fa6f1cfd38b3923931886",
+              "unitKey": "1ec41394d43ea0364e04008537eb3907b36291e988c462ca955bf998d714dd32",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/node-env/tests/node-env.test.ts"
+                },
+                "region": {
+                  "startLine": 114,
+                  "startColumn": 3,
+                  "endLine": 117,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "3064f792a9e2a7150cc6baa9579f6e42b5677afac5ea5e5465528b0eb8c3063e",
+              "unitKey": "ebf0ab169749db30f2ccc0258bb15eb0f51a728f9e38ab4479c16dea02db2bbb",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: isWindows}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/pages-ws-app/tests/index.test.ts"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 3,
+                  "endLine": 22,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "c9d70eeaff29be14d93c34923a6c428ab55290493d053c843af16731627317a7",
+              "unitKey": "b7271f91c5b07d49dc9f910a877f7ef364bf73630dc2f59a60200cde7674ffbc",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/redirected-config-worker/tests/index.test.ts"
+                },
+                "region": {
+                  "startLine": 107,
+                  "startColumn": 18,
+                  "endLine": 112,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "09b77693d966851cac4c89d7707c528917476874957b0ad31692a71378696c53",
+              "unitKey": "1f9ce3e97453e53f1d1748b19a7a073ca1304e171e61d7ab7fbf9f58657b3ea9",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vitest-pool-workers-examples/pages-functions-unit-integration-self/global-setup.ts"
+                },
+                "region": {
+                  "startLine": 11,
+                  "startColumn": 23,
+                  "endLine": 14,
+                  "endColumn": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "6e2281b39a7acdea35fda2405b482f6111056adab11329cd99da4dc024a78eac",
+              "unitKey": "e987f15e4f10c1417266a6f71d8ccb843acb5425dc0269c9012aa0e85454795e",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/vitest-pool-workers-examples/tsc-all.mjs"
+                },
+                "region": {
+                  "startLine": 26,
+                  "startColumn": 17,
+                  "endLine": 30,
+                  "endColumn": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "8605c79d73eacdcdd0cba15b294ff436890974960354390c3538b7738fa421bf",
+              "unitKey": "372f64dbafdc6786dfa538f933ab4ebd2992ebd236d4c8e1121828da7fc92517",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "detect-child-process",
+          "message": {
+            "text": "Detected calls to child_process from a function argument `testFilter`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/create-cloudflare/scripts/e2e/run-tests.ts"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 5,
+                  "endLine": 19,
+                  "endColumn": 122
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "e31097e0a312320832e423ecb92bb6a21079665c6512ba10b5add64b25c44f26",
+              "unitKey": "ba4a1cb92f98432d9a1d0b2c8fbc9f98e372f0f46017d3a5fac1e92eb902b0b6",
+              "priority": "P2",
+              "decisionId": "D30_HIGH",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/wrangler/e2e/helpers/command.ts"
+                },
+                "region": {
+                  "startLine": 37,
+                  "startColumn": 46,
+                  "endLine": 44,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "094bfd9060689fe82343709e796abb3a7a86d155a329a7dd312ed3bc74eaf971",
+              "unitKey": "f18eb4698e72a7bc143ffe86c0de835da2ea540a9e7b039a30179a4c4003740c",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/wrangler/e2e/helpers/command.ts"
+                },
+                "region": {
+                  "startLine": 89,
+                  "startColumn": 25,
+                  "endLine": 95,
+                  "endColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "11b6606887077e094af18ead438ce480fbd2ccda86783053f3b566d364562463",
+              "unitKey": "eb647f78e1b6c684f13589f4ac59f0612d3c946d4b6f01d1a69c62fd4fb8cdb4",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: isWindows()}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/wrangler/src/pages/dev.ts"
+                },
+                "region": {
+                  "startLine": 1065,
+                  "startColumn": 16,
+                  "endLine": 1075,
+                  "endColumn": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "9c21f05c0da4787f04e81164de7bebca0ae50823398c8c9d28fbb871bb8131df",
+              "unitKey": "1b454060802f99356ad0d42e5acf3e0c284ef158b056769152c68e5b2fe2047d",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        },
+        {
+          "ruleId": "spawn-shell-true",
+          "message": {
+            "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools/e2e/common.ts"
+                },
+                "region": {
+                  "startLine": 355,
+                  "startColumn": 45,
+                  "endLine": 364,
+                  "endColumn": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "977bebfd9be10a299d867708065b1110dac699fad9ee3faf4ce13aa1d62a29af",
+              "unitKey": "0da01fb345de253f8c13ca7c9f766baf84dbfbf4cb1e6ffccf85a6eb477cc2ef",
+              "priority": "P3",
+              "decisionId": "D40_REVIEW",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "command-injection",
+              "cwe": "CWE-78",
+              "evidenceState": "unavailable",
+              "reportedCwes": [
+                "CWE-78"
+              ],
+              "ranked": true,
+              "resultRole": "detection"
+            }
+          },
+          "fingerprints": {
+            "matchBasedId/v1": "requires login"
+          }
+        }
+      ]
+    }
+  ]
+}

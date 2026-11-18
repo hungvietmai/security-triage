@@ -1,0 +1,647 @@
+[
+ {
+  "id": "9e9bdb74-4848-42d6-9977-787c9928111f",
+  "unit_key": "75228674652e3681e54b39036582f4cf85daa19fb0f74c8318b1f470e9fa8e81",
+  "path": "s3.js",
+  "start_line": 40,
+  "end_line": 40,
+  "start_column": 21,
+  "end_column": 25,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo. Lượt chạy truy vấn phát hiện chưa hoàn tất nên không gạn cảnh báo nào.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "75228674652e3681e54b39036582f4cf85daa19fb0f74c8318b1f470e9fa8e81",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "unavailable",
+  "kept_because": [
+   "run_incomplete"
+  ],
+  "matched_conditions": [
+   "detected",
+   "run_incomplete"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": false,
+   "evidence_step_completed": false,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": false
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:1",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "75228674652e3681e54b39036582f4cf85daa19fb0f74c8318b1f470e9fa8e81",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "75228674652e3681e54b39036582f4cf85daa19fb0f74c8318b1f470e9fa8e81"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo. Lượt chạy truy vấn phát hiện chưa hoàn tất nên không gạn cảnh báo nào.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": null,
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "not_run"
+   },
+   "kept_because": [
+    "run_incomplete"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "54309270-1cb6-43a7-b7ab-e34e25caf124",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:1",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "s3.js",
+    "start_line": 40,
+    "end_line": null,
+    "start_column": 21,
+    "end_column": 25,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 25,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "{filena ... , path}"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 25,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 25,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 25,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 30,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 25,
+              "startLine": 40,
+              "startColumn": 21
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 25,
+         "startLine": 40,
+         "startColumn": 21
+        },
+        "artifactLocation": {
+         "uri": "s3.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 54,
+         "startLine": 25,
+         "startColumn": 46
+        },
+        "artifactLocation": {
+         "uri": "s3.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 54,
+         "startLine": 25,
+         "startColumn": 46
+        },
+        "artifactLocation": {
+         "uri": "s3.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "970c6eac4c9900f9:1",
+      "primaryLocationStartColumnFingerprint": "16"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "ab0061f9-6f66-42cf-be8d-4838bac541ac",
+  "unit_key": "82215e6d03116bb96409c71e8f4c25ee14f0df9d9e3c7463b012a715e4346f21",
+  "path": "s3.js",
+  "start_line": 30,
+  "end_line": 30,
+  "start_column": 31,
+  "end_column": 35,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo. Lượt chạy truy vấn phát hiện chưa hoàn tất nên không gạn cảnh báo nào.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "82215e6d03116bb96409c71e8f4c25ee14f0df9d9e3c7463b012a715e4346f21",
+  "filter_rule": null,
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "unavailable",
+  "kept_because": [
+   "run_incomplete"
+  ],
+  "matched_conditions": [
+   "detected",
+   "run_incomplete"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": false,
+   "evidence_step_completed": false,
+   "proven_by_evidence_query": false,
+   "examined_by_control_query": false
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:0",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "82215e6d03116bb96409c71e8f4c25ee14f0df9d9e3c7463b012a715e4346f21",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "82215e6d03116bb96409c71e8f4c25ee14f0df9d9e3c7463b012a715e4346f21"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL báo luồng dữ liệu tới vị trí này. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Lượt chạy truy vấn chưa hoàn tất: có thể còn cảnh báo chưa được báo. Lượt chạy truy vấn phát hiện chưa hoàn tất nên không gạn cảnh báo nào.",
+   "status": "kept",
+   "version": "adjudicate-v0.5",
+   "evidence": [],
+   "examined": {
+    "call": null,
+    "pass": "codeql-evidence-path-traversal",
+    "rule": "G6_JS_SERVER_CHOSEN_PATH",
+    "tool": "codeql-evidence",
+    "control_rule": "st/cwe-22-js/reported-path",
+    "query_sha256": {
+     "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+     "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+    },
+    "evidence_rule": "st/cwe-22-js/server-chosen-path",
+    "evidence_status": "not_run"
+   },
+   "kept_because": [
+    "run_incomplete"
+   ]
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "c303a66e-099f-456b-9f87-f57973959396",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:0",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "s3.js",
+    "start_line": 30,
+    "end_line": null,
+    "start_column": 31,
+    "end_column": 35,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 54,
+              "startLine": 25,
+              "startColumn": 46
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "{filena ... , path}"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 43,
+              "startLine": 25,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 25,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 42,
+              "startLine": 25,
+              "startColumn": 38
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 30,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "s3.js",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 35,
+         "startLine": 30,
+         "startColumn": 31
+        },
+        "artifactLocation": {
+         "uri": "s3.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 54,
+         "startLine": 25,
+         "startColumn": 46
+        },
+        "artifactLocation": {
+         "uri": "s3.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 54,
+         "startLine": 25,
+         "startColumn": 46
+        },
+        "artifactLocation": {
+         "uri": "s3.js",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "9ddd1fac2dede3e:1",
+      "primaryLocationStartColumnFingerprint": "26"
+     }
+    }
+   }
+  ]
+ }
+]

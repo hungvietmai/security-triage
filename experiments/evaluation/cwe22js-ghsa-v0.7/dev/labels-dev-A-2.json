@@ -1,0 +1,142 @@
+[
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|177",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "At af5b013, fs.existsSync(tempExtractDir) uses tempExtractDir = path.join(path.dirname(mcpbFilePath), `temp-extracted-${timestamp}`) (line 115), with mcpbFilePath = req.file.path (line 113) and timestamp = Date.now() (line 114). path.dirname drops the only upload-influenced component (the multer filename, lines 17-20) and leaves the fixed destination data/uploads/mcpb (line 11), so no external value reaches the path. A static reader can verify this from lines 9-22 and 113-115, given that multer builds file.path from destination + filename.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|post|src/controllers/mcpbController.ts|178",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "At af5b013, fs.rmSync(tempExtractDir, ...) deletes tempExtractDir = path.join(path.dirname(mcpbFilePath), `temp-extracted-${timestamp}`) (line 115), where path.dirname(req.file.path) (line 113) is the fixed multer destination data/uploads/mcpb (line 11) and timestamp is Date.now() (line 114). No external value reaches the path. A static reader can verify this from this file alone, given that multer builds file.path from destination + filename.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|85",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "At ff01972, fs.existsSync(manifestPath) uses manifestPath = path.join(tempExtractDir, 'manifest.json') (line 84), and tempExtractDir = path.join(path.dirname(mcpbFilePath), `temp-extracted-${timestamp}`) (line 76). path.dirname drops the uploaded-name component of req.file.path (line 74), which leaves the fixed destination data/uploads/mcpb (line 11), plus Date.now() (line 75) and a literal. No external value reaches the path. A static reader can verify this from lines 9-22 and 74-84.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|89",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "At ff01972, fs.readFileSync(manifestPath, 'utf-8') reads path.join(tempExtractDir, 'manifest.json') (line 84). tempExtractDir (line 76) is the dirname of req.file.path (line 74), i.e. the fixed multer destination data/uploads/mcpb (line 11), plus `temp-extracted-${Date.now()}` (line 75). The path is fully code-chosen and no external value reaches it. A static reader can verify this from this file.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|111",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "At ff01972, fs.existsSync(finalExtractDir) uses finalExtractDir = path.join(path.dirname(mcpbFilePath), `server-${manifest.name}`) (line 107). manifest comes from manifest.json inside the user-uploaded archive (lines 89-90), and manifest.name is checked only for truthiness (line 96). A name such as `a/../../../x` normalizes outside the intended upload directory data/uploads/mcpb, and nothing blocks `..`, separators or absolute segments.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|112",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "At ff01972, fs.mkdirSync(finalExtractDir, { recursive: true }) creates path.join(path.dirname(mcpbFilePath), `server-${manifest.name}`) (line 107). manifest.name comes from the uploaded archive's manifest.json (lines 89-90) and is checked only for truthiness (line 96), so a name like `a/../../../x` creates directories outside data/uploads/mcpb. No containment or character check exists before line 112.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|116",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "At ff01972, fs.renameSync(tempExtractDir, finalExtractDir) moves the extracted archive content to finalExtractDir = path.join(path.dirname(mcpbFilePath), `server-${manifest.name}`) (line 107). manifest.name is attacker-controlled through the uploaded manifest.json (lines 89-90) and only checked for truthiness (line 96), so `a/../../../x` places the files outside the intended upload directory data/uploads/mcpb. Nothing blocks `..` or separators.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|120",
+    "label": "An toàn",
+    "class": "name_only",
+    "reasoning": "At ff01972, fs.unlinkSync(mcpbFilePath) deletes req.file.path (line 74). The route src/routes/index.ts:298 applies uploadMiddleware (line 38) before uploadMcpbFile, so the path is the multer diskStorage result: the fixed destination data/uploads/mcpb (line 11) plus the filename `${path.parse(file.originalname).name}-${timestamp}.mcpb` (lines 19-20). Only the name part of the client's filename survives, with no separator and a fixed suffix. A static reader can verify this from the repo, except that multer joins destination and filename, which is library behaviour outside the repo.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|133",
+    "label": "An toàn",
+    "class": "name_only",
+    "reasoning": "At ff01972, fs.existsSync(mcpbFilePath) probes req.file.path (line 74), which the multer diskStorage configured at lines 9-22 sets (route src/routes/index.ts:298 runs uploadMiddleware first). That path is the fixed directory data/uploads/mcpb (line 11) plus `${path.parse(file.originalname).name}-${timestamp}.mcpb` (lines 19-20): only the name part of the client's filename, with no separator. A static reader can verify this, given that multer composes destination + filename (not in this repo).",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|134",
+    "label": "An toàn",
+    "class": "name_only",
+    "reasoning": "At ff01972, fs.unlinkSync(mcpbFilePath) deletes req.file.path (line 74), which the diskStorage at lines 9-22 produces via the route src/routes/index.ts:298 (uploadMiddleware before uploadMcpbFile). Its directory is fixed (line 11), and its file name is path.parse(file.originalname).name plus `-${timestamp}.mcpb` (lines 19-20), so only a separator-free name part comes from the client. A static reader can verify this, given that multer composes destination + filename (not in this repo).",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|136",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "At ff01972, fs.existsSync(tempExtractDir) uses tempExtractDir = path.join(path.dirname(mcpbFilePath), `temp-extracted-${timestamp}`) (line 76). path.dirname drops the uploaded-name component of req.file.path (line 74), which leaves the fixed destination data/uploads/mcpb (line 11), and timestamp is Date.now() (line 75). No external value reaches the path. A static reader can verify this from this file.",
+    "labeler": "A"
+  },
+  {
+    "key": "samanhappy__mcphub@af5b013c09bb|pre|src/controllers/mcpbController.ts|137",
+    "label": "An toàn",
+    "class": "not_external",
+    "reasoning": "At ff01972, fs.rmSync(tempExtractDir, ...) deletes path.join(path.dirname(mcpbFilePath), `temp-extracted-${timestamp}`) (line 76). The dirname is the fixed multer destination (line 11), because dirname removes the client-influenced filename of req.file.path (line 74), and timestamp is Date.now() (line 75). No external value reaches the path. A static reader can verify this from this file.",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|post|lib/send.js|570",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "At 9c6ca9b, fs.stat(path) in sendFile receives only the path from pipe (line 468). With a root set, that path is normalize(join(root, decodedUrlPath)) (line 414) and is rejected with 403 unless it starts with root = normalize(root + sep) (lines 415-421), so it stays inside root. In the root === null branch (lines 426-436), `..` is rejected (line 427) and no directory is configured to stay in. A static reader can verify the containment from lines 412-421 alone.",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|post|lib/send.js|593",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "At 9c6ca9b, fs.stat(p) uses p = path + '.' + self._extensions[i++] (line 590). path is the pipe path that lines 414-421 confine to root + sep, and the extension list comes from options (lines 106-108), not from the request. Appending a suffix to the last segment cannot leave root. The root === null branch (lines 426-436) rejects `..` and has no directory to stay in. Statically verifiable from this file.",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|post|lib/send.js|621",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "At 9c6ca9b, fs.stat(p) uses p = join(path, self._index[i]) (line 618). sendIndex is called only from pipe (line 464) with the path that lines 414-421 confine to root + sep, and the index names come from options (lines 110-112), not from the request. The root === null branch (lines 426-436) rejects `..` and has no directory to stay in. Statically verifiable from this file.",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|post|lib/send.js|648",
+    "label": "An toàn",
+    "class": "contained",
+    "reasoning": "At 9c6ca9b, fs.createReadStream(path, options) in stream is reached only through this.stream(path) (line 556) in send(). The library itself calls send() from lines 580, 597 and 625 with paths derived from the pipe path that lines 414-421 confine to root + sep. send() is also @api public (line 476), but a direct caller supplies its own file path. The root === null branch (lines 426-436) rejects `..` and has no directory to stay in. Statically verifiable from this file.",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|pre|lib/send.js|570",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "At 463d1c9, fs.stat(path) gets the pipe path (line 468) = normalize(join(root, decodeURIComponent(url path))) (line 414). The check compares it with root = normalize(root) without a trailing separator (lines 415-418). With root /www/public, the request /../public-secret/f yields /www/public-secret/f, which passes the substr check, so the stat reaches a sibling directory outside root. (The root === null branch at 426-436 has no directory to stay in.)",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|pre|lib/send.js|593",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "At 463d1c9, fs.stat(p) uses p = path + '.' + extension (line 590), where path is the pipe path from line 414 and the extensions come from options (lines 106-108). The containment check at lines 415-418 compares against normalize(root) without a trailing separator, so /../public-secret/f under root /www/public becomes /www/public-secret/f, passes, and is stat'ed outside root. The suffix from options does not help.",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|pre|lib/send.js|621",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "At 463d1c9, fs.stat(p) uses p = join(path, self._index[i]) (line 618), with the index names from options (lines 110-112) and path from pipe (line 464 when the URL ends with '/'). The prefix check at lines 415-418 lacks a trailing separator, so /../public-secret/ under root /www/public gives /www/public-secret/, passes, and index.html is stat'ed outside root.",
+    "labeler": "A"
+  },
+  {
+    "key": "visionmedia__send@9c6ca9b2c0b8|pre|lib/send.js|648",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "At 463d1c9, fs.createReadStream(path) is reached only through this.stream(path) (line 556) from send(), which lines 580, 597 and 625 call with paths derived from the pipe path. That path's containment check (lines 414-418) compares against normalize(root) without a trailing separator. So /../public-secret/f under root /www/public is read from /www/public-secret/f, outside root.",
+    "labeler": "A"
+  }
+]

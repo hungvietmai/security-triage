@@ -1,0 +1,3108 @@
+{
+ "queries": {
+  "Security/CWE-022/TaintedPath.ql": "c6892a8f9b9dd4d0404f26407c4b58a6a5a8c2a5e7191106ccee4c46a3e03964",
+  "Security/CWE-022/ZipSlip.ql": "eb379ba7b0abad54444ca23576de62eac683db6252f922828f6c0197ae9a1ba3"
+ },
+ "snapshots": {
+  "vibhasfl__express-mongoose-es8-rest-api@ab15c6a1319e|head": {
+   "status": "done",
+   "tree": "rule/dbs/vibhasfl__express-mongoose-es8-rest-api@ab15c6a1319e@head/source/express-mongoose-es8-rest-api-ab15c6a1319ea6eb234523b1cb520d5dcefc8b10",
+   "codeql_create": "completed",
+   "create_seconds": 18.4,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 89.3,
+   "alerts": []
+  },
+  "yagyambaggarwal__Real-e-AI-classrooms-Backend@d97a2e310b99|head": {
+   "status": "done",
+   "tree": "rule/dbs/yagyambaggarwal__Real-e-AI-classrooms-Backend@d97a2e310b99@head/source/Real-e-AI-classrooms-Backend-d97a2e310b99f5ef6fb90962bea27e3674f4a193",
+   "codeql_create": "completed",
+   "create_seconds": 17.3,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 23.3,
+   "alerts": []
+  },
+  "EvansRobbie__BookingApp@60f595005402|head": {
+   "status": "done",
+   "tree": "rule/dbs/EvansRobbie__BookingApp@60f595005402@head/source/BookingApp-60f5950054023a7129c46ab3811a5181f9058207",
+   "codeql_create": "completed",
+   "create_seconds": 48.7,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 26.0,
+   "alerts": []
+  },
+  "yagyambaggarwal__getReady-interview.AI@59a9ebf5b5f9|head": {
+   "status": "done",
+   "tree": "rule/dbs/yagyambaggarwal__getReady-interview.AI@59a9ebf5b5f9@head/source/getReady-interview.AI-59a9ebf5b5f942027e4fb0165b240f52ffc33cda",
+   "codeql_create": "completed",
+   "create_seconds": 20.3,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 25.4,
+   "alerts": []
+  },
+  "dutchcalcifer__CMD-Block-Tech-Group-3@b53d220acb80|head": {
+   "status": "done",
+   "tree": "rule/dbs/dutchcalcifer__CMD-Block-Tech-Group-3@b53d220acb80@head/source/CMD-Block-Tech-Group-3-b53d220acb8004a0e3f3744c4e2852e64b1387dc",
+   "codeql_create": "completed",
+   "create_seconds": 19.3,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 25.6,
+   "alerts": [
+    {
+     "rule": "js/path-injection",
+     "path": "src/controllers/user.controller.js",
+     "region": [
+      274,
+      15,
+      null,
+      51
+     ],
+     "raw_result": {
+      "ruleId": "js/path-injection",
+      "ruleIndex": 0,
+      "rule": {
+       "id": "js/path-injection",
+       "index": 0
+      },
+      "message": {
+       "text": "This path depends on a [user-provided value](1)."
+      },
+      "locations": [
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "src/controllers/user.controller.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 274,
+          "startColumn": 15,
+          "endColumn": 51
+         }
+        }
+       }
+      ],
+      "partialFingerprints": {
+       "primaryLocationLineHash": "1d41bf0e87f3a796:1",
+       "primaryLocationStartColumnFingerprint": "10"
+      },
+      "codeFlows": [
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "src/controllers/user.controller.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 274,
+               "startColumn": 33,
+               "endColumn": 49
+              }
+             },
+             "message": {
+              "text": "req.params.media"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "src/controllers/user.controller.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 274,
+               "startColumn": 15,
+               "endColumn": 51
+              }
+             },
+             "message": {
+              "text": "`public ... media}`"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "relatedLocations": [
+       {
+        "id": 1,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "src/controllers/user.controller.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 274,
+          "startColumn": 33,
+          "endColumn": 49
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "src/controllers/user.controller.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 274,
+          "startColumn": 33,
+          "endColumn": 49
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "mohamedamin12__book-store-api@f6eead40b061|head": {
+   "status": "done",
+   "tree": "rule/dbs/mohamedamin12__book-store-api@f6eead40b061@head/source/book-store-api-f6eead40b0616a24e1e3086512a48efd8f102008",
+   "codeql_create": "completed",
+   "create_seconds": 18.5,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 25.3,
+   "alerts": []
+  },
+  "Ritesh134340__Mern_todo_application@7fad79a30b07|head": {
+   "status": "done",
+   "tree": "rule/dbs/Ritesh134340__Mern_todo_application@7fad79a30b07@head/source/Mern_todo_application-7fad79a30b07066524f9f9b79456283edf528f66",
+   "codeql_create": "completed",
+   "create_seconds": 22.4,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 25.6,
+   "alerts": []
+  },
+  "MatheusVict__API-Gateway@3818883ad5c9|head": {
+   "status": "done",
+   "tree": "rule/dbs/MatheusVict__API-Gateway@3818883ad5c9@head/source/API-Gateway-3818883ad5c9823b014d3f13a5a016dfc3ab3ec1",
+   "codeql_create": "completed",
+   "create_seconds": 24.2,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 24.4,
+   "alerts": []
+  },
+  "alexkiriungi__foody-peeps-2@4c4627acb1e1|head": {
+   "status": "done",
+   "tree": "rule/dbs/alexkiriungi__foody-peeps-2@4c4627acb1e1@head/source/foody-peeps-2-4c4627acb1e1ac97269ec65936dac077ef25fd5c",
+   "codeql_create": "completed",
+   "create_seconds": 40.6,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 26.4,
+   "alerts": []
+  },
+  "thenamevishnu__job-sector-server-side@867bd63cb983|head": {
+   "status": "done",
+   "tree": "rule/dbs/thenamevishnu__job-sector-server-side@867bd63cb983@head/source/job-sector-server-side-867bd63cb983ed3e791b62b0b0f1ee6f45de5aab",
+   "codeql_create": "completed",
+   "create_seconds": 18.5,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 27.6,
+   "alerts": [
+    {
+     "rule": "js/path-injection",
+     "path": "Middleware/Cloudinary.js",
+     "region": [
+      19,
+      31,
+      null,
+      61
+     ],
+     "raw_result": {
+      "ruleId": "js/path-injection",
+      "ruleIndex": 0,
+      "rule": {
+       "id": "js/path-injection",
+       "index": 0
+      },
+      "message": {
+       "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4)."
+      },
+      "locations": [
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Middleware/Cloudinary.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 19,
+          "startColumn": 31,
+          "endColumn": 61
+         }
+        }
+       }
+      ],
+      "partialFingerprints": {
+       "primaryLocationLineHash": "e964784f6f7900a9:1",
+       "primaryLocationStartColumnFingerprint": "22"
+      },
+      "codeFlows": [
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 235,
+               "startColumn": 38,
+               "endColumn": 44
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 53,
+               "endColumn": 58
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 31,
+               "endColumn": 61
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 247,
+               "startColumn": 38,
+               "endColumn": 44
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 53,
+               "endColumn": 58
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 31,
+               "endColumn": 61
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 24,
+               "endColumn": 32
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 24,
+               "endColumn": 41
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 15,
+               "endColumn": 23
+              }
+             },
+             "message": {
+              "text": "audioUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 259,
+               "startColumn": 41,
+               "endColumn": 49
+              }
+             },
+             "message": {
+              "text": "audioUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 53,
+               "endColumn": 58
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 31,
+               "endColumn": 61
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "pdfUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 271,
+               "startColumn": 39,
+               "endColumn": 45
+              }
+             },
+             "message": {
+              "text": "pdfUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 53,
+               "endColumn": 58
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 19,
+               "startColumn": 31,
+               "endColumn": 61
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "relatedLocations": [
+       {
+        "id": 1,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 234,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 2,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 246,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 3,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 258,
+          "startColumn": 24,
+          "endColumn": 32
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 4,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 270,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 234,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 246,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 258,
+          "startColumn": 24,
+          "endColumn": 32
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 270,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "rule": "js/path-injection",
+     "path": "Middleware/Cloudinary.js",
+     "region": [
+      20,
+      31,
+      null,
+      56
+     ],
+     "raw_result": {
+      "ruleId": "js/path-injection",
+      "ruleIndex": 0,
+      "rule": {
+       "id": "js/path-injection",
+       "index": 0
+      },
+      "message": {
+       "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4)."
+      },
+      "locations": [
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Middleware/Cloudinary.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 20,
+          "startColumn": 31,
+          "endColumn": 56
+         }
+        }
+       }
+      ],
+      "partialFingerprints": {
+       "primaryLocationLineHash": "8044feb3de65187b:1",
+       "primaryLocationStartColumnFingerprint": "22"
+      },
+      "codeFlows": [
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 235,
+               "startColumn": 38,
+               "endColumn": 44
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 48,
+               "endColumn": 53
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 31,
+               "endColumn": 56
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 247,
+               "startColumn": 38,
+               "endColumn": 44
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 48,
+               "endColumn": 53
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 31,
+               "endColumn": 56
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 24,
+               "endColumn": 32
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 24,
+               "endColumn": 41
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 15,
+               "endColumn": 23
+              }
+             },
+             "message": {
+              "text": "audioUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 259,
+               "startColumn": 41,
+               "endColumn": 49
+              }
+             },
+             "message": {
+              "text": "audioUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 48,
+               "endColumn": 53
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 31,
+               "endColumn": 56
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "pdfUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 271,
+               "startColumn": 39,
+               "endColumn": 45
+              }
+             },
+             "message": {
+              "text": "pdfUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 48,
+               "endColumn": 53
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 20,
+               "startColumn": 31,
+               "endColumn": 56
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "relatedLocations": [
+       {
+        "id": 1,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 234,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 2,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 246,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 3,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 258,
+          "startColumn": 24,
+          "endColumn": 32
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 4,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 270,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 234,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 246,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 258,
+          "startColumn": 24,
+          "endColumn": 32
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 270,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "rule": "js/path-injection",
+     "path": "Middleware/Cloudinary.js",
+     "region": [
+      21,
+      19,
+      null,
+      42
+     ],
+     "raw_result": {
+      "ruleId": "js/path-injection",
+      "ruleIndex": 0,
+      "rule": {
+       "id": "js/path-injection",
+       "index": 0
+      },
+      "message": {
+       "text": "This path depends on a [user-provided value](1).\nThis path depends on a [user-provided value](2).\nThis path depends on a [user-provided value](3).\nThis path depends on a [user-provided value](4)."
+      },
+      "locations": [
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Middleware/Cloudinary.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 21,
+          "startColumn": 19,
+          "endColumn": 42
+         }
+        }
+       }
+      ],
+      "partialFingerprints": {
+       "primaryLocationLineHash": "48f54f9572ce1a2f:1",
+       "primaryLocationStartColumnFingerprint": "10"
+      },
+      "codeFlows": [
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 234,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 235,
+               "startColumn": 38,
+               "endColumn": 44
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 34,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 19,
+               "endColumn": 42
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 246,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 247,
+               "startColumn": 38,
+               "endColumn": 44
+              }
+             },
+             "message": {
+              "text": "imgUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 34,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 19,
+               "endColumn": 42
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 24,
+               "endColumn": 32
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 24,
+               "endColumn": 41
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 258,
+               "startColumn": 15,
+               "endColumn": 23
+              }
+             },
+             "message": {
+              "text": "audioUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 259,
+               "startColumn": 41,
+               "endColumn": 49
+              }
+             },
+             "message": {
+              "text": "audioUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 34,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 19,
+               "endColumn": 42
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 22,
+               "endColumn": 30
+              }
+             },
+             "message": {
+              "text": "req.file"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 22,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "req.file.filename"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 270,
+               "startColumn": 15,
+               "endColumn": 21
+              }
+             },
+             "message": {
+              "text": "pdfUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Controller/UserController.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 1
+              },
+              "region": {
+               "startLine": 271,
+               "startColumn": 39,
+               "endColumn": 45
+              }
+             },
+             "message": {
+              "text": "pdfUrl"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 14,
+               "startColumn": 35,
+               "endColumn": 40
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 16,
+               "startColumn": 50,
+               "endColumn": 55
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 34,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "image"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "Middleware/Cloudinary.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 21,
+               "startColumn": 19,
+               "endColumn": 42
+              }
+             },
+             "message": {
+              "text": "\"./Temp ... mage+\"\""
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "relatedLocations": [
+       {
+        "id": 1,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 234,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 2,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 246,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 3,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 258,
+          "startColumn": 24,
+          "endColumn": 32
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "id": 4,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 270,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 234,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 246,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 258,
+          "startColumn": 24,
+          "endColumn": 32
+         }
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "Controller/UserController.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 1
+         },
+         "region": {
+          "startLine": 270,
+          "startColumn": 22,
+          "endColumn": 30
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "alexkiriungi__shadapedia@204c5dd4341d|head": {
+   "status": "done",
+   "tree": "rule/dbs/alexkiriungi__shadapedia@204c5dd4341d@head/source/shadapedia-204c5dd4341df216df1461ccfa937903c3c7333e",
+   "codeql_create": "completed",
+   "create_seconds": 21.7,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 26.8,
+   "alerts": []
+  },
+  "NenoR96__articles@547749365e20|head": {
+   "status": "done",
+   "tree": "rule/dbs/NenoR96__articles@547749365e20@head/source/articles-547749365e203218252853aa9dfef99d0a076feb",
+   "codeql_create": "completed",
+   "create_seconds": 18.5,
+   "analysis": "completed",
+   "complete": true,
+   "analysis_seconds": 26.2,
+   "alerts": [
+    {
+     "rule": "js/path-injection",
+     "path": "routes/articles.js",
+     "region": [
+      85,
+      15,
+      null,
+      39
+     ],
+     "raw_result": {
+      "ruleId": "js/path-injection",
+      "ruleIndex": 0,
+      "rule": {
+       "id": "js/path-injection",
+       "index": 0
+      },
+      "message": {
+       "text": "This path depends on a [user-provided value](1)."
+      },
+      "locations": [
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "routes/articles.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 85,
+          "startColumn": 15,
+          "endColumn": 39
+         }
+        }
+       }
+      ],
+      "partialFingerprints": {
+       "primaryLocationLineHash": "cfbfd50d766ceb90:1",
+       "primaryLocationStartColumnFingerprint": "10"
+      },
+      "codeFlows": [
+       {
+        "threadFlows": [
+         {
+          "locations": [
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "routes/articles.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 83,
+               "startColumn": 17,
+               "endColumn": 25
+              }
+             },
+             "message": {
+              "text": "req.body"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "routes/articles.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 83,
+               "startColumn": 17,
+               "endColumn": 29
+              }
+             },
+             "message": {
+              "text": "req.body.img"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "routes/articles.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 83,
+               "startColumn": 3,
+               "endColumn": 10
+              }
+             },
+             "message": {
+              "text": "[post update] article [img]"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "routes/articles.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 85,
+               "startColumn": 28,
+               "endColumn": 35
+              }
+             },
+             "message": {
+              "text": "article [img]"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "routes/articles.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 85,
+               "startColumn": 28,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "article.img"
+             }
+            }
+           },
+           {
+            "location": {
+             "physicalLocation": {
+              "artifactLocation": {
+               "uri": "routes/articles.js",
+               "uriBaseId": "%SRCROOT%",
+               "index": 0
+              },
+              "region": {
+               "startLine": 85,
+               "startColumn": 15,
+               "endColumn": 39
+              }
+             },
+             "message": {
+              "text": "'./publ ... cle.img"
+             }
+            },
+            "taxa": [
+             {
+              "id": "Config",
+              "properties": {
+               "CodeQL/DataflowRole": "step"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "relatedLocations": [
+       {
+        "id": 1,
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "routes/articles.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 83,
+          "startColumn": 17,
+          "endColumn": 25
+         }
+        },
+        "message": {
+         "text": "user-provided value"
+        }
+       },
+       {
+        "physicalLocation": {
+         "artifactLocation": {
+          "uri": "routes/articles.js",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+         },
+         "region": {
+          "startLine": 83,
+          "startColumn": 17,
+          "endColumn": 25
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

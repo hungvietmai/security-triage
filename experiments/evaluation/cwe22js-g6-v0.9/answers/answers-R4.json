@@ -1,0 +1,187 @@
+{
+  "DoctorPok42__Subtitle@2423c3aa67f6|head|src/pages/api/convert.tsx|26:27": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "path = req.file.path (convert.tsx:22) từ multer({ dest: './public/videos/' }) (convert.tsx:6), multer 1.4.5-lts.1: tên tệp là 16 byte hex ngẫu nhiên do máy chủ chọn; fs.unlink (dòng 26) chỉ xóa đúng tệp vừa tải lên trong ./public/videos/."
+  },
+  "heegupark__omega-gram@03c5e7c9dfc6|head|server/routers/gram.js|81:22": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "folder = `./server/public/gram/${req.params.path}` (gram.js:80); route '/api/gram/image/:path' (dòng 79) chỉ cần đăng nhập (auth), không so với req.user._id, không kiểm '..'. Express 4.17.1 giải mã tham số nên ':path' = '..' hoặc '..%2F..%2Fx' thành '../../x' -> thoát ./server/public/gram/. fs.existsSync(folder) (dòng 81) dò sự tồn tại của đường dẫn tùy ý ngoài thư mục gram và quyết định mkdir/ghi tệp ở đó."
+  },
+  "heegupark__omega-gram@03c5e7c9dfc6|head|server/routers/gram.js|82:18": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "folder = `./server/public/gram/${req.params.path}` (gram.js:80); route '/api/gram/image/:path' (dòng 79) chỉ cần đăng nhập (auth), không so với req.user._id, không kiểm '..'. Express 4.17.1 giải mã tham số nên ':path' = '..' hoặc '..%2F..%2Fx' thành '../../x' -> thoát ./server/public/gram/. fs.mkdirSync(folder, {recursive:true}) (dòng 82) tạo thư mục tùy ý ngoài phạm vi; multer sau đó ghi tệp vào folder (dòng 84-89)."
+  },
+  "heegupark__omega-gram@03c5e7c9dfc6|head|server/routers/gram.js|129:57": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "folder = `./server/public/gram/${req.params.path}` (gram.js:80); route '/api/gram/image/:path' (dòng 79) chỉ cần đăng nhập (auth), không so với req.user._id, không kiểm '..'. Express 4.17.1 giải mã tham số nên ':path' = '..' hoặc '..%2F..%2Fx' thành '../../x' -> thoát ./server/public/gram/. fs.copyFile ghi đích `${folder}/thumbnail-${req.file.filename}` (dòng 129) vào thư mục do kẻ tấn công chọn (ghi đè tệp thumbnail-<tên>.gif ở đó)."
+  },
+  "heegupark__omega-gram@03c5e7c9dfc6|head|server/routers/gram.js|129:23": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "folder = `./server/public/gram/${req.params.path}` (gram.js:80); route '/api/gram/image/:path' (dòng 79) chỉ cần đăng nhập (auth), không so với req.user._id, không kiểm '..'. Express 4.17.1 giải mã tham số nên ':path' = '..' hoặc '..%2F..%2Fx' thành '../../x' -> thoát ./server/public/gram/. fs.copyFile đọc nguồn `${folder}/${req.file.filename}` (dòng 129) ở thư mục do kẻ tấn công chọn."
+  },
+  "luizwhite__gostack-gofinances-backend@5c88c11072b1|head|src/middlewares/readCSV.ts|13:45": {
+    "label": "Chưa xác định",
+    "mechanism": "os_dependent_backslash_name",
+    "note": "Lockfile: multer 1.4.2 / busboy 0.2.14 (yarn.lock:3694, 1178) nên originalname chỉ bị cắt theo '/', '\\' còn lại. filename = `${hash}-${originalname}` (src/config/upload.ts:13-15), thư mục uploads cố định. Trên máy chủ POSIX '\\' là ký tự thường -> tệp nằm trong uploads; trên máy chủ Windows originalname '..\\..\\..\\x' cho 'hash-..\\..\\..\\x', chuẩn hóa ra ngoài uploads. Snapshot không cố định hệ điều hành (không Dockerfile/compose/CI; src/server.ts:3 nghe localhost). fs.createReadStream(path.resolve(req.file.destination, req.file.filename)) (readCSV.ts:11-13) đọc đúng đường dẫn multer đã ghi."
+  },
+  "luizwhite__gostack-gofinances-backend@5c88c11072b1|head|src/routes/transactions.routes.ts|79:28": {
+    "label": "Chưa xác định",
+    "mechanism": "os_dependent_backslash_name",
+    "note": "Lockfile: multer 1.4.2 / busboy 0.2.14 (yarn.lock:3694, 1178) nên originalname chỉ bị cắt theo '/', '\\' còn lại. filename = `${hash}-${originalname}` (src/config/upload.ts:13-15), thư mục uploads cố định. Trên máy chủ POSIX '\\' là ký tự thường -> tệp nằm trong uploads; trên máy chủ Windows originalname '..\\..\\..\\x' cho 'hash-..\\..\\..\\x', chuẩn hóa ra ngoài uploads. Snapshot không cố định hệ điều hành (không Dockerfile/compose/CI; src/server.ts:3 nghe localhost). fs.promises.unlink(request.file.path) (transactions.routes.ts:79) xóa đúng đường dẫn multer đã ghi."
+  },
+  "mAbdullah821__small-projects-to-understand-nodeJS@69a7bb5dd0eb|head|13-%20upload%20files%20(stream)/app.js|46:47": {
+    "label": "An toàn",
+    "mechanism": "contained",
+    "note": "diskStorage: thư mục __dirname + '/public/upload' (app.js:23); filename = mimetype.replace('/', '-') + '-' + Date.now()-random + '.' + phần sau '.' cuối của originalname (app.js:26-30). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0: originalname đã là basename, và busboy 1.x phân tích Content-Type chặt (token/token) nên mimetype chỉ có một '/' và không có '\\'; replace bỏ '/' duy nhất -> tên là một đoạn, không thể là '..'. copiedFilePath = phần trước dấu '.' đầu tiên của req.file.path + '-copy.' + đuôi (app.js:44-45); đuôi không chứa dấu phân cách nên createWriteStream (app.js:46) ghi trong public/upload (chỉ lệch nếu đường dẫn thư mục máy chủ có '.', không do bên ngoài điều khiển)."
+  },
+  "mAbdullah821__small-projects-to-understand-nodeJS@69a7bb5dd0eb|head|13-%20upload%20files%20(stream)/app.js|43:46": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "diskStorage: thư mục __dirname + '/public/upload' (app.js:23); filename = mimetype.replace('/', '-') + '-' + Date.now()-random + '.' + phần sau '.' cuối của originalname (app.js:26-30). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0: originalname đã là basename, và busboy 1.x phân tích Content-Type chặt (token/token) nên mimetype chỉ có một '/' và không có '\\'; replace bỏ '/' duy nhất -> tên là một đoạn, không thể là '..'. fs.createReadStream(req.file.path) (app.js:43) đọc đúng tệp vừa tải lên trong public/upload."
+  },
+  "mAbdullah821__small-projects-to-understand-nodeJS@69a7bb5dd0eb|head|07.2-%20%5BProject%5D%20Displaying%20Node.js%20Console%20Data%20with%20EJS/index.js|72:19": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "Máy chủ http thuần: chỉ kiểm req.url.startsWith('/images') (index.js:70) rồi fs.readFile('.' + req.url.replace(/%20/g, ' ')) (index.js:72) và trả nội dung (dòng 78). Node không chuẩn hóa req.url, nên GET /images/../../<tệp> (gửi nguyên văn, vd curl --path-as-is) đọc tệp tùy ý. Giới hạn: server.listen trên 127.0.0.1 (index.js:7, 89) nên chỉ khách HTTP cục bộ tới được."
+  },
+  "MeetDOD__carwale-Backend@b19b49fd8438|head|controllers/brandController.js|37:35": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "brandPictures = req.file.path (brandController.js:50); route POST /create-brand dùng upload.single (routes/brandRoutes.js:9) với diskStorage thư mục 'uploads/' và tên Date.now() + '-' + originalname (brandController.js:8-15). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0 -> originalname là basename, tên có tiền tố nên là một đoạn trong uploads/. fs.createReadStream(filePath) (dòng 37) chỉ đọc tệp vừa tải lên (người gọi duy nhất: dòng 72)."
+  },
+  "MeetDOD__carwale-Backend@b19b49fd8438|head|controllers/brandController.js|74:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "brandPictures = req.file.path (brandController.js:50); route POST /create-brand dùng upload.single (routes/brandRoutes.js:9) với diskStorage thư mục 'uploads/' và tên Date.now() + '-' + originalname (brandController.js:8-15). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0 -> originalname là basename, tên có tiền tố nên là một đoạn trong uploads/. fs.unlinkSync(brandPictures) (dòng 74) chỉ xóa tệp vừa tải lên."
+  },
+  "Mohamed-Ramadan1__E-commerce-Backend-Application@704140928031|head|src/controllers/supportTickets/shopSupportTicketsController.ts|127:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "upload dùng diskStorage thư mục cố định 'src/public/uploads', filename = file.originalname (src/config/multer.config.ts:3-12). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0, không bật preservePath -> originalname là basename ('.'/'..' thành rỗng), nên req.file.path luôn nằm trong src/public/uploads. updateMyShopSupportTicket (route PATCH /myShop/tickets/:ticketId với upload.single('img'), shopSupportTicketRoutes.ts:42); fs.unlink(req.file.path) dòng 127 xóa tệp vừa tải lên."
+  },
+  "Mohamed-Ramadan1__E-commerce-Backend-Application@704140928031|head|src/controllers/shop/shopSettingsController.ts|84:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "upload dùng diskStorage thư mục cố định 'src/public/uploads', filename = file.originalname (src/config/multer.config.ts:3-12). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0, không bật preservePath -> originalname là basename ('.'/'..' thành rỗng), nên req.file.path luôn nằm trong src/public/uploads. updateShopBanner (shopsRoutes.ts:69, upload.single('banner')); fs.unlink(req.file.path) dòng 84 xóa tệp vừa tải lên."
+  },
+  "Mohamed-Ramadan1__E-commerce-Backend-Application@704140928031|head|src/controllers/supportTickets/shopSupportTicketsController.ts|195:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "upload dùng diskStorage thư mục cố định 'src/public/uploads', filename = file.originalname (src/config/multer.config.ts:3-12). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0, không bật preservePath -> originalname là basename ('.'/'..' thành rỗng), nên req.file.path luôn nằm trong src/public/uploads. createShopSupportTicket (shopSupportTicketRoutes.ts:51, upload.single('img')); fs.unlink(req.file.path) dòng 195 xóa tệp vừa tải lên."
+  },
+  "Mohamed-Ramadan1__E-commerce-Backend-Application@704140928031|head|src/controllers/supportTickets/shopSupportTicketsController.ts|275:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "upload dùng diskStorage thư mục cố định 'src/public/uploads', filename = file.originalname (src/config/multer.config.ts:3-12). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0, không bật preservePath -> originalname là basename ('.'/'..' thành rỗng), nên req.file.path luôn nằm trong src/public/uploads. updateShopSupportTicket (shopSupportTicketRoutes.ts:60, upload.single('img')); fs.unlink(req.file.path) dòng 275 xóa tệp vừa tải lên."
+  },
+  "Mohamed-Ramadan1__E-commerce-Backend-Application@704140928031|head|src/controllers/users/userController.ts|203:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "upload dùng diskStorage thư mục cố định 'src/public/uploads', filename = file.originalname (src/config/multer.config.ts:3-12). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0, không bật preservePath -> originalname là basename ('.'/'..' thành rỗng), nên req.file.path luôn nằm trong src/public/uploads. updateMyInfo (userRoutes.ts:49-53, upload.single('photo')); fs.unlink(req.file.path) dòng 203 xóa tệp vừa tải lên."
+  },
+  "Mohamed-Ramadan1__E-commerce-Backend-Application@704140928031|head|src/controllers/shop/shopSettingsController.ts|55:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "upload dùng diskStorage thư mục cố định 'src/public/uploads', filename = file.originalname (src/config/multer.config.ts:3-12). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0, không bật preservePath -> originalname là basename ('.'/'..' thành rỗng), nên req.file.path luôn nằm trong src/public/uploads. updateShopInformation (shopsRoutes.ts:59-63, upload.single('photo')); fs.unlink(req.file.path) dòng 55 xóa tệp vừa tải lên."
+  },
+  "Mohamed-Ramadan1__E-commerce-Backend-Application@704140928031|head|src/controllers/supportTickets/shopSupportTicketsController.ts|49:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "upload dùng diskStorage thư mục cố định 'src/public/uploads', filename = file.originalname (src/config/multer.config.ts:3-12). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0, không bật preservePath -> originalname là basename ('.'/'..' thành rỗng), nên req.file.path luôn nằm trong src/public/uploads. openShopSupportTicket (shopSupportTicketRoutes.ts:30-35, upload.single('img')); fs.unlink(req.file.path) dòng 49 xóa tệp vừa tải lên."
+  },
+  "munashex__Facebook-Backend@3408f6fbf8d3|head|routes/User.js|91:15": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "upload = multer({dest: 'uploads/'}) (utils/cloudinary.js:11): tên tệp 16 byte hex ngẫu nhiên do máy chủ chọn, nên req.file.path luôn là uploads/<hex>. POST /editprofile dùng upload.single('image') (routes/User.js:67); fs.unlinkSync(req.file.path) dòng 91 xóa tệp vừa tải lên."
+  },
+  "munashex__Facebook-Backend@3408f6fbf8d3|head|routes/User.js|46:18": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "upload = multer({dest: 'uploads/'}) (utils/cloudinary.js:11): tên tệp 16 byte hex ngẫu nhiên do máy chủ chọn, nên req.file.path luôn là uploads/<hex>. POST /profile dùng upload.single('image') (routes/User.js:25); fs.unlinkSync(req.file.path) dòng 46 xóa tệp vừa tải lên."
+  },
+  "munashex__Facebook-Backend@3408f6fbf8d3|head|routes/Post.js|32:19": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "upload = multer({dest: 'uploads/'}) (utils/cloudinary.js:11): tên tệp 16 byte hex ngẫu nhiên do máy chủ chọn, nên req.file.path luôn là uploads/<hex>. POST / dùng upload.single('image') (routes/Post.js:12); fs.unlinkSync(req.file.path) dòng 32 xóa tệp vừa tải lên."
+  },
+  "PrinceInScripts__LMS-Website@a834e2011b03|head|server/controllers/user.controller.js|60:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "multer dùng storage diskStorage (destination 'uploads/', filename = file.originalname) (server/middlewares/multer.middleware.js:5-12; dest bị storage thay thế). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0 -> originalname là basename, không '/', '\\', '.', '..'. register (POST /register, upload.single('avatar'), user.routes.js:9): fs.rm(`uploads/${req.file.filename}`) dòng 60 chỉ xóa tệp vừa tải lên trong uploads/."
+  },
+  "PrinceInScripts__LMS-Website@a834e2011b03|head|server/controllers/user.controller.js|304:19": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "multer dùng storage diskStorage (destination 'uploads/', filename = file.originalname) (server/middlewares/multer.middleware.js:5-12; dest bị storage thay thế). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0 -> originalname là basename, không '/', '\\', '.', '..'. updateUser (PUT /update/:id, upload.single('avatar'), user.routes.js:16): fs.rm(`uploads/${req.file.filename}`) dòng 304 chỉ xóa tệp vừa tải lên trong uploads/."
+  },
+  "PrinceInScripts__LMS-Website@a834e2011b03|head|server/controllers/course.contoller.js|198:25": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "multer dùng storage diskStorage (destination 'uploads/', filename = file.originalname) (server/middlewares/multer.middleware.js:5-12; dest bị storage thay thế). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0 -> originalname là basename, không '/', '\\', '.', '..'. addLectureToCourseById (course.routes.js:37-41, upload.single('lecture')): fs.unlink(req.file.path) dòng 198 xóa tệp vừa tải lên."
+  },
+  "PrinceInScripts__LMS-Website@a834e2011b03|head|server/controllers/course.contoller.js|84:19": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "multer dùng storage diskStorage (destination 'uploads/', filename = file.originalname) (server/middlewares/multer.middleware.js:5-12; dest bị storage thay thế). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0 -> originalname là basename, không '/', '\\', '.', '..'. createCourse (course.routes.js:11-15, upload.single('thumbail')): fs.rm(`uploads/${req.file.filename}`) dòng 84 chỉ xóa tệp vừa tải lên."
+  },
+  "raquel-f__simmer-eats-API@e93e19f7fbde|head|controllers/image.js|43:33": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "POST / dùng upload.single('file') với diskStorage './uploads', filename = file.originalname (routes/image.js:15-24). Lockfile: multer 2.0.2 / busboy 1.6.0 -> originalname là basename, nên req.file.path luôn trong ./uploads. fs.readFileSync(req.file.path) (controllers/image.js:43) đọc tệp vừa tải lên."
+  },
+  "raquel-f__simmer-eats-API@e93e19f7fbde|head|controllers/image.js|56:27": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "POST / dùng upload.single('file') với diskStorage './uploads', filename = file.originalname (routes/image.js:15-24). Lockfile: multer 2.0.2 / busboy 1.6.0 -> originalname là basename, nên req.file.path luôn trong ./uploads. unlinkAsync(req.file.path) (controllers/image.js:56) xóa tệp vừa tải lên."
+  },
+  "SoyebAhmed5__AI_Portfolio_Advisor@b9ecb70a6966|head|server.js|254:44": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "upload = multer({ dest: 'uploads/' }) (server.js:14), route POST /api/extract-pdf dùng upload.single('pdf') (server.js:248): tên tệp 16 byte hex ngẫu nhiên, req.file.path luôn là uploads/<hex>. fs.readFileSync(req.file.path) dòng 254 đọc tệp vừa tải lên."
+  },
+  "SoyebAhmed5__AI_Portfolio_Advisor@b9ecb70a6966|head|server.js|295:23": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "upload = multer({ dest: 'uploads/' }) (server.js:14), route POST /api/extract-pdf dùng upload.single('pdf') (server.js:248): tên tệp 16 byte hex ngẫu nhiên, req.file.path luôn là uploads/<hex>. fs.unlinkSync(req.file.path) dòng 295 xóa tệp vừa tải lên."
+  },
+  "SoyebAhmed5__AI_Portfolio_Advisor@b9ecb70a6966|head|server.js|305:27": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "upload = multer({ dest: 'uploads/' }) (server.js:14), route POST /api/extract-pdf dùng upload.single('pdf') (server.js:248): tên tệp 16 byte hex ngẫu nhiên, req.file.path luôn là uploads/<hex>. fs.unlinkSync(req.file.path) dòng 305 (nhánh lỗi) xóa tệp vừa tải lên."
+  },
+  "SoyebAhmed5__AI_Portfolio_Advisor@b9ecb70a6966|head|server.js|304:27": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "upload = multer({ dest: 'uploads/' }) (server.js:14), route POST /api/extract-pdf dùng upload.single('pdf') (server.js:248): tên tệp 16 byte hex ngẫu nhiên, req.file.path luôn là uploads/<hex>. fs.existsSync(req.file.path) dòng 304 chỉ kiểm tệp vừa tải lên."
+  },
+  "sydcodeur__nodejs-crud-api@0d7d6c61b6bb|head|utils/syd-functions.js|13:15": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "deleteImage làm fs.unlink(path.join(__dirname, '..', filePath)) (syd-functions.js:11-13), không kiểm phạm vi images/. Luồng được hiển thị (req.file.path, player.js:81) thì nằm trong images/ (multer 1.4.5-lts.1/busboy 1.6.0, tên = basename + '-' + Date.now() + đuôi theo MIME, middleware/upload-image.js:18-24). Nhưng updatePlayer gán photoUrl = req.body.image khi không có tệp (player.js:69) và lưu player.photoUrl = photoUrl (player.js:90), không xác thực, không auth (routes/player.js:35, app.js:12 nhận JSON); sau đó deleteImage(player.photoUrl) ở player.js:85 (lần PUT sau) hoặc player.js:112 (DELETE /player/:id) xóa '../../<tệp tùy ý>' -> xóa tệp ngoài images/."
+  },
+  "videothrone__meatspace@4e44ef3e0894|head|s3.js|37:23": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "const { path } = req.file (s3.js:21); route POST /upload dùng uploader.single('file') rồi s3.upload (index.js:231). diskStorage: thư mục __dirname + '/uploads', tên = uidSafe(24) + path.extname(file.originalname) (index.js:22-31). multer 1.4.1/busboy 0.2.14: '\\' có thể còn trong originalname nhưng extname chỉ lấy đuôi của đoạn cuối (trên Windows '\\' là dấu phân cách; trên POSIX là ký tự thường) và có tiền tố uid, nên tên là một đoạn trong uploads/ trên cả hai hệ. fs.unlink(path) (s3.js:37) xóa tệp vừa tải lên."
+  },
+  "videothrone__meatspace@4e44ef3e0894|head|s3.js|28:39": {
+    "label": "An toàn",
+    "mechanism": "server_chosen_upload_path",
+    "note": "const { path } = req.file (s3.js:21); route POST /upload dùng uploader.single('file') rồi s3.upload (index.js:231). diskStorage: thư mục __dirname + '/uploads', tên = uidSafe(24) + path.extname(file.originalname) (index.js:22-31). multer 1.4.1/busboy 0.2.14: '\\' có thể còn trong originalname nhưng extname chỉ lấy đuôi của đoạn cuối (trên Windows '\\' là dấu phân cách; trên POSIX là ký tự thường) và có tiền tố uid, nên tên là một đoạn trong uploads/ trên cả hai hệ. fs.createReadStream(path) (s3.js:28) đọc tệp vừa tải lên."
+  },
+  "Ywtoo__InstaByte-API@84f97e774277|head|src/controllers/postsController.js|43:43": {
+    "label": "Có lỗi",
+    "mechanism": "traversal",
+    "note": "id = req.params.id (postsController.js:40), route PUT /upload/:id không auth (src/routes/postRoutes.js:32); Express 4.21.1 giải mã tham số nên '..%2F..%2Fx' thành '../../x'; fs.readFileSync(`uploads/${id}.png`) (dòng 43) đọc tệp .png bất kỳ ngoài uploads/ và gửi cho Gemini (dòng 44). Giới hạn: hậu tố .png bị ép; nội dung không trả về khách (atualizarPost ném lỗi với id không phải ObjectId sau khi đọc, src/models/postModel.js:22)."
+  },
+  "Ywtoo__InstaByte-API@84f97e774277|head|src/controllers/postsController.js|31:23": {
+    "label": "An toàn",
+    "mechanism": "name_only",
+    "note": "Nguồn của fs.renameSync là req.file.path (postsController.js:31), POST /upload dùng upload.single('imagem') (postRoutes.js:31) với diskStorage 'uploads/' và filename = originalname (postRoutes.js:12-19). Lockfile: multer 1.4.5-lts.1 / busboy 1.6.0 -> basename, nên nguồn luôn trong uploads/; đích uploads/<insertedId>.png do máy chủ tạo (dòng 30)."
+  }
+}

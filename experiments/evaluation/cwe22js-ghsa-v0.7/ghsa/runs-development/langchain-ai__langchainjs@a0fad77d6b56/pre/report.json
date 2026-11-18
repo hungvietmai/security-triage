@@ -1,0 +1,655 @@
+{
+  "scan_id": "f7b9f8f9-5691-491e-a1b0-1c2ef63b4f50",
+  "status": "partial",
+  "profile": "multi-cwe-v0.7",
+  "profile_sha256": "00a321e83a3bdec5a717f70b4633bb594d2ed80c300dafbcf9df13a9e65ab05b",
+  "policy_version": "family-composition-v0.1",
+  "reconciler_version": "family-composition-v0.1",
+  "snapshot": {
+    "id": "fddc01a8-8c49-48d6-a034-1a613821ca9f",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:langchain-ai/langchainjs@08092cdd6c2e8a443acf55e650ca0e8a185b02a9",
+    "sha256": "38a9acae953becdda95fff3c4c0eee148944997607fded55b907a68488e15b48",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-18T03:44:32.950411Z",
+  "finished_at": "2026-11-18T03:47:44.080108Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-cross-site-scripting": "2.27.1",
+    "javascript/codeql-path-traversal-js": "2.27.1",
+    "javascript/codeql-sql-injection": "2.27.1",
+    "javascript/codeql-ssrf": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0",
+    "javascript/semgrep-sql-injection": "1.178.0",
+    "python/bandit": "1.9.4",
+    "python/bandit-sql-injection": "1.9.4",
+    "python/codeql": "2.27.1",
+    "python/codeql-evidence": "2.27.1",
+    "python/codeql-path-traversal": "2.27.1",
+    "python/codeql-sql-injection": "2.27.1",
+    "python/codeql-ssrf": "2.27.1",
+    "python/semgrep": "1.178.0",
+    "python/semgrep-evidence": "1.178.0",
+    "python/semgrep-sql-injection": "1.178.0"
+  },
+  "steps": {
+    "python": {
+      "bandit": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1641,
+        "raw_findings": 0
+      },
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 5.7262,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.4764,
+        "raw_findings": 0
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 5.3343,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "raw_findings": 6
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "path-traversal",
+          "sql-injection",
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 4.0722
+      },
+      "bandit-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1644
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "path-traversal",
+          "sql-injection",
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 0.4146
+      },
+      "codeql-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 4.7742,
+        "raw_findings": 0
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.7657
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 1.4165,
+        "raw_findings": 0
+      },
+      "bandit-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1641,
+        "raw_findings": 0
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 4.5775,
+        "raw_findings": 0
+      },
+      "codeql-path-traversal": {
+        "kind": "detection+evidence",
+        "serves": [
+          "path-traversal"
+        ],
+        "status": "completed",
+        "seconds": 4.6736,
+        "raw_findings": 0
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 2.7197,
+        "raw_findings": 0
+      },
+      "sink-locator-sql-injection": {
+        "kind": "locator",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "raw_findings": 0
+      }
+    },
+    "javascript": {
+      "codeql": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 40.7735,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 9.0369,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "kind": "detection",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 2.6254,
+        "raw_findings": 10
+      },
+      "codeql-ssrf": {
+        "kind": "detection",
+        "serves": [
+          "ssrf"
+        ],
+        "status": "completed",
+        "seconds": 11.6423,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "kind": "locator",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 4.4232,
+        "raw_findings": 25
+      },
+      "codeql-create": {
+        "kind": "shared",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 32.8738
+      },
+      "codeql-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection",
+          "sql-injection",
+          "cross-site-scripting",
+          "ssrf",
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 0.4698
+      },
+      "eslint-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.1145
+      },
+      "semgrep-version": {
+        "kind": "version",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 0.816
+      },
+      "semgrep-evidence": {
+        "kind": "evidence",
+        "serves": [
+          "command-injection"
+        ],
+        "status": "completed",
+        "seconds": 3.5734,
+        "raw_findings": 20
+      },
+      "codeql-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "completed",
+        "seconds": 13.71,
+        "raw_findings": 0
+      },
+      "semgrep-sql-injection": {
+        "kind": "detection",
+        "serves": [
+          "sql-injection"
+        ],
+        "status": "partial",
+        "seconds": 9.3834,
+        "raw_findings": 10
+      },
+      "codeql-path-traversal-js": {
+        "kind": "detection",
+        "serves": [
+          "path-traversal-js"
+        ],
+        "status": "completed",
+        "seconds": 13.408,
+        "raw_findings": 0
+      },
+      "codeql-cross-site-scripting": {
+        "kind": "detection",
+        "serves": [
+          "cross-site-scripting"
+        ],
+        "status": "completed",
+        "seconds": 19.8613,
+        "raw_findings": 0
+      }
+    }
+  },
+  "raw_alerts": {
+    "semgrep": 10,
+    "semgrep-sql-injection": 10
+  },
+  "stages": {
+    "raw_alerts": 20,
+    "evidence_results": 0,
+    "detection_alerts": 20,
+    "unranked_alerts": 0,
+    "units": 10,
+    "candidates": 10,
+    "main_list": 10,
+    "filtered": 0,
+    "demoted": 1
+  },
+  "sources": {
+    "semgrep": {
+      "candidates": 10,
+      "only": 10
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 3,
+    "U": 6,
+    "P3": 1,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 10,
+      "evidence_results": 0,
+      "detection_alerts": 10,
+      "units": 4,
+      "candidates": 4,
+      "main_list": 4,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 3,
+        "U": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 4
+      }
+    },
+    {
+      "family": "sql-injection",
+      "cwe": "CWE-89",
+      "label": "SQL injection",
+      "raw_alerts": 10,
+      "evidence_results": 0,
+      "detection_alerts": 10,
+      "units": 6,
+      "candidates": 6,
+      "main_list": 6,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 0,
+        "U": 6,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "unavailable": 6
+      }
+    }
+  ],
+  "composition": {
+    "members": [
+      {
+        "family": "command-injection",
+        "profile_id": "command-injection-v0.3",
+        "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406"
+      },
+      {
+        "family": "path-traversal",
+        "profile_id": "path-traversal-v0.2",
+        "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e"
+      },
+      {
+        "family": "sql-injection",
+        "profile_id": "sql-injection-v0.3",
+        "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38"
+      },
+      {
+        "family": "cross-site-scripting",
+        "profile_id": "cross-site-scripting-v0.1",
+        "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439"
+      },
+      {
+        "family": "ssrf",
+        "profile_id": "ssrf-v0.1",
+        "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3"
+      },
+      {
+        "family": "path-traversal-js",
+        "profile_id": "path-traversal-js-v0.1",
+        "profile_sha256": "c4ffa96b9bd962acf1b6175ddaaf62c8864b18f652418916f3a710662d3e8523"
+      }
+    ],
+    "version": "family-composition-v0.1",
+    "specification_sha256": "106028ed52b32bee71cb757999562f042591752dc986ea75275a419cd26ada09"
+  },
+  "candidates": [
+    {
+      "candidate_key": "ff947bd6b58000f6906bc5eaff2079a149f0ccfa404b1f2076f430ebcb9dbc76",
+      "basis": "same_call_site",
+      "path": "release_workspace.js",
+      "start_line": 162,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "2b3af252-60e3-43cc-9400-ee182ca1f507"
+      ],
+      "raw_alerts": 3,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "0a3db480581cc642a44bce8e72d37484b34bd49def2f6d00824f88e800e9fc96",
+      "basis": "same_call_site",
+      "path": "release_workspace.js",
+      "start_line": 201,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "2e0e4ecc-44ac-436e-b4dd-ecaab6e69dad"
+      ],
+      "raw_alerts": 3,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "45fd428e2dc9fe3c236bce9d233eff5c9e3c4ba256d6418eb839af1a7085e9ea",
+      "basis": "same_call_site",
+      "path": "release_workspace.js",
+      "start_line": 203,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "747aaea5-0335-4af3-815f-94a4554c8e11"
+      ],
+      "raw_alerts": 3,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "c974472cf126f207eb24a9334d81f55b4e16372f9c58527406a3d7af69a7747a",
+      "basis": "single_location",
+      "path": "libs/langchain-community/src/vectorstores/clickhouse.ts",
+      "start_line": 146,
+      "sink_kind": "reported-location",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Semgrep báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "80ccbb47-5654-468c-acb6-250e9d2dd7d9"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "3b603267f7b915a86949feffa1b75013d3ea1700b8ca5a6f5c0a068ffb40dbab",
+      "basis": "single_location",
+      "path": "libs/langchain-community/src/vectorstores/singlestore.ts",
+      "start_line": 188,
+      "sink_kind": "reported-location",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Semgrep báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "183c6892-6d06-46a4-b0a7-d468d7d8af14"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "aad56caf86b8627f9b6d4ca30ff78376775fa535fb02c0af1481dc3099196aaa",
+      "basis": "single_location",
+      "path": "libs/langchain-community/src/vectorstores/singlestore.ts",
+      "start_line": 197,
+      "sink_kind": "reported-location",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Semgrep báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "4c9c4b7d-02ca-40f5-9130-7a48971c4766"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "7dad9699225b6bddba389601cf9414b722f565395e980ccb5aff94267a1eebf9",
+      "basis": "single_location",
+      "path": "libs/langchain-community/src/vectorstores/singlestore.ts",
+      "start_line": 250,
+      "sink_kind": "reported-location",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Semgrep báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "00a8f0bd-86b0-4548-8799-0647e2050d5c"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "b2f68078c69125e1b1113096cba9d321fd8aae551a2143102000fbd0a8fa89bf",
+      "basis": "single_location",
+      "path": "libs/langchain-community/src/vectorstores/singlestore.ts",
+      "start_line": 449,
+      "sink_kind": "reported-location",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Semgrep báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "c13ce2ad-91b2-4c4b-9b00-79de77a12e17"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "ea5ba160df35f41e95e65066c2f6805e15669b45c3f08bbee4142a73fd5344cc",
+      "basis": "single_location",
+      "path": "libs/langchain-community/src/vectorstores/tests/neo4j_vector.int.test.ts",
+      "start_line": 50,
+      "sink_kind": "reported-location",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "U",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Semgrep báo SQL injection tại vị trí này. Không xác định được một lời gọi thực thi truy vấn chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác. Nhóm phân tích này chưa có chính sách xếp hạng và chưa có điều kiện gạn nào đã được đo, nên cảnh báo được giữ nguyên ở danh sách rà. Một lượt chạy công cụ của nhóm chưa hoàn tất: có thể còn cảnh báo chưa được báo.",
+      "unit_ids": [
+        "82347af4-60ce-4290-8bd7-b1bdde39d7ce"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "sql-injection",
+      "cwe": "CWE-89",
+      "evidence_state": "unavailable"
+    },
+    {
+      "candidate_key": "1781b05cf8d2ed6a4d1ee32a41810b37ab6f50865919efe3b6140e8943a61e98",
+      "basis": "same_call_site",
+      "path": "libs/langchain-scripts/src/build/index.ts",
+      "start_line": 12,
+      "sink_kind": "child_process.spawn",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P3",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Không có bằng chứng cụ thể cho thấy đây là cảnh báo sai.",
+      "unit_ids": [
+        "e813d975-5c03-4ebd-9950-6a899538aa6e"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    }
+  ]
+}

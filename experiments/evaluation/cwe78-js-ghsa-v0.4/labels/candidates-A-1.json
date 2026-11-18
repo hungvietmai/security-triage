@@ -1,0 +1,177 @@
+[
+  {
+    "key": "snyk__snyk-php-plugin@9189f093b94f|pre|lib/composer-cmds.ts|14",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "Line 14 calls childProcess.spawnSync(cmd, { cwd: basePath, shell: false }) without an args array, so the string is only an executable name and no shell parses it. Its only callers (lib/system-deps.ts lines 22 and 30) pass the constants composerShowCmd and pharCmd.",
+    "labeler": "A"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|38",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "getCurrentBranch runs execSync(`git -C \"${folderPath}\" rev-parse --abbrev-ref HEAD`). folderPath is the MCP tool argument (z.string() in getLocalGitDiff.ts, codeReview.ts and createPR.ts, passed through validateCurrentBranch) with no check. Double quotes do not stop $(...), backticks or a closing quote.",
+    "labeler": "A"
+  },
+  {
+    "key": "commenthol__versionn@2ca128823efe|post|lib/gitfn.js|12",
+    "label": "An toàn",
+    "class": "validated_or_escaped",
+    "reasoning": "The wrapper on line 12 is called only from tag/untag/commit (lines 28, 34 and 40). Each builds the command from literal git words and this._version after assertVersionValid() requires semver.valid(version), which admits only digits, letters, '.', '-' and '+'. options.dir only sets cwd.",
+    "labeler": "A"
+  },
+  {
+    "key": "rosen-vladimirov__global-modules-path@edbdaff077ea|pre|lib/index.js|110",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Line 110 runs childProcess.execSync(`where ${executableName}`) with executableName unquoted. executableName is the second parameter of the exported getPath(packageName, executableName) and reaches this line through getPathFromExecutableNameOnWindows without any check.",
+    "labeler": "A"
+  },
+  {
+    "key": "steveukx__git-js@f7042088aa2d|pre|simple-git/src/lib/runners/git-executor-chain.ts|211",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "spawn(command, args, spawnOptions) uses no shell (spawn-options-plugin passes only uid/gid), but args carry caller values. For example, cloneTask (tasks/clone.ts line 43) pushes the exported clone's repo as its own argv element with no '--' separator, and only --upload-pack is banned there. The plugin's denylist lets through '-utouch /tmp/p' (isCloneSwitch finds no \\b between 'u' and 't') and -c core.sshCommand=<cmd>, both of which make git run a command through sh.",
+    "labeler": "A"
+  },
+  {
+    "key": "paypal__nemo-appium@aa271d36dd5c|pre|index.js|27",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "cp.exec(appiumPath) on line 27 runs apath, the first parameter of the exported setup(apath, nemo, cb), through the shell. Nothing checks apath at this commit, so ;, | or $(...) in the path inject commands.",
+    "labeler": "A"
+  },
+  {
+    "key": "CycloneDX__cyclonedx-node-npm@15d3beb5bcd2|pre|tests/_helper/index.js|189",
+    "label": "An toàn",
+    "class": "constant_command",
+    "reasoning": "spawnSync('npm', ['--version'], { shell: process.platform.startsWith('win') }) has a literal command and literal arguments. No external value enters it.",
+    "labeler": "A"
+  },
+  {
+    "key": "akoskm__create-mcp-server-stdio@48c26bbe1f8c|pre|src/index.ts|32",
+    "label": "An toàn",
+    "class": "internal_values_only",
+    "reasoning": "pid in exec(`ps -p ${pid} -o comm=`) is the trimmed stdout of `lsof -t -i tcp:${port}` (line 26), which prints only process IDs. port is z.number() (line 24), so no caller-supplied text reaches this command.",
+    "labeler": "A"
+  },
+  {
+    "key": "pedroetb__tts-api@29d9c2541591|post|app.js|162",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "childProcess.spawn(cmdWithArgs.cmd, cmdWithArgs.args) has no shell option. cmd is always a literal ('google_speech', 'gtts-cli', 'play', 'echo', 'festival', 'espeak'), and the request fields textToSpeech, language and speed are separate argv entries of these TTS programs. None of these programs takes an option that runs a command.",
+    "labeler": "A"
+  },
+  {
+    "key": "rosen-vladimirov__global-modules-path@edbdaff077ea|pre|lib/index.js|148",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Line 148 runs childProcess.execSync(`which ${executableName}`) with executableName unquoted, as does line 149. executableName is the parameter of the exported getPath(packageName, executableName) and is not checked.",
+    "labeler": "A"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/githubProvider/cliProvider.ts|39",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "The execSync string puts file.path, a filename in the pull request chosen by its author and returned by getFilesList, inside a single-quoted jq expression without escaping, so a ' followed by $(...) breaks out into the shell. owner and repo, taken from the tool's prUrl by a regex that accepts any non-'/' characters, are also unquoted.",
+    "labeler": "A"
+  },
+  {
+    "key": "acrontum__filesystem-template@baeb727b6099|pre|src/lib/file-utils.ts|277",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "When the source URL has a fragment, branch is url.hash.slice(1) (getCacheDir). The URL is recipe.from passed to fetchSource in src/fst.ts, so it comes from the user-supplied recipe. URL fragment encoding leaves ;, |, & and $(...) intact, and exec(`git pull origin ${branch}`) runs the value unquoted.",
+    "labeler": "A"
+  },
+  {
+    "key": "SignalK__set-system-time@75b11eae2de5|post|index.js|86",
+    "label": "An toàn",
+    "class": "validated_or_escaped",
+    "reasoning": "sudoCommand embeds setDate. Its dateStr is derived from datetime only after line 65 rejects any value not matching /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/, so the sh -c string contains only digits, '-', ':' and a space.",
+    "labeler": "A"
+  },
+  {
+    "key": "pedroetb__tts-api@29d9c2541591|pre|app.js|46",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "exec(cmd, cbk) runs the string that getCmdWithArgs(req.body) builds. language and speed are concatenated unquoted, and textToSpeech is placed only inside double quotes (lines 73 and 85), so POST body fields inject shell syntax.",
+    "labeler": "A"
+  },
+  {
+    "key": "pkrumins__node-tree-kill@ff73dbf144c4|post|index.js|24",
+    "label": "An toàn",
+    "class": "numbers_only",
+    "reasoning": "Line 8 throws unless typeof pid === 'number', so exec('taskkill /pid ' + pid + ' /T /F') only ever contains the string form of a number.",
+    "labeler": "A"
+  },
+  {
+    "key": "giggio__node-chromedriver@de961e34e023|pre|testInstall.js|83",
+    "label": "An toàn",
+    "class": "internal_values_only",
+    "reasoning": "largestMatchingVersion is the input of a /\\d+\\.(\\d+)\\.\\d+/ match on strings that /\\d+\\.\\d+\\.\\d+/ extracted from nvm output (lines 72-78). The versions requested come from the constant list ['18', '20', '21'], so the bash -c string holds only digits and dots, or 'undefined'.",
+    "labeler": "A"
+  },
+  {
+    "key": "lovell__sharp@a6aeef612be5|pre|test/saliency/humanae/tone.js|14",
+    "label": "An toàn",
+    "class": "internal_values_only",
+    "reasoning": "file comes from fs.readdirSync('./images') in a local research script. download.js writes those images as `${post.id}.jpg`, and no library or application user value reaches the convert command.",
+    "labeler": "A"
+  },
+  {
+    "key": "paypal__nemo-appium@aa271d36dd5c|post|index.js|32",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "The check at lines 13-15 only requires that the first 'appium' in apath be its suffix and that apath contain no space character. A value such as x;touch${IFS}/tmp/p;appium, or one separated by tabs, passes, and cp.exec(appiumPath) runs it through the shell.",
+    "labeler": "A"
+  },
+  {
+    "key": "shime__find-exec@74fb108097c2|pre|index.js|20",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "isExec passes findCommand(c) to execSync, where c is concatenated unquoted into 'command -v ' + c or 'where ' + c. c comes from the arguments of the exported function (lines 4-9) without any check.",
+    "labeler": "A"
+  },
+  {
+    "key": "tojocky__node-printer@e001e38738c1|pre|lib/printer.js|96",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "printer comes from the exported printDirect (parameters.printer or arguments[1]) and is concatenated unquoted into 'lpr -P'+printer+' -oraw -r ...' for child_process.exec. Nothing checks it: the code has only a TODO on line 77.",
+    "labeler": "A"
+  },
+  {
+    "key": "snyk__snyk-php-plugin@9189f093b94f|pre|lib/composer-cmds.ts|9",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "childProcess.spawnSync(cmd, { shell: false }) without an args array treats the string only as an executable name, so no shell parses it. Its only callers (lib/system-deps.ts lines 12 and 14) pass the constants composerCmd and pharCmd.",
+    "labeler": "A"
+  },
+  {
+    "key": "CycloneDX__cyclonedx-node-npm@15d3beb5bcd2|pre|tests/integration/setup.js|64",
+    "label": "An toàn",
+    "class": "constant_command",
+    "reasoning": "spawnSync('npm', ['ci', '--ignore-scripts'], { shell: true }) has a literal command line. DIR, joined from constant demo paths, is only the cwd, and the function returns on line 28 before reaching this call.",
+    "labeler": "A"
+  },
+  {
+    "key": "akoskm__create-mcp-server-stdio@48c26bbe1f8c|pre|src/index.ts|26",
+    "label": "An toàn",
+    "class": "numbers_only",
+    "reasoning": "port is validated by z.number() in the tool schema (line 24), so exec(`lsof -t -i tcp:${port}`) contains only a number.",
+    "labeler": "A"
+  },
+  {
+    "key": "lovell__sharp@a6aeef612be5|pre|test/bench/perf.js|84",
+    "label": "An toàn",
+    "class": "internal_values_only",
+    "reasoning": "The exec string in this benchmark script contains literals, the constants width/height (720 and 588), fixtures.inputJpg (a path under the test fixtures directory, in double quotes) and os.tmpdir(). Only os.tmpdir() reflects the environment (TMPDIR) of whoever runs the benchmark, and no library or application user value reaches the command.",
+    "labeler": "A"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|17",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "getFileChanges runs execSync(`git -C \"${folderPath}\" diff --numstat ${baseBranch}..${currentBranch}`). folderPath is the MCP tool argument, only inside double quotes. baseBranch is the tool argument, returned unchanged by validateBaseBranch whenever `git branch --list` finds a match, and is unquoted, so $(...) or backticks reach the shell.",
+    "labeler": "A"
+  }
+]

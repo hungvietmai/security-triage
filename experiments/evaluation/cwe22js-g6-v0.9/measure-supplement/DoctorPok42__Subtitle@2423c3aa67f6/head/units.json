@@ -1,0 +1,455 @@
+[
+ {
+  "id": "f39fb418-2bd1-4b61-8e25-00fcb277cb14",
+  "unit_key": "6a598ea19d27a45fb4e13e493e665ad24ad8c0eac156d3e93a660ec29efb6096",
+  "path": "src/pages/api/convert.tsx",
+  "start_line": 26,
+  "end_line": 26,
+  "start_column": 27,
+  "end_column": 31,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "F6_SERVER_CHOSEN_PATH",
+  "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "filtered",
+  "candidate_key": "6a598ea19d27a45fb4e13e493e665ad24ad8c0eac156d3e93a660ec29efb6096",
+  "filter_rule": "G6_JS_SERVER_CHOSEN_PATH",
+  "analysis_family": "path-traversal",
+  "cwe": "CWE-22",
+  "evidence_state": "refuted",
+  "kept_because": [],
+  "matched_conditions": [
+   "detected",
+   "server_chosen_path_proven"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "evidence_step_completed": true,
+   "proven_by_evidence_query": true,
+   "examined_by_control_query": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-path-traversal:0:0",
+    "message": "This path depends on a [user-provided value](1).",
+    "rule_id": "js/path-injection",
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "reported_cwes": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "6a598ea19d27a45fb4e13e493e665ad24ad8c0eac156d3e93a660ec29efb6096",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "6a598ea19d27a45fb4e13e493e665ad24ad8c0eac156d3e93a660ec29efb6096"
+   ]
+  },
+  "adjudication": {
+   "rule": "G6_JS_SERVER_CHOSEN_PATH",
+   "rules": [
+    "G6_JS_SERVER_CHOSEN_PATH"
+   ],
+   "reason": "Đã gạn khỏi danh sách rà chính: truy vấn bằng chứng của CodeQL (st/cwe-22-js/server-chosen-path) chứng minh toàn bộ đường dẫn ở vị trí này chỉ gồm hằng, số, thư mục do máy chủ hoặc người vận hành chọn, tên ngẫu nhiên và vị trí mà cấu hình lưu tệp đã được chứng minh của multer đặt cho tệp tải lên; mọi nguồn CodeQL báo tới đây đều là tệp tải lên, và mọi đường dẫn khác được báo trong cùng lời gọi cũng được chứng minh. Cảnh báo gốc được giữ để xem lại.",
+   "status": "filtered",
+   "version": "adjudicate-v0.5",
+   "evidence": [
+    {
+     "call": [
+      26,
+      17,
+      31,
+      19
+     ],
+     "kind": "server_chosen_path_proven",
+     "pass": "codeql-evidence-path-traversal",
+     "rule": "G6_JS_SERVER_CHOSEN_PATH",
+     "tool": "codeql-evidence",
+     "message": "This path is built only from values the server chooses; multer configurations: src/pages/api/convert.tsx:6.",
+     "control_rule": "st/cwe-22-js/reported-path",
+     "query_sha256": {
+      "queries/server_chosen_path.ql": "6f32bef5d96881e937beb62f64e36d75632b89a25918bf237b09456a0dfba00d",
+      "queries/path_injection_sinks.ql": "77e69cb29dda49e9decd1562d122e48c81e9d67117b53c25e82c393699a9f422"
+     },
+     "evidence_rule": "st/cwe-22-js/server-chosen-path",
+     "evidence_raw_id": "codeql-evidence-path-traversal:0:1",
+     "evidence_status": "completed",
+     "refuted_raw_ids": [
+      "codeql-path-traversal:0:0"
+     ]
+    }
+   ],
+   "kept_because": []
+  },
+  "policy_id": "path-traversal-js-server-chosen-path",
+  "policy_version": "0.1",
+  "policy_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "spec_sha256": "115ca12ae542f324fdc799210b970768c28ace22493582fae2a857440ffb1b79",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "07965000-37bf-4ca9-bb5e-a2595b6254dd",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-path-traversal:0:0",
+    "rule_id": "js/path-injection",
+    "raw_rule_id": "js/path-injection",
+    "file_path": "src/pages/api/convert.tsx",
+    "start_line": 26,
+    "end_line": null,
+    "start_column": 27,
+    "end_column": 31,
+    "message": "This path depends on a [user-provided value](1).",
+    "cwe_ids": [
+     "cwe-022",
+     "cwe-023",
+     "cwe-036",
+     "cwe-073",
+     "cwe-099"
+    ],
+    "mapped_cwes": [
+     "CWE-22"
+    ],
+    "analysis_family": "path-traversal",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-path-traversal",
+    "raw_result": {
+     "rule": {
+      "id": "js/path-injection",
+      "index": 0
+     },
+     "ruleId": "js/path-injection",
+     "message": {
+      "text": "This path depends on a [user-provided value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 22,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 22,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 19,
+              "startLine": 22,
+              "startColumn": 15
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 75,
+              "startLine": 24,
+              "startColumn": 71
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 31,
+              "startLine": 26,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "req.file"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 30,
+              "startLine": 22,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "taxa": [
+            {
+             "id": "Config",
+             "properties": {
+              "CodeQL/DataflowRole": "step"
+             }
+            }
+           ],
+           "location": {
+            "message": {
+             "text": "req.file.path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 35,
+              "startLine": 22,
+              "startColumn": 22
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 19,
+              "startLine": 22,
+              "startColumn": 15
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 44,
+              "startLine": 24,
+              "startColumn": 40
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 75,
+              "startLine": 24,
+              "startColumn": 71
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "path"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 31,
+              "startLine": 26,
+              "startColumn": 27
+             },
+             "artifactLocation": {
+              "uri": "src/pages/api/convert.tsx",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 31,
+         "startLine": 26,
+         "startColumn": 27
+        },
+        "artifactLocation": {
+         "uri": "src/pages/api/convert.tsx",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "user-provided value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 30,
+         "startLine": 22,
+         "startColumn": 22
+        },
+        "artifactLocation": {
+         "uri": "src/pages/api/convert.tsx",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 30,
+         "startLine": 22,
+         "startColumn": 22
+        },
+        "artifactLocation": {
+         "uri": "src/pages/api/convert.tsx",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "a82b9a232e904d9c:1",
+      "primaryLocationStartColumnFingerprint": "10"
+     }
+    }
+   }
+  ]
+ }
+]

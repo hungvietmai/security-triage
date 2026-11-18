@@ -1,0 +1,176 @@
+{
+  "scan_id": "894be46b-d29a-4290-b829-ed3d9ed6cdbe",
+  "status": "completed",
+  "profile": "command-injection-v0.4",
+  "profile_sha256": "dbc6b595d38bf1e74641c8f921633f92173df7222c51b33f28b53e9a35961e69",
+  "policy_version": "0.2",
+  "reconciler_version": "reconcile-v0.1",
+  "snapshot": {
+    "id": "7548657b-2ed4-45fd-abba-c4e45356bf4c",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:acrontum/filesystem-template@baeb727b60991ad82d9e63ac660883793abc0acc",
+    "sha256": "9a955f9cd7bd5a95fb20ba69d7b3f1c4c0c6e90ffe043bdfbbea23b4c58ae0e4",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-17T18:00:26.599331Z",
+  "finished_at": "2026-11-17T18:00:46.857698Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-evidence": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0"
+  },
+  "steps": {
+    "javascript": {
+      "codeql": {
+        "status": "completed",
+        "seconds": 8.1851,
+        "raw_findings": 2
+      },
+      "eslint": {
+        "status": "completed",
+        "seconds": 0.4647,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "status": "completed",
+        "seconds": 1.3163,
+        "raw_findings": 0
+      },
+      "sink-locator": {
+        "status": "completed",
+        "seconds": 1.0659,
+        "raw_findings": 7
+      },
+      "codeql-create": {
+        "status": "completed",
+        "seconds": 5.2259
+      },
+      "codeql-version": {
+        "status": "completed",
+        "seconds": 0.4664
+      },
+      "eslint-version": {
+        "status": "completed",
+        "seconds": 0.1144
+      },
+      "codeql-evidence": {
+        "status": "completed",
+        "seconds": 4.1228,
+        "raw_findings": 12
+      },
+      "semgrep-version": {
+        "status": "completed",
+        "seconds": 0.8162
+      },
+      "semgrep-evidence": {
+        "status": "completed",
+        "seconds": 1.1662,
+        "raw_findings": 5
+      }
+    }
+  },
+  "raw_alerts": {
+    "codeql": 2
+  },
+  "stages": {
+    "raw_alerts": 2,
+    "evidence_results": 0,
+    "detection_alerts": 2,
+    "unranked_alerts": 0,
+    "units": 2,
+    "candidates": 2,
+    "main_list": 2,
+    "filtered": 0,
+    "demoted": 0
+  },
+  "sources": {
+    "codeql": {
+      "candidates": 2,
+      "only": 2
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 2,
+    "P2": 0,
+    "U": 0,
+    "P3": 0,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 2,
+      "evidence_results": 0,
+      "detection_alerts": 2,
+      "units": 2,
+      "candidates": 2,
+      "main_list": 2,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 2,
+        "P2": 0,
+        "U": 0,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 2
+      }
+    }
+  ],
+  "composition": null,
+  "candidates": [
+    {
+      "candidate_key": "0f6e59c6e974b7e2b07b86797be50974b288a94cfab5bb91188b0a6dcacbeb4d",
+      "basis": "same_call_site",
+      "path": "src/lib/file-utils.ts",
+      "start_line": 259,
+      "sink_kind": "child_process.exec",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "P1",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "ee5f9b24-b996-466a-b7a9-2d48c68bb0a0"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "efb846d66d7a15559448a41366b0666bbfc635026bc521a7a00742af150730ed",
+      "basis": "same_call_site",
+      "path": "src/lib/file-utils.ts",
+      "start_line": 277,
+      "sink_kind": "child_process.exec",
+      "tools": [
+        "codeql"
+      ],
+      "priority": "P1",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "a341a28e-2f6a-4815-ad13-fd8e6840ce7f"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+[
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|312",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 312 chèn folderPath vào `git -C \"${folderPath}\" rev-parse ...` rồi chạy bằng execSync (qua shell); nháy kép không chặn `$(...)`, backtick hay dấu nháy kép trong giá trị. folderPath là tham số của công cụ MCP (createPR.ts:21 z.string(), createPR.ts:52 getGitRepoInfo(folderPath) -> checkIsGitRepo) và không qua bước trích dẫn hay kiểm tra nào.",
+    "labeler": "A"
+  },
+  {
+    "key": "danger__danger-js@087a7290264c|pre|scripts/run-fixtures.js|56",
+    "label": "An toàn",
+    "class": "internal_values_only",
+    "reasoning": "Chuỗi lệnh ở dòng 46 và 54 chỉ gồm hằng (`node`, runnerFileJS, `--text-only`, `--dangerfile`) và đường dẫn tệp fixture lấy bằng readdirSync từ thư mục fixtures nội bộ của kho (dòng 24, 27-31); process.argv chỉ đặt writeResults (dòng 8), không vào lệnh. Đây là script kiểm thử, không có giá trị bên ngoài nào tới exec ở dòng 56.",
+    "labeler": "A"
+  },
+  {
+    "key": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|97",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Tesseract.command (dòng 38-61) nối image, options.output, options.l, options.psm, options.config và mọi khóa bắt đầu bằng '-' bằng dấu cách mà không trích dẫn; process(image, options, callback) được xuất trong module.exports và dòng 97 chạy chuỗi đó bằng child_process.exec.",
+    "labeler": "A"
+  },
+  {
+    "key": "rosen-vladimirov__global-modules-path@edbdaff077ea|pre|lib/index.js|30",
+    "label": "An toàn",
+    "class": "constant_command",
+    "reasoning": "pathToNpm chỉ có thể là hằng 'npm' hoặc 'npm.cmd' do getNpmExecutable trả về (dòng 18-26, gọi ở dòng 40-41), nên lệnh ở dòng 30 luôn là `npm config get prefix` hay `npm.cmd config get prefix`, không có giá trị bên ngoài.",
+    "labeler": "A"
+  },
+  {
+    "key": "rosen-vladimirov__global-modules-path@edbdaff077ea|post|lib/index.js|29",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "spawnSync(command, commandArgs) ở dòng 29 không bật shell. Các nơi gọi truyền 'npm'/'npm.cmd' với ['config','get','prefix'] (dòng 47), 'which' với [executableName] và 'ls' với ['-l', whichResult] (dòng 167-168), nên executableName chỉ là một đối số của which, không chèn được cú pháp shell và không thành tùy chọn nguy hiểm.",
+    "labeler": "A"
+  },
+  {
+    "key": "pkrumins__node-tree-kill@ff73dbf144c4|pre|index.js|20",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 20 nối pid, tham số của hàm được xuất (module.exports = function (pid, signal, callback), dòng 7), vào `'taskkill /pid ' + pid + ' /T /F'` và chạy bằng exec (qua shell); trên nhánh win32 không có parseInt hay kiểm tra số nào trước lời gọi (parseInt chỉ có trong killPid).",
+    "labeler": "A"
+  },
+  {
+    "key": "danger__danger-js@087a7290264c|pre|source/platforms/git/localGetFileAtSHA.ts|11",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 8 dựng `git show ${sha}:\"${path}\"` và dòng 11 chạy bằng exec. sha là baseSHA = options.base lấy từ `danger local --base` (process.argv, danger-local.ts:21,27 -> LocalGit.ts) và được chèn không trích dẫn; path là tên tệp thay đổi trong diff, chỉ được bọc nháy kép, không chặn `$(...)` hay backtick.",
+    "labeler": "A"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|91",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 92 chèn baseBranch và currentBranch không trích dẫn, folderPath và filePath trong nháy kép, vào lệnh chạy bằng execSync. baseBranch và folderPath là tham số của công cụ MCP (codeReview.ts:35,57 và getLocalGitDiff.ts:30,52 -> performGitDiff -> getBranchDiff -> getNormalFilesDiff -> getFileDiff); validateBaseBranch chỉ kiểm tra nhánh tồn tại bằng một lệnh shell khác và trả lại nguyên chuỗi baseBranch, nên không làm mất cú pháp shell.",
+    "labeler": "A"
+  },
+  {
+    "key": "rejetto__hfs@305381bd36ee|pre|src/util-os.ts|21",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 21 chạy `df -k \"${path}\"` bằng execSync; nháy kép không chặn `$(...)` hay backtick. path đến từ yêu cầu HTTP: upload.ts:53 gọi getDiskSpaceSync(dirname(join(base.source, path))) với đường dẫn upload (dirTraversal ở dòng 42 không loại các ký tự này) và api.vfs.ts:196 get_ls({path}); vòng lặp dòng 19-20 chỉ buộc đường dẫn phải tồn tại, mà upload.ts:67 mkdirSync(dir) (hay API mkdir) tạo được thư mục mang tên đó cho lần gọi sau.",
+    "labeler": "A"
+  },
+  {
+    "key": "SignalK__set-system-time@75b11eae2de5|pre|index.js|71",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 67-68 dựng `date -u -s \"${dateStr}\"` từ datetime và dòng 71 chạy bằng spawn('sh', ['-c', setDate]). datetime là giá trị navigation.datetime của luồng dữ liệu Signal K (app.streambundle.getSelfStream, dòng 51 và 58), tức dữ liệu từ nguồn bên ngoài (thiết bị, client gửi delta), chỉ qua replace('T',' ') và bỏ phần giây lẻ, không có kiểm tra; nháy kép không chặn `$(...)`, backtick hay dấu nháy kép.",
+    "labeler": "A"
+  },
+  {
+    "key": "steveukx__git-js@f7042088aa2d|post|simple-git/src/lib/runners/git-executor-chain.ts|211",
+    "label": "Chưa xác định",
+    "class": null,
+    "reasoning": "spawn(command, args, spawnOptions) ở dòng 211 không qua shell: command là binary đã qua regex của customBinaryPlugin và spawnOptions chỉ nhận uid/gid từ spawnOptionsPlugin, nên không chèn được cú pháp shell. Nhưng args là đối số git do bên gọi thư viện đưa vào, chỉ được lọc bằng danh sách cấm có thể tắt (blockUnsafeOperationsPlugin: --upload-pack/--receive-pack, clone -u, push --exec, -c protocol.allow), nên mã không đủ căn cứ để nói đối số không thể thành tùy chọn nguy hiểm.",
+    "labeler": "A"
+  },
+  {
+    "key": "taoyuan__ntesseract@fcbc36f38179|post|lib/tesseract.js|101",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Ở commit này command() chỉ bọc image trong nháy kép khi image đã bắt đầu bằng '\"' (dòng 39-41), và nháy kép cũng không chặn `$(...)`; options.output, options.l, options.psm, options.config và các khóa '-' vẫn được nối không trích dẫn (dòng 44-65), rồi dòng 101 chạy chuỗi đó bằng child_process.exec trong process() được xuất.",
+    "labeler": "A"
+  },
+  {
+    "key": "giggio__node-chromedriver@de961e34e023|pre|testInstall.js|71",
+    "label": "An toàn",
+    "class": "constant_command",
+    "reasoning": "version chỉ lấy từ mảng hằng versions = ['18', '20', '21'] (dòng 9, vòng lặp dòng 130-134), nên `source $HOME/.nvm/nvm.sh && nvm version ${version}` ở dòng 71 chỉ gồm hằng; $HOME được shell khai triển như giá trị biến, không bị phân tích lại thành cú pháp shell.",
+    "labeler": "A"
+  },
+  {
+    "key": "rosen-vladimirov__global-modules-path@edbdaff077ea|pre|lib/index.js|149",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "executableName là tham số của getPath(packageName, executableName) được xuất trong module.exports và đi thẳng vào getPathFromExecutableNameOnNonWindows; dòng 149 chèn nó không trích dẫn vào `ls -l \\`which ${executableName}\\`` chạy bằng execSync.",
+    "labeler": "A"
+  },
+  {
+    "key": "acrontum__filesystem-template@baeb727b6099|post|src/lib/file-utils.ts|259",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "origin = new URL(pathlike).href bỏ hash và query (getCacheDir, dòng 192), với pathlike là recipe.from (fst.ts:38) hay đối số của fetchSource được xuất; dòng 259 chèn origin không trích dẫn vào exec. Chuẩn hóa URL chỉ mã hóa phần trăm dấu cách, nháy kép, <, >, backtick, {, } trong path, còn ;, |, &, $, (, ) giữ nguyên, nên vẫn chèn được cú pháp shell (ví dụ https://h/x;id).",
+    "labeler": "A"
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|359",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 359 chèn folderPath vào `git -C \"${folderPath}\" remote get-url origin` chạy bằng execSync; nháy kép không chặn `$(...)`, backtick hay dấu nháy kép. folderPath là tham số của công cụ MCP createPR (createPR.ts:21,52 -> getGitRepoInfo -> getRemoteUrl, dòng 278), không có bước trích dẫn hay kiểm tra.",
+    "labeler": "A"
+  },
+  {
+    "key": "giggio__node-chromedriver@de961e34e023|pre|install.js|165",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "child_process.spawn(chromedriverBinaryFilePath, ['--version']) ở dòng 165 không bật shell và đối số duy nhất là hằng '--version'; đường dẫn chỉ là chương trình được chạy, đã qua existsSync và accessSync X_OK (dòng 156, 164).",
+    "labeler": "A"
+  },
+  {
+    "key": "natelong__p4@ae42e251beab|pre|p4.js|12",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "Dòng 12 nối `\"p4 \" + command + \" \" + (args || \"\")` và chạy bằng exec; edit(path), add(path), smartEdit(path) được xuất (dòng 40-42) truyền path nguyên văn làm args (dòng 20-26), không trích dẫn hay kiểm tra.",
+    "labeler": "A"
+  },
+  {
+    "key": "rejetto__hfs@305381bd36ee|pre|src/nat.ts|94",
+    "label": "An toàn",
+    "class": "constant_command",
+    "reasoning": "Lệnh ở dòng 94 là hằng 'netstat -rn' hoặc 'route -n', chọn theo IS_WINDOWS/IS_MAC; không có giá trị nào khác đi vào.",
+    "labeler": "A"
+  },
+  {
+    "key": "SignalK__set-system-time@75b11eae2de5|post|index.js|77",
+    "label": "An toàn",
+    "class": "validated_or_escaped",
+    "reasoning": "Dòng 65 kiểm tra datetime bằng regex neo cả hai đầu (^ ... $) chỉ chấp nhận dạng YYYY-MM-DDTHH:MM:SS với phần giây lẻ và Z tùy chọn, và return nếu không khớp; nên dateStr ở dòng 73-74 chỉ còn chữ số, '-', ':' và dấu cách, không có cú pháp shell khi vào sh -c ở dòng 77.",
+    "labeler": "A"
+  },
+  {
+    "key": "SignalK__set-system-time@75b11eae2de5|pre|index.js|80",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "sudoCommand ở dòng 79 nhúng setDate = `date -u -s \"${dateStr}\"` (dòng 67-68) và dòng 80 chạy bằng spawn('sh', ['-c', sudoCommand]); dateStr lấy từ navigation.datetime của luồng dữ liệu Signal K (dữ liệu từ nguồn bên ngoài), ở commit này không có kiểm tra nào, và nháy kép không chặn `$(...)` hay backtick.",
+    "labeler": "A"
+  },
+  {
+    "key": "taoyuan__ntesseract@fcbc36f38179|pre|lib/tesseract.js|133",
+    "label": "An toàn",
+    "class": "numbers_only",
+    "reasoning": "Lệnh ở dòng 133 là `'kill ' + child.pid`, chỉ chứa pid số của tiến trình con do Node tạo ở dòng 97.",
+    "labeler": "A"
+  },
+  {
+    "key": "danger__danger-js@087a7290264c|pre|source/commands/utils/runDangerSubprocess.ts|54",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "spawn từ child_process (dòng 3) được gọi với processName và mảng args, tùy chọn chỉ có env, không bật shell. processName và args là chương trình runner do người chạy CLI chọn (runner.ts:83-84 tách --process theo dấu cách, danger-process.ts:105) và được truyền như argv, nên không chèn được cú pháp shell.",
+    "labeler": "A"
+  },
+  {
+    "key": "SignalK__signalk-server@5c211eaf33f0|pre|packages/streams/execute.js|60",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "start() chạy options.command bằng spawn('sh', ['-c', command]) ở dòng 60. Ngoài kiểu providers/execute (lệnh trọn vẹn theo thiết kế), lệnh còn được dựng bằng cách chèn không trích dẫn các thiết lập dạng dữ liệu của provider: subOptions.device và subOptions.interface (simple.js:350-355), options.gpio và options.gpioInvert (pigpio-seatalk.js:89, gpiod-seatalk.js:373), được gán nguyên văn từ thân yêu cầu PUT/POST /providers (providers.js:197 _.assign) mà không kiểm tra.",
+    "labeler": "A"
+  },
+  {
+    "key": "genieacs__genieacs@7f295beeecc1|pre|lib/ping.ts|62",
+    "label": "Có lỗi",
+    "class": null,
+    "reasoning": "host là tham số đường dẫn HTTP ctx.params.host của route /ping/:host (ui/api.ts:654-656), không qua kiểm tra nào (chỉ route NBI ở nbi.ts:41 có regex), chỉ bị bỏ '[' và ']' ở dòng 38 rồi chèn không trích dẫn vào `ping ... ${host}` (dòng 41/51) chạy bằng exec ở dòng 62.",
+    "labeler": "A"
+  }
+]

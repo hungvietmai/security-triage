@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-cross-site-scripting",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "d8f20633-f498-4d8c-a264-1ace8433986e"
+      },
+      "results": [
+        {
+          "ruleId": "js/reflected-xss",
+          "message": {
+            "text": "Cross-site scripting vulnerability due to a [user-provided value](1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/utils.js"
+                },
+                "region": {
+                  "startLine": 49,
+                  "startColumn": 12,
+                  "endColumn": 28
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 28,
+                  "startLine": 49,
+                  "startColumn": 12
+                },
+                "artifactLocation": {
+                  "uri": "test/utils.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5c1f9134d69c7a20:1",
+            "primaryLocationStartColumnFingerprint": "9"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "219af4b0799217f42f090a6d3d5c0d29483f14e9dbc2b13ac6ab03690122a349",
+              "unitKey": "219af4b0799217f42f090a6d3d5c0d29483f14e9dbc2b13ac6ab03690122a349",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/reflected-xss",
+          "message": {
+            "text": "Cross-site scripting vulnerability due to a [user-provided value](1).\nCross-site scripting vulnerability due to a [user-provided value](2)."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 22,
+                            "startLine": 14,
+                            "startColumn": 14
+                          },
+                          "artifactLocation": {
+                            "uri": "lib/webserver.js",
+                            "index": 1,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "req.body"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 20,
+                            "startLine": 57,
+                            "startColumn": 12
+                          },
+                          "artifactLocation": {
+                            "uri": "test/utils.js",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/utils.js"
+                },
+                "region": {
+                  "startLine": 57,
+                  "startColumn": 12,
+                  "endColumn": 20
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 22,
+                  "startLine": 14,
+                  "startColumn": 14
+                },
+                "artifactLocation": {
+                  "uri": "lib/webserver.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 20,
+                  "startLine": 57,
+                  "startColumn": 12
+                },
+                "artifactLocation": {
+                  "uri": "test/utils.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 22,
+                  "startLine": 14,
+                  "startColumn": 14
+                },
+                "artifactLocation": {
+                  "uri": "lib/webserver.js",
+                  "index": 1,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "87ed3d0c4fccadbc:1",
+            "primaryLocationStartColumnFingerprint": "9"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "ad948e92feb15a7f2cfa4722bf7f5007ffefcdb05910699a53368bddfd77b72d",
+              "unitKey": "ad948e92feb15a7f2cfa4722bf7f5007ffefcdb05910699a53368bddfd77b72d",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        },
+        {
+          "ruleId": "js/reflected-xss",
+          "message": {
+            "text": "Cross-site scripting vulnerability due to a [user-provided value](1)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/utils.js"
+                },
+                "region": {
+                  "startLine": 71,
+                  "startColumn": 14,
+                  "endColumn": 29
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "user-provided value"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 29,
+                  "startLine": 71,
+                  "startColumn": 14
+                },
+                "artifactLocation": {
+                  "uri": "test/utils.js",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "58bd818cebb87f4c:1",
+            "primaryLocationStartColumnFingerprint": "9"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "30b4f3310c38b19d073a9e64945c13ae76dd7f01e70fa03c749e937a025a7073",
+              "unitKey": "30b4f3310c38b19d073a9e64945c13ae76dd7f01e70fa03c749e937a025a7073",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

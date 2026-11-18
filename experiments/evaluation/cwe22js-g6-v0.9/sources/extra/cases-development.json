@@ -1,0 +1,246 @@
+{
+ "split": "development",
+ "cap": 30,
+ "cases": [
+  {
+   "ghsa_id": "GHSA-wrrr-8jcv-wjf5",
+   "cve_id": "CVE-2026-23835",
+   "repository": "lobehub/lobehub",
+   "fix_commit": "2c1762b85acb84467ed5e799afe1499cd2f912e6",
+   "cwes": [
+    "CWE-73"
+   ],
+   "packages": [
+    "@lobehub/chat"
+   ],
+   "summary": "LobeHub Vulnerable to Improper Authorization in Presigned Upload",
+   "html_url": "https://github.com/advisories/GHSA-wrrr-8jcv-wjf5",
+   "order": "552b609cc801f2a25b8ce9beebaf6e1608b7ff3e57381f6909e51561ec5f4cf3",
+   "split": "development",
+   "case": "lobehub__lobehub@2c1762b85acb",
+   "parent_commit": "a2947c91c712d7f61f6ecade18d6b52baa33709a",
+   "changed_files": [
+    "packages/database/src/models/knowledgeBase.ts",
+    "src/server/modules/S3/index.ts",
+    "src/server/routers/lambda/file.ts",
+    "src/server/services/file/impls/s3.ts",
+    "src/server/services/file/impls/type.ts",
+    "src/server/services/file/index.ts"
+   ],
+   "changed_lines": 61,
+   "snapshots": {
+    "pre": {
+     "commit": "a2947c91c712d7f61f6ecade18d6b52baa33709a",
+     "within_limits": true,
+     "sha256": "b1d26b1736eaec108a9c6e036523391304049a6c76f60de0edae3ccc2b804d1e",
+     "bytes": 39029641,
+     "entries": 8988,
+     "unpacked": 80225087,
+     "problems": [],
+     "javascript_files": 5153,
+     "archive": "lobehub__lobehub@a2947c91c712d7f61f6ecade18d6b52baa33709a.tgz"
+    },
+    "post": {
+     "commit": "2c1762b85acb84467ed5e799afe1499cd2f912e6",
+     "within_limits": true,
+     "sha256": "674ca861f9730de42ae0563032245fe2f53374f6ef5453a5c81b5cf851a290c9",
+     "bytes": 39030833,
+     "entries": 8988,
+     "unpacked": 80231823,
+     "problems": [],
+     "javascript_files": 5153,
+     "archive": "lobehub__lobehub@2c1762b85acb84467ed5e799afe1499cd2f912e6.tgz"
+    }
+   }
+  },
+  {
+   "ghsa_id": "GHSA-6v3r-4p5c-mrp5",
+   "cve_id": "CVE-2026-12958",
+   "repository": "Amazon-Q-Developer/language-servers",
+   "fix_commit": "6c279b083cc192aa5df1f38c2c185576fd5234f5",
+   "cwes": [
+    "CWE-61"
+   ],
+   "packages": [
+    "@aws/lsp-codewhisperer"
+   ],
+   "summary": "Language Servers for AWS vulnerable to arbitrary file write",
+   "html_url": "https://github.com/advisories/GHSA-6v3r-4p5c-mrp5",
+   "order": "7860e5bffd1afa25c593bcdc442feb1aa3672bbb228cdd3b6e3e7b647a2e9022",
+   "split": "development",
+   "case": "Amazon-Q-Developer__language-servers@6c279b083cc1",
+   "parent_commit": "31e35285256435706e679ec165d663bb6f6e308b",
+   "changed_files": [
+    "server/aws-lsp-codewhisperer/src/language-server/agenticChat/tools/toolShared.ts"
+   ],
+   "changed_lines": 26,
+   "snapshots": {
+    "pre": {
+     "commit": "31e35285256435706e679ec165d663bb6f6e308b",
+     "within_limits": true,
+     "sha256": "bcf5488c4778ed14b3660d250c3f46948c1389c00cdc01d29abfa6592b344564",
+     "bytes": 4669018,
+     "entries": 1092,
+     "unpacked": 21062080,
+     "problems": [],
+     "javascript_files": 617,
+     "archive": "Amazon-Q-Developer__language-servers@31e35285256435706e679ec165d663bb6f6e308b.tgz"
+    },
+    "post": {
+     "commit": "6c279b083cc192aa5df1f38c2c185576fd5234f5",
+     "within_limits": true,
+     "sha256": "03916bcb6e84781c5076b46f8a04441f5e9af49675b8d19ebc14c53eddb37147",
+     "bytes": 4670476,
+     "entries": 1092,
+     "unpacked": 21065686,
+     "problems": [],
+     "javascript_files": 617,
+     "archive": "Amazon-Q-Developer__language-servers@6c279b083cc192aa5df1f38c2c185576fd5234f5.tgz"
+    }
+   }
+  },
+  {
+   "ghsa_id": "GHSA-8mpm-q7mh-8fvh",
+   "cve_id": null,
+   "repository": "Cap-go/CLI",
+   "fix_commit": "b8aa5ccbfad2d7f10f3cdbc00910d4a6aab026b2",
+   "cwes": [
+    "CWE-276",
+    "CWE-377",
+    "CWE-59"
+   ],
+   "packages": [
+    "@capgo/cli"
+   ],
+   "summary": "Capgo CLI: symlink-following local secret writes enable arbitrary file overwrite + world-readable credentials (0600 missing)",
+   "html_url": "https://github.com/advisories/GHSA-8mpm-q7mh-8fvh",
+   "order": "984f4a1b51b9488cc0e2fb680672461082463a1ac4ecb3e8de37cb1d6ae16cc3",
+   "split": "development",
+   "case": "Cap-go__CLI@b8aa5ccbfad2",
+   "parent_commit": "9b3eb3ab9c80d6125247cfc824ac78bc44e0c6cb",
+   "changed_files": [
+    "src/login.ts",
+    "src/utils/safeWrites.ts"
+   ],
+   "changed_lines": 96,
+   "snapshots": {
+    "pre": {
+     "commit": "9b3eb3ab9c80d6125247cfc824ac78bc44e0c6cb",
+     "within_limits": true,
+     "sha256": "2fee95c023df3f1bc406f5180e0bfe9ac7c0f99518e3018869e0bcb2f3ab6881",
+     "bytes": 1074781,
+     "entries": 172,
+     "unpacked": 11293351,
+     "problems": [],
+     "javascript_files": 103,
+     "archive": "Cap-go__CLI@9b3eb3ab9c80d6125247cfc824ac78bc44e0c6cb.tgz"
+    },
+    "post": {
+     "commit": "b8aa5ccbfad2d7f10f3cdbc00910d4a6aab026b2",
+     "within_limits": true,
+     "sha256": "247ce68c382f86b0881bad20a2a4d2b9c7e352b669b69af3bdacaf76d2244894",
+     "bytes": 1075359,
+     "entries": 173,
+     "unpacked": 11295719,
+     "problems": [],
+     "javascript_files": 104,
+     "archive": "Cap-go__CLI@b8aa5ccbfad2d7f10f3cdbc00910d4a6aab026b2.tgz"
+    }
+   }
+  },
+  {
+   "ghsa_id": "GHSA-rp9m-7r4c-75qg",
+   "cve_id": "CVE-2026-35039",
+   "repository": "nearform/fast-jwt",
+   "fix_commit": "de121056c6415b58770c60640881eaec67ac4ceb",
+   "cwes": [
+    "CWE-1289",
+    "CWE-345",
+    "CWE-706"
+   ],
+   "packages": [
+    "fast-jwt"
+   ],
+   "summary": "fast-jwt: Cache Confusion via cacheKeyBuilder Collisions Can Return Claims From a Different Token (Identity/Authorization Mixup)",
+   "html_url": "https://github.com/advisories/GHSA-rp9m-7r4c-75qg",
+   "order": "e5b3d8520d563be3b702a90eec9d9311f18d2cebee31a1beae4fcf8cce0380b0",
+   "split": "development",
+   "case": "nearform__fast-jwt@de121056c641",
+   "parent_commit": "80b49c73cf708701e1e3da7c16ef735789cb269c",
+   "changed_files": [
+    "src/verifier.js"
+   ],
+   "changed_lines": 14,
+   "snapshots": {
+    "pre": {
+     "commit": "80b49c73cf708701e1e3da7c16ef735789cb269c",
+     "within_limits": true,
+     "sha256": "c1c21ef40a4b4f7b084ed4140e257ee91487755453ca0a2aa4c52745e9188cd8",
+     "bytes": 75573,
+     "entries": 73,
+     "unpacked": 291224,
+     "problems": [],
+     "javascript_files": 27,
+     "archive": "nearform__fast-jwt@80b49c73cf708701e1e3da7c16ef735789cb269c.tgz"
+    },
+    "post": {
+     "commit": "de121056c6415b58770c60640881eaec67ac4ceb",
+     "within_limits": true,
+     "sha256": "dce073159a78747753e3e994a3a5ac8821bc28a559831a655b27e188067f0929",
+     "bytes": 76444,
+     "entries": 73,
+     "unpacked": 293647,
+     "problems": [],
+     "javascript_files": 27,
+     "archive": "nearform__fast-jwt@de121056c6415b58770c60640881eaec67ac4ceb.tgz"
+    }
+   }
+  },
+  {
+   "ghsa_id": "GHSA-p36q-q72m-gchr",
+   "cve_id": "CVE-2026-33732",
+   "repository": "h3js/srvx",
+   "fix_commit": "de0d69901c357f36a39b7e13eebef6c930652baa",
+   "cwes": [
+    "CWE-706"
+   ],
+   "packages": [
+    "srvx"
+   ],
+   "summary": "srvx is vulnerable to middleware bypass via absolute URI in request line ",
+   "html_url": "https://github.com/advisories/GHSA-p36q-q72m-gchr",
+   "order": "f21209bdf0e6ea9a526b484aa1e90495863e4aa20a62c4a0454387dc93a8e59a",
+   "split": "development",
+   "case": "h3js__srvx@de0d69901c35",
+   "parent_commit": "4e6ace6b55686acd6125f608ef6ab3ab1efb057f",
+   "changed_files": [
+    "src/_url.ts"
+   ],
+   "changed_lines": 6,
+   "snapshots": {
+    "pre": {
+     "commit": "4e6ace6b55686acd6125f608ef6ab3ab1efb057f",
+     "within_limits": true,
+     "sha256": "ff5d8dae6db4177625c59c6cb0ff857a8b53b269dfcea18fb58fe8da0e75eb64",
+     "bytes": 368808,
+     "entries": 213,
+     "unpacked": 1488097,
+     "problems": [],
+     "javascript_files": 91,
+     "archive": "h3js__srvx@4e6ace6b55686acd6125f608ef6ab3ab1efb057f.tgz"
+    },
+    "post": {
+     "commit": "de0d69901c357f36a39b7e13eebef6c930652baa",
+     "within_limits": true,
+     "sha256": "10527e602d09adf44484095a093327df9c76b81577db668943712f079f3b7094",
+     "bytes": 368976,
+     "entries": 213,
+     "unpacked": 1489170,
+     "problems": [],
+     "javascript_files": 91,
+     "archive": "h3js__srvx@de0d69901c357f36a39b7e13eebef6c930652baa.tgz"
+    }
+   }
+  }
+ ]
+}

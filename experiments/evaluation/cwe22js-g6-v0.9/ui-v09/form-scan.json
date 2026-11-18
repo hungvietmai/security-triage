@@ -1,0 +1,240 @@
+{
+  "id": "fc3146a2-2232-49ec-92c9-e87678846e03",
+  "project_id": "2239c4a6-cde4-45cd-aa57-2efd08d928b8",
+  "status": "completed",
+  "profile": "multi-cwe-v0.8",
+  "created_at": "2026-11-18T13:20:41.019545Z",
+  "started_at": "2026-11-18T13:20:41.026402Z",
+  "finished_at": "2026-11-18T13:21:25.308287Z",
+  "error_message": null,
+  "reconciler_version": "family-composition-v0.1",
+  "policy_version": "family-composition-v0.1",
+  "snapshot": {
+    "id": "9f6eae37-4cd7-4fa3-8072-f24dbd724d59",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:visionmedia/send@463d1c92267d0b84e5df27f2aecad62859d5a57b",
+    "sha256": "276b01dff341560dce21ae7abd8f0837781d09b80a308963d5f274124f065799",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "tool_runs": [
+    {
+      "tool": "codeql",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-cross-site-scripting",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-path-traversal",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-sql-injection",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "codeql-ssrf",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "2.27.1",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "eslint",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "10.15.0",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "semgrep",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "1.178.0",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "semgrep-evidence",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "1.178.0",
+      "exit_code": 0,
+      "error_message": null
+    },
+    {
+      "tool": "semgrep-sql-injection",
+      "language": "javascript",
+      "status": "completed",
+      "tool_version": "1.178.0",
+      "exit_code": 0,
+      "error_message": null
+    }
+  ],
+  "unit_counts": {
+    "P1": 0,
+    "P2": 0,
+    "U": 5,
+    "P3": 0,
+    "P4": 0
+  },
+  "disposition_counts": {
+    "review": 5,
+    "filtered": 0
+  },
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "profile_id": "command-injection-v0.3",
+      "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 0,
+          "evidence_steps": {
+            "semgrep-evidence": "completed"
+          },
+          "profile_id": "command-injection-v0.3",
+          "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
+          "units": 0,
+          "review": 0,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 0,
+      "review": 0,
+      "filtered": 0,
+      "held": 0
+    },
+    {
+      "family": "path-traversal",
+      "cwe": "CWE-22",
+      "label": "Path traversal",
+      "profile_id": "path-traversal-js-v0.2",
+      "profile_sha256": "e2c9283d4c0ac2fcacf1851f3187464077a424d2120aa4b4e5df652bbb56986e",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 4,
+          "evidence_steps": {},
+          "profile_id": "path-traversal-js-v0.2",
+          "profile_sha256": "e2c9283d4c0ac2fcacf1851f3187464077a424d2120aa4b4e5df652bbb56986e",
+          "units": 4,
+          "review": 4,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 4,
+      "review": 4,
+      "filtered": 0,
+      "held": 0
+    },
+    {
+      "family": "sql-injection",
+      "cwe": "CWE-89",
+      "label": "SQL injection",
+      "profile_id": "sql-injection-v0.3",
+      "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 0,
+          "evidence_steps": {},
+          "profile_id": "sql-injection-v0.3",
+          "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38",
+          "units": 0,
+          "review": 0,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 0,
+      "review": 0,
+      "filtered": 0,
+      "held": 0
+    },
+    {
+      "family": "cross-site-scripting",
+      "cwe": "CWE-79",
+      "label": "Cross-site scripting",
+      "profile_id": "cross-site-scripting-v0.1",
+      "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 1,
+          "evidence_steps": {},
+          "profile_id": "cross-site-scripting-v0.1",
+          "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439",
+          "units": 1,
+          "review": 1,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 1,
+      "review": 1,
+      "filtered": 0,
+      "held": 0
+    },
+    {
+      "family": "ssrf",
+      "cwe": "CWE-918",
+      "label": "Server-side request forgery",
+      "profile_id": "ssrf-v0.1",
+      "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3",
+      "runs": [
+        {
+          "language": "javascript",
+          "status": "completed",
+          "error": null,
+          "raw_findings": 0,
+          "evidence_steps": {},
+          "profile_id": "ssrf-v0.1",
+          "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3",
+          "units": 0,
+          "review": 0,
+          "filtered": 0,
+          "held": 0
+        }
+      ],
+      "units": 0,
+      "review": 0,
+      "filtered": 0,
+      "held": 0
+    }
+  ]
+}

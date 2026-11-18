@@ -26,6 +26,10 @@ Results and what they do and do not show: [docs/thesis/chapter-3-results.md](../
 | `pairs-v1/` | The frozen CVE pairs under Amendments 06 to 08: label builder, run and freeze scripts, the development-split run with v0.2, the rehearsal of v0.3 and the **held-out run with v0.3** (16 pairs scanned once from the locked bytes after the configuration was frozen and committed) |
 | `js-matching-v0.3/` | Development experiment for profile v0.3: 84 npm sources rescanned, compared with their saved v0.2 exports (unmatched candidates, newly merged alerts, wrong-merge check, filter rule G4) |
 | `js-labels-v0.3/` | Labels for every JavaScript candidate of those 84 sources (62 CVE sites; 84 labels proposed by an AI assistant and each reviewed by the project owner), the criteria fixed beforehand and the scoring of the saved v0.3 exports |
+| `js-evidence-v0.4/` | Development of rule G5 (CodeQL construction evidence for JavaScript/TypeScript, profile `command-injection-v0.4`) on the same 84 npm sources: the evidence pack run in the worker image, the join with the 146 labeled units, and the regression of v0.3 and v0.4 through the application |
+| `cwe78-js-ghsa-v0.4/` | Held-out set H2 for G5: 40 npm advisories (CWE-78, CWE-77) never used before, pre-patch and fix commit scanned once with `command-injection-v0.4` on 2026-11-17 after the protocol and scripts were hashed (`FREEZE.json`). Copies of the files that hold no third-party code: protocol, deviations D1 to D5, labels, the 80 scan reports and SARIF files, `score.json`, `tables.md` and the site-label review. G5 filtered nothing; not integrated |
+| `cwe22js-ghsa-v0.7/` | CWE-22 for JavaScript/TypeScript of `multi-cwe-v0.7` (member `path-traversal-js-v0.1`): npm advisories (CWE-22, CWE-23, CWE-36) never used before, split by repository into development, held out and a reserve (sealed until the G6 measurement opened it once, see `cwe22js-g6-v0.9/`). Development data chose no filter condition (`dev/PATTERN-DECISION.md`); the held-out split (25 cases, 50 snapshots) was scanned once on 2026-11-18 after the inventory and the protocol were hashed (`ghsa/FREEZE-INVENTORY.json`, `ghsa/FREEZE.json`). Copies of the files that hold no third-party code: protocols, labels, scripts, the 108 scans' reports and SARIF, scores, figures, and the integration controls. Results: [`docs/thesis/chuong-3-thuc-nghiem.md` §3.3.6](../../docs/thesis/chuong-3-thuc-nghiem.md) |
+| `cwe22js-g6-v0.9/` | Rule G6 for CWE-22 on JavaScript/TypeScript (`multi-cwe-v0.9`, member `path-traversal-js-v0.3`): four supplementary development sources each frozen before its list was fetched, the development scans and decisions, the measurement protocol and its lock (2026-11-18T11:03:19Z), one API scan per snapshot of set A (the sealed CWE-22 reserve: 15 cases, 30 snapshots) and set B (the held-out split of the `multer` topic source: 30 repositories), the blind reviewer brief, four AI reviewers' answers, empty templates for a human reviewer and the scores. No third-party code |
 | `cwe918-ghsa-v0.6/` | CWE-918 of `multi-cwe-v0.6` (member `ssrf-v0.1`) on 64 GitHub advisories, measured once on 2026-11-17: byte copies of the frozen measurement files that hold no third-party code (protocol, amendment, deviation D1, labels, scripts, scoring outputs), checked against the two hash lists `PROTOCOL-GHSA-SSRF.sha256` and `PROTOCOL-GHSA-SSRF-AMENDMENT-1.sha256`, and `rebuild_tables.py`. The snapshots and CodeQL runs stay outside Git |
 | `multi-cwe-extension/` | Byte copies of the result summaries behind the CWE-89, CWE-79 and five-family figures of thesis section 3.3.4 (`multi-cwe-v0.3` to `v0.6`), the SHA-256 of each original (`SOURCES.sha256`), and `check_figures.py`, which recomputes the 43 cited figures. Scans, SARIF files and snapshots stay outside Git |
 | `PIPELINE_CHANGES.json` | Pipeline code files that changed after the registered scans of `independent*/`, with the reason. Protocols, labels, scoring scripts and exports are never listed there |
@@ -70,6 +74,19 @@ done
 # CWE-918 on GitHub advisories: tables.json and tables.md from the stored score.json
 python -X utf8 -I experiments/evaluation/cwe918-ghsa-v0.6/rebuild_tables.py
 
+# CWE-78 JavaScript held-out set H2 (rule G5): score, tables and the ten-case site review
+python -X utf8 -I experiments/evaluation/cwe78-js-ghsa-v0.4/score.py --json score.json
+python -X utf8 -I experiments/evaluation/cwe78-js-ghsa-v0.4/tables.py score.json
+
+# CWE-22 JavaScript held-out split (multi-cwe-v0.7): score and figures from the stored scans
+python -X utf8 -I experiments/evaluation/cwe22js-ghsa-v0.7/ghsa/score.py held_out \
+  --sites experiments/evaluation/cwe22js-ghsa-v0.7/ghsa/sites-held_out.json \
+  --units experiments/evaluation/cwe22js-ghsa-v0.7/ghsa/unit-labels-held_out.json --json score-held_out.json
+python -X utf8 -I experiments/evaluation/cwe22js-ghsa-v0.7/ghsa/figures.py --json figures.json
+
+# Rule G6 (multi-cwe-v0.9): set B from the stored scans (the pinned archives are needed for the checks)
+python -X utf8 -I experiments/evaluation/cwe22js-g6-v0.9/score_g6.py   experiments/evaluation/cwe22js-g6-v0.9/measure-supplement   experiments/evaluation/cwe22js-g6-v0.9/sources/topic/cases-held_out-t1.json <archive dir>   experiments/evaluation/cwe22js-g6-v0.9/answers/answers-merged.json score-supplement.json
+
 # CWE-89, CWE-79 and the five-family acceptance: recompute the figures the thesis cites
 python -X utf8 -I experiments/evaluation/multi-cwe-extension/check_figures.py
 ```
@@ -109,6 +126,10 @@ are expected to stay the same for the same snapshot, profile and tool versions.
 - **`pairs-v1/`: both splits have been scanned once.** The development split with v0.2, the
   held-out split with v0.3 on 2026-11-15 (union of all sources: 9 of 9 known locations, none
   filtered). Do not rescan either; the held-out split is no longer independent data.
+- **`cwe22js-g6-v0.9/`: both measured sets have been scanned once** (2026-11-18, `multi-cwe-v0.9`): the CWE-22
+  reserve (set A) and the held-out split of the `multer` topic source (set B). Do not rescan either; a later version
+  of the rule needs a new independent set. Set B was chosen for the mechanism, so it measures correctness where G6
+  applies, not how often it applies.
 - **`js-matching-v0.3/` is development data**: every source was scanned before and ten were
   read to design the change. It measures matching, not false-positive reduction.
 - **`js-labels-v0.3/` is development data with one reviewer**, the project owner, who saw the

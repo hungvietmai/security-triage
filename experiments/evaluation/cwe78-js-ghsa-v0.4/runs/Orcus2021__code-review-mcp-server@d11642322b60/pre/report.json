@@ -1,0 +1,374 @@
+{
+  "scan_id": "d1757a40-02b1-4db3-8007-70592aaea1c1",
+  "status": "completed",
+  "profile": "command-injection-v0.4",
+  "profile_sha256": "dbc6b595d38bf1e74641c8f921633f92173df7222c51b33f28b53e9a35961e69",
+  "policy_version": "0.2",
+  "reconciler_version": "reconcile-v0.1",
+  "snapshot": {
+    "id": "a9ab79e7-a55f-4512-9214-ca8a817c2d53",
+    "status": "ready",
+    "source_kind": "github_tarball",
+    "source_coordinate": "github:Orcus2021/code-review-mcp-server@8141a8f11dbfc5e7bc5bebe7f8290c70c341ad81",
+    "sha256": "66b870a35a324d66a9f4d3313c997c2ec340185c410c40176a6da4d8ad9f9378",
+    "provenance_kind": "tofu",
+    "error_message": null
+  },
+  "started_at": "2026-11-17T18:05:01.107533Z",
+  "finished_at": "2026-11-17T18:05:21.184470Z",
+  "tool_versions": {
+    "javascript/codeql": "2.27.1",
+    "javascript/codeql-evidence": "2.27.1",
+    "javascript/eslint": "10.15.0",
+    "javascript/semgrep": "1.178.0",
+    "javascript/semgrep-evidence": "1.178.0"
+  },
+  "steps": {
+    "javascript": {
+      "codeql": {
+        "status": "completed",
+        "seconds": 7.7312,
+        "raw_findings": 0
+      },
+      "eslint": {
+        "status": "completed",
+        "seconds": 0.5149,
+        "raw_findings": 0
+      },
+      "semgrep": {
+        "status": "completed",
+        "seconds": 1.3163,
+        "raw_findings": 21
+      },
+      "sink-locator": {
+        "status": "completed",
+        "seconds": 1.1162,
+        "raw_findings": 17
+      },
+      "codeql-create": {
+        "status": "completed",
+        "seconds": 5.2751
+      },
+      "codeql-version": {
+        "status": "completed",
+        "seconds": 0.4146
+      },
+      "eslint-version": {
+        "status": "completed",
+        "seconds": 0.1146
+      },
+      "codeql-evidence": {
+        "status": "completed",
+        "seconds": 4.1224,
+        "raw_findings": 17
+      },
+      "semgrep-version": {
+        "status": "completed",
+        "seconds": 0.816
+      },
+      "semgrep-evidence": {
+        "status": "completed",
+        "seconds": 1.2163,
+        "raw_findings": 0
+      }
+    }
+  },
+  "raw_alerts": {
+    "semgrep": 21
+  },
+  "stages": {
+    "raw_alerts": 21,
+    "evidence_results": 0,
+    "detection_alerts": 21,
+    "unranked_alerts": 0,
+    "units": 11,
+    "candidates": 11,
+    "main_list": 11,
+    "filtered": 0,
+    "demoted": 0
+  },
+  "sources": {
+    "semgrep": {
+      "candidates": 11,
+      "only": 11
+    }
+  },
+  "main_list_by_priority": {
+    "P1": 0,
+    "P2": 11,
+    "U": 0,
+    "P3": 0,
+    "P4": 0
+  },
+  "filtered_by_rule": {},
+  "families": [
+    {
+      "family": "command-injection",
+      "cwe": "CWE-78",
+      "label": "Command injection",
+      "raw_alerts": 21,
+      "evidence_results": 0,
+      "detection_alerts": 21,
+      "units": 11,
+      "candidates": 11,
+      "main_list": 11,
+      "filtered": 0,
+      "main_list_by_priority": {
+        "P1": 0,
+        "P2": 11,
+        "U": 0,
+        "P3": 0,
+        "P4": 0
+      },
+      "filtered_by_rule": {},
+      "evidence_states": {
+        "insufficient": 11
+      }
+    }
+  ],
+  "composition": null,
+  "candidates": [
+    {
+      "candidate_key": "2b9d41363026e8bcf448e56fa75d0d5ff5765501aa912e2ada2de2e6fcb0d8d2",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 17,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "f5ddf218-b969-4b0e-9094-a0b53e9bffc3"
+      ],
+      "raw_alerts": 3,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "1880ac344af947b09af1b9d847e59d9047800ff57f6705eac696edfc9e9eb273",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 38,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "d1b75118-870d-41a2-93e3-a280780c6361"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "5c18a36d4521b8972e12494b2537bdc93dd58e3527096de638106b0ca4e70438",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 58,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "592a1f28-7fd2-472f-8b16-de170e1874d7"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "8e8067be850f541e1876a178a7488ad2441c4d90cd92b83765fb6870a23ade39",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 91,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "ae04d0b2-3252-4b2d-ba2c-6d128eeb4893"
+      ],
+      "raw_alerts": 4,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "e4397b7dfb8a9bb88c806e855f3ddc8097868a5ce82e3eebd56ab2dcde5b529f",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 312,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "38090f8f-e0ad-4244-a8cf-ca6ef477e61c"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "66a7163d0e38466dc61cac53cf6c56814fcbb182ba9eae3f929af556cd5a02de",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 328,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "c7b7e57c-c686-4a1c-bdbd-28d2a4811a3c"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "114d2a8a8b3e1a9d7973a3af3c8ca6fc6ce29306cdd299b3ae4c9c0212b5c2ac",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 340,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "e9ae6dd2-a502-4751-99f9-2999abf88a6a"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "6ef14a5777a44946396d642a9cd8b1b7fa3ac5c13503e289db53e110dc6824f1",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 344,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "9bb58eb1-f118-4364-aa94-a87537587609"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "bdab6bcf8b454f800cf7bb6160ddf304cecd95010961f9f586410b9ceedb7df4",
+      "basis": "same_call_site",
+      "path": "src/utils/getGitHandler.ts",
+      "start_line": 359,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "0fdcc6d3-fd46-44bb-9da1-e33e1274a70f"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "b89e4d4fbd0b049ec97d3a09b6acdce5df56fdd1b75de5d63eb588921dff3688",
+      "basis": "same_call_site",
+      "path": "src/utils/githubProvider/cliProvider.ts",
+      "start_line": 18,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "6f508afc-789b-4bc4-a7e4-26eba8a684f2"
+      ],
+      "raw_alerts": 1,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    },
+    {
+      "candidate_key": "7d37b79d8129c34e61c5511b2b91e05316b948f2e9f6a68bb04519705f42d6f0",
+      "basis": "same_call_site",
+      "path": "src/utils/githubProvider/cliProvider.ts",
+      "start_line": 39,
+      "sink_kind": "child_process.execSync",
+      "tools": [
+        "semgrep"
+      ],
+      "priority": "P2",
+      "disposition": "review",
+      "filter_rule": null,
+      "filter_rules": [],
+      "reason": "Truy vấn bằng chứng của CodeQL không chứng minh được chuỗi lệnh chỉ gồm hằng và giá trị số.",
+      "unit_ids": [
+        "5003233f-ca7b-421f-b7ea-9ac034861f8f"
+      ],
+      "raw_alerts": 2,
+      "analysis_family": "command-injection",
+      "cwe": "CWE-78",
+      "evidence_state": "insufficient"
+    }
+  ]
+}

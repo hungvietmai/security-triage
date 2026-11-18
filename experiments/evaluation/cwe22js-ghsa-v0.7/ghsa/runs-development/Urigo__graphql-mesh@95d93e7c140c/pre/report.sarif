@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "codeql-cross-site-scripting",
+          "version": "2.27.1"
+        }
+      },
+      "properties": {
+        "language": "javascript",
+        "scanId": "3c1a735b-627e-4c2a-b5d6-a2bdf91b4247"
+      },
+      "results": [
+        {
+          "ruleId": "js/xss-through-dom",
+          "message": {
+            "text": "[DOM text](1) is reinterpreted as HTML without escaping meta-characters."
+          },
+          "codeFlows": [
+            {
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "e.target.value"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 42,
+                            "startLine": 55,
+                            "startColumn": 28
+                          },
+                          "artifactLocation": {
+                            "uri": "website/src/components/live-demo.tsx",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "exampleRepo"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 46,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "website/src/components/live-demo.tsx",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "exampleRepo"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 21,
+                            "startLine": 46,
+                            "startColumn": 10
+                          },
+                          "artifactLocation": {
+                            "uri": "website/src/components/live-demo.tsx",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "exampleRepo"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 104,
+                            "startLine": 71,
+                            "startColumn": 93
+                          },
+                          "artifactLocation": {
+                            "uri": "website/src/components/live-demo.tsx",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "message": {
+                          "text": "`https: ... rc.yml`"
+                        },
+                        "physicalLocation": {
+                          "region": {
+                            "endColumn": 168,
+                            "startLine": 71,
+                            "startColumn": 14
+                          },
+                          "artifactLocation": {
+                            "uri": "website/src/components/live-demo.tsx",
+                            "index": 0,
+                            "uriBaseId": "%SRCROOT%"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "website/src/components/live-demo.tsx"
+                },
+                "region": {
+                  "startLine": 71,
+                  "startColumn": 14,
+                  "endColumn": 168
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "message": {
+                "text": "DOM text"
+              },
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 42,
+                  "startLine": 55,
+                  "startColumn": 28
+                },
+                "artifactLocation": {
+                  "uri": "website/src/components/live-demo.tsx",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 42,
+                  "startLine": 55,
+                  "startColumn": 28
+                },
+                "artifactLocation": {
+                  "uri": "website/src/components/live-demo.tsx",
+                  "index": 0,
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "664d0c74b8166511:1",
+            "primaryLocationStartColumnFingerprint": "5"
+          },
+          "properties": {
+            "securityTriage": {
+              "candidateKey": "df09d320811eeb4c73f5518d3ae6fe768bdb6ba7388179f012e23e8dca0c8b3f",
+              "unitKey": "df09d320811eeb4c73f5518d3ae6fe768bdb6ba7388179f012e23e8dca0c8b3f",
+              "priority": "U",
+              "decisionId": "K10_DETECTED_KEPT",
+              "disposition": "review",
+              "filterRule": null,
+              "analysisFamily": "cross-site-scripting",
+              "cwe": "CWE-79",
+              "evidenceState": "insufficient",
+              "reportedCwes": [
+                "cwe-079",
+                "cwe-116"
+              ],
+              "ranked": true,
+              "resultRole": "detection",
+              "mappedCwes": [
+                "CWE-79",
+                "CWE-116"
+              ],
+              "familyStatus": "resolved",
+              "familyBasis": "pass_provenance"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

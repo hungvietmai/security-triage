@@ -1,0 +1,401 @@
+[
+ {
+  "case": "BrisaDiaz__Mern-stack-delivery-app@5c6dec33b8d3",
+  "role": "head",
+  "configs": [
+   {
+    "file": "src/routes/products.js",
+    "line": 17,
+    "text": "const storage = multer.diskStorage({\n  destination: function (req, file, cb) {\n    cb(null, \"src/storage/media\");\n  },\n\n  filename: function (req, file, cb) {\n    cb(null, Date.now() + path.extname(file.originalname));\n  },\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : function ( V2 , V3 , V4 ) { V4 ( null , S ) ; } , filename : function ( V2 , V3 , V4 ) { V4 ( null , Date . now ( ) + path . extname ( V3 . originalname ) ) ; } , } ) ;",
+    "relevant": "destination : function ( V2 , V3 , V4 ) { V4 ( null , S ) ; } ; filename : function ( V2 , V3 , V4 ) { V4 ( null , Date . now ( ) + path . extname ( V3 . originalname ) ) ; }"
+   },
+   {
+    "file": "src/routes/products.js",
+    "line": 33,
+    "text": "const upload = multer({\n  storage: storage,\n  limits: { fieldSize: 10 * 1024 * 1024 },\n  fileFilter: fileFilter,\n});",
+    "normalized": "const V1 = multer ( { storage : V2 , limits : { fieldSize : N * N * N } , fileFilter : V3 , } ) ;",
+    "relevant": "storage : V2"
+   }
+  ],
+  "signature": "destination : function ( V2 , V3 , V4 ) { V4 ( null , S ) ; } ; filename : function ( V2 , V3 , V4 ) { V4 ( null , Date . now ( ) + path . extname ( V3 . originalname ) ) ; } || storage : V2"
+ },
+ {
+  "case": "SayanSaha2003__careerpilot-ai@6cdf91461108",
+  "role": "head",
+  "configs": [
+   {
+    "file": "server/middlewares/multer.js",
+    "line": 3,
+    "text": "const storage = multer.diskStorage({\n    destination: (req, file, cb) => {\n        cb(null, \"public\");\n    },\n    filename: (req, file, cb) => {\n        const filename = Date.now() + \"-\" + file.originalname;\n        cb(null, filename);\n    },\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } , filename : ( V2 , V3 , V4 ) => { const V5 = Date . now ( ) + S + V3 . originalname ; V4 ( null , V5 ) ; } , } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V5 = Date . now ( ) + S + V3 . originalname ; V4 ( null , V5 ) ; }"
+   },
+   {
+    "file": "server/middlewares/multer.js",
+    "line": 13,
+    "text": "export const upload = multer({\n    storage,\n    limits: {\n        fileSize: 1024 * 1024 * 5, // 5MB limit\n    },\n});",
+    "normalized": "export const V1 = multer ( { storage , limits : { fileSize : N * N * N , } , } ) ;",
+    "relevant": "storage"
+   }
+  ],
+  "signature": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V5 = Date . now ( ) + S + V3 . originalname ; V4 ( null , V5 ) ; } || storage"
+ },
+ {
+  "case": "willianfalbo__messages-app@79d47ef8f360",
+  "role": "head",
+  "configs": [
+   {
+    "file": "backend/app.js",
+    "line": 15,
+    "text": "const fileStorage = multer.diskStorage({\n  destination: (req, file, cb) => {\n    cb(null, 'images');\n  },\n  filename: (req, file, cb) => {\n    cb(null, new Date().toISOString() + '-' + file.originalname);\n  }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } , filename : ( V2 , V3 , V4 ) => { V4 ( null , new Date ( ) . toISOString ( ) + S + V3 . originalname ) ; } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { V4 ( null , new Date ( ) . toISOString ( ) + S + V3 . originalname ) ; }"
+   },
+   {
+    "file": "backend/app.js",
+    "line": 39,
+    "text": "  multer({ storage: fileStorage, fileFilter: fileFilter }).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   }
+  ],
+  "signature": "destination : ( V2 , V3 , V4 ) => { V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { V4 ( null , new Date ( ) . toISOString ( ) + S + V3 . originalname ) ; } || storage : V1"
+ },
+ {
+  "case": "KawanChaudhary__mindfuel_web@21312ca130c6",
+  "role": "head",
+  "configs": [
+   {
+    "file": "Backend/Helpers/Libraries/imageUpload.js",
+    "line": 44,
+    "text": "const imageUpload = multer({ dest: 'uploads/', fileFilter })",
+    "normalized": "const V1 = multer ( { dest : S , V2 } )",
+    "relevant": "dest : S"
+   }
+  ],
+  "signature": "dest : S"
+ },
+ {
+  "case": "NayaabAkhtar__ChatAdvDep@e18756bfabbe",
+  "role": "head",
+  "configs": [
+   {
+    "file": "server/routes/AuthRoutes.js",
+    "line": 7,
+    "text": "const upload=multer({dest:\"uploads/profiles/\"})",
+    "normalized": "const V1 = multer ( { dest : S } )",
+    "relevant": "dest : S"
+   },
+   {
+    "file": "server/routes/MessagesRoutes.js",
+    "line": 7,
+    "text": "const upload=multer({dest: \"uploads/files\"})",
+    "normalized": "const V1 = multer ( { dest : S } )",
+    "relevant": "dest : S"
+   }
+  ],
+  "signature": "dest : S"
+ },
+ {
+  "case": "alibia-phanuel__Integrate-Whatsapp-API-with-Node.js@34ceb297be8b",
+  "role": "head",
+  "configs": [
+   {
+    "file": "src/controllers/whatsapp.controller.ts",
+    "line": 8,
+    "text": "// ✅ Config multer (stockage temporaire du fichier uploadé)",
+    "normalized": "",
+    "relevant": ""
+   },
+   {
+    "file": "src/controllers/whatsapp.controller.ts",
+    "line": 9,
+    "text": "const upload = multer({\n  dest: \"uploads/\",\n  fileFilter: (\n    req: Request,\n    file: Express.Multer.File,\n    cb: FileFilterCallback\n  ) => {\n    const allowed = [\"image/jpeg\", \"image/png\", \"image/webp\"];\n    if (allowed.includes(file.mimetype)) {\n      cb(null, true); // tout va bien\n    } else {\n      // TypeScript accepte maintenant l'erreur\n      const error = new Error(\"Type de fichier non supporté\");\n      cb(error);\n    }\n  },\n});",
+    "normalized": "const V1 = multer ( { dest : S , fileFilter : ( V2 : V3 , file : V4 . Multer . File , cb : V5 ) => { const V6 = [ S , S , S ] ; if ( V6 . includes ( V7 . mimetype ) ) { V8 ( null , true ) ; } else { const V9 = new Error ( S ) ; V8 ( V9 ) ; } } , } ) ;",
+    "relevant": "dest : S"
+   }
+  ],
+  "signature": " || dest : S"
+ },
+ {
+  "case": "ChinmayKaitade__LMS-Backend-iNeuron@03ec00cd7ed7",
+  "role": "head",
+  "configs": [
+   {
+    "file": "middlewares/multer.middleware.js",
+    "line": 5,
+    "text": "const upload = multer({\n  dest: \"uploads/\",\n  limits: { fileSize: 50 * 1024 * 1024 }, // 50 mb in size max limit\n  storage: multer.diskStorage({\n    destination: \"uploads/\",\n    filename: (req, file, cb) => {\n      cb(null, file.originalname);\n    },\n  }),\n  fileFilter: (_req, file, cb) => {\n    let ext = path.extname(file.originalname);\n\n    if (\n      ext !== \".jpg\" &&\n      ext !== \".jpeg\" &&\n      ext !== \".webp\" &&\n      ext !== \".png\" &&\n      ext !== \".mp4\"\n    ) {\n      cb(new Error(`Unsupported file type! ${ext}`), false);\n      return;\n    }\n\n    cb(null, true);\n  },\n});",
+    "normalized": "const V1 = multer ( { dest : S , limits : { fileSize : N * N * N } , storage : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } ) , fileFilter : ( V5 , V3 , V4 ) => { let V6 = path . extname ( V3 . originalname ) ; if ( V6 ! = = S & & V6 ! = = S & & V6 ! = = S & & V6 ! = = S & & V6 ! = = S ) { V4 ( new Error ( S ) , false ) ; return ; } V4 ( null , true ) ; } , } ) ;",
+    "relevant": "dest : S ; destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } ; storage : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } )"
+   },
+   {
+    "file": "middlewares/multer.middleware.js",
+    "line": 8,
+    "text": "  storage: multer.diskStorage({\n    destination: \"uploads/\",\n    filename: (req, file, cb) => {\n      cb(null, file.originalname);\n    },\n  }),",
+    "normalized": "V1 : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } ) ,",
+    "relevant": "destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; }"
+   }
+  ],
+  "signature": "dest : S ; destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } ; storage : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } ) || destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; }"
+ },
+ {
+  "case": "tobiasjeckel__sassy-socialnetwork@b475404b2407",
+  "role": "head",
+  "configs": [
+   {
+    "file": "index.js",
+    "line": 29,
+    "text": "const diskStorage = multer.diskStorage({\n    destination: function(req, file, callback) {\n        callback(null, __dirname + \"/uploads\");\n    },\n    filename: function(req, file, callback) {\n        uidSafe(24).then(function(uid) {\n            callback(null, uid + path.extname(file.originalname));\n        });\n    }\n});",
+    "normalized": "const diskStorage = multer . diskStorage ( { destination : function ( V1 , V2 , V3 ) { V3 ( null , __dirname + S ) ; } , filename : function ( V1 , V2 , V3 ) { V4 ( N ) . then ( function ( V5 ) { V3 ( null , V5 + path . extname ( V2 . originalname ) ) ; } ) ; } } ) ;",
+    "relevant": "destination : function ( V1 , V2 , V3 ) { V3 ( null , __dirname + S ) ; } ; filename : function ( V1 , V2 , V3 ) { V4 ( N ) . then ( function ( V5 ) { V3 ( null , V5 + path . extname ( V2 . originalname ) ) ; } ) ; }"
+   },
+   {
+    "file": "index.js",
+    "line": 40,
+    "text": "const uploader = multer({\n    storage: diskStorage,\n    limits: {\n        fileSize: 2097152\n    }\n});",
+    "normalized": "const V1 = multer ( { storage : diskStorage , limits : { fileSize : N } } ) ;",
+    "relevant": "storage : diskStorage"
+   }
+  ],
+  "signature": "destination : function ( V1 , V2 , V3 ) { V3 ( null , __dirname + S ) ; } ; filename : function ( V1 , V2 , V3 ) { V4 ( N ) . then ( function ( V5 ) { V3 ( null , V5 + path . extname ( V2 . originalname ) ) ; } ) ; } || storage : diskStorage"
+ },
+ {
+  "case": "rajLaha__VidStream-Backend-Project@c47e764681a0",
+  "role": "head",
+  "configs": [
+   {
+    "file": "src/middlewares/multer.middlewares.js",
+    "line": 2,
+    "text": "// const upload = multer({ dest: 'uploads/'})",
+    "normalized": "",
+    "relevant": ""
+   },
+   {
+    "file": "src/middlewares/multer.middlewares.js",
+    "line": 4,
+    "text": "const storage = multer.diskStorage({\n  destination: function (req, file, cb) {\n    cb(null, './public/temp');\n  },\n  filename: function (req, file, cb) {\n    cb(null, file.originalname);\n  },\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : function ( V2 , V3 , V4 ) { V4 ( null , S ) ; } , filename : function ( V2 , V3 , V4 ) { V4 ( null , V3 . originalname ) ; } , } ) ;",
+    "relevant": "destination : function ( V2 , V3 , V4 ) { V4 ( null , S ) ; } ; filename : function ( V2 , V3 , V4 ) { V4 ( null , V3 . originalname ) ; }"
+   },
+   {
+    "file": "src/middlewares/multer.middlewares.js",
+    "line": 13,
+    "text": "export const upload = multer({\n  storage: storage,\n  limits: { fileSize: 100 * 1024 * 1024 }, // Limit to 100MB\n});",
+    "normalized": "export const V1 = multer ( { storage : V2 , limits : { fileSize : N * N * N } , } ) ;",
+    "relevant": "storage : V2"
+   }
+  ],
+  "signature": " || destination : function ( V2 , V3 , V4 ) { V4 ( null , S ) ; } ; filename : function ( V2 , V3 , V4 ) { V4 ( null , V3 . originalname ) ; } || storage : V2"
+ },
+ {
+  "case": "lizaklimova__contacts-book-backend@b3da72a6e56a",
+  "role": "head",
+  "configs": [
+   {
+    "file": "middlewares/upload.js",
+    "line": 6,
+    "text": "const multerConfig = multer.diskStorage({\n  destination: tempDir,\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : V2 , } ) ;",
+    "relevant": "destination : V2"
+   },
+   {
+    "file": "middlewares/upload.js",
+    "line": 10,
+    "text": "const upload = multer({\n  storage: multerConfig,\n});",
+    "normalized": "const V1 = multer ( { storage : V2 , } ) ;",
+    "relevant": "storage : V2"
+   }
+  ],
+  "signature": "destination : V2 || storage : V2"
+ },
+ {
+  "case": "Samm0707__Chit-Chat-App@6262e2104565",
+  "role": "head",
+  "configs": [
+   {
+    "file": "server2/routes/AuthRoutes.js",
+    "line": 15,
+    "text": "const upload = multer({ dest: \"uploads/profiles/\" });",
+    "normalized": "const V1 = multer ( { dest : S } ) ;",
+    "relevant": "dest : S"
+   },
+   {
+    "file": "server2/routes/MessagesRoute.js",
+    "line": 7,
+    "text": "const upload = multer({ dest: \"uploads/files/\" });",
+    "normalized": "const V1 = multer ( { dest : S } ) ;",
+    "relevant": "dest : S"
+   }
+  ],
+  "signature": "dest : S"
+ },
+ {
+  "case": "princedubey94__coursify@daaa3831e315",
+  "role": "head",
+  "configs": [
+   {
+    "file": "server/middlewares/multer.middleware.js",
+    "line": 5,
+    "text": "const upload = multer({\n  dest: \"uploads/\",\n  limits: { fileSize: 50 * 1024 * 1024 }, // 50 mb in size max limit\n  storage: multer.diskStorage({\n    destination: \"uploads/\",\n    filename: (_req, file, cb) => {\n      cb(null, file.originalname);\n    },\n  }),\n  fileFilter: (_req, file, cb) => {\n    let ext = path.extname(file.originalname);\n\n    if (\n      ext !== \".jpg\" &&\n      ext !== \".jpeg\" &&\n      ext !== \".webp\" &&\n      ext !== \".png\" &&\n      ext !== \".mp4\"\n    ) {\n      cb(new Error(`Unsupported file type! ${ext}`), false);\n      return;\n    }\n\n    cb(null, true);\n  },\n});",
+    "normalized": "const V1 = multer ( { dest : S , limits : { fileSize : N * N * N } , storage : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } ) , fileFilter : ( V2 , V3 , V4 ) => { let V5 = path . extname ( V3 . originalname ) ; if ( V5 ! = = S & & V5 ! = = S & & V5 ! = = S & & V5 ! = = S & & V5 ! = = S ) { V4 ( new Error ( S ) , false ) ; return ; } V4 ( null , true ) ; } , } ) ;",
+    "relevant": "dest : S ; destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } ; storage : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } )"
+   },
+   {
+    "file": "server/middlewares/multer.middleware.js",
+    "line": 8,
+    "text": "  storage: multer.diskStorage({\n    destination: \"uploads/\",\n    filename: (_req, file, cb) => {\n      cb(null, file.originalname);\n    },\n  }),",
+    "normalized": "V1 : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } ) ,",
+    "relevant": "destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; }"
+   }
+  ],
+  "signature": "dest : S ; destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } ; storage : multer . diskStorage ( { destination : S , filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; } , } ) || destination : S ; filename : ( V2 , V3 , V4 ) => { V4 ( null , V3 . originalname ) ; }"
+ },
+ {
+  "case": "gupta-piyush19__Blogic@2cea986d9ede",
+  "role": "head",
+  "configs": [
+   {
+    "file": "routes/blogRoutes.js",
+    "line": 27,
+    "text": "const storage = multer.diskStorage({\n  // destination: function (req, file, cb) {\n  //   fs.mkdir(\"./uploads/\", (err) => {\n  //     cb(null, \"./uploads/\");\n  //   });\n  // },\n  filename: function (req, file, cb) {\n    cb(null, new Date().toISOString().replace(/:/g, \"-\") + file.originalname);\n  },\n});",
+    "normalized": "const V1 = multer . diskStorage ( { filename : function ( V2 , V3 , V4 ) { V4 ( null , new Date ( ) . toISOString ( ) . replace ( / : / V5 , S ) + V3 . originalname ) ; } , } ) ;",
+    "relevant": "filename : function ( V2 , V3 , V4 ) { V4 ( null , new Date ( ) . toISOString ( ) . replace ( / : / V5 , S ) + V3 . originalname ) ; }"
+   },
+   {
+    "file": "routes/blogRoutes.js",
+    "line": 50,
+    "text": "const upload = multer({\n  storage: storage,\n  limits: {\n    fileSize: 5 * 1024 * 1024,\n  },\n  fileFilter: fileFilter,\n});",
+    "normalized": "const V1 = multer ( { storage : V2 , limits : { fileSize : N * N * N , } , fileFilter : V3 , } ) ;",
+    "relevant": "storage : V2"
+   }
+  ],
+  "signature": "filename : function ( V2 , V3 , V4 ) { V4 ( null , new Date ( ) . toISOString ( ) . replace ( / : / V5 , S ) + V3 . originalname ) ; } || storage : V2"
+ },
+ {
+  "case": "jubrito__nodejs-udemy-jubrito@b3d0d9cb47bb",
+  "role": "head",
+  "configs": [
+   {
+    "file": "Studies/21-node_syncronous/app.js",
+    "line": 32,
+    "text": "const multerFileStorage = multer.diskStorage({\n    destination: (req, fileData, callbackOnceIsDone) => {\n        callbackOnceIsDone(\n            errorMessage,\n            destinationFolder\n        )\n    },\n    filename: (req, fileData, callbackOnceIsDone) => {\n        uniqueFileName = snapShotOfTheCurrentDate + '-' + fileData.originalname;\n        callbackOnceIsDone(\n            errorMessage,\n            uniqueFileName\n        )\n    }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } , filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + V3 . originalname ; V4 ( V5 , V7 ) } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + V3 . originalname ; V4 ( V5 , V7 ) }"
+   },
+   {
+    "file": "Studies/21-node_syncronous/app.js",
+    "line": 71,
+    "text": "    multer({\n        storage: multerFileStorage, \n        fileFilter: multerFileFilter\n    }).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   },
+   {
+    "file": "Studies/23-node_async_no_REST/app.js",
+    "line": 41,
+    "text": "const multerFileStorage = multer.diskStorage({\n    destination: (req, fileData, callbackOnceIsDone) => {\n        callbackOnceIsDone(\n            errorMessage,\n            destinationFolder\n        )\n    },\n    filename: (req, fileData, callbackOnceIsDone) => {\n        uniqueFileName = snapShotOfTheCurrentDate + '-' + fileData.originalname;\n        callbackOnceIsDone(\n            errorMessage,\n            uniqueFileName\n        )\n    }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } , filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + V3 . originalname ; V4 ( V5 , V7 ) } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + V3 . originalname ; V4 ( V5 , V7 ) }"
+   },
+   {
+    "file": "Studies/23-node_async_no_REST/app.js",
+    "line": 94,
+    "text": "    multer({\n        storage: multerFileStorage, \n        fileFilter: multerFileFilter\n    }).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   },
+   {
+    "file": "Studies/25-node_REST/app.js",
+    "line": 16,
+    "text": "const multerFileStorage = multer.diskStorage({\n    destination: (req, fileData, callbackOnceIsDone) => {\n        callbackOnceIsDone(\n            errorMessage,\n            destinationFolder\n        )\n    },\n    filename: (req, fileData, callbackOnceIsDone) => {\n        uniqueFileName = snapShotOfTheCurrentDate + '__' + Math.random().toString() + '__' + fileData.originalname;\n        callbackOnceIsDone(\n            errorMessage,\n            uniqueFileName\n        )\n    }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } , filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) }"
+   },
+   {
+    "file": "Studies/25-node_REST/app.js",
+    "line": 63,
+    "text": "    multer({storage: multerFileStorage, fileFilter: multerFileFilter}).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   },
+   {
+    "file": "Studies/27-node_REST_testing_socketio/server/app.js",
+    "line": 16,
+    "text": "const multerFileStorage = multer.diskStorage({\n    destination: (req, fileData, callbackOnceIsDone) => {\n        callbackOnceIsDone(\n            errorMessage,\n            destinationFolder\n        )\n    },\n    filename: (req, fileData, callbackOnceIsDone) => {\n        uniqueFileName = snapShotOfTheCurrentDate + '__' + Math.random().toString() + '__' + fileData.originalname;\n        callbackOnceIsDone(\n            errorMessage,\n            uniqueFileName\n        )\n    }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } , filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) }"
+   },
+   {
+    "file": "Studies/27-node_REST_testing_socketio/server/app.js",
+    "line": 63,
+    "text": "    multer({storage: multerFileStorage, fileFilter: multerFileFilter}).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   },
+   {
+    "file": "Studies/28-node_GraphQL/server/app.js",
+    "line": 19,
+    "text": "const multerFileStorage = multer.diskStorage({\n    destination: (req, fileData, callbackOnceIsDone) => {\n        callbackOnceIsDone(\n            errorMessage,\n            destinationFolder\n        )\n    },\n    filename: (req, fileData, callbackOnceIsDone) => {\n        uniqueFileName = snapShotOfTheCurrentDate + '__' + Math.random().toString() + '__' + fileData.originalname;\n        callbackOnceIsDone(\n            errorMessage,\n            uniqueFileName\n        )\n    }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } , filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) }"
+   },
+   {
+    "file": "Studies/28-node_GraphQL/server/app.js",
+    "line": 80,
+    "text": "    multer({storage: multerFileStorage, fileFilter: multerFileFilter}).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   },
+   {
+    "file": "app.js",
+    "line": 37,
+    "text": "const multerFileStorage = multer.diskStorage({\n    destination: (req, fileData, callbackOnceIsDone) => {\n        callbackOnceIsDone(\n            errorMessage,\n            destinationFolder\n        )\n    },\n    filename: (req, fileData, callbackOnceIsDone) => {\n        uniqueFileName = snapShotOfTheCurrentDate + '-' + fileData.originalname;\n        callbackOnceIsDone(\n            errorMessage,\n            uniqueFileName\n        )\n    }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } , filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + V3 . originalname ; V4 ( V5 , V7 ) } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + V3 . originalname ; V4 ( V5 , V7 ) }"
+   },
+   {
+    "file": "app.js",
+    "line": 91,
+    "text": "    multer({\n        storage: multerFileStorage, \n        fileFilter: multerFileFilter\n    }).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   },
+   {
+    "file": "server/app.js",
+    "line": 19,
+    "text": "const multerFileStorage = multer.diskStorage({\n    destination: (req, fileData, callbackOnceIsDone) => {\n        callbackOnceIsDone(\n            errorMessage,\n            destinationFolder\n        )\n    },\n    filename: (req, fileData, callbackOnceIsDone) => {\n        uniqueFileName = snapShotOfTheCurrentDate + '__' + Math.random().toString() + '__' + fileData.originalname;\n        callbackOnceIsDone(\n            errorMessage,\n            uniqueFileName\n        )\n    }\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } , filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) } } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) }"
+   },
+   {
+    "file": "server/app.js",
+    "line": 81,
+    "text": "    multer({storage: multerFileStorage, fileFilter: multerFileFilter}).single('image')",
+    "normalized": "multer ( { storage : V1 , fileFilter : V2 } ) . single ( S )",
+    "relevant": "storage : V1"
+   }
+  ],
+  "signature": "destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + Math . random ( ) . toString ( ) + S + V3 . originalname ; V4 ( V5 , V7 ) } || destination : ( V2 , V3 , V4 ) => { V4 ( V5 , V6 ) } ; filename : ( V2 , V3 , V4 ) => { V7 = V8 + S + V3 . originalname ; V4 ( V5 , V7 ) } || storage : V1"
+ },
+ {
+  "case": "abdulvahabaa__feedback-portal-app@d982acdf90e2",
+  "role": "head",
+  "configs": [
+   {
+    "file": "server/src/utils/multer.js",
+    "line": 4,
+    "text": "const storage = multer.diskStorage({\n  destination: (req, file, cb) => {\n    console.log(\"File is being stored in /uploads\");\n    cb(null, \"uploads/\"); // Folder to store uploaded images temporarily\n  },\n  filename: (req, file, cb) => {\n    const ext = file.mimetype.split(\"/\")[1]; // Extract file extension\n    cb(null, `${Date.now()}.${ext}`); // Use current timestamp for unique filename\n  },\n});",
+    "normalized": "const V1 = multer . diskStorage ( { destination : ( V2 , V3 , V4 ) => { V5 . log ( S ) ; V4 ( null , S ) ; } , filename : ( V2 , V3 , V4 ) => { const V6 = V3 . mimetype . split ( S ) [ N ] ; V4 ( null , S ) ; } , } ) ;",
+    "relevant": "destination : ( V2 , V3 , V4 ) => { V5 . log ( S ) ; V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V6 = V3 . mimetype . split ( S ) [ N ] ; V4 ( null , S ) ; }"
+   },
+   {
+    "file": "server/src/utils/multer.js",
+    "line": 26,
+    "text": "const upload = multer({\n  storage,\n  fileFilter,\n});",
+    "normalized": "const V1 = multer ( { storage , V2 , } ) ;",
+    "relevant": "storage"
+   }
+  ],
+  "signature": "destination : ( V2 , V3 , V4 ) => { V5 . log ( S ) ; V4 ( null , S ) ; } ; filename : ( V2 , V3 , V4 ) => { const V6 = V3 . mimetype . split ( S ) [ N ] ; V4 ( null , S ) ; } || storage"
+ }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "key": "snyk__snyk-php-plugin@9189f093b94f|pre|lib/composer-cmds.ts|14",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "Dòng 14 gọi spawnSync(cmd, { cwd: basePath, shell: false }) và không truyền danh sách đối số. cmd được dùng nguyên vẹn làm tên chương trình, nên ký tự shell trong cmd hoặc basePath không được diễn giải thành cú pháp lệnh hay tùy chọn."
+  },
+  {
+    "key": "paypal__nemo-appium@aa271d36dd5c|pre|index.js|27",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "Hàm setup được xuất nhận apath ở dòng 10, gán trực tiếp cho appiumPath ở dòng 26 rồi đưa vào cp.exec ở dòng 27. Khi Appium chưa chạy, đường dẫn do bên gọi cung cấp được shell diễn giải mà không có kiểm tra hay escape, nên có thể chứa cú pháp chèn lệnh."
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/githubProvider/cliProvider.ts|39",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "Dòng 39–40 nội suy file.path từ danh sách tệp PR vào bộ lọc jq nằm trong dấu nháy đơn của lệnh execSync; tên tệp chứa dấu nháy đơn có thể đóng phần trích dẫn và chèn cú pháp shell. Ngoài ra, getRepoInfoFromUrl chỉ tách owner/repo bằng [^/]+ rồi nội suy không trích dẫn vào cùng lệnh, trong khi kiểm tra URL của baseProvider không loại ký tự shell."
+  },
+  {
+    "key": "giggio__node-chromedriver@de961e34e023|pre|testInstall.js|83",
+    "label": "An toàn",
+    "class": "numbers_only",
+    "reasoning": "Dòng 72 lấy riêng chuỗi khớp /\\d+\\.\\d+\\.\\d+/ bằng v[0]; dòng 73 tiếp tục match trên chính chuỗi đã thu hẹp đó. Vì vậy largestMatch.input ở dòng 78, được nội suy tại dòng 83, chỉ chứa chữ số và dấu chấm; phần lệnh còn lại là hằng và mở rộng $HOME không tự phân tích lại giá trị thành cú pháp shell."
+  },
+  {
+    "key": "snyk__snyk-php-plugin@9189f093b94f|pre|lib/composer-cmds.ts|9",
+    "label": "An toàn",
+    "class": "no_shell",
+    "reasoning": "Dòng 9 gọi spawnSync(cmd, { shell: false }) mà không truyền đối số cho chương trình. Giá trị cmd của bên gọi chỉ là tên chương trình được chạy trực tiếp, nên dấu phân cách, phép thay thế lệnh hoặc khoảng trắng trong cmd không trở thành cú pháp shell hay tùy chọn."
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|312",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "getGitRepoInfo(folderPath) được xuất ở dòng 263 và truyền folderPath thẳng vào checkIsGitRepo; công cụ createPR cũng nhận trường này với kiểm tra chỉ yêu cầu chuỗi không rỗng. Dòng 312 nội suy folderPath trong nháy kép của execSync mà không escape, nên phép thay thế lệnh như $() vẫn được thực thi bên trong nháy kép."
+  },
+  {
+    "key": "pkrumins__node-tree-kill@ff73dbf144c4|pre|index.js|20",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "Hàm được xuất nhận pid ở dòng 7 nhưng không ép kiểu hay kiểm tra số trước nhánh win32. Dòng 20 nối pid trực tiếp vào chuỗi taskkill chạy bằng exec, nên pid dạng chuỗi có thể đưa toán tử shell của Windows vào lệnh."
+  },
+  {
+    "key": "steveukx__git-js@f7042088aa2d|post|simple-git/src/lib/runners/git-executor-chain.ts|211",
+    "label": "Chưa xác định",
+    "class": "insufficient_context",
+    "reasoning": "Dòng 211 dùng spawn với mảng args; tùy chọn mặc định ở dòng 177–185 không bật shell và spawnOptionsPlugin chỉ nhận uid/gid. Tuy nhiên command và args đến từ các tác vụ cùng cấu hình binary của bên gọi, còn blockUnsafeOperationsPlugin chỉ chặn một số tùy chọn Git và cho phép bật lại qua cấu hình unsafe; ở bộ thực thi tổng quát này chưa đủ căn cứ để kết luận mọi đối số đều vô hại hoặc xác định một luồng dữ liệu ứng dụng cụ thể bị chèn cú pháp shell."
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|359",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "getGitRepoInfo nhận folderPath từ bên gọi và chuyển nguyên giá trị sang getRemoteUrl ở dòng 278. Dòng 359 đưa giá trị đó vào chuỗi execSync trong nháy kép mà không escape; kiểm tra kho Git trước đó không loại phép thay thế lệnh hay dấu nháy trong đường dẫn, nên cú pháp shell vẫn có thể được chèn tại lời gọi này."
+  },
+  {
+    "key": "SignalK__set-system-time@75b11eae2de5|pre|index.js|80",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "datetime nhận từ luồng navigation.datetime ở dòng 51–58 chỉ được thay T và bỏ hậu tố thời gian ở dòng 67, rồi nội suy vào setDate trong nháy kép ở dòng 68. Khi lần đặt giờ đầu thất bại và sudo fallback được bật, dòng 79–80 đưa nguyên chuỗi đó vào sh -c; các phép thay thế lệnh hoặc dấu nháy trong datetime không bị loại bỏ."
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|344",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "getGitRepoInfo chuyển folderPath của bên gọi cùng currentBranch sang checkBranchPushedToRemote ở dòng 282–284. Dòng 344 nội suy folderPath trong nháy kép và branchName không trích dẫn vào execSync; không có bước escape, nên folderPath chứa phép thay thế lệnh, hoặc tên nhánh chứa ký tự shell hợp lệ trong Git, có thể làm shell thực thi lệnh bổ sung."
+  },
+  {
+    "key": "Orcus2021__code-review-mcp-server@d11642322b60|pre|src/utils/getGitHandler.ts|340",
+    "label": "Có lỗi",
+    "class": "shell_command",
+    "reasoning": "Dòng 340 ghép folderPath của bên gọi và branchName vào lệnh execSync, với branchName hoàn toàn không được trích dẫn và folderPath chỉ nằm trong nháy kép. getGitRepoInfo ở dòng 263–284 không escape các giá trị này; phép thay thế lệnh trong folderPath hoặc toán tử shell trong tên nhánh vẫn được diễn giải, kể cả sau khi kiểm tra nhánh remote có kết quả."
+  }
+]
