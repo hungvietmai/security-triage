@@ -139,7 +139,8 @@ jobs:
   scan-parity:
     # Heavy: the scanner worker image and the experiment image, each with CodeQL.
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The multi-cwe-v0.8 scan compiles the queries of five families once more.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - name: Run the CLI on curling with the scan profile's JavaScript configuration
@@ -150,9 +151,20 @@ jobs:
           docker run --rm -v /tmp/parity:/app/artifacts security-triage-pilot:parity             --case experiments/cases/secbench-curling-0.2.0.json             --config experiments/configs/development-batch-01-upstream.json             --configuration-commit "$(git rev-parse HEAD)"             --output artifacts/cli
       - name: Start the stack with the scanner worker
         run: docker compose up --build -d --wait --wait-timeout 300
-      - name: Scan curling through the API and require the CLI's result
+      - name: Scan curling through the API without a profile (API default command-injection-v0.1) and require the CLI's result
         run: |
           python3 experiments/diagnostics/scan_parity.py             --api http://localhost:8000             --case experiments/cases/secbench-curling-0.2.0.json             --cli-run /tmp/parity/cli             --output /tmp/parity/report.json             --expect-tier P1=1
+      - name: Scan a Python and JavaScript/TypeScript source with multi-cwe-v0.8 through the API
+        # The profile is passed explicitly; the form's default is multi-cwe-v0.9 (v0.8 plus rule G6), the
+        # API's stays command-injection-v0.1. pygoat (development data, never labeled) has Python and JavaScript files:
+        # one CWE-22 family, both languages completed, the pinned Python CWE-22 alerts in report and SARIF.
+        run: |
+          python3 experiments/diagnostics/scan_one_family.py \n            --api http://localhost:8000 \n            --github adeyosemanputra/pygoat@2aa4cc14f251e4a780e94e200aed6b36a5b15c21 \n            --expect experiments/diagnostics/expected/one-family-pygoat.json \n            --output /tmp/parity/one-family-pygoat.json
+      - name: Scan visionmedia/send with multi-cwe-v0.8 and require its JavaScript CWE-22 alerts
+        # The pre-patch commit of the GHSA development case; fails if the JavaScript member returns no
+        # alert or loses one of the four pinned alerts in the report or the downloaded SARIF.
+        run: |
+          python3 experiments/diagnostics/scan_one_family.py \n            --api http://localhost:8000 \n            --github visionmedia/send@463d1c92267d0b84e5df27f2aecad62859d5a57b \n            --languages javascript \n            --expect experiments/diagnostics/expected/one-family-send.json \n            --output /tmp/parity/one-family-send.json
       - name: Show service logs
         if: failure()
         run: docker compose logs --no-color --tail=200 api worker

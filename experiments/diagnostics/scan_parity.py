@@ -3,6 +3,9 @@
 The worker acquires the package by its name and version through the npm integrity path;
 the CLI used the case's pinned hash. Both must see the same bytes (snapshot SHA-256 equals
 the case's artifact_sha256), and from them the same units, priorities and raw findings.
+The request names no profile on purpose: it checks that the API's default stays
+command-injection-v0.1 (the form's default is multi-cwe-v0.9;
+scan_one_family.py checks multi-cwe-v0.8).
 
     python experiments/diagnostics/scan_parity.py --api http://localhost:8000 \
         --case experiments/cases/secbench-curling-0.2.0.json --cli-run artifacts/cli \
@@ -62,6 +65,8 @@ def compare(case, scan, details, cli_run):
     }
     checks = {
         "scan_completed": scan["status"] == "completed",
+        # The request named no profile: the API keeps its default for compatibility.
+        "api_default_profile": scan["profile"] == "command-injection-v0.1",
         "snapshot_is_the_pinned_archive": scan["snapshot"]["sha256"] == case["artifact_sha256"],
         "snapshot_publisher_verified": scan["snapshot"]["provenance_kind"] == "publisher_verified",
         "cli_config_is_profile_config": run["config_id"] == "development-batch-01-upstream",
