@@ -6,8 +6,8 @@
 **Complete stack, no mocked HTTP.** The built frontend (nginx) calls the real API;
 the Celery worker downloads `curling@0.2.0` from the npm registry, verifies its
 registry integrity, and runs the pinned Semgrep 1.178.0 and CodeQL 2.27.1 with the
-`command-injection-v0.1` profile, which the script picks in the form (since 2026-11-18 the form's default
-is `multi-cwe-v0.9`; the API's default is still `command-injection-v0.1`). This is separate from the Playwright suite in
+`command-injection-v0.1` profile, which the script picks in the form (since 2026-11-25 the form's default
+is `multi-cwe-v0.21`, the standard scan mode, after `multi-cwe-v0.19` from 2026-11-24, `multi-cwe-v0.18` from 2026-11-23 and `multi-cwe-v0.12` from 2026-11-20; the API's default is still `command-injection-v0.1`). This is separate from the Playwright suite in
 `frontend/tests/e2e/`, which uses HTTP fixtures and never runs the backend.
 
 Recorded 2026-10-08 on commit `a73aefb` (Windows host, Docker Desktop). The scan
@@ -228,3 +228,81 @@ report": the report's row labels had been renamed by commit `4360121` ("Cảnh b
 phát hiện", "Đã gạn vì thỏa điều kiện gạn của nhóm"); the values were unchanged. After updating the
 two labels in the script, **all seven steps passed**; exports 51 SARIF results, 6 suppressed. Outputs
 in `artifacts/demo-2026-11-17/flow2/` (not tracked).
+
+## Flow 3: the two CWE-89 Python scan modes on one commit, their comparison, and a CI job (2026-11-20)
+
+| | |
+|---|---|
+| Input | `mem0ai/mem0@3a9fcdbec25febac83cdad423cce619a10ca0e69`: the commit before the fix of GHSA-7587-9684-52r6 (SQL injection in the Databricks vector store, `mem0/vector_stores/databricks.py`). Development data: it was scanned in the CWE-89 whole-repository round (plan section 32), so it is the demo commit, not evidence |
+| Modes | **Standard** `multi-cwe-v0.12` (the form's default from 2026-11-20 to 2026-11-22): CWE-89 Python with CodeQL + Semgrep on one file selection, alerts merged by SQL call. **Deep review** `multi-cwe-v0.13`: also Bandit (B608/B610/B611; Bandit writes JSON, kept with the scan, converted to SARIF), and a B608 alert on the statement that builds a SQL string joined to the call that runs it. Every other family is the same in both. `multi-cwe-v0.9` is the measured deep-review profile (Bandit writing SARIF itself); on this commit it gives the same items. This flow keeps the pair of profiles it was recorded with; since 2026-11-24 the form's two modes are `multi-cwe-v0.19` and `multi-cwe-v0.20`, whose CWE-89 members are these |
+| Product state | The working tree of branch `feat/multi-cwe-p2a` on 2026-11-20 (not committed yet). Images: worker `security-triage-worker:cwe89-modes-demo` (`0e25ef6f`), API `security-triage-api:cwe89-modes-demo` (`5b2dfe76`), frontend `security-triage-frontend:cwe89-modes-demo` (`4504fd78`); application code hash `123ea252` (the same hash inside both images and in the working tree) |
+| Tools | [tools/triage_cli.py](../../tools/triage_cli.py) (standard library; talks to the API); `GET /api/v1/scans/{deep}/compare/{standard}`; [ci/security-triage-pr.yml](ci/security-triage-pr.yml) and [ci/run-local.sh](ci/run-local.sh) |
+| Sample outputs | [cwe89-modes/](cwe89-modes/): `standard-summary.md`, `deep-summary.md`, `comparison.md`, `comparison.json`, `standard-report.sarif`, `deep-report.sarif` of the run below. The SARIF holds paths, regions and rule messages, no source text |
+
+From the UI: create a scan with the default profile ("Quét thường"), then another of the same commit with "Rà sâu";
+each scan page lists, per family and language, what ran ("đã chạy: …"). From the command line, both modes and the
+comparison:
+
+```bash
+docker compose up --build -d --wait --wait-timeout 900
+python tools/triage_cli.py modes --api http://localhost:8000 \
+  --github mem0ai/mem0@3a9fcdbec25febac83cdad423cce619a10ca0e69 --output artifacts/cwe89-modes/demo-final2
+# The steps of the CI job, with the job summary it would show written to a file
+# (third argument: deep-review = both modes and the comparison, standard = the standard scan only):
+bash docs/demo/ci/run-local.sh mem0ai/mem0@3a9fcdbec25febac83cdad423cce619a10ca0e69 artifacts/cwe89-modes/ci-local deep-review
+```
+
+| Step | Expected (run of 2026-11-19 at 19:14Z on the images above, scans `6e991c8c…` standard, `9b2b053d…` deep; the same counts as the run at 18:40Z on the acceptance images) |
+|---|---|
+| Standard scan | completed; CWE-89 Python ran `codeql-sql-injection`, `semgrep-sql-injection`; 30 items |
+| Deep scan | completed; also `bandit-sql-injection` (step `report: json-to-sarif-v1`, raw JSON hash in `report_sha256`); 42 items |
+| Comparison, CWE-89 Python | 30 → 42: 11 unchanged, **19 merged** (an item the standard scan had, with Bandit alerts added), **12 new** (only in deep review: the extra items to review); 31 new alerts; `invariant_holds` true; nothing missing |
+| Other families | CWE-78, CWE-22, CWE-79, CWE-918: every item unchanged; families with no item in either scan are listed on one line |
+| What Bandit adds | The known case: `databricks.py:497` (`DELETE … WHERE memory_id = '{vector_id}'`, run by `execute_statement`). Neither CodeQL nor Semgrep reports it; Bandit's B608 alert is the new item `8285b874…` |
+| Trace to SARIF | That item's alert is result 19 of run 2 (`bandit-sql-injection`) of the deep scan's `report.sarif`; filtering the SARIF on `properties.securityTriage.unitKey == "8285b874…"` gives exactly that result. The merged item `mem0/memory/storage.py:85` lists its two Semgrep results (run 5, results 0 and 1, already in the standard scan) and the Bandit result it took in (run 2, result 1) |
+| How the merge saves review | Of the 31 Bandit alerts, 19 join items the reader already had; only 12 become new items |
+| Why each mode | Standard: fewer items, and enough where the SQL goes into a DB-API `execute` in the same function (10/10 such cases on independent repositories). Deep review: for SQL text that goes through a project wrapper or a library call with another name (here `execute_statement`); Bandit added every case it added in that way (4 of 18), at 1 015 extra items over 24 repositories (a lower bound: the round's deep scans used `multi-cwe-v0.9`, whose Bandit pass failed on datasette; counting its 60 new items, 1 075). Measured: [docs/plans/multi-cwe.md](../plans/multi-cwe.md), sections 32–33; thesis Chapter 3 §3.3.11 |
+
+A step that does not complete shows in both places: the report row says it (for example "bandit-sql-injection (lỗi)"),
+and the comparison marks the family and language `complete: false` and lists the step, its state, its error (for a
+tool that crashed: its exit status and last stderr line) and, for a partial step, the files the tool could not
+analyse. A family with no item keeps its row, so a failed step is never hidden. On real data: `simonw/datasette` with
+`multi-cwe-v0.9`, where Bandit's own SARIF writer crashed (plan section 33.3); with `multi-cwe-v0.13` the same commit
+gets all 110 Bandit alerts.
+
+**CI job.** [ci/security-triage-pr.yml](ci/security-triage-pr.yml) is an example workflow, not under
+`.github/workflows`: copy it into the repository to scan, set `TRIAGE_REPOSITORY` to the Security Triage repository and `TRIAGE_REF` to the commit to run
+(the commit that holds this work, once it is committed). Every pull request gets the standard scan, its job summary
+and its SARIF in code scanning; a pull request labelled `deep-review` also gets the deep scan and the comparison.
+`run-local.sh` runs the same steps here: on 2026-11-19 the standard path wrote the job summary and a SARIF of 101
+results in 5 runs (scan `76307f7e…`), and the deep-review path is the `modes` run above.
+
+## Flow 4: comparing two large scans in the browser, down to the original SARIF result (2026-11-20)
+
+What it shows: the comparison of two finished scans of one snapshot opens in a few tenths of a second even for a
+large scan, gives the same answer every time, and every changed item leads to the exact result in the scan's
+SARIF export. Stored scans only; nothing is scanned. Measurements and the fix: `artifacts/compare-perf/REPORT-COMPARE.md`
+and `PERF-TABLE.md`; plan section 37.
+
+**Before the fix.** For a single-profile scan the comparison's unit query did not join the assessments, so it crossed
+every unit with every assessment of the same policy version in the database. On the stored cpython scan
+(`d2e8300d…`, 618 units, `command-injection-v0.6`) compared with itself, that was 9 264 416 rows instead of 701: the
+call ran out of memory after 283 s under a 3 GB limit, and inside the API it exhausted the Docker VM (engine errors
+500, API unreachable). It also listed each alert once per such assessment.
+
+**After the fix.** The same call takes 0.07–0.12 s over HTTP (0.22–0.35 s in process), five times in a row with the
+same answer; the API's health probe stays under 0.05 s meanwhile and the API is never restarted.
+
+| Step | What to do | What to see |
+|---|---|---|
+| 1. Large scan, compared with itself | Open `http://127.0.0.1:5173/scans/d2e8300d-0851-4255-9048-76486f548ec0`, type the same ID into "Mã lượt quét mốc", press "So sánh" | The page `/scans/d2e8300d…/compare/d2e8300d…` within a second. CWE-78 · Command injection, python: 618 / 618, 618 unchanged, 0 merged, 0 new, 0 removed, "Thiếu ở 10 bước" (the run was partial; the steps and the files their SARIF names are listed below the table) |
+| 2. Reload | Reload the page two or three times | The same numbers each time |
+| 3. Two modes of mem0 | Open `/scans/9b2b053d-23c9-43a0-88bc-ff7d7adbb628/compare/6e991c8c-4062-40ba-9a9d-2d4d47212766` (deep review `multi-cwe-v0.13` against the standard mode `multi-cwe-v0.12`) | CWE-89, python: 30 → 42 items, 11 unchanged, **19 merged**, **12 new**, 31 new alerts; every other family unchanged. The numbers are those of the stored demo report `artifacts/cwe89-modes/demo-final2/compare/comparison.json` (Flow 3) |
+| 4. The published case | Under "Mới: chỉ lượt này có, phải rà thêm (12)", find the item `mem0/vector_stores/databricks.py:497` and press its "run 2, result 19" link | The side sheet "Kết quả SARIF gốc": tool pass `bandit-sql-injection`, rule B608, `mem0/vector_stores/databricks.py:497`, unit key `8285b874…`, the full result, and a button that downloads `report.sarif`. This is GHSA-7587-9684-52r6, site S1: the SQL that neither CodeQL nor Semgrep reports |
+| 5. A merged item | Under "Đã gộp: mục cũ có thêm cảnh báo (19)", open `mem0/memory/storage.py:85` | Its Semgrep alerts "Đã có ở lượt mốc" and the Bandit alert "Mới", each with its own SARIF result |
+
+The same checks run in the browser with `FULL_STACK_URL=http://127.0.0.1:5173
+FULL_STACK_COMPARE_EXPECTED=../artifacts/compare-perf/e2e-expected.json npx playwright test scan-compare-full-stack`
+(from `frontend/`). The branches that the stored pairs do not reach at scale (many merged, new and removed items in
+one large pair) are covered by `backend/tests/workflows/scans/test_compare_large_pair.py`: 618 baseline units, 150
+merged, 100 new and 18 removed, with a third scan of the same policy in the database.

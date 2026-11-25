@@ -431,8 +431,230 @@ trình bày cả hai kịch bản.
      - Dữ liệu phát triển (bốn nguồn bổ sung, chốt trước khi tải): 21 mục An toàn gạn đúng ở 3 phép kiểm độc lập, 3 kho.
      - Đo một lần sau khi khóa: tập dự trữ CWE-22 26 → 26 mục, 0 gạn; tập bổ sung chọn theo cơ chế 153 → 69 mục, 84
        gạn đúng ở 3 phép kiểm (2 dạng) thuộc 6 kho, 0 gạn nhầm, mọi Có lỗi và Chưa xác định được giữ.
-     - Đạt ngưỡng trên tập bổ sung; chủ đề án chọn bật: mặc định của form là `multi-cwe-v0.9` (API không đổi). Xem
+     - Đạt ngưỡng trên tập bổ sung; chủ đề án chọn bật: mặc định của form là `multi-cwe-v0.9` (API không đổi; từ 20/11 là `multi-cwe-v0.12`, từ 23/11 là `multi-cwe-v0.18`, đều có G6). Xem
        [Chương 3 §3.3.7](thesis/chuong-3-thuc-nghiem.md#337-quy-tắc-gạn-g6-cho-cwe-22-javascripttypescript-multi-cwe-v09).
+   - Thí điểm CWE-1471 trên JavaScript/TypeScript (18/11, mục 30), hồ sơ thử nghiệm `multi-cwe-v0.10`:
+     - Ca phát triển Hono (GHSA-4h7h-rv7c-7m2v): CodeQL (86 mục) và Semgrep (653 mục) chạy riêng, lượt hoàn tất, không
+       trúng; `multi-cwe-v0.9` không bao phủ.
+     - Truy vấn mới tìm ra bước kiểm tra và bộ đọc cùng đọc `Content-Type` (2 mục ở cả hai snapshot); quy tắc G7 đối
+       chiếu chúng và chỉ ở trước vá có giá trị thuộc lớp của advisory (8 giá trị). P giữ cùng một mục ở cả hai snapshot:
+       phần phân biệt theo lớp và giá trị chứng minh thuộc về bước đối chiếu. Theo định nghĩa trúng đã khóa, chỉ P trúng trên
+       hai snapshot thật trước vá, và phép cắt bỏ trong pipeline thật (cùng mã, bỏ khối đối chiếu) cho thấy chính bước đối
+       chiếu tạo ra phần đó; chưa snapshot thật
+       nào cho thấy nó làm cổng rời danh sách rà.
+     - Phụ lục sau khi khóa: giá trị G7 nêu ở bản vá đầu là đúng các dạng của advisory GHSA-92p4-j3wq-jmqx ("incomplete
+       fix", công bố 2026-11-11).
+     - Hai ca giữ lại ở kho khác, Fastify (GHSA-247c-9743-5963) và Qwik (GHSA-r666-8gjf-4v5f, thêm sau khi khóa theo cùng
+       tiêu chí): không cấu hình nào trúng; bước kiểm tra đọc header qua một hàm chuẩn hóa mà truy vấn không theo. Kết quả ở mức một ca minh họa; chưa bật mặc định. Xem
+       [Chương 3 §3.3.8](thesis/chuong-3-thuc-nghiem.md#338-thí-điểm-cwe-1471-đối-chiếu-hai-bước-đọc-cùng-content-type-multi-cwe-v010).
+   - SSRF đã công bố trên các dự án MCP độc lập (19/11, [mục 31](plans/multi-cwe.md)), hồ sơ thử nghiệm `multi-cwe-v0.11`:
+     - Kiểm kê 3 275 advisory CWE-918: 123 liên quan MCP, 62 có bản vá đối chiếu được (41 kho). Nhóm G1 (tham số công cụ
+       MCP đi tới yêu cầu HTTP) có 12 kho độc lập, chia 4 phát triển / 8 giữ lại; giao thức và khóa đặt trước đầu ra.
+     - Tập giữ lại: CodeQL riêng 0/8, hồ sơ ghép hiện tại (`v0.9`) 0/8 (bằng CodeQL theo cấu tạo), Semgrep riêng 3/8
+       (130 mục, 127 chưa phân loại). Truy vấn mới lấy đầu vào công cụ MCP làm nguồn (`ssrf-v0.2`): 2/8, cả hai Semgrep
+       cũng thấy; 0 kho mà cả hai công cụ riêng bỏ sót; phối hợp thêm 0. Thu hẹp Semgrep theo dữ liệu phát triển: 0/8.
+     - Quyết định theo luật đã khóa: dừng, không tích hợp; 5/8 kho bị mọi cấu hình bỏ sót (nguyên nhân đã xác minh ở 3).
+   - CWE-89 Python khi quét cả kho (19/11, [mục 32](plans/multi-cwe.md)), `multi-cwe-v0.9`, thành viên `sql-injection-v0.3`:
+     - 19 kho có lỗi CWE-89 đã công bố, không trùng SVEN hay tập đã dùng; 4 kho vượt giới hạn tải 50 MB, 15 kho đo được.
+       Nhãn do trợ lý AI gán trước khi chạy.
+     - Tiêu chí độc lập được nới so với mục 27: kho chỉ có tên trong danh sách ứng viên được giữ khi đã xác minh chưa
+       từng được quét. Tiêu chí đổi trước mọi lượt chạy, sau khi thấy số advisory tăng 56 → 81. 6/15 kho chỉ có mặt nhờ
+       tiêu chí này. Trên 9 kho theo tiêu chí cũ: phát hiện 8/9, Bandit bổ sung 2, quy tắc mục 23 không ổn định.
+     - Phát hiện ca đã biết: CodeQL riêng 0/15, Semgrep 10/15, Bandit 11/15, hợp ba công cụ 14/15. Bandit bổ sung 4 kho,
+       đều ở nơi chuỗi SQL không đi vào `execute` của DB-API, nhưng thêm 628 mục rà ở 10 kho (426 ở một kho).
+     - Phép gộp: 2 709 cảnh báo còn 1 716 đơn vị (−37 %), không mất cảnh báo nào của ca đúng. Quy tắc mục 23 cho "bật
+       thường xuyên", nhưng đảo khi bỏ rucio. Khi bỏ tệp kiểm thử cho mọi công cụ (đo bổ sung), nó cho "chỉ khi rà sâu"
+       và đảo khi bỏ DIRAC. Khuyến nghị: Bandit ở chế độ rà sâu. Xem
+       [Chương 3 §3.3.10](thesis/chuong-3-thuc-nghiem.md).
+     - Đối chiếu sau đo (20/11): trong cơ sở dữ liệu lượt quét cục bộ, sáu kho chỉ có mặt nhờ tiêu chí nới không có
+       lượt nào trước đợt.
+   - Hai chế độ quét CWE-89 Python (19–20/11, [mục 33](plans/multi-cwe.md)):
+     - **Hồ sơ:**
+       - quét thường `multi-cwe-v0.12` (CodeQL + Semgrep, mặc định);
+       - rà sâu `multi-cwe-v0.13` (thêm Bandit, đọc từ JSON của Bandit);
+       - bản rà sâu đã đo là `multi-cwe-v0.9`.
+     - **Công cụ cho người dùng:** phép so sánh hai lượt cùng commit (`GET /scans/{id}/compare/{baseline}`) và CLI
+       `tools/triage_cli.py`.
+     - **Đợt kiểm chứng:**
+       - 3 ca có nhãn và 6 kho chưa có nhãn, độc lập theo tiêu chí chặt; giao thức chốt 17:09:56Z;
+       - 24/24 lượt kết thúc;
+       - quét thường và rà sâu cùng phát hiện 2/3 ca;
+       - rà sâu thêm 387 mục (erpnext 289) và gộp 47 cảnh báo Bandit vào mục cũ. Đây là cận dưới, vì datasette thiếu
+         dữ liệu Bandit; với `multi-cwe-v0.13` là 447 và 96;
+       - CodeQL không có cảnh báo CWE-89 Python nào.
+     - **Gộp với mục 32:** quét thường phát hiện 12/18 ca, rà sâu 16/18; 1 015 mục thêm (cận dưới; 1 075 khi tính đủ datasette), 525 ở 4 kho có ca thêm.
+     - **Bandit 1.9.4 viết SARIF lỗi** khi chuỗi SQL nhiều dòng, mất mọi cảnh báo của datasette.
+       - `multi-cwe-v0.13` lấy JSON rồi tự chuyển sang SARIF.
+       - Nghiệm thu: cùng cảnh báo và cùng mục với v0.9 ở 6 kho; datasette có đủ 110 cảnh báo, rà sâu thêm 60 mục và
+         gộp vào 49 mục.
+     - Xem [Chương 3 §3.3.11](thesis/chuong-3-thuc-nghiem.md).
+   - Kiểm toán Bandit và CWE-78 Python trên 14 kho độc lập (20/11, [mục 34](plans/multi-cwe.md)):
+     - **Kiểm toán:** 684 lượt Bandit của ứng dụng; 655 sạch. Không tệp bị bỏ qua nào chứa vị trí có nhãn, nên không
+       số phát hiện hay mẫu số nào đổi. Số mục rà ở PraisonAI, gitsome và transformers là cận dưới.
+     - **Hồ sơ `command-injection-v0.5`:** như v0.3, Bandit của bộ điều hợp chính đọc báo cáo JSON. Tệp bị bỏ qua làm
+       lượt `partial`, kèm tên tệp.
+     - **Đợt E9:** 14 ca ở 14 kho, độc lập theo tiêu chí chặt; giao thức chốt 03:11:19Z.
+       - Phát hiện: quy trình đầy đủ 11/14, CodeQL riêng 3/14, Bandit 10/14, Semgrep 4/14. Thêm 8 ca ở 8 kho so với
+         CodeQL, không mất ca nào; K1–K3 đạt.
+       - Gộp 390 → 265 mục (phần lớn Bandit tự gộp). So với Bandit chạy riêng rồi gộp cùng cách (262 mục), quy trình
+         thêm 1 ca.
+       - Thẩm định gạn đúng 10/10 mục.
+     - **Bước cải tiến (nối bộ chạy chung):** +2 ca trên dữ liệu phát triển. Tập dự trữ 5 kho không có ca mà một bước
+       nối áp dụng được, nên lợi ích chưa kiểm được; không tích hợp.
+     - **Bảng đối chứng năm nhóm:** Chương 3 §3.3.14.
+     - **Lượt bị tắt gạn và gạn theo từng mục** ([mục 35](plans/multi-cwe.md)):
+       - E9: 4/28 snapshot bị tắt gạn, nhưng 0 mục bị giữ vì vậy;
+       - `command-injection-v0.6` (thử nghiệm) đạt ba tình huống kiểm thử;
+       - trên 6 kho chọn theo cơ chế, gạn thêm 0 mục, nên chưa đủ dữ liệu để quyết định.
+     - **Xếp ưu tiên danh sách rà theo bằng chứng** ([mục 36](plans/multi-cwe.md), `artifacts/ranking-eval/`):
+       - hồ sơ thử nghiệm `multi-cwe-v0.14` là v0.13 với thứ tự `evidence-order-v1`. Thứ tự xét lần lượt đường dữ liệu do
+         công cụ báo, cảnh báo trên lời gọi đã định vị, rồi số công cụ;
+       - được đo một lần trên E7–E10 đã lưu, không quét lại;
+       - CWE-89: ngang thứ tự theo mức nghiêm trọng (đối chứng chính; 1 kho tăng, 1 kho giảm), vượt thứ tự mã băm hiện
+         tại ở 3 kho;
+       - CWE-78: 1 kho tăng so với các mức ưu tiên hiện hành;
+       - đẩy xuống 15/16 mục chỉ Bandit thấy;
+       - kết luận: không tích hợp.
+     - **Phép so sánh hai lượt lớn** ([mục 37](plans/multi-cwe.md), `artifacts/compare-perf/`):
+       - nguyên nhân: thiếu phép nối làm truy vấn thành tích Descartes (cpython: 9 264 416 dòng, hết bộ nhớ);
+       - sau khi sửa, cặp cpython mất 0,07–0,12 giây qua HTTP; kết quả mem0 giống từng byte;
+       - có trang so sánh trong giao diện, truy được về SARIF gốc; Playwright toàn stack đạt;
+       - thứ tự theo mức nghiêm trọng không đạt tiêu chí so với thứ tự hiện tại (1 kho), nên không đưa vào giao diện.
+     - **Giảm khối lượng rà sâu CWE-89** ([mục 38](plans/multi-cwe.md), `artifacts/cwe89-deep-eval/`):
+       - D1 còn ở v0.13. `multi-cwe-v0.15`/`v0.16` (thử nghiệm) cho thành viên CWE-89 phạm vi tệp riêng. Mục ở mã kiểm
+         thử có trạng thái "ngoài phạm vi rà", được lưu và liệt kê theo tệp;
+       - dữ liệu phát triển: rà sâu 2 391 → 1 671 mục, không vị trí có nhãn nào bị ảnh hưởng;
+       - nguyên nhân chính của phần rà sâu thêm: tên định danh từ cấu hình ("chưa xác định");
+       - `multi-cwe-v0.17` gộp cảnh báo B608 cùng điểm. Trên 7 kho NVD độc lập (33 vị trí), nó chỉ giảm ở 1 kho, nên giữ
+         thử nghiệm. Phạm vi giảm ở 2 kho (hrms, calibre; hrms dựng trên Frappe như erpnext), không mất ca nào;
+       - Bandit là công cụ duy nhất thấy 26/33 vị trí.
+     - **CWE-79 JS/TS, luật ghép HTML không thoát** ([mục 39](plans/multi-cwe.md), `artifacts/cwe79-eval/xss-mechanism/`):
+       - Cơ chế chọn: chuỗi HTML dựng bằng template literal hay `+` với giá trị không thoát. Đây là nhóm lớn nhất
+         (17/49) trong các ca CodeQL và Semgrep cùng bỏ sót ở tập 60 ca. Điểm thiếu nằm ở thao tác ghi HTML.
+       - Tám luật Semgrep, đo trên 46 ca GHSA npm mới, mỗi snapshot một lần:
+         - CodeQL 0 ca, Semgrep 5 ca, luật mới 12 ca; cả 12 ca đều là ca hai công cụ chạy riêng cùng bỏ sót;
+         - nhưng khoảng 223 mục rà thêm mỗi ca thêm, so với trần 20.
+       - Không tích hợp. Điểm nghẽn:
+         - luật ở điểm ghi không phân biệt được giá trị tin cậy, nên cần mô hình nguồn;
+         - luật vẫn báo mã đã vá ở 7/12 ca.
+     - **CWE-78 Python, thẩm định theo từng lý do** ([mục 40](plans/multi-cwe.md), `artifacts/cwe78-redesign/`):
+       - **Hồ sơ:** `command-injection-v0.7` (thử nghiệm) = `v0.6` cộng sổ lý do và quy tắc G8 (danh sách đối số hằng). Sổ
+         lý do có ở chi tiết mục, trên giao diện và trên từng kết quả SARIF.
+       - **Tập kiểm:** 11 ca NVD mới, mỗi snapshot một lần, cùng commit, phạm vi tệp và nhãn cho mọi cấu hình.
+       - **Phát hiện:** CodeQL 2 ca; Bandit, hợp ba công cụ và hai pipeline cùng 8 ca.
+       - **Cảnh báo sai đã xác nhận:** CodeQL 0. `v0.7` gạn 34 mục, đều sai, nên danh sách rà còn 236/270 mục. Cận dưới
+         còn lại (≥ 33, so với ≥ 67 ở `v0.5`) dựa trên 88/236 mục có nhãn. Sổ lý do không đổi quyết định nào trên tập
+         này.
+       - **Không đạt đồng thời hai mục tiêu.** Thiết kế sổ lý do được đề xuất cho nhóm tiếp theo; G8 giữ thử nghiệm, vì
+         phụ thuộc giả định A1.
+     - **CWE-22 Python, sổ lý do cho thẩm định có bằng chứng** ([mục 41](plans/multi-cwe.md), `artifacts/cwe22-ledger/`):
+       - **Hồ sơ:** `path-traversal-v0.4` (thử nghiệm) = `v0.2` cộng sổ lý do theo từng luồng (sink, nguồn). Mỗi mục sổ
+         ghi mã cảnh báo SARIF gốc; giao diện mở đúng kết quả đó trong `report.sarif`.
+       - **Quyết định trùng `v0.2`:** 4 kho chạy lại (13 vị trí, 0 đổi), phát lại 3 094/3 094 vị trí của 245 lượt hoàn
+         tất, SARIF đợt C 8/8. Kỳ vọng chốt trước so với giá trị đã lưu không đạt ở 6/3 114 vị trí: hàng tạo trước cột
+         trạng thái gạn (`DEVIATIONS.md` D1).
+       - **Giảm cảnh báo sai (của bước thẩm định `v0.2`):** kịch bản chính gạn 3/13 vị trí, đều sai, giữ 1/1 ca đúng có
+         nhãn bổ sung; kịch bản thận trọng 0 sai đã xác nhận bị gạn. Đợt B (lịch sử): giữ 4/4 ca đúng.
+       - **Ca hai luồng, một bị bác bỏ:** 0/172 vị trí nhiều nguồn trong dữ liệu thực; kiểm bằng dữ liệu tổng hợp và một
+         đầu vào tổng hợp qua CodeQL thật.
+       - **Kết luận:** sổ lý do bổ sung khả năng truy vết, không đổi quyết định. Đề xuất dùng cho mọi nhóm có quy tắc gạn.
+     - **CWE-22 trên Python và JavaScript/TypeScript: sửa D6, sổ lý do cho G6, tập kiểm mới** ([mục 42](plans/multi-cwe.md),
+       `artifacts/cwe22-completion/`):
+       - **Hồ sơ (thử nghiệm):**
+         - `path-traversal-v0.5` giữ mọi vị trí có luồng không gọi tên được;
+         - `path-traversal-js-v0.4` ghi sổ lý do cho G6;
+         - `multi-cwe-v0.18` = `v0.12` với hai thành viên này.
+       - **Phát lại:** 0 quyết định đổi trên 3 135 vị trí Python và 269 đơn vị G6 đã lưu.
+       - **Tập T:** 24 ca NVD mới (12 Python, 12 JavaScript/TypeScript), giao thức chốt 09:41:17Z. CodeQL có 5 ca và 19
+         cảnh báo sai đã xác nhận. `v0.18` giữ 5/5 ca, không thêm ca nào, cũng 19 sai. G6 gạn 0 lần: truy vấn bằng
+         chứng trả 0 kết quả ở 11 kho.
+       - **Nhánh tiền tố chặt (X):** thêm 1 vị trí, 0 ca. Không tích hợp.
+       - **Tập M** (10 kho chọn theo cơ chế G6, mẫu số riêng): G6 gạn 3 mục, đều sai, ở 2 kho.
+       - **Không đạt hai mục tiêu.** Quyết định tích hợp `v0.18` cho chế độ quét chuẩn, vì truy vết; không tích hợp X.
+         Mặc định của form đổi sang `multi-cwe-v0.18` từ 23/11.
+     - **CWE-78 Python, chứng minh lệnh hằng rộng hơn và Joern làm nguồn kiểm thứ hai**
+       ([plans/pipeline-v2.md](plans/pipeline-v2.md), `artifacts/cwe78-const-proof/`):
+       - **Hướng thử trước và dừng:** nhóm rà trước theo luồng dữ liệu ở CWE-89 Python, 15 kho đã lưu
+         (`artifacts/cwe89-seeded-spike/`): nguồn từ xa 0 mục; thêm tham số hàm thì 72 % danh sách, 64,5 mục mỗi
+         ca so với trần 20.
+       - **Hồ sơ:** `command-injection-v0.8` (thử nghiệm) = `v0.7` cộng quy tắc G9. Hệ thống chứng minh lệnh chỉ
+         gồm hằng (`const-origin-v1`); Joern v4.0.690 xác nhận cùng lời gọi trên đồ thị mã của riêng nó; thiếu một
+         trong hai thì mục được giữ. Joern là thành phần tùy chọn của image worker.
+       - **Dữ liệu phát triển, không chạy lại nhánh nào:** trên 11 kho NVD, G9 gạn 59 mục (30 mục mới so với
+         `v0.7`; danh sách rà 236 → 206); trên 14 kho của đợt 20/11, 32 mục (27 mục mới so với `v0.5`;
+         17 mục trong đó G8 của `v0.7` cũng gạn được, nên phần riêng của G9 khoảng 10 mục). Không ứng
+         viên đúng hay ở vị trí ca nào bị chứng minh (0/31, 0/17). Joern: 25/25 snapshot, xác nhận 91/110 mục gạn
+         được và 0/44 ứng viên đúng hay ở vị trí ca.
+       - **Các số trên là dữ liệu phát triển;** phần phát hiện thêm vẫn đến từ Bandit; phần lớn mục bị gạn cần giả
+         định A1; nhãn do AI gán.
+       - **Nghiệm thu:** Joern thật trong image worker và ba lượt quét tổng hợp trên stack đầy đủ
+         (kế hoạch mục 6).
+     - **CWE-78 Python, tập kiểm thứ hai** (`artifacts/cwe78-heldout2/`, giao thức chốt 11:10:05Z ngày 24/11):
+       - **Nguồn:** bộ lọc `cweId` của NVD không trả về bản ghi mà nhãn CWE-78/77 do bên báo cáo gắn. Bốn tầng nguồn
+         chưa dùng được xét hết: 224 kho chưa từng đụng tới, 23 kho có bản vá Python, 11 ca.
+       - **Cấu hình:** CodeQL, Semgrep, Bandit chạy riêng, hợp ba công cụ, `command-injection-v0.7` và `v0.8`; 55
+         lượt, đều hoàn tất.
+       - **Phát hiện:** CodeQL 2 ca, Semgrep 6, Bandit 10, pipeline 10. Một ca mọi cấu hình bỏ sót.
+       - **Thẩm định:** 235 ứng viên; `v0.7` gạn 33, `v0.8` gạn 38; cả 38 mục có nhãn sai của hai tác tử gán nhãn;
+         không mất ca; không mục nào ở vị trí có nhãn. Phần riêng của G9: 5 mục ở 4 kho.
+       - **Theo tiêu chí đã chốt:** M1–M4 đạt (thước đo trước–sau), D1–D3 đạt, K3 (so với CodeQL) không đạt.
+         `v0.7` một mình cũng đạt M1–M4. 33/38 mục bị gạn cần giả định A1; bỏ A1 còn 2 kho, vừa đúng ngưỡng.
+       - **Giới hạn:** 11 ca; nhãn do AI gán và người gán nhãn không mù hoàn toàn với bối cảnh của dự án; phần phát
+         hiện thêm đến từ Bandit; không có lượt chạy dở hay Joern lỗi trong tập này.
+       - **Tích hợp (quyết định của chủ đề án, 24/11):** `v0.7` là thành viên CWE-78 của chế độ quét thường
+         `multi-cwe-v0.19`, `v0.8` của chế độ rà sâu `multi-cwe-v0.20` (hai chế độ từ 24/11 tới 25/11). Mặc định của API
+         không đổi.
+         Trên dữ liệu phát triển hai hồ sơ ghép cho đúng quyết định của hồ sơ đơn; chúng được đo một lần trên tập kiểm
+         thứ ba, ở dưới ([plans/pipeline-v2.md](plans/pipeline-v2.md), mục 11).
+       - **Hướng mở rộng:** phạm vi rà cho mã kiểm thử (việc A, đã xây ngày 25/11 ở dạng thử nghiệm), điểm thực thi do dự
+         án định nghĩa (7/36 ca của ba tập đã dùng bị cả ba công cụ bỏ sót) và quy tắc gạn mới (chưa xây); mục 12–13 của
+         kế hoạch đó.
+       - **Cách đọc hai yêu cầu (chủ đề án, 24/11):** so từng công cụ một. Trên hai tập chưa thấy đã chấm: bằng Bandit
+         về số ca và ít cảnh báo sai đã xác nhận hơn (33 so với 67; 25 so với 62); nhiều ca hơn Semgrep và CodeQL, đổi lại
+         nhiều mục phải rà hơn. Đây là đọc lại số đã có, không phải phép đo mới; phép so với Bandit là kết quả trước–sau
+         dưới tên khác, 33/38 mục bị gạn cần giả định A1, nhãn do AI gán (Chương 3 §3.3.23).
+       - **Việc A:** `command-injection-v0.9`/`v0.10` và `multi-cwe-v0.21`/`v0.22`: mục CWE-78 Python còn rà ở mã kiểm
+         thử ra khỏi danh sách rà, vẫn được lưu và đếm riêng. Nghiệm thu trên dữ liệu phát triển: 14 lượt quét,
+         64 phép kiểm đạt. Lúc đó hai chế độ của form không đổi.
+       - **Tập kiểm thứ ba** (`artifacts/cwe78-heldout3/`, giao thức băm 19:50:25Z ngày 24/11): 173 kho xét hết, 1 ca, 7
+         kho được quét bằng CodeQL, Semgrep, Bandit và bốn hồ sơ ghép `multi-cwe-v0.19` đến `v0.22`.
+         - Phát hiện: chưa đủ dữ liệu; ca duy nhất không được công cụ hay danh sách nào tìm thấy.
+         - Phạm vi rà: 147 → 66 mục (quét thường), 121 → 64 mục (rà sâu); 13 mục bị đưa ra có nhãn sai, 0 đúng,
+           67 chưa gán nhãn; hồ sơ có phạm vi cho đúng kết quả của hồ sơ gốc.
+         - Thẩm định trong hồ sơ ghép: gạn 9 và 35 mục, không mục nào có nhãn đúng.
+         - Khuyến nghị theo quy tắc chốt trước: đủ điều kiện đổi. "Không mất ca" chỉ đạt theo nghĩa rỗng; nhãn do AI gán;
+           kho có nhiều mục ngoài phạm vi nhất chạy dở ở CodeQL và bước bằng chứng Semgrep; sau khi bỏ cùng tệp, hồ sơ
+           quét thường có phạm vi so với Bandit là 5 so với 9 nhãn sai, chưa đủ dữ liệu.
+         - Nguồn Python độc lập đã biết đã hết.
+       - **Đổi chế độ (quyết định của chủ đề án, 25/11):** chế độ quét thường là `multi-cwe-v0.21` (mặc định của
+         form), chế độ rà sâu là `multi-cwe-v0.22`; `multi-cwe-v0.19` và `v0.20` còn trong form với nhãn "bản trước
+         25/11". Mặc định của API không đổi. Phạm vi rà là quyết định theo tệp, không phải bằng chứng rằng cảnh báo
+         sai; mục ngoài phạm vi vẫn được lưu và đếm riêng; "không mất ca" trên tập kiểm thứ ba chỉ đạt theo nghĩa
+         rỗng ([plans/pipeline-v2.md](plans/pipeline-v2.md), mục 15).
+       - **Mở rộng trên năm nhóm (25/11, dữ liệu phát triển):** ba cổng chốt trước, tính từ đầu ra đã lưu và một
+         nhánh mới trên 60 bản đã lưu (`artifacts/multi-family/`). Cả ba không đạt: phạm vi rà chỉ có tác dụng rõ ở
+         CWE-78 và CWE-89 Python; công cụ bắt mẫu thứ hai ở CWE-79 và CWE-918 tốn 43–562 mục cho mỗi ca thêm, kể cả
+         khi bỏ mã kiểm thử hay chọn luật theo siêu dữ liệu; mô hình đe dọa `local` của CodeQL thêm 995 mục mà không
+         ô nào dưới 20 mục cho mỗi ca. Chỉ ghép thêm hai hồ sơ thử nghiệm `multi-cwe-v0.23`/`v0.24` (phạm vi rà ở
+         cả CWE-78 và CWE-89 Python). Giả thuyết còn lại, chưa thử: nguồn có mục tiêu hẹp (đối số của công cụ MCP)
+         cho các nhóm ngoài CWE-918 ([plans/pipeline-v2.md](plans/pipeline-v2.md), mục 16).
+       - **Mô hình mở đề xuất nguồn (25/11, dữ liệu phát triển, ngoài ứng dụng):** theo quyết định của chủ đề án, thử
+         một LLM mã nguồn mở chạy cục bộ ở vai trò đề xuất nguồn cho CodeQL (tham số điểm vào), CodeQL vẫn chứng
+         minh. Cổng thứ tư chốt trước; `qwen2.5-coder:14b` và `gpt-oss:20b` trên 43 ca. Không mô hình nào qua cổng
+         nhiều nhóm: cả hai chỉ đạt ở CWE-918 Python; `gpt-oss:20b` ở CWE-22 JS/TS không qua điều kiện ổn định.
+         Không tích hợp gì vào ứng dụng ([plans/pipeline-v2.md](plans/pipeline-v2.md), mục 17).
+       - **Cổng cho bước gạn CWE-89 Python (25/11, dữ liệu phát triển, ngoài ứng dụng):** bộ chứng minh "văn bản SQL
+         không chứa dữ liệu" (`sql-value-proof-v1`) trên đầu ra đã lưu. Lý do `values_not_data` qua cổng chốt trước:
+         46/46 mục đã đọc là cảnh báo sai, không mục nào trúng ca đúng; phần chứng minh được là 5,9 % và 2,4 % danh
+         sách rà sâu ở hai khối, và chỉ có ở chế độ rà sâu (mục chỉ Bandit báo)
+         ([plans/pipeline-v2.md](plans/pipeline-v2.md), mục 18).
+       - **Quy tắc G10 đã xây (25/11, thử nghiệm):** `multi-cwe-v0.25` là chế độ rà sâu có thêm bước gạn cho CWE-89
+         Python: hệ thống chứng minh văn bản SQL không nhận dữ liệu, một gói truy vấn CodeQL xác nhận đúng biểu thức
+         đó. Nghiệm thu trên stack thật bằng hai kho phát triển (DIRAC 10/10 phép kiểm, 37 mục; erpnext 5/5, 57 mục),
+         các mục bị gạn trong phạm vi rà đúng như dự đoán.
+         Chưa đo trên dữ liệu mới; hai nguồn advisory đã biết không còn ca có nhãn mới cho CWE-89 Python
+         ([plans/pipeline-v2.md](plans/pipeline-v2.md), mục 19).
+     - Xem [Chương 3 §3.3.12–3.3.27](thesis/chuong-3-thuc-nghiem.md).
    - Còn lại: đánh giá trên `pairs-v1` (chưa quét; điều kiện chặn và bộ chấm ở
      [pairs-v1/README.md](../experiments/evaluation/pairs-v1/README.md)), nhãn âm tính trên mã
      thật, gói bằng chứng cho JS/TS, bộ định vị lời gọi JavaScript, phiếu rà soát, hiển thị bảng bằng chứng
@@ -440,7 +662,7 @@ trình bày cả hai kịch bản.
      và một công cụ thứ hai cho SSRF, đánh giá với người dùng.
      Hồ sơ đề án và bảng tiêu chí:
      [thesis/README.md](thesis/README.md).
-7. **Tập held-out CWE-78** (16 cặp): đã mở một lần ngày 15/11 cho profile `command-injection-v0.3` theo Amendment 08. Hợp mọi nguồn báo 9/9 vị trí lỗi đã biết, 0 bị gạn; không còn dùng được cho phiên bản sau. Tập giữ lại H2 (40 advisory npm) đã dùng một lần ngày 17/11 cho `command-injection-v0.4`; cũng không còn dùng được. Tập giữ lại CWE-22 JS/TS (25 ca npm) đã dùng một lần ngày 18/11 cho `multi-cwe-v0.7`; phần dự trữ (20 kho) và phần đánh giá của nguồn chủ đề `multer` (30 kho) đã dùng một lần cùng ngày cho G6 (`multi-cwe-v0.9`). Cả ba không còn dùng được cho phiên bản sau.
+7. **Tập held-out CWE-78** (16 cặp): đã mở một lần ngày 15/11 cho profile `command-injection-v0.3` theo Amendment 08. Hợp mọi nguồn báo 9/9 vị trí lỗi đã biết, 0 bị gạn; không còn dùng được cho phiên bản sau. Tập giữ lại H2 (40 advisory npm) đã dùng một lần ngày 17/11 cho `command-injection-v0.4`; cũng không còn dùng được. Tập giữ lại CWE-22 JS/TS (25 ca npm) đã dùng một lần ngày 18/11 cho `multi-cwe-v0.7`; phần dự trữ (20 kho) và phần đánh giá của nguồn chủ đề `multer` (30 kho) đã dùng một lần cùng ngày cho G6 (`multi-cwe-v0.9`). Cả ba không còn dùng được cho phiên bản sau. Đợt CWE-78 Python (E9, 14 kho `pip`) và tập dự trữ E10 (5 kho, advisory chưa rà soát) đã dùng một lần ngày 20/11, cũng không còn dùng được.
 8. **Script bị khóa trên Windows:** code chưa khóa đã được sửa để đọc/ghi UTF-8 (27/10), nhưng
    các script bị khóa vẫn dùng bảng mã mặc định. Trên Windows phải chạy chúng với `PYTHONUTF8=1`.
 

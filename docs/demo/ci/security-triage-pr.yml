@@ -1,0 +1,79 @@
+# Example: Security Triage on a pull request, with the two CWE-89 Python scan modes.
+#
+# Copy this file to .github/workflows/ of the repository to be scanned. It is kept here, outside this
+# repository's own .github/workflows, so it never runs on Security Triage itself. Walkthrough, demo
+# commit and sample outputs: docs/demo/README.md, "Luồng 3".
+#
+# - Every pull request gets the standard scan (multi-cwe-v0.12: CodeQL + Semgrep for CWE-89 Python):
+#   its report, its SARIF (uploaded to code scanning) and a Markdown summary in the job summary.
+# - A pull request labelled `deep-review` also gets the deep-review scan (multi-cwe-v0.13: Bandit and the
+#   B608 merge step on top) of the same commit, and the comparison: which items only the deep mode has
+#   (the extra items to review), which items took Bandit alerts into an item the standard scan already
+#   had, and which tool did not complete.
+#
+# Limits: the stack fetches the commit from codeload.github.com, so the head repository must be public;
+# the worker image holds CodeQL, Semgrep and Bandit, and a scan of a mid-size repository takes minutes.
+name: Security Triage
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+  security-events: write
+
+env:
+  # The Security Triage version to run: a commit of its repository (pin it; see docs/demo/README.md).
+  TRIAGE_REPOSITORY: OWNER/security-triage
+  TRIAGE_REF: DEMO_COMMIT
+  TARGET: ${{ github.event.pull_request.head.repo.full_name }}@${{ github.event.pull_request.head.sha }}
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out Security Triage
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TRIAGE_REPOSITORY }}
+          ref: ${{ env.TRIAGE_REF }}
+          path: triage
+
+      - name: Start the stack (API, worker with the scanners, database, object store)
+        working-directory: triage
+        run: docker compose up --build -d --wait --wait-timeout 600
+
+      - name: Standard scan (CWE-89 Python with CodeQL + Semgrep)
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'deep-review') }}
+        run: |
+          python3 triage/tools/triage_cli.py scan --api http://localhost:8000 \
+            --github "$TARGET" --mode standard --output out/standard
+          cat out/standard/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Standard and deep-review scans of the same commit, and their comparison
+        if: ${{ contains(github.event.pull_request.labels.*.name, 'deep-review') }}
+        run: |
+          python3 triage/tools/triage_cli.py modes --api http://localhost:8000 \
+            --github "$TARGET" --output out
+          cat out/standard/summary.md out/deep/summary.md out/compare/comparison.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the standard scan's SARIF to code scanning
+        if: ${{ always() && hashFiles('out/standard/report.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: out/standard/report.sarif
+          category: security-triage-standard
+
+      - name: Keep every output (reports, SARIF, comparison)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-triage
+          path: out/
+
+      - name: Show service logs
+        if: failure()
+        working-directory: triage
+        run: docker compose logs --no-color --tail=200 api worker

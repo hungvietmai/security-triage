@@ -13,15 +13,16 @@ viên rà soát và gạn những ứng viên có bằng chứng cụ thể là 
 trạng thái lượt quét, danh sách rà chính và danh sách đã gạn theo hàng đợi P1→P4, bằng chứng
 của từng đơn vị và báo cáo trước–sau.
 
-Người dùng chọn một trong mười bốn profile khi tạo lượt quét; form mặc định chọn `multi-cwe-v0.9`, còn
-API vẫn mặc định `command-injection-v0.1`. Bốn profile đầu quét một nhóm CWE;
+Người dùng chọn một trong ba mươi bảy profile khi tạo lượt quét; form mặc định chọn `multi-cwe-v0.21` (chế độ quét
+thường, từ 25/11; trước đó `multi-cwe-v0.19`, `multi-cwe-v0.18` và `multi-cwe-v0.12`; chế độ rà sâu là
+`multi-cwe-v0.22`, trước đó `multi-cwe-v0.20` và `multi-cwe-v0.13`), còn API vẫn mặc định `command-injection-v0.1`. Bốn profile đầu quét một nhóm CWE;
 `multi-cwe-v0.1` ghép hai profile có sẵn vào một lượt quét, `multi-cwe-v0.2` thêm nhóm CWE-89,
 `multi-cwe-v0.3` cho nhóm CWE-89 chạy ba công cụ, `multi-cwe-v0.4` (thử nghiệm) gộp thêm cảnh báo
 Bandit ở dòng dựng câu SQL với lời gọi thực thi nó, `multi-cwe-v0.5` (thử nghiệm) thêm nhóm
 CWE-79 cho JavaScript/TypeScript, `multi-cwe-v0.6` (thử nghiệm) thêm nhóm CWE-918 cho Python và
 JavaScript/TypeScript, `multi-cwe-v0.7` (thử nghiệm, phiên bản đã đo) thêm nhóm CWE-22 riêng cho
 JavaScript/TypeScript, `multi-cwe-v0.8` (thử nghiệm) đưa CWE-22 về một nhóm cho cả hai ngôn ngữ, mỗi ngôn
-ngữ một thành viên, và `multi-cwe-v0.9` (thử nghiệm, mặc định của form) thêm quy tắc gạn G6 cho CWE-22
+ngữ một thành viên, và `multi-cwe-v0.9` (thử nghiệm; mặc định của form từ 18/11 tới 20/11) thêm quy tắc gạn G6 cho CWE-22
 JavaScript/TypeScript:
 
 | Profile | Phạm vi | Cách xếp hàng đợi |
@@ -30,7 +31,14 @@ JavaScript/TypeScript:
 | `command-injection-v0.2` | CWE-78; JavaScript/TypeScript và Python. Sàng lọc: Semgrep cùng Bandit (Python) hoặc ESLint với eslint-plugin-security (JavaScript/TypeScript). Thẩm định: CodeQL | Như v0.1, theo chính sách ưu tiên v0.2: "đồng thuận" là CodeQL cùng ít nhất một công cụ sàng lọc. **Chưa được đánh giá** |
 | `command-injection-v0.3` | Như v0.2 | Như v0.2, với ba điểm khác: worker quyết định phạm vi tệp của Semgrep (mã bị quét không tự ẩn tệp được); bộ định vị lời gọi JavaScript v1 nhận thêm bí danh hai bước, destructuring, `promisify`, `require` nội tuyến; quy tắc gạn G4 cho lời gọi `exec`/`execSync` có lệnh hằng. Lời gọi bộ định vị báo mà bộ đọc không tách được thành hàm và đối số (biểu thức chính quy có dấu nháy, chú thích có dấu nháy đơn) bị bỏ qua; bước định vị và lượt quét thành chạy dở, không gì bị gạn. Đã đo trên dữ liệu phát triển và trên tập giữ lại của `pairs-v1` (9 vị trí lỗi đã biết, chỉ nhãn dương tính) |
 | `command-injection-v0.4` (thử nghiệm) | Như v0.3 | Như v0.3, thêm gói bằng chứng CodeQL cho JavaScript/TypeScript (`rules/codeql/command-injection-evidence-js-v0.1/`) và quy tắc gạn **G5**: lời gọi `exec`/`execSync` có chuỗi lệnh được chứng minh chỉ gồm hằng và giá trị số được gạn khi mọi cảnh báo khác tại đó chỉ khớp mẫu. Cấu hình Python giữ nguyên của v0.3. Ghi `adjudicate-v0.4`; các profile cũ vẫn ghi `adjudicate-v0.3`. Trên tập giữ lại H2 (40 advisory npm) G5 không gạn ứng viên nào nên không được tích hợp ([Chương 3 §3.3.5](thesis/chuong-3-thuc-nghiem.md#335-bằng-chứng-codeql-cho-cwe-78-trên-javascripttypescript-quy-tắc-g5)) |
+| `command-injection-v0.5` | Như v0.3 | Như v0.3; chỉ khác lượt Bandit của bộ điều hợp chính (`app/scanners/bandit.py`): Bandit xuất JSON (giữ làm bằng chứng `bandit.json`, hash ở `report_sha256`) rồi được chuyển sang SARIF bằng `app/scanners/bandit_report.py` (`json-to-sarif-v1`). Bandit sập thì lượt `failed` kèm lý do; tệp Bandit bỏ qua thành thông báo thực thi, nên lượt `partial` và có tên tệp. Hồ sơ của phép đo CWE-78 Python mục 3.3.13 Chương 3 |
+| `command-injection-v0.6` (thử nghiệm) | Như v0.5 | Như v0.5; khác ở cách thẩm định lượt Python chạy dở (`adjudication.partial_runs: per-candidate-v1`). `analysis._unanalysed` gom các tệp mà mỗi bước phát hiện chạy dở ghi là không phân tích được (thông báo thực thi trong SARIF) và các tệp bộ định vị lời gọi không đọc được. Khi danh sách biết được, `adjudicate` chỉ cho quy tắc cục bộ G2 xét mục nằm ngoài các tệp đó (bằng chứng ghi kèm danh sách tệp, lý do có ghi chú lượt chạy dở); mục ở tệp bị bỏ qua giữ với `candidate_file_not_analysed_by_every_tool`; bước lỗi hay bước chạy dở không ghi tệp thì giữ cả lượt như v0.5. G1, G3 không xét trên lượt chạy dở |
+| `command-injection-v0.7` (thành viên CWE-78 của `multi-cwe-v0.19` từ 24/11) | Như v0.6 | Như v0.6; khác ở cách thẩm định Python (`adjudication.reasons: per-reason-v1`, quyết định `adjudicate-v0.7-per-reason`). Mỗi cảnh báo của một ứng viên là một lý do báo, có trạng thái riêng trong sổ lý do: bị bác bỏ, bị bác bỏ theo giả định A1, còn mở, mâu thuẫn, hay chưa kiểm được. Ứng viên chỉ rời danh sách rà khi mọi lý do đã bị bác bỏ. Luồng dữ liệu chỉ bị bác bỏ bằng G1 hay G3; lý do bắt mẫu chỉ bị bác bỏ bằng chứng minh lệnh là hằng: G2, hay quy tắc mới **G8** (danh sách đối số của lời gọi `subprocess` toàn chuỗi hằng hay `sys.executable`, theo chứng minh `constant_argv_v1` của hệ thống và hai luật bằng chứng Semgrep xét từng phần tử, `rules/semgrep/command-injection-evidence-v0.2/`). Sổ lý do có ở chi tiết mục và trên mỗi kết quả SARIF (`securityTriage.reason`). Kế hoạch mục 40 |
+| `command-injection-v0.8` (thành viên CWE-78 của `multi-cwe-v0.20` từ 24/11) | Như v0.7, thêm Joern v4.0.690 làm nguồn kiểm thứ hai cho Python (tùy chọn trong image worker) | Như v0.7; thêm khóa `adjudication.constant_origin` và quy tắc **G9** (quyết định `adjudicate-v0.8-constant-origin`). `app/triage/const_origin.py` (`const-origin-v1`) chứng minh lệnh của một lời gọi tiến trình chỉ gồm hằng: chuỗi viết sẵn, `+`, `%`, f-string, `str.format`, `str.join`, `shlex.split` trên hằng, biểu thức điều kiện của hai hằng, danh sách hay bộ hằng, `sys.executable`, hay tên gán đúng một lần cho các giá trị đó trong hàm bao quanh hay ở mức mô-đun. Chứng minh một mình không gạn gì: `app/scanners/joern.py` (bước `joern-confirm`) dựng đồ thị mã của Joern cho cùng mã nguồn và chạy script đã ghim `rules/joern/const-origin-v0.1/confirm.sc` trên các lời gọi đã chứng minh; script không dùng chung mã với bộ chứng minh và thêm phép kiểm luồng dữ liệu (không tham số nào của hàm bao quanh tới được lệnh). Một lý do bắt mẫu chỉ bị G9 bác bỏ khi cả hai cùng đồng ý; B607 chỉ theo giả định A1, B609 không bao giờ. Lời gọi đã chứng minh mà Joern không xác nhận giữ với `constant_origin_not_confirmed_by_second_source`; bước Joern lỗi, quá giờ hay image không có Joern giữ với `evidence_step_failed`. Bộ điều hợp không hỏi Joern về tệp có đường dẫn là đuôi của đường dẫn tệp khác (script tìm tệp theo đuôi tên). G2 và G8 xét trước, như v0.7. Mới đo trên dữ liệu phát triển ([plans/pipeline-v2.md](plans/pipeline-v2.md)) |
+| `command-injection-v0.9`, `command-injection-v0.10` (thành viên CWE-78 của `multi-cwe-v0.21` và `multi-cwe-v0.22`, hai chế độ quét từ 25/11) | Như v0.7 và v0.8 | Như v0.7 và v0.8; cấu hình Python thêm `review_scope: review-scope-v1`. Sau thẩm định, mục còn ở danh sách rà mà nằm ở mã kiểm thử nhận trạng thái `out_of_scope` (`app/triage/scoped_review.py`, `app/workflows/scans/scope_step.py`): vẫn được lưu, giữ sổ lý do, có trong SARIF, đếm riêng. Mục đã gạn theo bằng chứng giữ nguyên. Đo một lần trên tập kiểm thứ ba (kế hoạch mục 14) |
 | `path-traversal-v0.2` | CWE-22; Python; chỉ CodeQL | Cảnh báo của truy vấn baseline. Nếu truy vấn có bằng chứng an toàn v0.2 vẫn báo thì ở **P1**; nếu bằng chứng đã loại mọi luồng thì xuống **P4**. Không xóa cảnh báo nào |
+| `path-traversal-v0.4` (thử nghiệm) | Như `path-traversal-v0.2`, cùng cấu hình Python, pack và hai truy vấn | Cùng quyết định như v0.2 trên lượt hoàn tất có vùng mã; thêm sổ lý do (`adjudication.reasons: per-reason-v1`, `app/triage/safety_ledger.py`, phiên bản `safety-evidence-ledger-v1`): mỗi cảnh báo của truy vấn gốc ghi các luồng (sink, nguồn trong `relatedLocations`), mỗi luồng bị bác bỏ khi truy vấn bằng chứng không còn báo nó. Vị trí chỉ bị gạn khi mọi luồng bị bác bỏ. Lượt chạy dở giữ mỗi vị trí ở **U** (`not_checked`, `run_incomplete`); vị trí không có vùng mã hoặc nguồn lạ giữ ở P1 (`EV_KEPT_NOT_COMPARED`). Một luồng là (sink, nút nguồn): với Flask, mọi luồng từ `request` chung một nguồn (dòng import) |
+| `path-traversal-v0.5` (thử nghiệm) | Như `path-traversal-v0.4`, cùng cấu hình Python, pack và hai truy vấn | Như v0.4 (`adjudication.reasons: per-reason-v2`, `app/triage/safety_ledger_v2.py`): chạy nguyên ledger v1, rồi giữ mọi vị trí có cảnh báo gốc hay kết quả bằng chứng không nêu nguồn, kể cả khi truy vấn bằng chứng im lặng (sửa D6 của v0.4); quyết định `EV_KEPT_SOURCES_UNKNOWN`, P1, mọi luồng "chưa xét". Trên dữ liệu đã lưu và tập kiểm: 0 quyết định khác v0.4 |
 | `multi-cwe-v0.1` | CWE-78 (JavaScript/TypeScript và Python) và CWE-22 (Python) trong một lượt quét; ghim manifest của `command-injection-v0.3` và `path-traversal-v0.2` | Mỗi cảnh báo thuộc đúng một nhóm phân tích và được xếp hạng, gạn bằng đúng profile thành viên của nhóm đó. Cảnh báo không xác định được nhóm, hoặc thuộc nhóm chưa xếp hạng được, ở mức **U** trong danh sách rà. Mới kiểm chứng kỹ thuật trên dữ liệu phát triển, chưa có số liệu đánh giá riêng |
 | `multi-cwe-v0.2` | Như `multi-cwe-v0.1`, thêm CWE-89 (Python và JavaScript/TypeScript; chỉ CodeQL); ghim thêm manifest của `sql-injection-v0.1` | Hai nhóm đầu như `multi-cwe-v0.1`. Nhóm `sql-injection` **chỉ phát hiện và giữ**: mỗi vị trí CodeQL báo là một đơn vị mức **U** ("chưa xếp hạng") ở danh sách rà chính; không có chính sách xếp hạng và không có điều kiện gạn |
 | `multi-cwe-v0.3` | Như `multi-cwe-v0.2`, nhưng CWE-89 dùng Semgrep (Python và JavaScript/TypeScript; 37 file luật thượng nguồn nguyên văn), Bandit (Python; `B608`, `B610`, `B611`) và CodeQL; ghim manifest của `sql-injection-v0.2` | Hai nhóm đầu như `multi-cwe-v0.1`. Nhóm `sql-injection` chỉ phát hiện và giữ, mức **U**; cảnh báo của nhiều công cụ chỉ thành một đơn vị khi cùng nằm trong một lời gọi thực thi truy vấn SQL của Python, còn lại mỗi vị trí của mỗi công cụ là một đơn vị. Đã đo trên dữ liệu phát triển có nhãn: [plans/multi-cwe.md §21](plans/multi-cwe.md#21-trạng-thái-p2b-2026-11-16) |
@@ -39,7 +47,20 @@ JavaScript/TypeScript:
 | `multi-cwe-v0.6` (thử nghiệm) | Bốn nhóm của `multi-cwe-v0.5` (cùng manifest), thêm CWE-918 (Python và JavaScript/TypeScript; truy vấn SSRF phía máy chủ của CodeQL `py/full-ssrf`, `py/partial-ssrf`, `js/request-forgery`); ghim thêm manifest của `ssrf-v0.1` | Bốn nhóm đầu như `multi-cwe-v0.5`. Nhóm `ssrf` **chỉ phát hiện và giữ**: mỗi vị trí CodeQL báo là một đơn vị mức **U** ở danh sách rà chính; không có chính sách xếp hạng, không có điều kiện gạn. Đối chứng và đo: [plans/multi-cwe.md §26](plans/multi-cwe.md) |
 | `multi-cwe-v0.7` (thử nghiệm, phiên bản đã đo) | Năm nhóm của `multi-cwe-v0.6` (cùng manifest), thêm CWE-22 cho JavaScript/TypeScript (truy vấn chuẩn của CodeQL `js/path-injection`, `js/zipslip`); ghim thêm manifest của `path-traversal-js-v0.1` | Năm nhóm đầu như `multi-cwe-v0.6`. Nhóm `path-traversal-js` **chỉ phát hiện và giữ**: mỗi vị trí CodeQL báo là một đơn vị mức **U** ở danh sách rà chính; không có điều kiện gạn. CWE-22 của Python vẫn là nhóm `path-traversal` với bằng chứng an toàn của `path-traversal-v0.2`. Đối chứng và đo: [plans/multi-cwe.md §28](plans/multi-cwe.md) |
 | `multi-cwe-v0.8` (thử nghiệm) | Năm nhóm của `multi-cwe-v0.6` (cùng manifest); nhóm CWE-22 (`path-traversal`) có thêm thành viên JavaScript/TypeScript `path-traversal-js-v0.2` (hai truy vấn của `multi-cwe-v0.7`), cách ghép `family-composition-v0.2` | Như `multi-cwe-v0.7`, nhưng CWE-22 là **một** nhóm: cảnh báo Python vào `path-traversal-v0.2` (bằng chứng an toàn, như trước), cảnh báo JavaScript/TypeScript vào `path-traversal-js-v0.2` (chỉ phát hiện và giữ, mức **U**, không gạn). Lượt quét và báo cáo ghi trạng thái, profile thành viên và số đơn vị theo ngôn ngữ |
-| `multi-cwe-v0.9` (thử nghiệm, mặc định của form) | Như `multi-cwe-v0.8`; thành viên JavaScript/TypeScript của CWE-22 là `path-traversal-js-v0.3`: hai truy vấn như `v0.2`, cộng gói bằng chứng `rules/codeql/path-traversal-evidence-js-v0.1` chạy trên cùng database trong lượt `codeql-evidence-path-traversal` | Như `multi-cwe-v0.8`, thêm quy tắc gạn **G6**: một cảnh báo `js/path-injection` rời danh sách rà chính chỉ khi lượt phát hiện và lượt bằng chứng hoàn tất, bằng chứng báo đúng vùng của nó và mọi đối số khác của cùng lời gọi cũng được chứng minh do máy chủ chọn (thư mục cố định, vị trí mà cấu hình multer đã chứng minh đặt cho tệp tải lên). Lượt bằng chứng là một bản ghi lượt chạy có SARIF riêng; cảnh báo gốc giữ ở SARIF xuất ra |
+| `multi-cwe-v0.9` (thử nghiệm; bản rà sâu đã đo; mặc định của form từ 18/11 tới 20/11) | Như `multi-cwe-v0.8`; thành viên JavaScript/TypeScript của CWE-22 là `path-traversal-js-v0.3`: hai truy vấn như `v0.2`, cộng gói bằng chứng `rules/codeql/path-traversal-evidence-js-v0.1` chạy trên cùng database trong lượt `codeql-evidence-path-traversal` | Như `multi-cwe-v0.8`, thêm quy tắc gạn **G6**: một cảnh báo `js/path-injection` rời danh sách rà chính chỉ khi lượt phát hiện và lượt bằng chứng hoàn tất, bằng chứng báo đúng vùng của nó và mọi đối số khác của cùng lời gọi cũng được chứng minh do máy chủ chọn (thư mục cố định, vị trí mà cấu hình multer đã chứng minh đặt cho tệp tải lên). Lượt bằng chứng là một bản ghi lượt chạy có SARIF riêng; cảnh báo gốc giữ ở SARIF xuất ra |
+| `multi-cwe-v0.10` (thí điểm) | Như `multi-cwe-v0.9`, thêm nhóm `parser-differential` (CWE-1471, JavaScript/TypeScript) với thành viên `parser-differential-js-v0.1`: truy vấn `st/cwe-1471-js/interpretation-pair` của gói `rules/codeql/parser-differential-js-v0.1` chạy trên database dùng chung trong lượt `codeql-parser-differential` | Như `multi-cwe-v0.9`, thêm quy tắc **G7**: mỗi bước kiểm tra là một đơn vị; nó rời danh sách rà chính khi bước đó và mọi bộ đọc body của cùng package diễn giải `Content-Type` như nhau trên mọi giá trị thử, và được giữ kèm giá trị chứng minh khi chúng khác nhau |
+| `multi-cwe-v0.12` (chế độ quét thường từ 20/11 tới 22/11) | Như `multi-cwe-v0.9`; thành viên CWE-89 là `sql-injection-v0.4`: cùng luật Semgrep, cùng truy vấn CodeQL và cùng phép gộp `sql-call-site-v2` như `sql-injection-v0.3`, nhưng không chạy Bandit cho Python; cấu hình JavaScript/TypeScript là chính tệp của v0.3 | Mọi nhóm khác như `multi-cwe-v0.9`, cùng manifest. Đơn vị CWE-89 Python bằng đúng phép gộp `v2` của v0.9 khi bỏ cảnh báo Bandit. `multi-cwe-v0.9` là chế độ rà sâu |
+| `multi-cwe-v0.13` (chế độ rà sâu tới 24/11) | Như `multi-cwe-v0.9`; thành viên CWE-89 là `sql-injection-v0.5`: như `sql-injection-v0.3`, nhưng lượt `bandit-sql-injection` lấy báo cáo JSON của Bandit (giữ lại làm bằng chứng) rồi tự viết SARIF (`json-to-sarif-v1`, `backend/app/scanners/bandit_report.py`) | Mọi nhóm như `multi-cwe-v0.9`. Với commit mà Bandit của v0.9 viết được SARIF, mọi đơn vị giống hệt. Tệp Bandit bỏ qua làm lượt Bandit `partial` và có tên trong phép so sánh |
+| `multi-cwe-v0.15`, `multi-cwe-v0.16` (thử nghiệm, phạm vi tệp CWE-89 khai báo) | Như `multi-cwe-v0.12` và `multi-cwe-v0.13`; thành viên CWE-89 là `sql-injection-v0.6` và `sql-injection-v0.7`: cấu hình Python thêm `semgrep_target_selection` và `review_scope: review-scope-v1` | Cùng mục và cảnh báo với bản gốc; mục CWE-89 Python ở mã kiểm thử có trạng thái `out_of_scope`: lưu, truy về SARIF, liệt kê theo tệp, không vào danh sách rà (mục 19 bên dưới) |
+| `multi-cwe-v0.17` (thử nghiệm, gộp cùng điểm) | Như `multi-cwe-v0.16`; thành viên CWE-89 là `sql-injection-v0.8`: cấu hình của v0.7, phép gộp `sql-call-site-v3` | Cảnh báo B608 ở cùng biểu thức hay cùng lời gọi với một mục CodeQL hay Semgrep vào mục đó; không gạn gì |
+| `multi-cwe-v0.19` (chế độ quét thường từ 24/11 tới 25/11) | Như `multi-cwe-v0.18`; thành viên CWE-78 là `command-injection-v0.7` | Mọi nhóm khác như v0.18, cùng manifest; JavaScript/TypeScript của CWE-78 dùng chính tệp cấu hình của v0.3. CWE-78 Python: Bandit qua JSON, lượt chạy dở xét theo từng mục, sổ lý do cho từng cảnh báo, quy tắc G8. Thời gian tối đa như v0.18 (13 740 giây) |
+| `multi-cwe-v0.20` (chế độ rà sâu từ 24/11 tới 25/11) | Như `multi-cwe-v0.13`; thành viên CWE-78 là `command-injection-v0.8` | Mọi nhóm khác như v0.13 (CWE-22 chưa có sổ lý do). CWE-78 Python như v0.19, thêm quy tắc G9 với bước `joern-confirm`, một bước bằng chứng của nhóm CWE-78. Worker không có Joern: bước `failed`, lượt quét vẫn xong, G9 không gạn gì. Thời gian tối đa 15 540 giây |
+| `multi-cwe-v0.21` (chế độ quét thường, mặc định của form từ 25/11), `multi-cwe-v0.22` (chế độ rà sâu từ 25/11) | Như `multi-cwe-v0.19` và `multi-cwe-v0.20`; thành viên CWE-78 là `command-injection-v0.9` và `command-injection-v0.10` | Cùng mục, cảnh báo và quyết định gạn với bản gốc; mục CWE-78 Python còn rà ở mã kiểm thử có trạng thái `out_of_scope`. Mọi nhóm khác và thời gian tối đa không đổi (13 740 và 15 540 giây). Mục `out_of_scope` không tính là đã gạn. Rà sâu cần worker có Joern, như `multi-cwe-v0.20` |
+| `multi-cwe-v0.23`, `multi-cwe-v0.24` (thử nghiệm) | Như `multi-cwe-v0.21` và `multi-cwe-v0.22`; thành viên CWE-89 là `sql-injection-v0.6` và `sql-injection-v0.7` | Cùng mục và cảnh báo với bản gốc; mục CWE-89 Python ở mã kiểm thử cũng có trạng thái `out_of_scope`, nên phạm vi rà áp ở cả hai nhóm có công cụ bắt mẫu (CWE-78 và CWE-89). Chỉ ghép lại thành viên đã có; thời gian tối đa không đổi. Không phải chế độ của form |
+| `multi-cwe-v0.25` (thử nghiệm) | Như `multi-cwe-v0.24`; thành viên CWE-89 là `sql-injection-v0.9` (cùng tệp cấu hình với `v0.7`, thêm gói bằng chứng `rules/codeql/sql-text-evidence-py-v0.1`) | Cùng mục và cảnh báo với `v0.24`. Quy tắc G10 (`app/triage/sql_text_evidence.py`) gạn một mục CWE-89 Python chỉ có cảnh báo Bandit B608 khi `app/triage/sql_text_proof.py` chứng minh văn bản SQL được báo không nhận giá trị nào là dữ liệu (`values_not_data`) và hai truy vấn của gói bằng chứng, chạy trên database CodeQL của lượt quét trong lượt `codeql-evidence-sql-injection` (120 giây), báo và xác nhận đúng biểu thức đó. Mọi trường hợp khác giữ mục kèm lý do; G10 chạy trước phạm vi rà. Thời gian tối đa 15 660 giây. Không phải chế độ của form; chưa đo trên dữ liệu mới |
+| `multi-cwe-v0.18` (chế độ quét thường từ 23/11 tới 24/11; sổ lý do CWE-22) | Như `multi-cwe-v0.12`; thành viên CWE-22 là `path-traversal-v0.5` (Python) và `path-traversal-js-v0.4` (JavaScript/TypeScript) | Như v0.12. G6 có sổ lý do cho từng cảnh báo (`app/triage/path_evidence_ledger.py`): điều kiện, phạm vi bằng chứng, giả định, mã kết quả đối chứng và bằng chứng trong SARIF; giữ mục G6 gạn khi cùng lời gọi còn cảnh báo chưa bị bác bỏ. Trên 24 ca NVD mới: 0 quyết định khác v0.12 |
+| `multi-cwe-v0.14` (thử nghiệm, xếp danh sách rà theo bằng chứng) | Như `multi-cwe-v0.13`, cùng thành viên và hash; manifest thêm `"review_order": "evidence-order-v1"` | Như `multi-cwe-v0.13`: cùng đơn vị, mức, quyết định gạn, trạng thái và SARIF. Chỉ thứ tự mặc định của `/units` khác: theo bằng chứng (`app/triage/review_order.py`), mỗi đơn vị kèm lý do ưu tiên; `order=queue` trả lại thứ tự hàng đợi |
+| `multi-cwe-v0.11` (thử nghiệm, đợt SSRF trên dự án MCP) | Như `multi-cwe-v0.9`; thành viên CWE-918 là `ssrf-v0.2`: bản sao nguyên byte các truy vấn chuẩn của `ssrf-v0.1` cùng truy vấn `st/cwe-918-{py,js}/mcp-request-forgery` của gói `rules/codeql/ssrf-mcp-py-v0.1` và `rules/codeql/ssrf-mcp-js-v0.1` (nguồn là đầu vào lời gọi công cụ MCP), chạy trong lượt `codeql-ssrf` trên database dùng chung | Như `multi-cwe-v0.9`. Nhóm `ssrf` vẫn chỉ phát hiện và giữ; cảnh báo của truy vấn chuẩn và của truy vấn MCP tại cùng lời gọi chung một đơn vị |
 
 Profile `path-traversal-v0.2` dùng đúng pack đã đánh giá trong nghiên cứu
 ([rules/codeql/path-traversal-v0.2/](../rules/codeql/path-traversal-v0.2/README.md)), trùng từng
@@ -144,7 +165,7 @@ Mọi cổng chỉ bind `127.0.0.1`. Ứng dụng dành cho **một người dù
 Lõi quét (`app/scanners`) và lõi thẩm định (`app/triage`) được dùng chung với CLI thực nghiệm
 [run_pilot.py](../experiments/run_pilot.py). Job CI `scan-parity` quét `curling@0.2.0` qua cả
 hai đường và yêu cầu kết quả giống nhau. Lời gọi API của nó không ghi profile, nên nó cũng kiểm rằng
-mặc định của API vẫn là `command-injection-v0.1`; mặc định của form là `multi-cwe-v0.9`. Job còn quét
+mặc định của API vẫn là `command-injection-v0.1`; mặc định của form là `multi-cwe-v0.21`. Job còn quét
 `pygoat` (Python và JavaScript/TypeScript) và `visionmedia/send` bằng `multi-cwe-v0.8` truyền rõ qua API
 (`experiments/diagnostics/scan_one_family.py`).
 - Cả hai lượt phải có một nhóm CWE-22, mỗi ngôn ngữ một lượt chạy hoàn tất với đúng thành viên.
@@ -247,7 +268,8 @@ thành viên theo hash, mỗi thành viên ứng với một **nhóm phân tích
    Python, và hai cơ chế không dùng chung điều kiện gạn. Trong lượt JavaScript chỉ nhóm này nhận cảnh
    báo CWE-22; trong lượt Python nó không tham gia. Đơn vị, mức U và việc không gạn như nhóm
    cross-site scripting. Năm nhóm kia cho đúng kết quả của `multi-cwe-v0.6`. Giới hạn mềm của tác vụ
-   tăng lên 14 400 giây, giới hạn cứng thành 15 900 giây, vẫn dưới thời gian hiển thị lại 5 giờ.
+   tăng lên 14 400 giây, giới hạn cứng thành 15 900 giây, vẫn dưới thời gian hiển thị lại 5 giờ (từ
+   `multi-cwe-v0.10`: 14 700 và 16 200 giây, mục 15; từ `multi-cwe-v0.20`: 15 720 và 17 220 giây, mục 20).
    `multi-cwe-v0.7` là phiên bản đã đo trên tập giữ lại; nó được giữ nguyên để tra cứu và tái lập.
 13. **Một nhóm CWE-22, mỗi ngôn ngữ một thành viên** (`multi-cwe-v0.8`,
    [COMPOSITION.md](../profiles/multi-cwe-v0.8/COMPOSITION.md)). Cách ghép `family-composition-v0.2` cho
@@ -264,11 +286,120 @@ thành viên theo hash, mỗi thành viên ứng với một **nhóm phân tích
    chứng (`evidence`); worker chạy gói đó sau lượt phát hiện, trên cùng database, chỉ khi lượt phát hiện hoàn tất (180
    giây). Kết quả của nó không bao giờ được phân loại thành cảnh báo: thành viên nhận chúng làm bằng chứng cho quy tắc
    G6 (`backend/app/triage/path_evidence.py`), và lượt được lưu thành một bản ghi lượt chạy có SARIF riêng. Thời gian
-   tối đa của `multi-cwe-v0.9` là 14 340 giây, vẫn dưới giới hạn mềm 14 400 giây.
+   tối đa của `multi-cwe-v0.9` là 14 340 giây.
+15. **Truy vấn của dự án làm truy vấn phát hiện, và phép đối chiếu** (`multi-cwe-v0.10`,
+   [CROSSCHECK.md](../profiles/parser-differential-js-v0.1/CROSSCHECK.md)). Cấu hình schema 1 của một thành viên phát
+   hiện có thể nêu `codeql_query_pack` (một gói dưới `rules/codeql/`, ghim từng tệp trong manifest) thay cho gói chuẩn
+   của CodeQL. Thành viên `parser-differential-js-v0.1` chạy truy vấn `st/cwe-1471-js/interpretation-pair` trên
+   database dùng chung (lượt `codeql-parser-differential`, 180 giây); mỗi kết quả là một bước kiểm tra quyết định trên
+   `Content-Type` của request cùng các bộ đọc body của cùng package. Khối `crosscheck` của manifest bật quy tắc G7
+   (`backend/app/triage/parser_differential.py`): đánh giá hai bước trên các giá trị thử, giữ đơn vị kèm giá trị chứng
+   minh khi chúng khác nhau, gạn khi chúng nhất quán. Thời gian tối đa của `multi-cwe-v0.10` là 14 520 giây; giới hạn
+   mềm của tác vụ quét khi đó là 14 700 giây, giới hạn cứng 16 200 giây (nay 15 720 và 17 220 giây, mục 20).
+16. **Đầu vào lời gọi công cụ MCP làm nguồn SSRF** (`multi-cwe-v0.11`,
+   [DETECTION.md](../profiles/ssrf-v0.2/DETECTION.md)). Thành viên `ssrf-v0.2` dùng `codeql_query_pack` cho cả
+   Python và JavaScript/TypeScript: gói chứa bản sao nguyên byte các truy vấn chuẩn của `ssrf-v0.1` (cùng SHA-256)
+   và một truy vấn của dự án lấy tham số của hàm xử lý công cụ MCP (FastMCP, `Server.call_tool`,
+   `setRequestHandler(CallToolRequestSchema, …)`, `McpServer.tool`/`registerTool`) làm nguồn, với đích và bộ lọc
+   của truy vấn chuẩn. Lượt vẫn là `codeql-ssrf`, 600 giây, nên thời gian tối đa bằng của `multi-cwe-v0.9`.
+
+17. **Hai chế độ quét và phép so sánh** (`multi-cwe-v0.12` quét thường, `multi-cwe-v0.13` rà sâu, `multi-cwe-v0.9`
+   bản rà sâu đã đo;
+   `backend/app/workflows/scans/compare.py`). `GET /api/v1/scans/{scan_id}/compare/{baseline_id}` so hai lượt quét cùng
+   snapshot (khác SHA-256 thì 409):
+   - Cảnh báo được khớp theo công cụ, luật, đường dẫn và vùng, không theo ID.
+   - Mỗi đơn vị của lượt sau được xếp vào một nhóm:
+     - không đổi;
+     - đã gộp: giữ mọi cảnh báo của một đơn vị lượt trước, cộng cảnh báo mới;
+     - mới: không có cảnh báo nào của lượt trước, tức mục phải rà thêm;
+     - chia lại.
+   - Đơn vị lượt trước không còn cảnh báo nào ở lượt sau được ghi là mất.
+   - Mỗi cảnh báo ghi chỉ số run và kết quả của nó trong `report.sarif` của lượt sau. Lọc SARIF theo `unitKey` cho đúng
+     các cảnh báo đó.
+   - Một bước phục vụ nhóm mà chưa hoàn tất làm nhóm và ngôn ngữ đó `complete: false`. Bước đó được liệt kê với trạng
+     thái và lỗi, và với bước chạy dở thì kèm các tệp mà SARIF đã lưu ghi là không phân tích được.
+
+   Báo cáo (`/report`) ghi, cho mỗi nhóm và ngôn ngữ, các bước đã chạy cùng trạng thái (`languages[].steps`).
+   `tools/triage_cli.py` (chỉ dùng thư viện chuẩn) quét theo chế độ, so sánh, và ghi báo cáo, SARIF cùng bản tóm tắt
+   Markdown cho PR hay CI. Lệnh `modes` và tùy chọn `--mode` của nó vẫn gọi cặp `multi-cwe-v0.12`/`multi-cwe-v0.13`;
+   hai chế độ hiện hành (mục 20) chạy bằng `--profile`.
 
 Công cụ dòng lệnh `backend/scripts/scan_families.py` chạy cùng lớp ghép này mà không qua cơ sở dữ
 liệu, và so lượt quét ghép với lượt quét riêng từng profile. Thiết kế, bất biến và kết quả kiểm
 chứng: [plans/multi-cwe.md](plans/multi-cwe.md).
+
+   - **Trang `/scans/{id}/compare/{baseline}` của giao diện:**
+     - bảng theo nhóm, cùng các mục thay đổi;
+     - mỗi cảnh báo mở được đúng kết quả trong `report.sarif`.
+   - **Truy vấn đơn vị** nối `unit_assessments`. Thiếu phép nối này, với lượt hồ sơ đơn, truy vấn thành tích
+     Descartes với mọi đánh giá cùng phiên bản chính sách (đã sửa ngày 2026-11-20).
+   - **Vị trí trong SARIF** lấy từ `report.sarif_positions` (một truy vấn nhẹ), không dựng cả SARIF.
+   - **SARIF của bước chạy dở** được đọc một lần trong mỗi phép so sánh.
+   - **Thời gian:** cặp cpython 618 mục so với chính nó mất 0,07–0,12 giây qua HTTP (`artifacts/compare-perf/`).
+
+18. **Thứ tự danh sách rà theo bằng chứng** (thử nghiệm; `backend/app/triage/review_order.py`,
+   `backend/app/workflows/scans/ordering.py`):
+   - `ordering.order_items` đọc từ cơ sở dữ liệu, cho mọi đơn vị được lọc, hai thứ: công cụ và `codeFlows` của từng
+     cảnh báo, và `mapping_status`.
+   - `order_by_evidence` xếp theo ba tín hiệu: đường dữ liệu do công cụ báo, cảnh báo trên lời gọi đã định vị, số công
+     cụ. Cùng mức thì giữ thứ tự hàng đợi. Kết quả là một hoán vị, rồi mới cắt trang, nên các trang không chồng nhau.
+   - Không đổi mức, quyết định gạn hay trạng thái chạy dở.
+   - Bộ đo `artifacts/ranking-eval/rank_scans.py` gọi đúng hai hàm này trên lượt quét đã lưu.
+19. **Phạm vi tệp của CWE-89 và phép gộp cùng điểm** (thử nghiệm; `multi-cwe-v0.15`, `multi-cwe-v0.16`,
+   `multi-cwe-v0.17`; kế hoạch mục 38):
+   - **Phạm vi Semgrep của thành viên.** Cấu hình Python của `sql-injection-v0.6/0.7/0.8` khai báo
+     `semgrep_target_selection: worker-controlled-v1`.
+     - `passes.run_member_pass` tự áp lựa chọn đó trước pass Semgrep của thành viên. Chạy riêng hay trong hồ sơ ghép,
+       pass đọc cùng tệp.
+     - Hồ sơ ghép từ chối thành viên khai báo khác thành viên chính.
+     - Bandit và CodeQL vẫn đọc cả cây.
+   - **Phạm vi danh sách rà.** Khóa `review_scope: review-scope-v1`:
+     - `app/triage/review_scope.py` cho mục CWE-89 ở mã kiểm thử trạng thái `out_of_scope`, sau phép gộp;
+     - khóa, cảnh báo và mức của mục không đổi;
+     - mục không vào danh sách rà và không thuộc danh sách đã gạn;
+     - báo cáo liệt kê tệp (`out_of_scope_files`);
+     - `/report.sarif` giữ kết quả, với `reviewScope` và suppression;
+     - phép so sánh đếm riêng (`new_out_of_scope`).
+   - **Gộp cùng điểm** (`sql-call-site-v3`, chỉ `multi-cwe-v0.17`):
+     - `detection.same_point_links` và `workflows/scans/sql_points.py` nối cảnh báo B608 mà v2 để riêng vào mục duy
+       nhất của CodeQL hay Semgrep ở cùng biểu thức, hay ở lời gọi duy nhất nhận câu SQL đó;
+     - mục giữ khóa của v2; không gì bị bỏ khỏi danh sách rà;
+     - bằng chứng của từng cảnh báo ghi `same_point`.
+20. **Thành viên CWE-78 có sổ lý do trong hai chế độ quét** (`multi-cwe-v0.19`, `multi-cwe-v0.20`, hai chế độ từ 24/11
+   tới 25/11; `multi-cwe-v0.21` và `multi-cwe-v0.22` giữ nguyên mọi điều dưới đây và thêm mục 21;
+   [docs/plans/pipeline-v2.md](plans/pipeline-v2.md), mục 11):
+   - **Chỉ đổi một thành viên.** `multi-cwe-v0.19` là `multi-cwe-v0.18` với `command-injection-v0.7`;
+     `multi-cwe-v0.20` là `multi-cwe-v0.13` với `command-injection-v0.8`. Mọi thành viên khác giữ nguyên manifest.
+   - **Phần dùng chung không đổi.** Thành viên chính sở hữu database CodeQL dùng chung và phạm vi tệp của Semgrep. Hai
+     thành viên mới phát hiện bằng đúng cài đặt của `command-injection-v0.3` (công cụ, luật, truy vấn, phạm vi tệp), nên
+     database, phạm vi tệp của Semgrep và mọi nhóm khác giống chế độ mà chúng thay.
+   - **Bandit của CWE-78 Python là điểm khác duy nhất ở khâu phát hiện.** Nó được đọc từ báo cáo JSON (như `v0.5`): bước
+     Bandit có thể `partial`, kèm tên tệp bị bỏ qua, ở nơi bản cũ ghi `completed`, và lỗi của bộ định dạng SARIF không
+     còn làm mất cảnh báo. Trên snapshot phát triển của ajenti: cùng 120 cảnh báo và 65 mục, bước Bandit `partial`.
+   - **Bước Joern.** `joern-confirm` là bước bằng chứng của nhóm CWE-78 (`families.STEP_KINDS`), chỉ có ở chế độ rà
+     sâu. Worker không có Joern: bước `failed`, lượt quét vẫn xong, G9 không gạn gì, và CWE-78 cho đúng quyết định
+     của chế độ quét thường.
+   - **Giới hạn thời gian.** `multi-cwe-v0.19` tối đa 13 740 giây như v0.18; `multi-cwe-v0.20` tối đa 15 540 giây
+     (v0.13 cộng hai bước Joern, mỗi bước 600 giây). Giới hạn mềm của tác vụ quét là 15 720 giây, giới hạn cứng
+     17 220 giây, dưới thời gian hiển thị lại 18 000 giây.
+   - **Chưa đồng bộ.** Nhóm CWE-22 của chế độ rà sâu vẫn là của `multi-cwe-v0.13`, chưa có sổ lý do.
+   - Kiểm thử: `backend/tests/workflows/scans/test_cwe78_members_composite.py`.
+21. **Phạm vi rà sau thẩm định cho CWE-78 Python** (`command-injection-v0.9`, `v0.10`; hai chế độ quét từ 25/11,
+   `multi-cwe-v0.21` và `multi-cwe-v0.22`; [docs/plans/pipeline-v2.md](plans/pipeline-v2.md), mục 13 đến 15):
+   - **Là chế độ của form từ 25/11**, theo quyết định của chủ đề án sau phép đo trên tập kiểm thứ ba. Phạm vi rà là
+     quyết định theo tệp, không phải bằng chứng rằng cảnh báo sai: mục `out_of_scope` được lưu, đếm riêng và không
+     bao giờ gộp với mục đã gạn.
+   - **Khóa hồ sơ.** Cấu hình Python của thành viên khai báo `review_scope: review-scope-v1`, cùng tên phạm vi mà nhóm
+     CWE-89 dùng (mục 19). `profile.load_profile` chỉ nhận khóa này ở cấu hình Python.
+   - **Thứ tự.** `scope_step.scope_and_store` chạy sau khi `scan_language` đã thẩm định, gọi
+     `triage/scoped_review.py`: mục còn ở danh sách rà mà nằm ở mã kiểm thử nhận `out_of_scope`; mục đã gạn theo bằng
+     chứng giữ nguyên bản ghi. Nhờ vậy số "gạn theo bằng chứng" không phụ thuộc phạm vi.
+   - **Dữ liệu giữ lại.** Khóa, cảnh báo, mức ưu tiên và sổ lý do của mục không đổi; báo cáo liệt kê tệp
+     (`out_of_scope_files`), `/report.sarif` giữ kết quả với `reviewScope` và suppression.
+   - **Không sửa mô-đun đã khóa.** `review_scope.py` được gọi lại; `analysis.py` và `adjudicate.py` không đổi. Bước này
+     được gọi từ `task.py` (hồ sơ đơn), `families.py` (thành viên chính của hồ sơ ghép) và `scripts/scan_families.py`.
+   - **Khi so với một công cụ chạy riêng** phải bỏ cùng các tệp khỏi danh sách của công cụ.
+   - Kiểm thử: `backend/tests/triage/test_scoped_review.py`, `backend/tests/workflows/scans/test_cwe78_review_scope.py`.
 
 ## 4. Dữ liệu
 
@@ -280,7 +411,7 @@ chứng: [plans/multi-cwe.md](plans/multi-cwe.md).
 | `tool_runs` | Một lần chạy của một công cụ cho một ngôn ngữ |
 | `findings` | Cảnh báo thô đã chuẩn hóa, giữ nguyên `raw_result` và nhãn CWE của công cụ (`cwe_ids`). Lượt quét ghép ghi thêm bản ghi phân loại vào `evidence.classification` và cơ sở gán nhóm vào `classification_source`, không ghi đè nhãn gốc |
 | `location_units`, `unit_findings` | Đơn vị vị trí, khóa ứng viên (`candidate_key`), nhóm phân tích (`analysis_family`, chỉ lượt quét ghép ghi) và liên kết tới cảnh báo |
-| `unit_assessments` | Mức ưu tiên, quyết định, lý do, hash của chính sách, `disposition` (`review`/`filtered`) và bản ghi gạn trong `evidence` |
+| `unit_assessments` | Mức ưu tiên, quyết định, lý do, hash của chính sách, `disposition` (`review`/`filtered`/`out_of_scope`, migration 0009) và bản ghi gạn hay phạm vi trong `evidence` |
 
 Lượt quét ghép ghi vào `scans.config` phiên bản cách ghép, manifest và hash của từng thành viên,
 và việc từng nhóm đã làm ở mỗi ngôn ngữ; đơn vị và đánh giá của mỗi nhóm mang phiên bản bộ gộp và
@@ -299,7 +430,7 @@ Xóa theo cascade: project → snapshot → scan → tool_run → finding.
 | POST, GET | `/projects` | Tạo; liệt kê có phân trang, sắp xếp, tìm kiếm |
 | GET | `/projects/{id}` | Chi tiết dự án |
 | POST | `/projects/{id}/scans` | Tạo lượt quét npm hoặc GitHub |
-| GET | `/scans/{id}`, `/scans/{id}/units`, `/scans/{id}/units/{unit_id}` | Trạng thái, các nhóm phân tích (`families`), hàng đợi, bằng chứng. `/units` lọc được theo `family`, `tier`, `tool`, `disposition`; mỗi đơn vị có `analysis_family`, `cwe`, `evidence_state`, `kept_because` |
+| GET | `/scans/{id}`, `/scans/{id}/units`, `/scans/{id}/units/{unit_id}` | Trạng thái, các nhóm phân tích (`families`), hàng đợi, bằng chứng. `/units` lọc được theo `family`, `tier`, `tool`, `disposition`; mỗi đơn vị có `analysis_family`, `cwe`, `evidence_state`, `kept_because`. `order=queue\|evidence` chọn thứ tự; mặc định là `review_order` của lượt quét (`evidence` với `multi-cwe-v0.14`). Ở thứ tự bằng chứng, mỗi đơn vị có `review_order` (vị trí, vị trí hàng đợi, tín hiệu, lý do). Ở `/units/{unit_id}`, mỗi cảnh báo thô có `sarif_run_index` và `sarif_result_index`: vị trí của nó trong `/report.sarif` (`report.sarif_positions`); khung chi tiết đơn vị mở đúng kết quả đó |
 | GET | `/scans/{id}/report`, `/scans/{id}/report.sarif` | Báo cáo trước–sau, có số liệu theo từng nhóm; SARIF hợp nhất, mỗi cảnh báo mang nhóm, CWE của nhóm, nhãn CWE công cụ báo và CWE theo rule đã ghim |
 
 Hợp đồng HTTP nằm trong [frontend/openapi.json](../frontend/openapi.json). Kiểu dữ liệu

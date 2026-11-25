@@ -61,7 +61,7 @@ backend/
 │   │   ├── exceptions.py  # AppError / NotFoundError / ConflictError, ErrorResponse
 │   │   └── storage.py     # Shared S3 (SeaweedFS) client
 │   ├── features/          # One package per domain — see below
-│   ├── scanners/          # Semgrep/CodeQL/Bandit/ESLint adapters, scan profile, source downloads
+│   ├── scanners/          # Semgrep/CodeQL/Bandit/ESLint/Joern adapters, scan profile, source downloads
 │   ├── triage/            # Pure reconciliation, evidence, priority policy, adjudication (stdlib only)
 │   ├── workflows/         # Multi-feature flows: scans/ (API, execution, persistence)
 │   └── workers/           # Celery app (composition); tasks live in workflows/
@@ -199,7 +199,8 @@ member per language has no single `profile_id`; the report gives each candidate 
 language. `tests/workflows/scans/test_path_traversal_languages.py` checks a Python-only, a
 JavaScript-only and a mixed input against `multi-cwe-v0.7`.
 
-`multi-cwe-v0.9` (experimental, the form's default; the API's default is unchanged) is `multi-cwe-v0.8` with `profiles/path-traversal-js-v0.3/` as the
+`multi-cwe-v0.9` (experimental, the measured deep-review profile; the form's default from 2026-11-18 to 2026-11-20,
+now `multi-cwe-v0.12`; the API's default is unchanged) is `multi-cwe-v0.8` with `profiles/path-traversal-js-v0.3/` as the
 JavaScript CWE-22 member: the same two queries, plus a detection-profile **evidence pack**
 (`"evidence"` in the manifest, `profile.DetectionEvidence`): `rules/codeql/path-traversal-evidence-js-v0.1`
 runs after the detection pass on the same database, in the pass `codeql-evidence-path-traversal`
@@ -213,6 +214,250 @@ without a call, `js/zipslip`, a span mismatch or a failed step keeps the unit wi
 Units, raw alerts, the Python member and every other family are those of `multi-cwe-v0.8`;
 `tests/workflows/scans/test_path_evidence_rule.py` checks it. The worker image copies the pack
 (`Dockerfile.worker`); `task.worst_case_seconds` adds the pass's timeout.
+
+`multi-cwe-v0.10` (experimental, the CWE-1471 pilot) is `multi-cwe-v0.9` plus the family
+`parser-differential` with `profiles/parser-differential-js-v0.1/`. That member's JavaScript config names
+`codeql_query_pack` (`rules/codeql/parser-differential-js-v0.1`, every file pinned by the manifest and checked
+by `load_detection_profile`), so its detection pass `codeql-parser-differential` runs the project's query
+`st/cwe-1471-js/interpretation-pair` instead of a standard query. The manifest's `"crosscheck"` block
+(`profile.DetectionCrosscheck`) turns on rule G7 (`triage/parser_differential.py`, decisions
+`adjudicate-v0.6`, filtered units `F7_INTERPRETATIONS_AGREE`): each result describes a gate and the body
+readers of the same package; G7 evaluates both on the probe set `rfc9110-media-type-v0.1` and keeps the unit
+with a witness (`interpreters_disagree`), filters it when every probe agrees, and keeps it when the evaluator
+cannot decide (`crosscheck_undetermined`) or the run did not complete. The structured result is stored in
+`adjudication.examined.crosscheck`. `tests/triage/test_parser_differential.py` and
+`tests/workflows/scans/test_parser_differential_rule.py` check it; it raised the soft limit of `run_scan` to 14 700 s (15 720 s since `multi-cwe-v0.20`).
+
+`multi-cwe-v0.11` (experimental, the MCP SSRF study) is `multi-cwe-v0.9` with `profiles/ssrf-v0.2/` as the
+CWE-918 member instead of `ssrf-v0.1`; every other member is that of v0.9, byte for byte. Its Python and
+JavaScript configs name `codeql_query_pack` (`rules/codeql/ssrf-mcp-py-v0.1`, `rules/codeql/ssrf-mcp-js-v0.1`): byte
+copies of the standard SSRF queries ssrf-v0.1 pins (same SHA-256) plus the project's query
+`st/cwe-918-{py,js}/mcp-request-forgery`, which takes the input of an MCP tool call (FastMCP/low-level
+`Server` decorators in Python; `setRequestHandler(CallToolRequestSchema, …)`, `McpServer.tool`/`registerTool` in
+TypeScript) as the source and the standard SSRF sinks and sanitizers. The pass is still `codeql-ssrf` (600 s), so
+the worst case equals v0.9's; alerts are detected and kept, one unit per reported location, and an alert of a
+standard query and of the MCP query at the same call share a unit. `tests/workflows/scans/test_ssrf_mcp_member.py`
+checks the composition; each pack's `tests/check.py` runs its synthetic suite in the worker image.
+
+`multi-cwe-v0.12` (the standard scan mode from 2026-11-20 to 2026-11-22; then `multi-cwe-v0.18` and `multi-cwe-v0.19`,
+now `multi-cwe-v0.21`) is
+`multi-cwe-v0.9` with `profiles/sql-injection-v0.4/` as the CWE-89 member: the Semgrep rules, CodeQL query and `sql-call-site-v2` merge of `sql-injection-v0.3`, but no Bandit
+pass for Python (`scanners: ["semgrep", "codeql"]`); its JavaScript config is v0.3's own file. The deep-review mode
+until 2026-11-24 (then `multi-cwe-v0.20`, now `multi-cwe-v0.22`) was `multi-cwe-v0.13`: v0.9 with `profiles/sql-injection-v0.5/`, which is v0.3 plus `"report": "json-to-sarif-v1"` in
+its Bandit block. That member pass asks Bandit for JSON (kept as `<pass>.json`, hashed in the step's `report_sha256`)
+and writes the SARIF log with `app/scanners/bandit_report.py`, field by field as Bandit's own formatter, because
+Bandit 1.9.4's SARIF formatter crashes (or writes another line's snippet) when an issue's code excerpt does not hold
+the first line of its range. Files Bandit skipped become tool execution notifications, so the pass is `partial`.
+A profile without `report` keeps Bandit's SARIF (`multi-cwe-v0.9`, the measured deep-review profile, unchanged).
+The primary pipeline's Bandit adapter (`app/scanners/bandit.py`, CWE-78) reads the same key from the screening
+tool's `bandit` block: `profiles/command-injection-v0.5/` is `command-injection-v0.3` plus `"report": "json-to-sarif-v1"`
+(Python config only; its JavaScript config is v0.3's file). The adapter then writes `bandit.json`, checks it is not empty
+(`passes.require_report`), converts it, and records `report` and `report_sha256` in the step
+(`tests/scanners/test_bandit_json_primary.py`). Every composite profile up to `multi-cwe-v0.18` uses `command-injection-v0.3`.
+`profiles/command-injection-v0.6/` is v0.5 plus `"partial_runs": "per-candidate-v1"` in the Python config's
+`adjudication` block, the only value `profile.py` accepts. With it, `workflows/scans/analysis.py` passes
+`adjudicate(..., per_candidate=True, unanalysed_files=...)`: on a partial run, the files every partial detection scanner
+names in its SARIF tool execution notifications (`scanners/sarif.unanalysed_files`, also used by `compare.py`) plus the
+files the Python sink locator could not parse (`_locate_sinks` now returns them); a failed step or a partial step that
+names no file gives `None`, which keeps everything. `triage/adjudicate.py` then lets only G2 act, and only on a
+candidate outside those files (`FILE_NOT_ANALYSED` otherwise); the record's version is
+`adjudicate-v0.5-per-candidate` and its evidence ends with a `partial_run_scope` entry. Without the key nothing changes
+(`tests/triage/test_partial_run_scope.py`, `tests/workflows/scans/test_partial_run_files.py`).
+Every other member is v0.9's, byte for byte (`tests/workflows/scans/test_scan_modes.py`,
+`tests/workflows/scans/test_bandit_json_report.py`, `tests/scanners/test_bandit_report.py`).
+`profiles/command-injection-v0.7/` (experimental) is v0.6 plus `"reasons": "per-reason-v1"` in the Python config's
+`adjudication` block and Semgrep evidence rules version 0.2 (`rules/semgrep/command-injection-evidence-v0.2/evidence.yaml`:
+the three dead-branch rules of 0.1, byte for byte, plus `st-argv-element` and `st-argv-constant-element`, named by
+`argv_element_rule` and `argv_constant_rule`; `profile.REASON_MODES` is the only accepted mode). `analysis._assess_pipeline`
+then passes `adjudicate(..., per_reason=True, argv_evidence=..., argv_proofs=...)`: `triage/argv_proof.py` proves a
+located `subprocess` call's argument list constant (`constant_argv_v1`) and `semgrep_confirms` checks Semgrep reported
+every element of the proof, each as constant. `adjudicate._decide_per_reason` writes a ledger (`adjudication.reasons`):
+one entry per alert, with its claim family, argument role, status (`refuted`, `refuted_under_assumption`, `open`,
+`contradicted`, `not_checked`), the rule that refuted it or the code that keeps it; a candidate is filtered only when every
+entry is refuted. Flow claims are refuted only by G1 or G3, pattern claims only by G2 or G8 (`G8_CONSTANT_ARGV`; B607 only
+under assumption A1, B609 never). `examined.constant_argv` says why G8 did not act. `report.build_sarif` adds the entry of
+each alert as `securityTriage.reason`. Without the key nothing changes (decisions, versions, goldens):
+`tests/triage/test_per_reason.py`, `tests/triage/test_argv_proof.py`, `tests/workflows/scans/test_per_reason_scan.py`; the
+rules' own cases run with `rules/semgrep/command-injection-evidence-v0.2/tests/check.py` in the worker image.
+`profiles/command-injection-v0.8/` (experimental) is v0.7 plus `"constant_origin"` in the Python config's `adjudication`
+block: `{"proof": "const-origin-v1", "second_source": {"tool": "joern", "version", "script": {path, sha256},
+"timeout_seconds"}}`. `profile.py` accepts it only with the per-reason mode, for Python, with a proof in `ORIGIN_PROOFS`, a
+tool in `SECOND_SOURCES` and a script the manifest pins. `analysis._assess_pipeline` then computes
+`triage/const_origin.constant_origin_proofs` (pure, stdlib only, `const-origin-v1`: the command of a located process call
+is built from constants only, through literals, `+`, `%`, f-strings, `str.format`, `str.join`, `shlex.split`, a
+conditional, a list or tuple, `sys.executable`, or a name bound exactly once in an enclosing function or the module) and
+`analysis._origin_evidence` hands the proven calls to `scanners/joern.run_joern_confirm` as seeds (path, first line, sink
+kind). The adapter runs `joern-parse` and the pinned script `rules/joern/const-origin-v0.1/confirm.sc` in a work folder it
+removes, records the step `joern-confirm` (seeds, answer and logs are scan artifacts) and returns the seeds Joern
+confirmed. It never asks about a path another file of the source ends with (`ambiguous_paths`: the script matches files by
+name suffix), and anything that goes wrong (Joern not in the image, a script that differs from its pin, a timeout, no
+readable answer) is a failed step with nothing confirmed. `adjudicate(..., origin_evidence=..., origin_proofs=...)` adds
+rule G9 (`G9_CONSTANT_ORIGIN`, decisions `adjudicate-v0.8-constant-origin`) to the ledger: a pattern reason is refuted
+only when the proof holds **and** Joern confirmed the same call (B607 under assumption A1, B609 never); a proven call
+Joern did not confirm is kept with `constant_origin_not_confirmed_by_second_source`, a failed step with
+`evidence_step_failed`, and `examined.constant_origin` says `proven` or why the proof does not hold. G2 and G8 act
+first, as in v0.7. Without the key nothing changes. Joern is optional in the worker image (`Dockerfile.worker` build
+argument `JOERN_IMAGE`, `../tools/joern/README.md`): `scripts/check_worker.py` requires a profile's Joern version to equal
+`tools/joern/pins.env` and an installed Joern to be that version (`joern.installed_version`), and starts the worker
+without Joern, in which case G9 filters nothing. `task._language_seconds` adds both Joern steps' timeouts. Measured once
+on a held-out set of 11 cases (`../docs/plans/pipeline-v2.md` section 8, `../artifacts/cwe78-heldout2/`: G9 added 5
+filtered candidates to v0.7's 33, none of them a true finding); `PROFILE.md`, the configs, the script and the modules
+it names are hashed by that measurement's protocol, so change behaviour only in a new profile version. Tests: `tests/triage/test_const_origin.py`,
+`tests/triage/test_constant_origin_rule.py`, `tests/scanners/test_joern.py`,
+`tests/workflows/scans/test_constant_origin_scan.py`; the script's own cases run with
+`rules/joern/const-origin-v0.1/tests/check.py` in a worker image built with Joern.
+`profiles/path-traversal-v0.4/` (experimental, single profile) is `path-traversal-v0.2` (the same Python config file,
+pack and queries) plus `"adjudication": {"reasons": "per-reason-v1"}` in its manifest, which `profile.py` ignores and
+`workflows/scans/reason_ledger.LEDGER_PROFILES` names. `task.scan_snapshot` runs `scan_language_evidence` as for v0.2, then
+`apply_reason_ledger`: `triage/safety_ledger.apply_ledger` (pure, stdlib only, version `safety-evidence-ledger-v1`) gives
+each `st/cwe-22/none` alert a ledger entry whose `flows` are its (sink, source) pairs, sources taken from the result's
+`relatedLocations` and keyed by URI and full region. A flow is refuted when the evidence query no longer reports it; a
+location is filtered only when every flow is refuted, so on a complete run with regions the decisions equal v0.2's
+(`tests/workflows/scans/test_path_traversal_ledger.py`). A partial run keeps every location at U (`EV_KEPT_RUN_INCOMPLETE`,
+`not_checked`, `run_incomplete`) instead of v0.2's held units; a location without a region or an evidence source the
+baseline does not name stays at P1 (`EV_KEPT_NOT_COMPARED`, `evidence_baseline_does_not_report_this_alert`)
+(`tests/triage/test_safety_ledger.py`). A flow is a CodeQL source node: every Flask `request` flow shares the import line.
+`GET /scans/{id}/units/{unit_id}` gives each raw finding `sarif_run_index`/`sarif_result_index` (`router.get_unit` from
+`report.sarif_positions`), so the unit sheet opens the exported result. Measured once on stored data:
+`artifacts/cwe22-ledger/`, plan section 41.
+`profiles/path-traversal-v0.5/` (experimental) is v0.4 with `"reasons": "per-reason-v2"`: `triage/safety_ledger_v2.py`
+(`safety-evidence-ledger-v2`) runs ledger v1 unchanged (its hash is pinned by `artifacts/cwe22-ledger/replay/REPLAY.sha256`),
+then keeps every location where a flow cannot be named: a baseline alert without sources (`baseline_alert_names_no_source`,
+even when the evidence query is silent there, which v1 filtered: deviation D6 of plan section 41) or an evidence result
+without sources (`evidence_result_names_no_source`); decision `EV_KEPT_SOURCES_UNKNOWN`, P1, location-level code
+`no_refuting_evidence` so `service.evidence_state` reads "insufficient" (`tests/triage/test_safety_ledger_v2.py`).
+`reason_ledger.LEDGER_PROFILES` maps each profile to its ledger. `profiles/path-traversal-js-v0.4/` (member only) is
+`path-traversal-js-v0.3` plus `"adjudication": {"reasons": "per-reason-v1"}`; `reason_ledger.apply_path_evidence_reasons`
+runs `triage/path_evidence_ledger.apply_path_evidence_ledger` (`path-evidence-ledger-v1`) on G6's decisions (`path_evidence.py`
+stays pinned by `LOCK-G6.json`): one entry per alert with its status, G6's conditions (true, false or not evaluated),
+scope (place, call, other places of the call), flows, the control and evidence results' raw IDs, the evidence message and
+the proof's assumptions (`checked_by_query` or `declared`). It changes one decision: a G6-filtered unit whose call region
+holds another alert of the member that is not refuted (a `js/zipslip` alert, a place the control query misses) is kept
+(`another_alert_in_the_call_not_refuted`, `F6_KEPT_CALL_NOT_COVERED`). `families.scan_language_families` passes both
+kinds of member through the ledger hooks (`_with_ledger` rewrites the member's units and assessments files).
+`profiles/multi-cwe-v0.18/` (the standard scan mode and the form's default from 2026-11-23 to 2026-11-24) is `multi-cwe-v0.12`
+with the CWE-22 members `path-traversal-v0.5` and `path-traversal-js-v0.4`; every other member is v0.12's, byte for byte, and the worst case is v0.12's
+(`tests/workflows/scans/test_cwe22_ledgers_composite.py`). Plan section 42, `artifacts/cwe22-completion/`.
+`profiles/multi-cwe-v0.19/` (the standard scan mode and the form's default from 2026-11-24 to 2026-11-25) is
+`multi-cwe-v0.18` whose CWE-78 member is `command-injection-v0.7`; `profiles/multi-cwe-v0.20/` (the deep-review mode
+from 2026-11-24 to 2026-11-25) is
+`multi-cwe-v0.13` whose CWE-78 member is `command-injection-v0.8`. Every other member keeps its manifest. The new members
+detect with v0.3's own settings (scanners, rules, queries, Semgrep file selection; JavaScript/TypeScript is v0.3's config
+file), so the shared database, Semgrep's file selection and every other family are those of the mode each replaces.
+Bandit is the one difference in detection for CWE-78 Python: it is read from its JSON report, as in v0.5, so its step can
+be `partial` (naming the files it skipped) where the old member's was `completed`, and a crash of its SARIF formatter no
+longer loses the run (on the development snapshot of ajenti: the same 120 alerts and 65 candidates, step `partial`).
+`families.STEP_KINDS` names `joern-confirm` an evidence step of the primary member. The worst case of v0.19 is v0.18's
+(13 740 s); v0.20 adds Joern's two steps to v0.13's (15 540 s). The deep mode on a worker without Joern completes, filters
+nothing by G9 and decides CWE-78 as the standard mode does. The CWE-22 members of v0.20 are still v0.13's (no reason
+ledger). `tests/workflows/scans/test_cwe78_members_composite.py`; acceptance on the stack and the plan for what comes
+next: `../artifacts/cwe78-heldout2/integration/`, `../docs/plans/pipeline-v2.md` sections 11 and 12. Both members and the
+modules they name are hashed by the held-out protocol of 2026-11-24: a behaviour change is a new member version in a
+new composite, never an edit.
+`profiles/command-injection-v0.9/` and `profiles/command-injection-v0.10/` (the CWE-78 members of the two scan modes
+since 2026-11-25) are v0.7 and v0.8 plus one key
+at the top of the Python config, `"review_scope": "review-scope-v1"` (`profile.load_profile` accepts a scope of
+`REVIEW_SCOPES` for a Python config only). `workflows/scans/scope_step.scope_and_store` runs after `scan_language` has
+adjudicated the run and rewrites the run's `assessments.json` when a unit moved; every caller of `scan_language` goes
+through it: `task.scan_snapshot` (single profile, before `hold_unranked`), `families.scan_language_families` (primary
+member) and `scripts/scan_families.py` (a member scanned alone). It calls
+`triage/scoped_review.scope_review_list` (`review-scope-after-adjudication-v1`): adjudication first, scope after. A unit
+still under review in test code becomes `out_of_scope` (`S1_OUTSIDE_REVIEW_SCOPE`), keeping its priority, alerts and
+reason ledger; a unit an evidence rule filtered keeps its record in any file, so "filtered by evidence" counts the same
+units with and without the scope. `triage/review_scope.py` is pinned by the CWE-89 measurement: call it, do not edit it.
+`analysis.py` and `adjudicate.py` are untouched; a config without the key gets its result back, object for object.
+`multi-cwe-v0.21` (the standard scan mode and the form's default since 2026-11-25) and `multi-cwe-v0.22` (the
+deep-review mode since 2026-11-25; the owner's decision after the third test set, `../docs/plans/pipeline-v2.md`
+section 15) are `multi-cwe-v0.19` and `multi-cwe-v0.20` with
+these members; nothing else differs and the worst cases are theirs. The scope is a decision about files, not evidence:
+never count `out_of_scope` as filtered. Their locked `COMPOSITION.md` files still call them experimental.
+`multi-cwe-v0.23` and `multi-cwe-v0.24` (experimental, not scan modes) are `multi-cwe-v0.21` and `multi-cwe-v0.22` with
+`sql-injection-v0.6` / `sql-injection-v0.7` as the CWE-89 member, so both families that run pattern tools leave Python
+test code out of the review list. They recombine existing members and add no code
+(`tests/workflows/scans/test_two_family_review_scope.py`; why only these two families: `../artifacts/multi-family/`,
+`../docs/plans/pipeline-v2.md` section 16). A comparison with a tool run alone must leave the
+same files out of the tool's list. `tests/triage/test_scoped_review.py`, `tests/scanners/test_priority_review_scope.py`,
+`tests/workflows/scans/test_scope_step.py`, `tests/workflows/scans/test_cwe78_review_scope.py`; acceptance on development data and the per-tool tables:
+`../artifacts/cwe78-scope/`, `../docs/plans/pipeline-v2.md` section 13. Measured once on the third test set
+(`../artifacts/cwe78-heldout3/`, plan section 14): its protocol hashes `scoped_review.py`, `scope_step.py`, `task.py`,
+`families.py`, `profile.py`, `analysis.py`, `adjudicate.py` and the four composites `multi-cwe-v0.19` to `v0.22` with
+their members, so a behaviour change is a new profile version, never an edit.
+`multi-cwe-v0.25` (experimental, not a scan mode) is `multi-cwe-v0.24` with `profiles/sql-injection-v0.9/` as the
+CWE-89 member: the config files of `sql-injection-v0.7` (so the same units and alerts) plus an `evidence` block in the
+manifest. `profile._detection_evidence` accepts an evidence pack on a schema-2 detection profile only for a rule of
+`SCHEMA_2_EVIDENCE_RULES` and only for Python. The pack `rules/codeql/sql-text-evidence-py-v0.1` runs on the scan's own
+Python database in the pass `codeql-evidence-sql-injection` (kind `member-evidence`, 120 s: with 180 s the worst case
+would reach the soft limit), through the code path of G6 in `families.py`, which is untouched. In the merging branch of
+`detection.scan_language_detection` such a member calls `triage/sql_text_evidence.adjudicate_sql_texts` (rule G10,
+`G10_SQL_TEXT_NOT_DATA`, decisions `adjudicate-v0.9-sql-text`, filtered units `F8_SQL_TEXT_NOT_DATA`) and then
+`scoped_review.scope_review_list`: adjudication first, the review scope after, as for a priority member. G10 filters a
+unit only when the member's run and the evidence step completed, the unit holds nothing but Bandit B608 alerts,
+`triage/sql_text_proof.sql_text_proof` (pure, stdlib only, `sql-value-proof-v2`) proves every alert's text with the
+reason `values_not_data` (every value put into the reported text-building expression is a literal, a name bound
+exactly once to one, a number or placeholder text, and the text goes straight into a call that is not a container
+method or into one local name that only holds such text), the pack's control query reports exactly the proof's
+expression and its evidence query reports it too. Everything else keeps the unit with its reason (`KEPT_REASONS` in
+`sql_text_evidence.py`; `service._EVIDENCE_INSUFFICIENT` names them); `literals_only` and `not_executed` proofs keep
+the unit, because only `values_not_data` passed the gate. A unit that also holds a CodeQL or Semgrep alert is never
+G10's, so the rule has no effect in the standard mode, whose CWE-89 member runs no Bandit. A member without the block
+goes through `apply_review_scope` as before, object for object. The gate, the second-source comparison and the replay
+of the product proof are development data (`../artifacts/cwe89-values/`, `../artifacts/cwe89-filter/`,
+`../docs/plans/pipeline-v2.md` sections 18 and 19); nothing was measured on new data. Tests:
+`tests/triage/test_sql_text_proof.py`, `tests/triage/test_sql_text_evidence.py`,
+`tests/workflows/scans/test_sql_text_rule.py`; the pack's own cases run with
+`rules/codeql/sql-text-evidence-py-v0.1/tests/check.py` in the worker image. `profile.py`, `detection.py` and
+`families.py` changed for it (an opt-in key, a call for members that name the pack, a registry entry), so the hash
+manifests of earlier measurements that list them record the state at their measurement, not the current files.
+`multi-cwe-v0.14` (experimental) is `multi-cwe-v0.13` plus `"review_order": "evidence-order-v1"` in the composite
+manifest (`CompositeProfile.review_order`; `profile.REVIEW_ORDERS` is the only accepted value). Units, tiers, filter
+decisions, run status and SARIF are v0.13's; only the default order of `GET /scans/{id}/units` changes
+(`service.EVIDENCE_ORDER_PROFILES`, `service.default_order`, `ScanRead.review_order`). `order=queue|evidence` picks
+the order for any scan. The evidence order is `app/triage/review_order.order_by_evidence` (pure, stdlib only) over
+`app/workflows/scans/ordering.order_items` (findings' tools and `codeFlows`, `mapping_status`); it ranks every unit
+the filters select, then cuts the page, and each unit of such a page carries `review_order` (place, queue place,
+signals, reason). It was measured once on stored scans (`artifacts/ranking-eval/`, plan section 36) with the hash of
+`review_order.py` locked; do not change its keys without a new version and a new measurement
+(`tests/triage/test_review_order.py`, `tests/workflows/scans/test_review_order_scan.py`).
+`multi-cwe-v0.15` and `multi-cwe-v0.16` (experimental) are `multi-cwe-v0.12` and `multi-cwe-v0.13` whose CWE-89 member
+(`sql-injection-v0.6`, `sql-injection-v0.7`) declares its file scope in the Python config (plan section 38,
+`artifacts/cwe89-deep-eval/SCOPE-RULE.md`). Two keys:
+- `"semgrep_target_selection": "worker-controlled-v1"`: `passes.run_member_pass` applies the selection to the source
+  before the member's Semgrep pass (`apply_target_selection`, a no-op when the first member already wrote the same
+  file) and records `target_selection` in the step. The member pass then reads the same files alone and inside a
+  composite. A member that declares none reads whatever the folder holds (deviation D1, kept for measured profiles).
+  `profile.check_member_target_selections` refuses a member whose selection differs from the first member's.
+- `"review_scope": "review-scope-v1"`: after the merge, `triage/review_scope.apply_review_scope` gives every unit in
+  test code (`tests?/`, `testing/`, `test_*.py`, `*_test.py`, `conftest.py`) the disposition `out_of_scope` (decision
+  `S1_OUTSIDE_REVIEW_SCOPE`, `review_scope` in the evidence). Keys, alerts and priority stay; the unit is stored,
+  exported in `/report.sarif` (with `reviewScope` and a suppression), listed per file in the report
+  (`ReportFamily.out_of_scope_files`), counted apart everywhere (`out_of_scope` in family runs, report rows and stages;
+  `new_out_of_scope` in the comparison, which leaves such units out of `extra_review_items`), and never in the review
+  list or the filtered list. `profile.REVIEW_SCOPES` and `review_scope.REVIEW_SCOPES` name the same scopes
+  (`tests/triage/test_review_scope.py`). Migration `0009` adds the disposition to `ck_unit_assessment_disposition`.
+  `tests/workflows/scans/test_review_scope_scan.py`, `tests/scanners/test_member_target_selection.py`.
+`multi-cwe-v0.17` (experimental) is `multi-cwe-v0.16` with `sql-injection-v0.8`: v0.7's configs, `"units":
+"sql-call-site-v3"`. `detection.keep_detected_v2(same_point=True, sources=...)` runs the v2 merge, then
+`same_point_links`: a B608 alert outside a located call that v2 left alone joins the one CodeQL or Semgrep unit at the
+same point, either the same expression (its start point in that unit's alert region, no located call) or the one call
+its SQL text reaches (`workflows/scans/sql_points.string_consumer`: one definition, one call, no rebinding, append or
+other use, same block). The unit keeps its v2 identity and region; the alert gets `explicit_link` and a `same_point`
+record (locator `sql-same-point-v1`); an alert that stays alone records why. Without the flag the v2 path is unchanged
+(`tests/workflows/scans/test_same_point_merge.py`). `app/triage/reconcile.py` is pinned by preregistrations: do not add
+mapping methods there.
+`workflows/scans/compare.py` serves `GET /scans/{scan_id}/compare/{baseline_id}`: two finished scans of one snapshot
+(else `ScansNotComparable`, 409), alerts matched on tool, rule, path and region, each scan unit unchanged, merged
+(a baseline unit's alerts plus new ones), new or regrouped, baseline units removed, each alert's run and result index in
+`/report.sarif` (`report.build_sarif(positions=...)`), and the missing data of every step that served the family and did
+not complete (`report.family_steps`; a partial step's stored SARIF is read through `compare.object_reader` for the files
+its notifications name). The report gives each family row its steps (`ReportFamilyLanguage.steps`).
+`tools/triage_cli.py` is the stdlib client for both (`tests/cli/test_triage_cli.py`).
+The comparison's unit query must join `unit_assessments`: `service.result_filters` names the assessment's policy
+version for a single-profile scan, and without the join the query crossed every unit with every assessment of that
+version in the database (a 618-unit scan ran out of memory; each alert was listed once per assessment;
+`tests/workflows/scans/test_compare_single_profile.py`, `test_compare_large_pair.py`). Any query that filters with
+`result_filters` joins `UnitAssessment`. Alert positions come from `report.sarif_positions` (the order of
+`build_sarif` without building it), a partial step's stored SARIF is read once per comparison, and a scan compared with
+itself is read once. The frontend page `/scans/{id}/compare/{baseline}` shows the comparison.
 
 `profiles/command-injection-v0.4/` (experimental, single profile) is `command-injection-v0.3` plus
 a CodeQL construction-evidence pack for JavaScript/TypeScript, configured as
@@ -234,9 +479,9 @@ then marks the locator step and the scan partial, so nothing is filtered and eve
 raises on such a call; use it only where losing a call silently is wrong.
 
 The task's time limits and the broker's visibility timeout cover the largest profile
-(`task.worst_case_seconds`); change them together. `multi-cwe-v0.7` and `multi-cwe-v0.8` need 14 160 s: the soft
-limit is 14 400 s, the hard limit 15 900 s and the visibility timeout 5 h
-(`app/workers/celery_app.py`).
+(`task.worst_case_seconds`); change them together. `multi-cwe-v0.20` needs 15 540 s (`multi-cwe-v0.10` 14 520 s): the
+soft limit is 15 720 s, the hard limit 17 220 s and the visibility timeout 5 h (18 000 s,
+`app/workers/celery_app.py`).
 
 To add an analysis family: add it to `families.FAMILIES` and its profiles to
 `FAMILY_OF_PROFILE`, give it a member profile, and leave it without filter conditions until

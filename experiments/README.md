@@ -152,6 +152,9 @@ Một file bị coi là khóa khi SHA-256 hiện tại của nó xuất hiện t
   các script, hồ sơ `multi-cwe-v0.9` và `path-traversal-js-v0.3`, gói `path-traversal-evidence-js-v0.1` và sáu tệp
   backend của quy tắc; đường dẫn gốc là `artifacts/cwe22js-eval/`). Hai tập đo của G6 (phần dự trữ CWE-22 và phần
   đánh giá của nguồn chủ đề `multer`) đã quét một lần, không quét lại;
+- `evaluation/cwe1471-js-v0.10/FREEZE-PROTOCOL.json` và `LOCK-CWE1471.json` (khóa giao thức, định nghĩa Q và P, script,
+  gói `parser-differential-js-v0.1`, mã đối chiếu G7 và hồ sơ `multi-cwe-v0.10`; đường dẫn gốc là
+  `artifacts/cwe1471-eval/`). Ca giữ lại Fastify GHSA-247c đã quét một lần, không quét lại;
 - `evaluation/multi-cwe-extension/SOURCES.sha256` (khóa 16 bản chép tệp kết quả trong thư mục đó; đường dẫn ghi trong tệp là vị trí gốc dưới `artifacts/`);
 - `profiles/command-injection-v0.1/profile.json`, `profiles/command-injection-v0.2/profile.json`
   và `profiles/path-traversal-v0.2/profile.json`.

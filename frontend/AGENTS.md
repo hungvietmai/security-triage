@@ -85,17 +85,82 @@ also join the unit of the call that runs it. The experimental `multi-cwe-v0.5` a
 way, and the experimental `multi-cwe-v0.6` adds the family `ssrf` (CWE-918, server-side request
 forgery, Python and JavaScript/TypeScript, CodeQL only) on top of those four; the experimental
 `multi-cwe-v0.7` adds the family `path-traversal-js` (CWE-22 for JavaScript/TypeScript, CodeQL only)
-on top of those five. The experimental `multi-cwe-v0.8`, the form's second entry, has the
+on top of those five. The experimental `multi-cwe-v0.8`, the form's fourth entry, has the
 five families of `multi-cwe-v0.6` and gives CWE-22 (`path-traversal`) a member per language: the family
 table shows each language's member, state and counts when the family has no single `profile_id`, and
 the report's family table adds a "Theo ngôn ngữ" column. `multi-cwe-v0.7` stays in the list, labeled
 as the measured experiment, and its scans still show `path-traversal-js` as a family of its own.
 The unit sheet lists each alert with its own pass, language and location: under `multi-cwe-v0.8` both
 languages run a pass named `codeql-path-traversal`, so the language names the tool run and raw SARIF.
-The experimental `multi-cwe-v0.9`, the form's first entry and default, comes before `multi-cwe-v0.8`: the
+The two scan modes are the form's first two entries: `multi-cwe-v0.21` ("Quét thường", the default since 2026-11-25:
+`multi-cwe-v0.19` with the CWE-78 member `command-injection-v0.9`, reason ledger, rule G8 and a review scope for
+Python test code) and `multi-cwe-v0.22` ("Rà sâu": `multi-cwe-v0.20` with `command-injection-v0.10`, rule G9 confirmed
+by Joern; its description says a worker without Joern still finishes and filters nothing by G9). Both descriptions say
+a unit out of scope is stored and counted apart, not filtered, and give the one measurement on the third test set.
+Exactly one label starts with "Quét thường · " and one with "Rà sâu · " (tests pick the modes by that prefix).
+`multi-cwe-v0.9` ("Rà sâu, bản đã đo", Bandit writing SARIF itself) follows them; the modes they replace are listed
+newest first after the experimental entries: `multi-cwe-v0.19` and `multi-cwe-v0.20` ("bản trước 25/11", the same
+members without the review scope), then `multi-cwe-v0.18` and `multi-cwe-v0.13` ("bản trước 24/11") before
+`multi-cwe-v0.12` ("bản trước 23/11"). The experimental `multi-cwe-v0.23` and `multi-cwe-v0.24` ("thử nghiệm: phạm vi
+rà CWE-78 và CWE-89": the modes whose CWE-89 member also leaves Python test code out of the review list) follow
+`multi-cwe-v0.17`, and the experimental `multi-cwe-v0.25` ("Rà sâu, thử nghiệm: gạn CWE-89 theo bằng chứng (G10)")
+follows them: `multi-cwe-v0.24` whose CWE-89 member filters a Bandit-only unit by rule G10
+(`FILTER_RULES.G10_SQL_TEXT_NOT_DATA`; the five `KEPT_REASONS` that start with `sql_text_` or
+`rule_without_sql_text_evidence` say why a unit stayed). Its filtered CWE-89 units appear in "Đã gạn" with that rule,
+the original Bandit alert stays in the unit sheet and the SARIF export. The single profiles
+`command-injection-v0.9` and `command-injection-v0.10` follow `command-injection-v0.8`. The report's family table
+lists, per language, what ran ("đã chạy: …", a partial or failed step marked), from `languages[].steps`.
+Among the single-family entries, `command-injection-v0.5` follows `command-injection-v0.4`: CWE-78 as v0.3, with Bandit
+read from its JSON report, the profile of the CWE-78 Python measurement; the experimental `command-injection-v0.6`
+(per-candidate adjudication of a partial Python run) follows it, then the experimental `command-injection-v0.7`
+(adjudication reason by reason, rule G8) and the experimental `command-injection-v0.8` (v0.7 plus rule G9: a command the
+system proves is built from constants and Joern confirms; `FILTER_RULES.G9_CONSTANT_ORIGIN`,
+`KEPT_REASONS.constant_origin_not_confirmed_by_second_source`). A worker built without Joern keeps every such unit with
+"Bước chạy bằng chứng không hoàn tất". For a decision with a ledger (`adjudication.reasons`), the unit sheet shows the
+table "Lý do báo và trạng thái": one row per alert with its tool, rule and `raw_id`, claim (`CLAIM_FAMILIES`), status
+(`REASON_STATUSES`) and the rule that refuted it or why it keeps the unit (`tests/integration/scans/adjudication.test.tsx`).
+Under the experimental `path-traversal-v0.4` (CWE-22 Python, after `path-traversal-v0.2` in the form) each row also lists
+its flows, one per source, each with its own status (column "Luồng (nguồn)"). Every raw alert in the unit sheet with a
+`sarif_run_index`/`sarif_result_index` has the button "Mở kết quả trong report.sarif", which opens `sarif-result-sheet.tsx`
+on that result. Both sheets widen with `data-[side=right]:sm:max-w-2xl`: the vendored sheet's own
+`data-[side=right]:sm:max-w-sm` outranks a plain `sm:max-w-2xl`. `tests/e2e/path-traversal-ledger-full-stack.spec.ts` follows
+a kept, a filtered and a two-flow unit from the sheet to the downloaded SARIF on the complete stack (`FULL_STACK_URL`,
+`FULL_STACK_LEDGER_EXPECTED`).
+`path-traversal-v0.5` (experimental) follows v0.4 in the form; `multi-cwe-v0.12` ("Quét thường, bản trước 23/11", the
+standard mode without CWE-22 reason ledgers) follows the replaced modes of 25/11 and 24/11. For a G6 ledger entry (`reason.g6`)
+the ledger table adds the column "Bằng chứng G6": each condition in the order G6 checks it (`G6_CONDITIONS`, ✓/✗/—),
+the call and how many other alerts in it are not refuted, the compared results' raw IDs and the proof's assumptions
+(`ASSUMPTION_STATUSES`). `tests/e2e/multi-cwe-v018-full-stack.spec.ts` creates a v0.18 scan from the form for a
+JavaScript and a Python development repository and follows a filtered and a kept unit to the downloaded SARIF.
+The experimental `multi-cwe-v0.14` follows `multi-cwe-v0.9` in the form: the deep-review mode whose unit list is in
+evidence order by default (`scan.review_order === "evidence"`). Only for such a scan the page shows the switch
+"Thứ tự danh sách" (URL state `?order=`, `REVIEW_ORDERS`) and the units table adds the column "Lý do ưu tiên" with each
+unit's `review_order` place and reason; a unit without that record shows "—"
+(`tests/integration/scans/review-order.test.tsx`).
+The experimental `multi-cwe-v0.15`, `multi-cwe-v0.16` and `multi-cwe-v0.17` follow `multi-cwe-v0.14` in the form: the two
+CWE-89 modes with the member's declared file scope, then the deep mode with the same-point merge. A unit in CWE-89 Python
+test code has the disposition `out_of_scope`, a third list "Ngoài phạm vi rà" (`DISPOSITIONS`) beside the review list and
+"Đã gạn": never merge it with the filtered list, since no evidence removed it. The family table has its own column, the
+unit sheet says so, the report adds the stage row and the table "Tệp ngoài phạm vi rà" (`out_of_scope_files`, only when
+there is one), and the comparison counts a new out-of-scope unit apart (`new_out_of_scope`)
+(`tests/integration/scans/review-scope.test.tsx`).
+The comparison of two scans of one snapshot has its own page, `/scans/$scanId/compare/$baselineId`
+(`app/routes/scans/compare.tsx`, `features/scans/components/scan-comparison.tsx`), opened from the scan page's form
+"Mã lượt quét mốc" (`compare-form.tsx`). It shows the family table and the changed units by group
+(`COMPARISON_GROUPS`); each alert's "run r, result i" opens `sarif-result-sheet.tsx`, which reads that result from the
+scan's `report.sarif` (a removed unit's from the baseline's). `tests/integration/scans/compare.test.tsx` uses mocked
+HTTP; `tests/e2e/scan-compare-full-stack.spec.ts` runs against the complete stack on stored scans
+(`FULL_STACK_URL`, `FULL_STACK_COMPARE_EXPECTED`).
+The experimental `multi-cwe-v0.9`, the form's third entry, comes before `multi-cwe-v0.8`: the
 same families, with the
 JavaScript CWE-22 member filtering by rule G6, so its filtered units appear in the filtered list with
 that rule while the original alerts stay in the unit sheet and the SARIF export.
+The experimental `multi-cwe-v0.10` (the CWE-1471 pilot) follows `multi-cwe-v0.8` in the form list. It adds the
+family `parser-differential`; its kept units show the cross-check of rule G7 under "Bằng chứng đối chiếu" in the
+unit sheet, and its filtered units carry `G7_JS_CONTENT_TYPE_AGREEMENT`.
+The experimental `multi-cwe-v0.11` (the measured MCP SSRF experiment, not integrated) follows `multi-cwe-v0.10` in the form list:
+the families of `multi-cwe-v0.9`, with the `ssrf` family also running the project's MCP tool-input query; its
+units look like any other detected-and-kept CWE-918 unit.
 `tests/e2e/multi-cwe-full-stack.spec.ts` (`multi-cwe-v0.1`),
 `tests/e2e/multi-cwe-v02-full-stack.spec.ts` (`multi-cwe-v0.2`),
 `tests/e2e/multi-cwe-v03-full-stack.spec.ts` (`multi-cwe-v0.3`),
