@@ -1,0 +1,251 @@
+{
+ "id": "8fb5f4ae-acbb-465b-8387-3d52ecdbaf9c",
+ "project_id": "1c91d019-44f2-483e-90d4-036f27908fc3",
+ "status": "partial",
+ "profile": "multi-cwe-v0.9",
+ "created_at": "2026-11-18T17:46:54.085565Z",
+ "started_at": "2026-11-18T17:46:54.171885Z",
+ "finished_at": "2026-11-18T17:49:01.355147Z",
+ "error_message": null,
+ "reconciler_version": "family-composition-v0.1",
+ "policy_version": "family-composition-v0.1",
+ "snapshot": {
+  "id": "bb99971e-1774-45cf-b38e-fb6450903adf",
+  "status": "ready",
+  "source_kind": "github_tarball",
+  "source_coordinate": "github:QwikDev/qwik@5f65bae2bc33e6ca0c21e4cfcf9eae05077716f7",
+  "sha256": "7a0b17fe713286ed4cb79d15c46c4313e6b860f73b2b9adb5fccdacfc3c247df",
+  "provenance_kind": "tofu",
+  "error_message": null
+ },
+ "tool_runs": [
+  {
+   "tool": "codeql",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "2.27.1",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "codeql-cross-site-scripting",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "2.27.1",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "codeql-evidence-path-traversal",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "2.27.1",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "codeql-path-traversal",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "2.27.1",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "codeql-sql-injection",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "2.27.1",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "codeql-ssrf",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "2.27.1",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "eslint",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "10.15.0",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "semgrep",
+   "language": "javascript",
+   "status": "completed",
+   "tool_version": "1.178.0",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "semgrep-evidence",
+   "language": "javascript",
+   "status": "partial",
+   "tool_version": "1.178.0",
+   "exit_code": 0,
+   "error_message": null
+  },
+  {
+   "tool": "semgrep-sql-injection",
+   "language": "javascript",
+   "status": "partial",
+   "tool_version": "1.178.0",
+   "exit_code": 0,
+   "error_message": null
+  }
+ ],
+ "unit_counts": {
+  "P1": 0,
+  "P2": 2,
+  "U": 2,
+  "P3": 0,
+  "P4": 0
+ },
+ "disposition_counts": {
+  "review": 4,
+  "filtered": 0
+ },
+ "families": [
+  {
+   "family": "command-injection",
+   "cwe": "CWE-78",
+   "label": "Command injection",
+   "profile_id": "command-injection-v0.3",
+   "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
+   "runs": [
+    {
+     "language": "javascript",
+     "status": "completed",
+     "error": null,
+     "raw_findings": 5,
+     "evidence_steps": {
+      "semgrep-evidence": "partial"
+     },
+     "profile_id": "command-injection-v0.3",
+     "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
+     "units": 3,
+     "review": 3,
+     "filtered": 0,
+     "held": 0
+    }
+   ],
+   "units": 3,
+   "review": 3,
+   "filtered": 0,
+   "held": 0
+  },
+  {
+   "family": "path-traversal",
+   "cwe": "CWE-22",
+   "label": "Path traversal",
+   "profile_id": "path-traversal-js-v0.3",
+   "profile_sha256": "70907c13d51a171cbce1511a49f4e4b2db02dc9f1daaa8880ddb4de2fba1ef8a",
+   "runs": [
+    {
+     "language": "javascript",
+     "status": "completed",
+     "error": null,
+     "raw_findings": 0,
+     "evidence_steps": {
+      "codeql-evidence-path-traversal": "completed"
+     },
+     "profile_id": "path-traversal-js-v0.3",
+     "profile_sha256": "70907c13d51a171cbce1511a49f4e4b2db02dc9f1daaa8880ddb4de2fba1ef8a",
+     "units": 0,
+     "review": 0,
+     "filtered": 0,
+     "held": 0
+    }
+   ],
+   "units": 0,
+   "review": 0,
+   "filtered": 0,
+   "held": 0
+  },
+  {
+   "family": "sql-injection",
+   "cwe": "CWE-89",
+   "label": "SQL injection",
+   "profile_id": "sql-injection-v0.3",
+   "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38",
+   "runs": [
+    {
+     "language": "javascript",
+     "status": "partial",
+     "error": null,
+     "raw_findings": 0,
+     "evidence_steps": {},
+     "profile_id": "sql-injection-v0.3",
+     "profile_sha256": "5f33257e0909c8e7c5d2a27778309ff0c1bbbff9af4aa009ec43ad7cacd23c38",
+     "units": 0,
+     "review": 0,
+     "filtered": 0,
+     "held": 0
+    }
+   ],
+   "units": 0,
+   "review": 0,
+   "filtered": 0,
+   "held": 0
+  },
+  {
+   "family": "cross-site-scripting",
+   "cwe": "CWE-79",
+   "label": "Cross-site scripting",
+   "profile_id": "cross-site-scripting-v0.1",
+   "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439",
+   "runs": [
+    {
+     "language": "javascript",
+     "status": "completed",
+     "error": null,
+     "raw_findings": 1,
+     "evidence_steps": {},
+     "profile_id": "cross-site-scripting-v0.1",
+     "profile_sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439",
+     "units": 1,
+     "review": 1,
+     "filtered": 0,
+     "held": 0
+    }
+   ],
+   "units": 1,
+   "review": 1,
+   "filtered": 0,
+   "held": 0
+  },
+  {
+   "family": "ssrf",
+   "cwe": "CWE-918",
+   "label": "Server-side request forgery",
+   "profile_id": "ssrf-v0.1",
+   "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3",
+   "runs": [
+    {
+     "language": "javascript",
+     "status": "completed",
+     "error": null,
+     "raw_findings": 0,
+     "evidence_steps": {},
+     "profile_id": "ssrf-v0.1",
+     "profile_sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3",
+     "units": 0,
+     "review": 0,
+     "filtered": 0,
+     "held": 0
+    }
+   ],
+   "units": 0,
+   "review": 0,
+   "filtered": 0,
+   "held": 0
+  }
+ ],
+ "wall_seconds": 136.9
+}

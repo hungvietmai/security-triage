@@ -1,0 +1,369 @@
+[
+ {
+  "gate": "src/middleware/csrf/index.ts:140",
+  "outcome": "consistent",
+  "probe_set": "rfc9110-media-type-v0.1",
+  "probes_evaluated": 88,
+  "witnesses": [],
+  "reverse": [
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U5",
+    "value": "MULTIPART/FORM-DATA; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U5",
+    "value": "APPLICATION/X-WWW-FORM-URLENCODED; charset=utf-8"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded x-extra=1"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded\tx-extra=1"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data charset=utf-8"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data\tcharset=utf-8"
+   }
+  ],
+  "undetermined": [],
+  "classes": []
+ },
+ {
+  "gate": "src/validator/validator.ts:107",
+  "outcome": "inconsistent",
+  "probe_set": "rfc9110-media-type-v0.1",
+  "probes_evaluated": 88,
+  "witnesses": [
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "A1",
+    "value": "multipart/form-data; boundary=----stB0undary7; charset=utf-8"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "A1",
+    "value": "multipart/form-data; charset=utf-8; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "A1",
+    "value": "multipart/form-data; boundary=----stB0undary7; foo=bar"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "A2",
+    "value": "multipart/form-data;  boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U1",
+    "value": "multipart/form-data ; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U1",
+    "value": "multipart/form-data\t; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U2",
+    "value": "multipart/form-data;; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U2",
+    "value": "multipart/form-data; boundary=----stB0undary7;"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U3",
+    "value": "multipart/form-data; boundary=----stB0undary7; x=\"a;b\""
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U4",
+    "value": "multipart/form-data; boundary=----stB0undary7; x_y=1"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U4",
+    "value": "multipart/form-data; boundary=----stB0undary7; x.y=1"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data charset=utf-8"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data\tcharset=utf-8"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data; charset"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data; charset="
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U1",
+    "value": "application/x-www-form-urlencoded ; charset=utf-8"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U1",
+    "value": "application/x-www-form-urlencoded\t; charset=utf-8"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U2",
+    "value": "application/x-www-form-urlencoded;; charset=utf-8"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U2",
+    "value": "application/x-www-form-urlencoded; charset=utf-8;"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U3",
+    "value": "application/x-www-form-urlencoded; charset=utf-8; x=\"a;b\""
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U4",
+    "value": "application/x-www-form-urlencoded; charset=utf-8; x_y=1"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U4",
+    "value": "application/x-www-form-urlencoded; charset=utf-8; x.y=1"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded x-extra=1"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded\tx-extra=1"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded; x-extra"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded; x-extra="
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U1",
+    "value": "application/x-www-form-urlencoded ; charset=utf-8"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U1",
+    "value": "application/x-www-form-urlencoded\t; charset=utf-8"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U2",
+    "value": "application/x-www-form-urlencoded;; charset=utf-8"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U2",
+    "value": "application/x-www-form-urlencoded; charset=utf-8;"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U3",
+    "value": "application/x-www-form-urlencoded; charset=utf-8; x=\"a;b\""
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U4",
+    "value": "application/x-www-form-urlencoded; charset=utf-8; x_y=1"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U4",
+    "value": "application/x-www-form-urlencoded; charset=utf-8; x.y=1"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded; x-extra"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "application/x-www-form-urlencoded",
+    "class": "M1",
+    "value": "application/x-www-form-urlencoded; x-extra="
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "A1",
+    "value": "multipart/form-data; boundary=----stB0undary7; charset=utf-8"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "A1",
+    "value": "multipart/form-data; charset=utf-8; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "A1",
+    "value": "multipart/form-data; boundary=----stB0undary7; foo=bar"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "A2",
+    "value": "multipart/form-data;  boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "U1",
+    "value": "multipart/form-data ; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "U1",
+    "value": "multipart/form-data\t; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "U2",
+    "value": "multipart/form-data;; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "U2",
+    "value": "multipart/form-data; boundary=----stB0undary7;"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "U3",
+    "value": "multipart/form-data; boundary=----stB0undary7; x=\"a;b\""
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "U4",
+    "value": "multipart/form-data; boundary=----stB0undary7; x_y=1"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "U4",
+    "value": "multipart/form-data; boundary=----stB0undary7; x.y=1"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data; charset"
+   },
+   {
+    "reader": "src/utils/body.ts:111",
+    "media": "multipart/form-data",
+    "class": "M1",
+    "value": "multipart/form-data; charset="
+   }
+  ],
+  "reverse": [
+   {
+    "reader": "src/middleware/method-override/index.ts:74",
+    "media": "multipart/form-data",
+    "class": "U5",
+    "value": "MULTIPART/FORM-DATA; boundary=----stB0undary7"
+   },
+   {
+    "reader": "src/middleware/method-override/index.ts:92",
+    "media": "application/x-www-form-urlencoded",
+    "class": "U5",
+    "value": "APPLICATION/X-WWW-FORM-URLENCODED; charset=utf-8"
+   }
+  ],
+  "undetermined": [],
+  "classes": [
+   "A1",
+   "A2",
+   "M1",
+   "U1",
+   "U2",
+   "U3",
+   "U4"
+  ]
+ }
+]

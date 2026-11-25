@@ -1,0 +1,438 @@
+[
+ {
+  "case": "Hono GHSA-4h7h",
+  "snapshot": "pre",
+  "files": [
+   "src/validator/validator.ts",
+   "src/utils/body.ts",
+   "src/utils/buffer.ts",
+   "src/request.ts",
+   "src/middleware/method-override/index.ts",
+   "src/middleware/csrf/index.ts"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:95",
+    "message": "Detected the use of a regular expression `^application\\/([a-z-\\.]+\\+)?json(;\\s*[a-zA-Z0-9\\",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:108",
+    "message": "Detected the use of a regular expression `^application\\/x-www-form-urlencoded(;\\s*[a-zA-Z0",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "prototype-pollution-loop",
+    "cwe": "CWE-915",
+    "at": "src/utils/body.ts:256",
+    "message": "Possibility of prototype polluting function detected. By adding or modifying attributes of",
+    "mechanism": "prototype pollution: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:243",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:494",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   }
+  ]
+ },
+ {
+  "case": "Hono GHSA-4h7h",
+  "snapshot": "post",
+  "files": [
+   "src/validator/validator.ts",
+   "src/utils/body.ts",
+   "src/utils/buffer.ts",
+   "src/request.ts",
+   "src/middleware/method-override/index.ts",
+   "src/middleware/csrf/index.ts"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:95",
+    "message": "Detected the use of a regular expression `^application\\/([a-z-\\.]+\\+)?json(;\\s*[a-zA-Z0-9\\",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:108",
+    "message": "Detected the use of a regular expression `^application\\/x-www-form-urlencoded(;\\s*[a-zA-Z0",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:108",
+    "message": "Detected the use of a regular expression `^multipart\\/form-data(;\\s*[a-zA-Z0-9\\-]+\\=([^;]+",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "prototype-pollution-loop",
+    "cwe": "CWE-915",
+    "at": "src/utils/body.ts:256",
+    "message": "Possibility of prototype polluting function detected. By adding or modifying attributes of",
+    "mechanism": "prototype pollution: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:243",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:494",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   }
+  ]
+ },
+ {
+  "case": "Fastify GHSA-247c",
+  "snapshot": "pre",
+  "files": [
+   "lib/validation.js",
+   "lib/content-type.js",
+   "lib/content-type-parser.js",
+   "lib/handle-request.js"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:3",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:4",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:7",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:18",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:6",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:7",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:8",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:9",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/validation.js:12",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   }
+  ]
+ },
+ {
+  "case": "Fastify GHSA-247c",
+  "snapshot": "post",
+  "files": [
+   "lib/validation.js",
+   "lib/content-type.js",
+   "lib/content-type-parser.js",
+   "lib/handle-request.js"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:3",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:4",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:7",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/content-type-parser.js:18",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:6",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:7",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:8",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/handle-request.js:9",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "useless-assignment",
+    "cwe": "",
+    "at": "lib/validation.js:12",
+    "message": "`const` is assigned twice; the first assignment is useless",
+    "mechanism": "phép gán thừa: cơ chế khác"
+   }
+  ]
+ },
+ {
+  "case": "Hono GHSA-92p4",
+  "snapshot": "pre",
+  "files": [
+   "src/validator/validator.ts",
+   "src/utils/body.ts",
+   "src/utils/buffer.ts",
+   "src/request.ts",
+   "src/middleware/method-override/index.ts",
+   "src/middleware/csrf/index.ts"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:95",
+    "message": "Detected the use of a regular expression `^application\\/([a-z-\\.]+\\+)?json(;\\s*[a-zA-Z0-9\\",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:108",
+    "message": "Detected the use of a regular expression `^application\\/x-www-form-urlencoded(;\\s*[a-zA-Z0",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "detect-redos",
+    "cwe": "CWE-1333",
+    "at": "src/validator/validator.ts:108",
+    "message": "Detected the use of a regular expression `^multipart\\/form-data(;\\s*[a-zA-Z0-9\\-]+\\=([^;]+",
+    "mechanism": "ReDoS của một regex: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "prototype-pollution-loop",
+    "cwe": "CWE-915",
+    "at": "src/utils/body.ts:256",
+    "message": "Possibility of prototype polluting function detected. By adding or modifying attributes of",
+    "mechanism": "prototype pollution: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:243",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:494",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   }
+  ]
+ },
+ {
+  "case": "Hono GHSA-92p4",
+  "snapshot": "post",
+  "files": [
+   "src/validator/validator.ts",
+   "src/utils/body.ts",
+   "src/utils/buffer.ts",
+   "src/request.ts",
+   "src/middleware/method-override/index.ts",
+   "src/middleware/csrf/index.ts"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "prototype-pollution-loop",
+    "cwe": "CWE-915",
+    "at": "src/utils/body.ts:256",
+    "message": "Possibility of prototype polluting function detected. By adding or modifying attributes of",
+    "mechanism": "prototype pollution: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:243",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "src/request.ts:494",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   }
+  ]
+ },
+ {
+  "case": "Qwik GHSA-r666",
+  "snapshot": "pre",
+  "files": [
+   "packages/qwik-city/src/middleware/request-handler/resolve-request-handlers.ts",
+   "packages/qwik-city/src/middleware/request-handler/request-event.ts"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "prototype-pollution-loop",
+    "cwe": "CWE-915",
+    "at": "packages/qwik-city/src/middleware/request-handler/request-event.ts:445",
+    "message": "Possibility of prototype polluting function detected. By adding or modifying attributes of",
+    "mechanism": "prototype pollution: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "packages/qwik-city/src/middleware/request-handler/request-event.ts:79",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   }
+  ]
+ },
+ {
+  "case": "Qwik GHSA-r666",
+  "snapshot": "post",
+  "files": [
+   "packages/qwik-city/src/middleware/request-handler/resolve-request-handlers.ts",
+   "packages/qwik-city/src/middleware/request-handler/request-event.ts"
+  ],
+  "alerts": [
+   {
+    "tool": "Semgrep",
+    "rule": "prototype-pollution-loop",
+    "cwe": "CWE-915",
+    "at": "packages/qwik-city/src/middleware/request-handler/request-event.ts:445",
+    "message": "Possibility of prototype polluting function detected. By adding or modifying attributes of",
+    "mechanism": "prototype pollution: cơ chế khác"
+   },
+   {
+    "tool": "Semgrep",
+    "rule": "unsafe-dynamic-method",
+    "cwe": "CWE-94",
+    "at": "packages/qwik-city/src/middleware/request-handler/request-event.ts:79",
+    "message": "Using non-static data to retrieve and run functions from the object is dangerous. If the d",
+    "mechanism": "gọi phương thức theo tên động: cơ chế khác"
+   }
+  ]
+ }
+]

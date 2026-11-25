@@ -1,0 +1,455 @@
+{
+ "case": "hono",
+ "rows": [
+  {
+   "snapshot": "pre",
+   "C": {
+    "items": 86,
+    "related": [],
+    "hit": false,
+    "status": "completed",
+    "seconds": {
+     "create_seconds": "34",
+     "analyze_security-extended_seconds": "18",
+     "analyze_security-and-quality_seconds": "9"
+    }
+   },
+   "S": {
+    "items": 653,
+    "related": [
+     [
+      "detect-redos",
+      "src/validator/validator.ts",
+      95
+     ],
+     [
+      "detect-redos",
+      "src/validator/validator.ts",
+      108
+     ],
+     [
+      "prototype-pollution-loop",
+      "src/utils/body.ts",
+      256
+     ]
+    ],
+    "hit": false,
+    "status": "completed",
+    "seconds": "62"
+   },
+   "C+S": {
+    "items": 739,
+    "hit": false
+   },
+   "Q": {
+    "items": 2,
+    "gates": [
+     "src/middleware/csrf/index.ts:140",
+     "src/validator/validator.ts:107"
+    ],
+    "location_hit": true,
+    "mechanism_hit": false
+   },
+   "controls": {
+    "always_consistent": {
+     "items": 0,
+     "hit": false
+    },
+    "always_inconsistent": {
+     "items": 2,
+     "hit": false
+    }
+   },
+   "crosscheck_on_Q": [
+    {
+     "gate": "src/middleware/csrf/index.ts:140",
+     "outcome": "consistent",
+     "classes": [],
+     "advisory_class_witnesses": 0,
+     "unaffected_media_witnesses": 0,
+     "other_witnesses": 0
+    },
+    {
+     "gate": "src/validator/validator.ts:107",
+     "outcome": "inconsistent",
+     "classes": [
+      "A1",
+      "A2",
+      "M1",
+      "U1",
+      "U2",
+      "U3",
+      "U4"
+     ],
+     "advisory_class_witnesses": 8,
+     "unaffected_media_witnesses": 0,
+     "other_witnesses": 40
+    }
+   ],
+   "V": {
+    "status": "partial",
+    "wall_seconds": 100.4,
+    "items": 0,
+    "units": 0,
+    "runs": {
+     "codeql": [
+      "completed",
+      18.8583
+     ],
+     "codeql-cross-site-scripting": [
+      "completed",
+      13.7626
+     ],
+     "codeql-evidence-path-traversal": [
+      "completed",
+      7.0801
+     ],
+     "codeql-path-traversal": [
+      "completed",
+      7.1294
+     ],
+     "codeql-sql-injection": [
+      "completed",
+      6.2811
+     ],
+     "codeql-ssrf": [
+      "completed",
+      6.2423
+     ],
+     "eslint": [
+      "completed",
+      2.7197
+     ],
+     "semgrep": [
+      "completed",
+      1.6674
+     ],
+     "semgrep-evidence": [
+      "partial",
+      1.7174
+     ],
+     "semgrep-sql-injection": [
+      "partial",
+      6.026
+     ]
+    },
+    "covered": false
+   },
+   "P": {
+    "status": "partial",
+    "wall_seconds": 510.2,
+    "items": 1,
+    "units": 2,
+    "runs": {
+     "codeql": [
+      "completed",
+      87.808
+     ],
+     "codeql-cross-site-scripting": [
+      "completed",
+      162.0735
+     ],
+     "codeql-evidence-path-traversal": [
+      "completed",
+      63.389
+     ],
+     "codeql-parser-differential": [
+      "completed",
+      19.7674
+     ],
+     "codeql-path-traversal": [
+      "completed",
+      58.2236
+     ],
+     "codeql-sql-injection": [
+      "completed",
+      52.299
+     ],
+     "codeql-ssrf": [
+      "completed",
+      34.0459
+     ],
+     "eslint": [
+      "completed",
+      2.8706
+     ],
+     "semgrep": [
+      "completed",
+      1.6677
+     ],
+     "semgrep-evidence": [
+      "partial",
+      1.7678
+     ],
+     "semgrep-sql-injection": [
+      "partial",
+      6.0263
+     ]
+    },
+    "family_units": 2,
+    "family_review": 1,
+    "family_filtered": 1,
+    "gates": [
+     {
+      "gate": "src/validator/validator.ts:107",
+      "disposition": "review",
+      "kept_because": [
+       "interpreters_disagree"
+      ],
+      "classes": [
+       "A1",
+       "A2",
+       "M1",
+       "U1",
+       "U2",
+       "U3",
+       "U4"
+      ],
+      "advisory_class_witnesses": 8,
+      "unaffected_media_witnesses": 0,
+      "other_witnesses": 40,
+      "at_advisory_gate": true
+     },
+     {
+      "gate": "src/middleware/csrf/index.ts:140",
+      "disposition": "filtered",
+      "kept_because": [],
+      "classes": [],
+      "advisory_class_witnesses": 0,
+      "unaffected_media_witnesses": 0,
+      "other_witnesses": 0,
+      "at_advisory_gate": false
+     }
+    ],
+    "advisory_hit": true,
+    "advisory_class_on_unaffected_media": false
+   }
+  },
+  {
+   "snapshot": "post",
+   "C": {
+    "items": 86,
+    "related": [],
+    "hit": false,
+    "status": "completed",
+    "seconds": {
+     "create_seconds": "34",
+     "analyze_security-extended_seconds": "17",
+     "analyze_security-and-quality_seconds": "10"
+    }
+   },
+   "S": {
+    "items": 653,
+    "related": [
+     [
+      "detect-redos",
+      "src/validator/validator.ts",
+      95
+     ],
+     [
+      "detect-redos",
+      "src/validator/validator.ts",
+      108
+     ],
+     [
+      "prototype-pollution-loop",
+      "src/utils/body.ts",
+      256
+     ]
+    ],
+    "hit": false,
+    "status": "completed",
+    "seconds": "61"
+   },
+   "C+S": {
+    "items": 739,
+    "hit": false
+   },
+   "Q": {
+    "items": 2,
+    "gates": [
+     "src/middleware/csrf/index.ts:140",
+     "src/validator/validator.ts:107"
+    ],
+    "location_hit": true,
+    "mechanism_hit": false
+   },
+   "controls": {
+    "always_consistent": {
+     "items": 0,
+     "hit": false
+    },
+    "always_inconsistent": {
+     "items": 2,
+     "hit": false
+    }
+   },
+   "crosscheck_on_Q": [
+    {
+     "gate": "src/middleware/csrf/index.ts:140",
+     "outcome": "consistent",
+     "classes": [],
+     "advisory_class_witnesses": 0,
+     "unaffected_media_witnesses": 0,
+     "other_witnesses": 0
+    },
+    {
+     "gate": "src/validator/validator.ts:107",
+     "outcome": "inconsistent",
+     "classes": [
+      "M1",
+      "U1",
+      "U2",
+      "U3",
+      "U4"
+     ],
+     "advisory_class_witnesses": 0,
+     "unaffected_media_witnesses": 0,
+     "other_witnesses": 40
+    }
+   ],
+   "V": {
+    "status": "partial",
+    "wall_seconds": 100.5,
+    "items": 0,
+    "units": 0,
+    "runs": {
+     "codeql": [
+      "completed",
+      18.609
+     ],
+     "codeql-cross-site-scripting": [
+      "completed",
+      13.7966
+     ],
+     "codeql-evidence-path-traversal": [
+      "completed",
+      7.0298
+     ],
+     "codeql-path-traversal": [
+      "completed",
+      6.9304
+     ],
+     "codeql-sql-injection": [
+      "completed",
+      6.2788
+     ],
+     "codeql-ssrf": [
+      "completed",
+      6.2823
+     ],
+     "eslint": [
+      "completed",
+      2.7199
+     ],
+     "semgrep": [
+      "completed",
+      1.7177
+     ],
+     "semgrep-evidence": [
+      "partial",
+      1.7674
+     ],
+     "semgrep-sql-injection": [
+      "partial",
+      6.026
+     ]
+    },
+    "covered": false
+   },
+   "P": {
+    "status": "partial",
+    "wall_seconds": 112.5,
+    "items": 1,
+    "units": 2,
+    "runs": {
+     "codeql": [
+      "completed",
+      19.9635
+     ],
+     "codeql-cross-site-scripting": [
+      "completed",
+      15.4548
+     ],
+     "codeql-evidence-path-traversal": [
+      "completed",
+      7.4329
+     ],
+     "codeql-parser-differential": [
+      "completed",
+      5.6292
+     ],
+     "codeql-path-traversal": [
+      "completed",
+      7.533
+     ],
+     "codeql-sql-injection": [
+      "completed",
+      6.6295
+     ],
+     "codeql-ssrf": [
+      "completed",
+      6.8348
+     ],
+     "eslint": [
+      "completed",
+      2.8703
+     ],
+     "semgrep": [
+      "completed",
+      1.8181
+     ],
+     "semgrep-evidence": [
+      "partial",
+      1.9184
+     ],
+     "semgrep-sql-injection": [
+      "partial",
+      6.428
+     ]
+    },
+    "family_units": 2,
+    "family_review": 1,
+    "family_filtered": 1,
+    "gates": [
+     {
+      "gate": "src/validator/validator.ts:107",
+      "disposition": "review",
+      "kept_because": [
+       "interpreters_disagree"
+      ],
+      "classes": [
+       "M1",
+       "U1",
+       "U2",
+       "U3",
+       "U4"
+      ],
+      "advisory_class_witnesses": 0,
+      "unaffected_media_witnesses": 0,
+      "other_witnesses": 40,
+      "at_advisory_gate": true
+     },
+     {
+      "gate": "src/middleware/csrf/index.ts:140",
+      "disposition": "filtered",
+      "kept_because": [],
+      "classes": [],
+      "advisory_class_witnesses": 0,
+      "unaffected_media_witnesses": 0,
+      "other_witnesses": 0,
+      "at_advisory_gate": false
+     }
+    ],
+    "advisory_hit": false,
+    "advisory_class_on_unaffected_media": false
+   }
+  }
+ ],
+ "summary": {
+  "Q_separates": false,
+  "P_hit_pre": true,
+  "P_false_positive_post": false,
+  "P_separates": true
+ }
+}

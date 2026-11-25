@@ -1,0 +1,135 @@
+{
+  "ghsa_id": "GHSA-42ph-pf9q-cr72",
+  "cve_id": "CVE-2026-32728",
+  "url": "https://api.github.com/advisories/GHSA-42ph-pf9q-cr72",
+  "html_url": "https://github.com/advisories/GHSA-42ph-pf9q-cr72",
+  "summary": "Parse Server has a stored XSS filter bypass via Content-Type MIME parameter and missing XML extension blocklist entries",
+  "description": "### Impact\n\nAn attacker who is allowed to upload files can bypass the file extension filter by appending a MIME parameter (e.g. `;charset=utf-8`) to the `Content-Type` header. This causes the extension validation to fail matching against the blocklist, allowing active content to be stored and served under the application's domain. In addition, certain XML-based file extensions that can render scripts in web browsers are not included in the default blocklist.\n\nThis can lead to stored XSS attacks, compromising session tokens, user credentials, or other sensitive data accessible via the browser's local storage.\n\n### Patches\n\nThe fix strips MIME parameters from the `Content-Type` header before validating the file extension against the blocklist. The default blocklist has also been extended to include additional XML-based extensions (`xsd`, `rng`, `rdf`, `rdf+xml`, `owl`, `mathml`, `mathml+xml`) that can render active content in web browsers.\n\nNote that the `fileUpload.fileExtensions` option is intended to be configured as an allowlist of file extensions that are valid for a specific application, not as a denylist. The default denylist is provided only as a basic default that covers most common problematic extensions. It is not intended to be an exhaustive list of all potentially dangerous extensions. Developers should not rely on the default value, as new extensions that can render active content in browsers might emerge in the future.\n\n### Workarounds\n\nConfigure the `fileUpload.fileExtensions` option to use an allowlist of only the file extensions that your application needs, rather than relying on the default blocklist.",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": "https://api.github.com/repos/parse-community/parse-server/security-advisories/GHSA-42ph-pf9q-cr72",
+  "source_code_location": "https://github.com/parse-community/parse-server",
+  "identifiers": [
+    {
+      "value": "GHSA-42ph-pf9q-cr72",
+      "type": "GHSA"
+    },
+    {
+      "value": "CVE-2026-32728",
+      "type": "CVE"
+    }
+  ],
+  "references": [
+    "https://github.com/parse-community/parse-server/security/advisories/GHSA-42ph-pf9q-cr72",
+    "https://github.com/parse-community/parse-server/pull/10191",
+    "https://github.com/parse-community/parse-server/pull/10192",
+    "https://github.com/parse-community/parse-server/commit/4f53ab3cad5502a51a509d53f999e00ff7217b8d",
+    "https://github.com/parse-community/parse-server/commit/c7599c577a02b97eb5e76d4e20517b0283ae73c8",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-32728",
+    "https://github.com/advisories/GHSA-42ph-pf9q-cr72"
+  ],
+  "published_at": "2026-03-16T18:46:00Z",
+  "updated_at": "2026-03-19T21:11:37Z",
+  "github_reviewed_at": "2026-03-16T18:46:00Z",
+  "nvd_published_at": "2026-03-18T22:16:24Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "parse-server"
+      },
+      "vulnerable_version_range": ">= 9.0.0, < 9.6.0-alpha.15",
+      "first_patched_version": "9.6.0-alpha.15",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "parse-server"
+      },
+      "vulnerable_version_range": "< 8.6.41",
+      "first_patched_version": "8.6.41",
+      "vulnerable_functions": [
+
+      ]
+    }
+  ],
+  "cvss_severities": {
+    "cvss_v3": {
+      "vector_string": null,
+      "score": 0.0
+    },
+    "cvss_v4": {
+      "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:L/VA:N/SC:H/SI:L/SA:N",
+      "score": 8.3
+    }
+  },
+  "cwes": [
+    {
+      "cwe_id": "CWE-79",
+      "name": "Improper Neutralization of Input During Web Page Generation"
+    }
+  ],
+  "credits": [
+    {
+      "user": {
+        "login": "fancymalware",
+        "id": 136920486,
+        "node_id": "U_kgDOCCk9pg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/136920486?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/fancymalware",
+        "html_url": "https://github.com/fancymalware",
+        "followers_url": "https://api.github.com/users/fancymalware/followers",
+        "following_url": "https://api.github.com/users/fancymalware/following{/other_user}",
+        "gists_url": "https://api.github.com/users/fancymalware/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/fancymalware/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/fancymalware/subscriptions",
+        "organizations_url": "https://api.github.com/users/fancymalware/orgs",
+        "repos_url": "https://api.github.com/users/fancymalware/repos",
+        "events_url": "https://api.github.com/users/fancymalware/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/fancymalware/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter"
+    },
+    {
+      "user": {
+        "login": "mtrezza",
+        "id": 5673677,
+        "node_id": "MDQ6VXNlcjU2NzM2Nzc=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/5673677?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/mtrezza",
+        "html_url": "https://github.com/mtrezza",
+        "followers_url": "https://api.github.com/users/mtrezza/followers",
+        "following_url": "https://api.github.com/users/mtrezza/following{/other_user}",
+        "gists_url": "https://api.github.com/users/mtrezza/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/mtrezza/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/mtrezza/subscriptions",
+        "organizations_url": "https://api.github.com/users/mtrezza/orgs",
+        "repos_url": "https://api.github.com/users/mtrezza/repos",
+        "events_url": "https://api.github.com/users/mtrezza/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/mtrezza/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "coordinator"
+    }
+  ],
+  "comments": 4,
+  "cvss": {
+    "vector_string": null,
+    "score": null
+  },
+  "epss": {
+    "percentage": 0.00317,
+    "percentile": 0.24939
+  }
+}

@@ -1,0 +1,752 @@
+[
+ {
+  "id": "897d6ab2-ad4d-4b00-b872-c5c02ec07052",
+  "unit_key": "2f7c39833e5fec75cff4982b6b95c3a2f9c98f90f878c1e598e06c398a4ece12",
+  "path": "src/validator/validator.ts",
+  "start_line": 107,
+  "end_line": 108,
+  "start_column": 11,
+  "end_column": 83,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL b\u00e1o lu\u1ed3ng d\u1eef li\u1ec7u t\u1edbi v\u1ecb tr\u00ed n\u00e0y. Nh\u00f3m ph\u00e2n t\u00edch n\u00e0y ch\u01b0a c\u00f3 ch\u00ednh s\u00e1ch x\u1ebfp h\u1ea1ng v\u00e0 ch\u01b0a c\u00f3 \u0111i\u1ec1u ki\u1ec7n g\u1ea1n n\u00e0o \u0111\u00e3 \u0111\u01b0\u1ee3c \u0111o, n\u00ean c\u1ea3nh b\u00e1o \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean \u1edf danh s\u00e1ch r\u00e0. Hai b\u01b0\u1edbc di\u1ec5n gi\u1ea3i c\u00f9ng gi\u00e1 tr\u1ecb Content-Type kh\u00e1c nhau: l\u1edbp M1: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data charset=utf-8' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U1: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data ; boundary=----stB0undary7' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U2: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data;; boundary=----stB0undary7' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U3: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data; boundary=----stB0undary7; x=\"a;b\"' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U4: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data; boundary=----stB0undary7; x_y=1' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn (40 gi\u00e1 tr\u1ecb th\u1eed).",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "2f7c39833e5fec75cff4982b6b95c3a2f9c98f90f878c1e598e06c398a4ece12",
+  "filter_rule": null,
+  "analysis_family": "parser-differential",
+  "cwe": "CWE-1471",
+  "evidence_state": "not_refuted",
+  "kept_because": [
+   "interpreters_disagree"
+  ],
+  "matched_conditions": [
+   "detected",
+   "interpreters_disagree"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "crosscheck_evaluated": true,
+   "interpretations_agree": false,
+   "interpretations_disagree": true
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-parser-differential:0:1",
+    "message": "This skip-gate and 3 body reader(s) of the same package interpret the same request Content-Type value (gate read at [this read](1)). Evidence: gate-role=skip-gate; gate=(or (not (present (ct))) (not (or (test \"^multipart\\\\/form-data(;\\\\s*\\[a-zA-Z0-9\\\\-\\]+\\\\=(\\[^;\\]+))*$\" \"i\" (ct)) (test \"^application\\\\/x-www-form-urlencoded(;\\\\s*\\[a-zA-Z0-9\\\\-\\]+\\\\=(\\[^;\\]+))*$\" \"i\" (ct))))); readers=src/middleware/method-override/index.ts:74\\[multipart/form-data\\]=(starts \"multipart/form-data\" (ct)) | src/middleware/method-override/index.ts:92\\[application/x-www-form-urlencoded\\]=(starts \"application/x-www-form-urlencoded\" (ct)) | src/utils/body.ts:111\\[application/x-www-form-urlencoded,multipart/form-data\\]=(or (eq \"multipart/form-data\" (lower (trim (index 0 (split \";\" (ct)))))) (eq \"application/x-www-form-urlencoded\" (lower (trim (index 0 (split \";\" (ct)))))))",
+    "rule_id": "st/cwe-1471-js/interpretation-pair",
+    "mapped_cwes": [
+     "CWE-1471"
+    ],
+    "reported_cwes": [
+     "cwe-1471",
+     "cwe-436"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "2f7c39833e5fec75cff4982b6b95c3a2f9c98f90f878c1e598e06c398a4ece12",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "2f7c39833e5fec75cff4982b6b95c3a2f9c98f90f878c1e598e06c398a4ece12"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL b\u00e1o lu\u1ed3ng d\u1eef li\u1ec7u t\u1edbi v\u1ecb tr\u00ed n\u00e0y. Nh\u00f3m ph\u00e2n t\u00edch n\u00e0y ch\u01b0a c\u00f3 ch\u00ednh s\u00e1ch x\u1ebfp h\u1ea1ng v\u00e0 ch\u01b0a c\u00f3 \u0111i\u1ec1u ki\u1ec7n g\u1ea1n n\u00e0o \u0111\u00e3 \u0111\u01b0\u1ee3c \u0111o, n\u00ean c\u1ea3nh b\u00e1o \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean \u1edf danh s\u00e1ch r\u00e0. Hai b\u01b0\u1edbc di\u1ec5n gi\u1ea3i c\u00f9ng gi\u00e1 tr\u1ecb Content-Type kh\u00e1c nhau: l\u1edbp M1: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data charset=utf-8' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U1: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data ; boundary=----stB0undary7' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U2: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data;; boundary=----stB0undary7' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U3: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data; boundary=----stB0undary7; x=\"a;b\"' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn; l\u1edbp U4: b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/validator/validator.ts:107 kh\u00f4ng nh\u1eadn 'multipart/form-data; boundary=----stB0undary7; x_y=1' m\u00e0 b\u1ed9 \u0111\u1ecdc \u1edf src/middleware/method-override/index.ts:74 v\u1eabn nh\u1eadn (40 gi\u00e1 tr\u1ecb th\u1eed).",
+   "status": "kept",
+   "version": "adjudicate-v0.6",
+   "evidence": [],
+   "examined": {
+    "gate": "src/validator/validator.ts:107",
+    "pass": "codeql-parser-differential",
+    "rule": "G7_JS_CONTENT_TYPE_AGREEMENT",
+    "tool": "parser-differential-crosscheck",
+    "pair_rule": "st/cwe-1471-js/interpretation-pair",
+    "probe_set": "rfc9110-media-type-v0.1",
+    "crosscheck": {
+     "classes": [
+      "M1",
+      "U1",
+      "U2",
+      "U3",
+      "U4"
+     ],
+     "outcome": "inconsistent",
+     "readers": [
+      "src/middleware/method-override/index.ts:74",
+      "src/middleware/method-override/index.ts:92",
+      "src/utils/body.ts:111"
+     ],
+     "reverse": [
+      {
+       "class": "U5",
+       "media": "multipart/form-data",
+       "value": "MULTIPART/FORM-DATA; boundary=----stB0undary7",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U5",
+       "media": "application/x-www-form-urlencoded",
+       "value": "APPLICATION/X-WWW-FORM-URLENCODED; charset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:92"
+      }
+     ],
+     "probe_set": "rfc9110-media-type-v0.1",
+     "witnesses": [
+      {
+       "class": "U1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data ; boundary=----stB0undary7",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data\t; boundary=----stB0undary7",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U2",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data;; boundary=----stB0undary7",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U2",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7;",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U3",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7; x=\"a;b\"",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U4",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7; x_y=1",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U4",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7; x.y=1",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data charset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data\tcharset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; charset",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; charset=",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded ; charset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "U1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded\t; charset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "U2",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded;; charset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "U2",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8;",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "U3",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8; x=\"a;b\"",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "U4",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8; x_y=1",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "U4",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8; x.y=1",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded x-extra=1",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded\tx-extra=1",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; x-extra",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; x-extra=",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "U1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded ; charset=utf-8",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded\t; charset=utf-8",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U2",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded;; charset=utf-8",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U2",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8;",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U3",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8; x=\"a;b\"",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U4",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8; x_y=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U4",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; charset=utf-8; x.y=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; x-extra",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded; x-extra=",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data ; boundary=----stB0undary7",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data\t; boundary=----stB0undary7",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U2",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data;; boundary=----stB0undary7",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U2",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7;",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U3",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7; x=\"a;b\"",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U4",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7; x_y=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "U4",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; boundary=----stB0undary7; x.y=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; charset",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data; charset=",
+       "reader": "src/utils/body.ts:111"
+      }
+     ],
+     "undetermined": [],
+     "probes_evaluated": 88
+    },
+    "pair_raw_ids": [
+     "codeql-parser-differential:0:1"
+    ],
+    "query_sha256": {
+     "queries/interpretation_pairs.ql": "48effd7d1b6269c2238e3c353438b3edda515cde222040ba0744a5a15b4cfb29"
+    }
+   },
+   "kept_because": [
+    "interpreters_disagree"
+   ]
+  },
+  "policy_id": "parser-differential-js-crosscheck",
+  "policy_version": "0.1",
+  "policy_sha256": "dc5332f141289ac461dc38d0f27f7259bceb621edb9697f208f42545f30ad290",
+  "spec_sha256": "dc5332f141289ac461dc38d0f27f7259bceb621edb9697f208f42545f30ad290",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "687636d4-362d-4af9-8659-06865a96dd0e",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-parser-differential:0:1",
+    "rule_id": "st/cwe-1471-js/interpretation-pair",
+    "raw_rule_id": "st/cwe-1471-js/interpretation-pair",
+    "file_path": "src/validator/validator.ts",
+    "start_line": 107,
+    "end_line": 108,
+    "start_column": 11,
+    "end_column": 83,
+    "message": "This skip-gate and 3 body reader(s) of the same package interpret the same request Content-Type value (gate read at [this read](1)). Evidence: gate-role=skip-gate; gate=(or (not (present (ct))) (not (or (test \"^multipart\\\\/form-data(;\\\\s*\\[a-zA-Z0-9\\\\-\\]+\\\\=(\\[^;\\]+))*$\" \"i\" (ct)) (test \"^application\\\\/x-www-form-urlencoded(;\\\\s*\\[a-zA-Z0-9\\\\-\\]+\\\\=(\\[^;\\]+))*$\" \"i\" (ct))))); readers=src/middleware/method-override/index.ts:74\\[multipart/form-data\\]=(starts \"multipart/form-data\" (ct)) | src/middleware/method-override/index.ts:92\\[application/x-www-form-urlencoded\\]=(starts \"application/x-www-form-urlencoded\" (ct)) | src/utils/body.ts:111\\[application/x-www-form-urlencoded,multipart/form-data\\]=(or (eq \"multipart/form-data\" (lower (trim (index 0 (split \";\" (ct)))))) (eq \"application/x-www-form-urlencoded\" (lower (trim (index 0 (split \";\" (ct)))))))",
+    "cwe_ids": [
+     "cwe-1471",
+     "cwe-436"
+    ],
+    "mapped_cwes": [
+     "CWE-1471"
+    ],
+    "analysis_family": "parser-differential",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-parser-differential",
+    "raw_result": {
+     "rule": {
+      "id": "st/cwe-1471-js/interpretation-pair",
+      "index": 0
+     },
+     "ruleId": "st/cwe-1471-js/interpretation-pair",
+     "message": {
+      "text": "This skip-gate and 3 body reader(s) of the same package interpret the same request Content-Type value (gate read at [this read](1)). Evidence: gate-role=skip-gate; gate=(or (not (present (ct))) (not (or (test \"^multipart\\\\/form-data(;\\\\s*\\[a-zA-Z0-9\\\\-\\]+\\\\=(\\[^;\\]+))*$\" \"i\" (ct)) (test \"^application\\\\/x-www-form-urlencoded(;\\\\s*\\[a-zA-Z0-9\\\\-\\]+\\\\=(\\[^;\\]+))*$\" \"i\" (ct))))); readers=src/middleware/method-override/index.ts:74\\[multipart/form-data\\]=(starts \"multipart/form-data\" (ct)) | src/middleware/method-override/index.ts:92\\[application/x-www-form-urlencoded\\]=(starts \"application/x-www-form-urlencoded\" (ct)) | src/utils/body.ts:111\\[application/x-www-form-urlencoded,multipart/form-data\\]=(or (eq \"multipart/form-data\" (lower (trim (index 0 (split \";\" (ct)))))) (eq \"application/x-www-form-urlencoded\" (lower (trim (index 0 (split \";\" (ct)))))))"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 108,
+         "endColumn": 83,
+         "startLine": 107,
+         "startColumn": 11
+        },
+        "artifactLocation": {
+         "uri": "src/validator/validator.ts",
+         "index": 1,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "this read"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 53,
+         "startLine": 91,
+         "startColumn": 25
+        },
+        "artifactLocation": {
+         "uri": "src/validator/validator.ts",
+         "index": 1,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "bd1f0d70ffbf422c:1",
+      "primaryLocationStartColumnFingerprint": "0"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "213ea638-d4d7-4333-abce-a6ca920ab9bc",
+  "unit_key": "7a4976d425b3fcdfb1f39e47ccb530552219551987cc3b189c4b4dbb0b04db3c",
+  "path": "src/middleware/csrf/index.ts",
+  "start_line": 140,
+  "end_line": 143,
+  "start_column": 7,
+  "end_column": 58,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "F7_INTERPRETATIONS_AGREE",
+  "reason": "\u0110\u00e3 g\u1ea1n kh\u1ecfi danh s\u00e1ch r\u00e0 ch\u00ednh: tr\u00ean 88 gi\u00e1 tr\u1ecb th\u1eed sinh t\u1eeb ng\u1eef ph\u00e1p media-type (RFC 9110, rfc9110-media-type-v0.1), b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/middleware/csrf/index.ts:140 nh\u1eadn ra m\u1ecdi gi\u00e1 tr\u1ecb m\u00e0 3 b\u1ed9 \u0111\u1ecdc c\u1ee7a c\u00f9ng g\u00f3i nh\u1eadn; kh\u00f4ng c\u00f3 gi\u00e1 tr\u1ecb n\u00e0o b\u1ecb b\u1ecf qua ki\u1ec3m tra m\u00e0 body v\u1eabn \u0111\u01b0\u1ee3c \u0111\u1ecdc. C\u1ea3nh b\u00e1o g\u1ed1c \u0111\u01b0\u1ee3c gi\u1eef \u0111\u1ec3 xem l\u1ea1i.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "filtered",
+  "candidate_key": "7a4976d425b3fcdfb1f39e47ccb530552219551987cc3b189c4b4dbb0b04db3c",
+  "filter_rule": "G7_JS_CONTENT_TYPE_AGREEMENT",
+  "analysis_family": "parser-differential",
+  "cwe": "CWE-1471",
+  "evidence_state": "refuted",
+  "kept_because": [],
+  "matched_conditions": [
+   "detected",
+   "interpretations_agree"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true,
+   "crosscheck_evaluated": true,
+   "interpretations_agree": true,
+   "interpretations_disagree": false
+  },
+  "unknown_fields": [
+   "priority_policy"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-parser-differential:0:0",
+    "message": "This reject-gate and 3 body reader(s) of the same package interpret the same request Content-Type value (gate read at [this read](1)). Evidence: gate-role=reject-gate; gate=(and (and (and (other) (test \"^\\\\b(application\\\\/x-www-form-urlencoded|multipart\\\\/form-data|text\\\\/plain)\\\\b\" \"i\" (ct))) (other)) (other)); readers=src/middleware/method-override/index.ts:74\\[multipart/form-data\\]=(starts \"multipart/form-data\" (ct)) | src/middleware/method-override/index.ts:92\\[application/x-www-form-urlencoded\\]=(starts \"application/x-www-form-urlencoded\" (ct)) | src/utils/body.ts:111\\[application/x-www-form-urlencoded,multipart/form-data\\]=(or (eq \"multipart/form-data\" (lower (trim (index 0 (split \";\" (ct)))))) (eq \"application/x-www-form-urlencoded\" (lower (trim (index 0 (split \";\" (ct)))))))",
+    "rule_id": "st/cwe-1471-js/interpretation-pair",
+    "mapped_cwes": [
+     "CWE-1471"
+    ],
+    "reported_cwes": [
+     "cwe-1471",
+     "cwe-436"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "7a4976d425b3fcdfb1f39e47ccb530552219551987cc3b189c4b4dbb0b04db3c",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "7a4976d425b3fcdfb1f39e47ccb530552219551987cc3b189c4b4dbb0b04db3c"
+   ]
+  },
+  "adjudication": {
+   "rule": "G7_JS_CONTENT_TYPE_AGREEMENT",
+   "rules": [
+    "G7_JS_CONTENT_TYPE_AGREEMENT"
+   ],
+   "reason": "\u0110\u00e3 g\u1ea1n kh\u1ecfi danh s\u00e1ch r\u00e0 ch\u00ednh: tr\u00ean 88 gi\u00e1 tr\u1ecb th\u1eed sinh t\u1eeb ng\u1eef ph\u00e1p media-type (RFC 9110, rfc9110-media-type-v0.1), b\u01b0\u1edbc ki\u1ec3m tra \u1edf src/middleware/csrf/index.ts:140 nh\u1eadn ra m\u1ecdi gi\u00e1 tr\u1ecb m\u00e0 3 b\u1ed9 \u0111\u1ecdc c\u1ee7a c\u00f9ng g\u00f3i nh\u1eadn; kh\u00f4ng c\u00f3 gi\u00e1 tr\u1ecb n\u00e0o b\u1ecb b\u1ecf qua ki\u1ec3m tra m\u00e0 body v\u1eabn \u0111\u01b0\u1ee3c \u0111\u1ecdc. C\u1ea3nh b\u00e1o g\u1ed1c \u0111\u01b0\u1ee3c gi\u1eef \u0111\u1ec3 xem l\u1ea1i.",
+   "status": "filtered",
+   "version": "adjudicate-v0.6",
+   "evidence": [
+    {
+     "gate": "src/middleware/csrf/index.ts:140",
+     "kind": "interpretations_agree",
+     "pass": "codeql-parser-differential",
+     "rule": "G7_JS_CONTENT_TYPE_AGREEMENT",
+     "tool": "parser-differential-crosscheck",
+     "readers": [
+      "src/middleware/method-override/index.ts:74",
+      "src/middleware/method-override/index.ts:92",
+      "src/utils/body.ts:111"
+     ],
+     "reverse": [
+      {
+       "class": "U5",
+       "media": "multipart/form-data",
+       "value": "MULTIPART/FORM-DATA; boundary=----stB0undary7",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U5",
+       "media": "application/x-www-form-urlencoded",
+       "value": "APPLICATION/X-WWW-FORM-URLENCODED; charset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded x-extra=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded\tx-extra=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data charset=utf-8",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data\tcharset=utf-8",
+       "reader": "src/utils/body.ts:111"
+      }
+     ],
+     "pair_rule": "st/cwe-1471-js/interpretation-pair",
+     "probe_set": "rfc9110-media-type-v0.1",
+     "pair_raw_ids": [
+      "codeql-parser-differential:0:0"
+     ],
+     "query_sha256": {
+      "queries/interpretation_pairs.ql": "48effd7d1b6269c2238e3c353438b3edda515cde222040ba0744a5a15b4cfb29"
+     },
+     "refuted_raw_ids": [
+      "codeql-parser-differential:0:0"
+     ],
+     "probes_evaluated": 88
+    }
+   ],
+   "examined": {
+    "gate": "src/middleware/csrf/index.ts:140",
+    "pass": "codeql-parser-differential",
+    "rule": "G7_JS_CONTENT_TYPE_AGREEMENT",
+    "tool": "parser-differential-crosscheck",
+    "pair_rule": "st/cwe-1471-js/interpretation-pair",
+    "probe_set": "rfc9110-media-type-v0.1",
+    "crosscheck": {
+     "classes": [],
+     "outcome": "consistent",
+     "readers": [
+      "src/middleware/method-override/index.ts:74",
+      "src/middleware/method-override/index.ts:92",
+      "src/utils/body.ts:111"
+     ],
+     "reverse": [
+      {
+       "class": "U5",
+       "media": "multipart/form-data",
+       "value": "MULTIPART/FORM-DATA; boundary=----stB0undary7",
+       "reader": "src/middleware/method-override/index.ts:74"
+      },
+      {
+       "class": "U5",
+       "media": "application/x-www-form-urlencoded",
+       "value": "APPLICATION/X-WWW-FORM-URLENCODED; charset=utf-8",
+       "reader": "src/middleware/method-override/index.ts:92"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded x-extra=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "application/x-www-form-urlencoded",
+       "value": "application/x-www-form-urlencoded\tx-extra=1",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data charset=utf-8",
+       "reader": "src/utils/body.ts:111"
+      },
+      {
+       "class": "M1",
+       "media": "multipart/form-data",
+       "value": "multipart/form-data\tcharset=utf-8",
+       "reader": "src/utils/body.ts:111"
+      }
+     ],
+     "probe_set": "rfc9110-media-type-v0.1",
+     "witnesses": [],
+     "undetermined": [],
+     "probes_evaluated": 88
+    },
+    "pair_raw_ids": [
+     "codeql-parser-differential:0:0"
+    ],
+    "query_sha256": {
+     "queries/interpretation_pairs.ql": "48effd7d1b6269c2238e3c353438b3edda515cde222040ba0744a5a15b4cfb29"
+    }
+   },
+   "kept_because": []
+  },
+  "policy_id": "parser-differential-js-crosscheck",
+  "policy_version": "0.1",
+  "policy_sha256": "dc5332f141289ac461dc38d0f27f7259bceb621edb9697f208f42545f30ad290",
+  "spec_sha256": "dc5332f141289ac461dc38d0f27f7259bceb621edb9697f208f42545f30ad290",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "a6d41624-f1ea-4f04-b41d-0f5fd3ea5101",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-parser-differential:0:0",
+    "rule_id": "st/cwe-1471-js/interpretation-pair",
+    "raw_rule_id": "st/cwe-1471-js/interpretation-pair",
+    "file_path": "src/middleware/csrf/index.ts",
+    "start_line": 140,
+    "end_line": 143,
+    "start_column": 7,
+    "end_column": 58,
+    "message": "This reject-gate and 3 body reader(s) of the same package interpret the same request Content-Type value (gate read at [this read](1)). Evidence: gate-role=reject-gate; gate=(and (and (and (other) (test \"^\\\\b(application\\\\/x-www-form-urlencoded|multipart\\\\/form-data|text\\\\/plain)\\\\b\" \"i\" (ct))) (other)) (other)); readers=src/middleware/method-override/index.ts:74\\[multipart/form-data\\]=(starts \"multipart/form-data\" (ct)) | src/middleware/method-override/index.ts:92\\[application/x-www-form-urlencoded\\]=(starts \"application/x-www-form-urlencoded\" (ct)) | src/utils/body.ts:111\\[application/x-www-form-urlencoded,multipart/form-data\\]=(or (eq \"multipart/form-data\" (lower (trim (index 0 (split \";\" (ct)))))) (eq \"application/x-www-form-urlencoded\" (lower (trim (index 0 (split \";\" (ct)))))))",
+    "cwe_ids": [
+     "cwe-1471",
+     "cwe-436"
+    ],
+    "mapped_cwes": [
+     "CWE-1471"
+    ],
+    "analysis_family": "parser-differential",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-parser-differential",
+    "raw_result": {
+     "rule": {
+      "id": "st/cwe-1471-js/interpretation-pair",
+      "index": 0
+     },
+     "ruleId": "st/cwe-1471-js/interpretation-pair",
+     "message": {
+      "text": "This reject-gate and 3 body reader(s) of the same package interpret the same request Content-Type value (gate read at [this read](1)). Evidence: gate-role=reject-gate; gate=(and (and (and (other) (test \"^\\\\b(application\\\\/x-www-form-urlencoded|multipart\\\\/form-data|text\\\\/plain)\\\\b\" \"i\" (ct))) (other)) (other)); readers=src/middleware/method-override/index.ts:74\\[multipart/form-data\\]=(starts \"multipart/form-data\" (ct)) | src/middleware/method-override/index.ts:92\\[application/x-www-form-urlencoded\\]=(starts \"application/x-www-form-urlencoded\" (ct)) | src/utils/body.ts:111\\[application/x-www-form-urlencoded,multipart/form-data\\]=(or (eq \"multipart/form-data\" (lower (trim (index 0 (split \";\" (ct)))))) (eq \"application/x-www-form-urlencoded\" (lower (trim (index 0 (split \";\" (ct)))))))"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 143,
+         "endColumn": 58,
+         "startLine": 140,
+         "startColumn": 7
+        },
+        "artifactLocation": {
+         "uri": "src/middleware/csrf/index.ts",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "this read"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 67,
+         "startLine": 141,
+         "startColumn": 39
+        },
+        "artifactLocation": {
+         "uri": "src/middleware/csrf/index.ts",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "293388dbffcca211:1",
+      "primaryLocationStartColumnFingerprint": "0"
+     }
+    }
+   }
+  ]
+ }
+]

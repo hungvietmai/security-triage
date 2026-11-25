@@ -1,0 +1,262 @@
+{
+  "ghsa_id": "GHSA-92p4-j3wq-jmqx",
+  "cve_id": null,
+  "url": "https://api.github.com/repos/honojs/hono/security-advisories/GHSA-92p4-j3wq-jmqx",
+  "html_url": "https://github.com/honojs/hono/security/advisories/GHSA-92p4-j3wq-jmqx",
+  "summary": "`validator()` skips validation for requests whose `Content-Type` parameters are formatted differently (incomplete fix for GHSA-4h7h-rv7c-7m2v)",
+  "description": "### Summary\n\n`validator('json')` and `validator('form')` decide whether to read the request body by matching the whole `Content-Type` value against a strict pattern. A value that is legal but formatted differently, such as whitespace before `;`, a trailing `;`, or a parameter name with an underscore, does not match. The validation callback then receives an empty object, while `c.req.json()` and `c.req.parseBody()` in the handler still read the body.\n\nGHSA-4h7h-rv7c-7m2v fixed this for a `multipart/form-data` value with extra parameters. The same problem remained for other parameter formats and for `application/json`.\n\n### Details\n\nThe media type and its parameters were checked together with one pattern per target. Anything outside the pattern, including `application/json ; charset=utf-8`, `multipart/form-data; boundary=x;` and `application/x-www-form-urlencoded; x_y=1`, failed the check. When it fails, the middleware does not read the body and passes an empty object to the validation callback. If the callback accepts an empty object, the request proceeds to the handler, which can read all submitted fields.\n\nThe validator now takes the media type as the part before the first `;`, trimmed and lowercased, and decides on that alone. This is the same rule `c.req.parseBody()` uses, so the two can no longer disagree about the same request. Structured JSON suffixes such as `application/vnd.api+json` and subtypes containing digits are accepted as JSON.\n\nThis issue arises when an application relies on `validator('json')` or `validator('form')` to reject or restrict fields and the validation callback does not fail on an empty object.\n\n### Impact\n\nAn unauthenticated client can send JSON or form fields that the validator never sees, by formatting the `Content-Type` header differently.\n\nThis may lead to:\n\n- Allow-list or required-field checks in the validator being skipped\n- Fields the application intended to reject reaching the handler\n\nThis issue affects applications that use `validator('json')` or `validator('form')` and whose validation callback accepts an empty object.\n",
+  "severity": "medium",
+  "author": null,
+  "publisher": {
+    "login": "yusukebe",
+    "id": 10682,
+    "node_id": "MDQ6VXNlcjEwNjgy",
+    "avatar_url": "https://avatars.githubusercontent.com/u/10682?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/yusukebe",
+    "html_url": "https://github.com/yusukebe",
+    "followers_url": "https://api.github.com/users/yusukebe/followers",
+    "following_url": "https://api.github.com/users/yusukebe/following{/other_user}",
+    "gists_url": "https://api.github.com/users/yusukebe/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/yusukebe/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/yusukebe/subscriptions",
+    "organizations_url": "https://api.github.com/users/yusukebe/orgs",
+    "repos_url": "https://api.github.com/users/yusukebe/repos",
+    "events_url": "https://api.github.com/users/yusukebe/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/yusukebe/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "identifiers": [
+    {
+      "value": "GHSA-92p4-j3wq-jmqx",
+      "type": "GHSA"
+    }
+  ],
+  "state": "published",
+  "created_at": null,
+  "updated_at": "2026-11-11T08:54:56Z",
+  "published_at": "2026-11-11T08:54:55Z",
+  "closed_at": null,
+  "withdrawn_at": null,
+  "submission": null,
+  "vulnerabilities": [
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "hono"
+      },
+      "vulnerable_version_range": ">= 4.5.1, <= 4.13.17",
+      "patched_versions": "4.13.18",
+      "vulnerable_functions": [
+
+      ]
+    }
+  ],
+  "cvss_severities": {
+    "cvss_v3": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "score": 5.3
+    },
+    "cvss_v4": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  "cwes": [
+    {
+      "cwe_id": "CWE-20",
+      "name": "Improper Input Validation"
+    }
+  ],
+  "cwe_ids": [
+    "CWE-20"
+  ],
+  "credits": [
+    {
+      "login": "fizzbeom",
+      "type": "reporter"
+    },
+    {
+      "login": "caerrot",
+      "type": "reporter"
+    },
+    {
+      "login": "sumanene",
+      "type": "reporter"
+    },
+    {
+      "login": "ongteckwu",
+      "type": "reporter"
+    },
+    {
+      "login": "Pablo152",
+      "type": "reporter"
+    },
+    {
+      "login": "xpcmdshell",
+      "type": "reporter"
+    }
+  ],
+  "credits_detailed": [
+    {
+      "user": {
+        "login": "fizzbeom",
+        "id": 37520453,
+        "node_id": "MDQ6VXNlcjM3NTIwNDUz",
+        "avatar_url": "https://avatars.githubusercontent.com/u/37520453?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/fizzbeom",
+        "html_url": "https://github.com/fizzbeom",
+        "followers_url": "https://api.github.com/users/fizzbeom/followers",
+        "following_url": "https://api.github.com/users/fizzbeom/following{/other_user}",
+        "gists_url": "https://api.github.com/users/fizzbeom/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/fizzbeom/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/fizzbeom/subscriptions",
+        "organizations_url": "https://api.github.com/users/fizzbeom/orgs",
+        "repos_url": "https://api.github.com/users/fizzbeom/repos",
+        "events_url": "https://api.github.com/users/fizzbeom/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/fizzbeom/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter",
+      "state": "accepted"
+    },
+    {
+      "user": {
+        "login": "caerrot",
+        "id": 64570949,
+        "node_id": "MDQ6VXNlcjY0NTcwOTQ5",
+        "avatar_url": "https://avatars.githubusercontent.com/u/64570949?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/caerrot",
+        "html_url": "https://github.com/caerrot",
+        "followers_url": "https://api.github.com/users/caerrot/followers",
+        "following_url": "https://api.github.com/users/caerrot/following{/other_user}",
+        "gists_url": "https://api.github.com/users/caerrot/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/caerrot/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/caerrot/subscriptions",
+        "organizations_url": "https://api.github.com/users/caerrot/orgs",
+        "repos_url": "https://api.github.com/users/caerrot/repos",
+        "events_url": "https://api.github.com/users/caerrot/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/caerrot/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter",
+      "state": "accepted"
+    },
+    {
+      "user": {
+        "login": "sumanene",
+        "id": 334405213,
+        "node_id": "U_kgDOE-6eXQ",
+        "avatar_url": "https://avatars.githubusercontent.com/u/334405213?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/sumanene",
+        "html_url": "https://github.com/sumanene",
+        "followers_url": "https://api.github.com/users/sumanene/followers",
+        "following_url": "https://api.github.com/users/sumanene/following{/other_user}",
+        "gists_url": "https://api.github.com/users/sumanene/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/sumanene/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/sumanene/subscriptions",
+        "organizations_url": "https://api.github.com/users/sumanene/orgs",
+        "repos_url": "https://api.github.com/users/sumanene/repos",
+        "events_url": "https://api.github.com/users/sumanene/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/sumanene/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter",
+      "state": "accepted"
+    },
+    {
+      "user": {
+        "login": "ongteckwu",
+        "id": 3834724,
+        "node_id": "MDQ6VXNlcjM4MzQ3MjQ=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/3834724?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ongteckwu",
+        "html_url": "https://github.com/ongteckwu",
+        "followers_url": "https://api.github.com/users/ongteckwu/followers",
+        "following_url": "https://api.github.com/users/ongteckwu/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ongteckwu/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ongteckwu/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ongteckwu/subscriptions",
+        "organizations_url": "https://api.github.com/users/ongteckwu/orgs",
+        "repos_url": "https://api.github.com/users/ongteckwu/repos",
+        "events_url": "https://api.github.com/users/ongteckwu/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ongteckwu/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter",
+      "state": "accepted"
+    },
+    {
+      "user": {
+        "login": "Pablo152",
+        "id": 20806141,
+        "node_id": "MDQ6VXNlcjIwODA2MTQx",
+        "avatar_url": "https://avatars.githubusercontent.com/u/20806141?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Pablo152",
+        "html_url": "https://github.com/Pablo152",
+        "followers_url": "https://api.github.com/users/Pablo152/followers",
+        "following_url": "https://api.github.com/users/Pablo152/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Pablo152/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Pablo152/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Pablo152/subscriptions",
+        "organizations_url": "https://api.github.com/users/Pablo152/orgs",
+        "repos_url": "https://api.github.com/users/Pablo152/repos",
+        "events_url": "https://api.github.com/users/Pablo152/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Pablo152/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter",
+      "state": "accepted"
+    },
+    {
+      "user": {
+        "login": "xpcmdshell",
+        "id": 19864268,
+        "node_id": "MDQ6VXNlcjE5ODY0MjY4",
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864268?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/xpcmdshell",
+        "html_url": "https://github.com/xpcmdshell",
+        "followers_url": "https://api.github.com/users/xpcmdshell/followers",
+        "following_url": "https://api.github.com/users/xpcmdshell/following{/other_user}",
+        "gists_url": "https://api.github.com/users/xpcmdshell/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/xpcmdshell/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/xpcmdshell/subscriptions",
+        "organizations_url": "https://api.github.com/users/xpcmdshell/orgs",
+        "repos_url": "https://api.github.com/users/xpcmdshell/repos",
+        "events_url": "https://api.github.com/users/xpcmdshell/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/xpcmdshell/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter",
+      "state": "accepted"
+    }
+  ],
+  "collaborating_users": null,
+  "collaborating_teams": null,
+  "private_fork": null,
+  "comments": 0,
+  "cvss": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+    "score": 5.3
+  }
+}

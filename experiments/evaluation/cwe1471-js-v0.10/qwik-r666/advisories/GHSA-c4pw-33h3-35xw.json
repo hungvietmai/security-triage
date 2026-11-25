@@ -1,0 +1,169 @@
+{
+ "ghsa_id": "GHSA-c4pw-33h3-35xw",
+ "cve_id": "CVE-2024-56140",
+ "url": "https://api.github.com/advisories/GHSA-c4pw-33h3-35xw",
+ "html_url": "https://github.com/advisories/GHSA-c4pw-33h3-35xw",
+ "summary": "Atro CSRF Middleware Bypass (security.checkOrigin)",
+ "description": "### Summary\n\nA bug in Astro\u2019s CSRF-protection middleware allows requests to bypass CSRF checks.\n\n### Details\n\nWhen the `security.checkOrigin` configuration option is set to `true`, Astro middleware will perform a CSRF check. (Source code: https://github.com/withastro/astro/blob/6031962ab5f56457de986eb82bd24807e926ba1b/packages/astro/src/core/app/middlewares.ts)\n\nFor example, with the following Astro configuration:\n\n```js\n// astro.config.mjs\nimport { defineConfig } from 'astro/config';\nimport node from '@astrojs/node';\n\nexport default defineConfig({\n\toutput: 'server',\n\tsecurity: { checkOrigin: true },\n\tadapter: node({ mode: 'standalone' }),\n});\n```\n\nA request like the following would be blocked if made from a different origin:\n\n```js\n// fetch API or <form action=\"https://test.example.com/\" method=\"POST\">\nfetch('https://test.example.com/', {\n\tmethod: 'POST',\n\tcredentials: 'include',\n\tbody: 'a=b',\n\theaders: { 'Content-Type': 'application/x-www-form-urlencoded' },\n});\n// => Cross-site POST form submissions are forbidden\n```\n\nHowever, a vulnerability exists that can bypass this security.\n\n#### Pattern 1: Requests with a semicolon after the `Content-Type`\n\nA semicolon-delimited parameter is allowed after the type in `Content-Type`.\n\nWeb browsers will treat a `Content-Type` such as `application/x-www-form-urlencoded; abc` as a [simple request](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#simple_requests) and will not perform preflight validation. In this case, CSRF is not blocked as expected.\n\n```js\nfetch('https://test.example.com', {\n\tmethod: 'POST',\n\tcredentials: 'include',\n\tbody: 'test',\n\theaders: { 'Content-Type': 'application/x-www-form-urlencoded; abc' },\n});\n// => Server-side functions are executed (Response Code 200).\n```\n\n#### Pattern 2: Request without `Content-Type` header\n\nThe `Content-Type` header is not required for a request. The following examples are sent without a `Content-Type` header, resulting in CSRF.\n\n```js\n// Pattern 2.1 Request without body\nfetch('http://test.example.com', { method: 'POST', credentials: 'include' });\n\n// Pattern 2.2 Blob object without type\nfetch('https://test.example.com', {\n\tmethod: 'POST',\n\tcredentials: 'include',\n\tbody: new Blob(['a=b'], {}),\n});\n```\n\n### Impact\n\nBypass CSRF protection implemented with CSRF middleware.\n\n> [!Note]\n> Even with `credentials: 'include'`, browsers may not send cookies due to third-party cookie blocking. This feature depends on the browser version and settings, and is for privacy protection, not as a CSRF measure.",
+ "type": "reviewed",
+ "severity": "medium",
+ "repository_advisory_url": "https://api.github.com/repos/withastro/astro/security-advisories/GHSA-c4pw-33h3-35xw",
+ "source_code_location": "https://github.com/withastro/astro",
+ "identifiers": [
+  {
+   "value": "GHSA-c4pw-33h3-35xw",
+   "type": "GHSA"
+  },
+  {
+   "value": "CVE-2024-56140",
+   "type": "CVE"
+  }
+ ],
+ "references": [
+  "https://github.com/withastro/astro/security/advisories/GHSA-c4pw-33h3-35xw",
+  "https://github.com/withastro/astro/commit/e7d14c374b9d45e27089994a4eb72186d05514de",
+  "https://github.com/withastro/astro/blob/6031962ab5f56457de986eb82bd24807e926ba1b/packages/astro/src/core/app/middlewares.ts",
+  "https://nvd.nist.gov/vuln/detail/CVE-2024-56140",
+  "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#simple_requests",
+  "https://github.com/advisories/GHSA-c4pw-33h3-35xw"
+ ],
+ "published_at": "2024-12-18T15:02:37Z",
+ "updated_at": "2025-11-27T08:01:15Z",
+ "github_reviewed_at": "2024-12-18T15:02:37Z",
+ "nvd_published_at": "2024-12-18T21:15:08Z",
+ "withdrawn_at": null,
+ "vulnerabilities": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "astro"
+   },
+   "vulnerable_version_range": "< 4.16.17",
+   "first_patched_version": "4.16.17",
+   "vulnerable_functions": []
+  }
+ ],
+ "cvss_severities": {
+  "cvss_v3": {
+   "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:H/A:N",
+   "score": 5.9
+  },
+  "cvss_v4": {
+   "vector_string": null,
+   "score": 0.0
+  }
+ },
+ "cwes": [
+  {
+   "cwe_id": "CWE-352",
+   "name": "Cross-Site Request Forgery"
+  }
+ ],
+ "credits": [
+  {
+   "user": {
+    "login": "KageShiron",
+    "id": 17571233,
+    "node_id": "MDQ6VXNlcjE3NTcxMjMz",
+    "avatar_url": "https://avatars.githubusercontent.com/u/17571233?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/KageShiron",
+    "html_url": "https://github.com/KageShiron",
+    "followers_url": "https://api.github.com/users/KageShiron/followers",
+    "following_url": "https://api.github.com/users/KageShiron/following{/other_user}",
+    "gists_url": "https://api.github.com/users/KageShiron/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/KageShiron/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/KageShiron/subscriptions",
+    "organizations_url": "https://api.github.com/users/KageShiron/orgs",
+    "repos_url": "https://api.github.com/users/KageShiron/repos",
+    "events_url": "https://api.github.com/users/KageShiron/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/KageShiron/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+   },
+   "type": "reporter"
+  },
+  {
+   "user": {
+    "login": "ematipico",
+    "id": 602478,
+    "node_id": "MDQ6VXNlcjYwMjQ3OA==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/602478?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/ematipico",
+    "html_url": "https://github.com/ematipico",
+    "followers_url": "https://api.github.com/users/ematipico/followers",
+    "following_url": "https://api.github.com/users/ematipico/following{/other_user}",
+    "gists_url": "https://api.github.com/users/ematipico/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/ematipico/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/ematipico/subscriptions",
+    "organizations_url": "https://api.github.com/users/ematipico/orgs",
+    "repos_url": "https://api.github.com/users/ematipico/repos",
+    "events_url": "https://api.github.com/users/ematipico/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/ematipico/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+   },
+   "type": "remediation_developer"
+  },
+  {
+   "user": {
+    "login": "delucis",
+    "id": 357379,
+    "node_id": "MDQ6VXNlcjM1NzM3OQ==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/357379?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/delucis",
+    "html_url": "https://github.com/delucis",
+    "followers_url": "https://api.github.com/users/delucis/followers",
+    "following_url": "https://api.github.com/users/delucis/following{/other_user}",
+    "gists_url": "https://api.github.com/users/delucis/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/delucis/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/delucis/subscriptions",
+    "organizations_url": "https://api.github.com/users/delucis/orgs",
+    "repos_url": "https://api.github.com/users/delucis/repos",
+    "events_url": "https://api.github.com/users/delucis/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/delucis/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+   },
+   "type": "remediation_reviewer"
+  },
+  {
+   "user": {
+    "login": "ascorbic",
+    "id": 213306,
+    "node_id": "MDQ6VXNlcjIxMzMwNg==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/213306?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/ascorbic",
+    "html_url": "https://github.com/ascorbic",
+    "followers_url": "https://api.github.com/users/ascorbic/followers",
+    "following_url": "https://api.github.com/users/ascorbic/following{/other_user}",
+    "gists_url": "https://api.github.com/users/ascorbic/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/ascorbic/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/ascorbic/subscriptions",
+    "organizations_url": "https://api.github.com/users/ascorbic/orgs",
+    "repos_url": "https://api.github.com/users/ascorbic/repos",
+    "events_url": "https://api.github.com/users/ascorbic/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/ascorbic/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+   },
+   "type": "remediation_reviewer"
+  }
+ ],
+ "comments": 4,
+ "cvss": {
+  "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:H/A:N",
+  "score": 5.9
+ },
+ "epss": {
+  "percentage": 0.00223,
+  "percentile": 0.12763
+ }
+}

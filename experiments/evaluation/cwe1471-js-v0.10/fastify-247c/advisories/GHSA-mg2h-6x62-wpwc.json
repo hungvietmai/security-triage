@@ -1,0 +1,206 @@
+{
+  "ghsa_id": "GHSA-mg2h-6x62-wpwc",
+  "cve_id": "CVE-2025-32442",
+  "url": "https://api.github.com/advisories/GHSA-mg2h-6x62-wpwc",
+  "html_url": "https://github.com/advisories/GHSA-mg2h-6x62-wpwc",
+  "summary": "Fastify vulnerable to invalid content-type parsing, which could lead to validation bypass",
+  "description": "### Impact\n\nIn applications that specify different validation strategies for different content types, it's possible to bypass the validation by providing a _slightly altered_ content type such as with different casing or altered whitespacing before `;`.\n\nUsers using the the following pattern are affected:\n\n```js\nfastify.post('/', {\n  handler(request, reply) {\n    reply.code(200).send(request.body)\n  },\n  schema: {\n    body: {\n      content: {\n        'application/json': {\n          schema: {\n            type: 'object',\n            properties: {\n              'foo': {\n                type: 'string',\n              }\n            },\n            required: ['foo']\n          }\n        },\n      }\n    }\n  }\n})\n```\n\nUser using the following pattern are **not** affected:\n\n```js\nfastify.post('/', {\n  handler(request, reply) {\n    reply.code(200).send(request.body)\n  },\n  schema: {\n    body: {\n      type: 'object',\n      properties: {\n        'foo': {\n          type: 'string',\n        }\n      },\n      required: ['foo']\n    }\n  }\n})\n```\n\n### Patches\n\nThis was patched in v5.3.1, but unfortunately it did not cover all problems. This has been fully patched in v5.3.2.\nVersion v4.9.0 was also affected by this issue. This has been fully patched in v4.9.1.\n\n### Workarounds\n\nDo not specify multiple content types in the schema.\n\n### References\n_Are there any links users can visit to find out more?_\n\nhttps://hackerone.com/reports/3087928",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": "https://api.github.com/repos/fastify/fastify/security-advisories/GHSA-mg2h-6x62-wpwc",
+  "source_code_location": "https://github.com/fastify/fastify",
+  "identifiers": [
+    {
+      "value": "GHSA-mg2h-6x62-wpwc",
+      "type": "GHSA"
+    },
+    {
+      "value": "CVE-2025-32442",
+      "type": "CVE"
+    }
+  ],
+  "references": [
+    "https://github.com/fastify/fastify/security/advisories/GHSA-mg2h-6x62-wpwc",
+    "https://github.com/fastify/fastify/commit/436da4c06dfbbb8c24adee3a64de0c51e4f47418",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-32442",
+    "https://hackerone.com/reports/3087928",
+    "https://github.com/fastify/fastify/commit/f3d2bcb3963cd570a582e5d39aab01a9ae692fe4",
+    "https://github.com/advisories/GHSA-mg2h-6x62-wpwc"
+  ],
+  "published_at": "2025-04-18T15:02:41Z",
+  "updated_at": "2025-05-29T21:04:55Z",
+  "github_reviewed_at": "2025-04-18T15:02:41Z",
+  "nvd_published_at": "2025-04-18T16:15:23Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "fastify"
+      },
+      "vulnerable_version_range": ">= 5.0.0, <= 5.3.1",
+      "first_patched_version": "5.3.2",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "npm",
+        "name": "fastify"
+      },
+      "vulnerable_version_range": "= 4.29.0",
+      "first_patched_version": "4.29.1",
+      "vulnerable_functions": [
+
+      ]
+    }
+  ],
+  "cvss_severities": {
+    "cvss_v3": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "score": 7.5
+    },
+    "cvss_v4": {
+      "vector_string": null,
+      "score": 0.0
+    }
+  },
+  "cwes": [
+    {
+      "cwe_id": "CWE-1287",
+      "name": "Improper Validation of Specified Type of Input"
+    }
+  ],
+  "credits": [
+    {
+      "user": {
+        "login": "Linkster78",
+        "id": 20249088,
+        "node_id": "MDQ6VXNlcjIwMjQ5MDg4",
+        "avatar_url": "https://avatars.githubusercontent.com/u/20249088?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Linkster78",
+        "html_url": "https://github.com/Linkster78",
+        "followers_url": "https://api.github.com/users/Linkster78/followers",
+        "following_url": "https://api.github.com/users/Linkster78/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Linkster78/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Linkster78/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Linkster78/subscriptions",
+        "organizations_url": "https://api.github.com/users/Linkster78/orgs",
+        "repos_url": "https://api.github.com/users/Linkster78/repos",
+        "events_url": "https://api.github.com/users/Linkster78/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Linkster78/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "analyst"
+    },
+    {
+      "user": {
+        "login": "climba03003",
+        "id": 23028015,
+        "node_id": "MDQ6VXNlcjIzMDI4MDE1",
+        "avatar_url": "https://avatars.githubusercontent.com/u/23028015?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/climba03003",
+        "html_url": "https://github.com/climba03003",
+        "followers_url": "https://api.github.com/users/climba03003/followers",
+        "following_url": "https://api.github.com/users/climba03003/following{/other_user}",
+        "gists_url": "https://api.github.com/users/climba03003/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/climba03003/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/climba03003/subscriptions",
+        "organizations_url": "https://api.github.com/users/climba03003/orgs",
+        "repos_url": "https://api.github.com/users/climba03003/repos",
+        "events_url": "https://api.github.com/users/climba03003/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/climba03003/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "remediation_developer"
+    },
+    {
+      "user": {
+        "login": "mcollina",
+        "id": 52195,
+        "node_id": "MDQ6VXNlcjUyMTk1",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52195?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/mcollina",
+        "html_url": "https://github.com/mcollina",
+        "followers_url": "https://api.github.com/users/mcollina/followers",
+        "following_url": "https://api.github.com/users/mcollina/following{/other_user}",
+        "gists_url": "https://api.github.com/users/mcollina/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/mcollina/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/mcollina/subscriptions",
+        "organizations_url": "https://api.github.com/users/mcollina/orgs",
+        "repos_url": "https://api.github.com/users/mcollina/repos",
+        "events_url": "https://api.github.com/users/mcollina/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/mcollina/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "coordinator"
+    },
+    {
+      "user": {
+        "login": "Eomm",
+        "id": 11404065,
+        "node_id": "MDQ6VXNlcjExNDA0MDY1",
+        "avatar_url": "https://avatars.githubusercontent.com/u/11404065?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Eomm",
+        "html_url": "https://github.com/Eomm",
+        "followers_url": "https://api.github.com/users/Eomm/followers",
+        "following_url": "https://api.github.com/users/Eomm/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Eomm/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Eomm/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Eomm/subscriptions",
+        "organizations_url": "https://api.github.com/users/Eomm/orgs",
+        "repos_url": "https://api.github.com/users/Eomm/repos",
+        "events_url": "https://api.github.com/users/Eomm/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Eomm/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "remediation_verifier"
+    },
+    {
+      "user": {
+        "login": "jsumners",
+        "id": 321201,
+        "node_id": "MDQ6VXNlcjMyMTIwMQ==",
+        "avatar_url": "https://avatars.githubusercontent.com/u/321201?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/jsumners",
+        "html_url": "https://github.com/jsumners",
+        "followers_url": "https://api.github.com/users/jsumners/followers",
+        "following_url": "https://api.github.com/users/jsumners/following{/other_user}",
+        "gists_url": "https://api.github.com/users/jsumners/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/jsumners/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/jsumners/subscriptions",
+        "organizations_url": "https://api.github.com/users/jsumners/orgs",
+        "repos_url": "https://api.github.com/users/jsumners/repos",
+        "events_url": "https://api.github.com/users/jsumners/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/jsumners/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "remediation_reviewer"
+    }
+  ],
+  "comments": 13,
+  "cvss": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+    "score": 7.5
+  },
+  "epss": {
+    "percentage": 0.00744,
+    "percentile": 0.55193
+  }
+}

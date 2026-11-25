@@ -1,0 +1,1222 @@
+[
+  {
+    "ghsa_id": "GHSA-8g5g-mxqh-grgj",
+    "cve_id": "CVE-2026-118662",
+    "url": "https://api.github.com/advisories/GHSA-8g5g-mxqh-grgj",
+    "html_url": "https://github.com/advisories/GHSA-8g5g-mxqh-grgj",
+    "summary": "Vite: `server.fs.deny` bypassed with queries",
+    "description": "### Summary\n\nThe contents of files that are specified by [`server.fs.deny`](https://vite.dev/config/server-options#server-fs-deny) can be returned to the browser. This is the same as https://github.com/vitejs/vite/security/advisories/GHSA-v2wj-q39q-566r.\n\n### Impact\n\nOnly apps that match the following conditions are affected:\n\n- explicitly exposes the Vite dev server to the network (using `--host` or [`server.host` config option](https://vitejs.dev/config/server-options.html#server-host))\n- the sensitive file exists in the allowed directories specified by [`server.fs.allow`](https://vite.dev/config/server-options#server-fs-allow)\n- the sensitive file is denied with a pattern that matches a file by [`server.fs.deny`](https://vite.dev/config/server-options#server-fs-deny)\n\n### Details\n\nOn the Vite dev server, files that should be blocked by `server.fs.deny` (e.g., `.env`, `*.crt`) can be retrieved with HTTP 200 responses when query parameters such as `?raw`, `?import&raw`, or `?import&url&inline` are appended.\n\nFor the fix for https://github.com/vitejs/vite/security/advisories/GHSA-rq7h-c2jc-7f22, v6.4.4 back-ported https://github.com/vitejs/vite/pull/20410. But while that PR requires https://github.com/vitejs/vite/pull/22160 for https://github.com/vitejs/vite/security/advisories/GHSA-v2wj-q39q-566r, https://github.com/vitejs/vite/pull/22160 wasn't back-ported together causing v6 vulnerable to https://github.com/vitejs/vite/security/advisories/GHSA-v2wj-q39q-566r.",
+    "type": "reviewed",
+    "severity": "medium",
+    "repository_advisory_url": "https://api.github.com/repos/vitejs/vite/security-advisories/GHSA-8g5g-mxqh-grgj",
+    "source_code_location": "https://github.com/vitejs/vite",
+    "identifiers": [
+      {
+        "value": "GHSA-8g5g-mxqh-grgj",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-118662",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vitejs/vite/security/advisories/GHSA-8g5g-mxqh-grgj",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-118662",
+      "https://github.com/vitejs/vite/pull/22160",
+      "https://github.com/vitejs/vite/pull/23855",
+      "https://github.com/vitejs/vite/commit/91e40d7bf9777057bbd31c3eb036a54c9465697e",
+      "https://github.com/vitejs/vite/releases/tag/v6.4.5",
+      "https://github.com/advisories/GHSA-8g5g-mxqh-grgj"
+    ],
+    "published_at": "2026-10-29T16:39:56Z",
+    "updated_at": "2026-10-29T16:39:59Z",
+    "github_reviewed_at": "2026-10-29T16:39:56Z",
+    "nvd_published_at": "2026-10-28T21:16:56Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "vite"
+        },
+        "vulnerable_version_range": "= 6.4.4",
+        "first_patched_version": "6.4.5",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:H/SI:N/SA:N",
+        "score": 6.9
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      },
+      {
+        "cwe_id": "CWE-284",
+        "name": "Improper Access Control"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "Hama1cco",
+          "id": 115479378,
+          "node_id": "U_kgDOBuITUg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/115479378?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/Hama1cco",
+          "html_url": "https://github.com/Hama1cco",
+          "followers_url": "https://api.github.com/users/Hama1cco/followers",
+          "following_url": "https://api.github.com/users/Hama1cco/following{/other_user}",
+          "gists_url": "https://api.github.com/users/Hama1cco/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/Hama1cco/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/Hama1cco/subscriptions",
+          "organizations_url": "https://api.github.com/users/Hama1cco/orgs",
+          "repos_url": "https://api.github.com/users/Hama1cco/repos",
+          "events_url": "https://api.github.com/users/Hama1cco/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/Hama1cco/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      }
+    ],
+    "comments": 3,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "epss": {
+      "percentage": 0.00295,
+      "percentile": 0.22102
+    }
+  },
+  {
+    "ghsa_id": "GHSA-w74x-v6f9-j3xg",
+    "cve_id": "CVE-2026-110306",
+    "url": "https://api.github.com/advisories/GHSA-w74x-v6f9-j3xg",
+    "html_url": "https://github.com/advisories/GHSA-w74x-v6f9-j3xg",
+    "summary": "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding",
+    "description": "### Impact\n\n`fast-uri` percent-decodes the scheme component with the legacy global `unescape()` before validating it, so an input whose decoded scheme is a valid but dangerous token is emitted as a live scheme. RFC 3986 section 3.1 does not allow percent-encoding in a scheme, so no RFC or WHATWG parser treats such input as having that scheme, but `fast-uri` does.\n\nFor example, `normalize('%6Aavascript:alert(1)')` returns `javascript:alert(1)`, `resolve('https://a.example/', '%6Aavascript:alert(1)')` returns `javascript:alert(1)`, and `parse('%6Aavascript:alert(1)').scheme` returns `javascript`. The `%uXXXX` form (`%u006Aavascript:`) produces the same result, and `equal('%68ttp://a/', 'http://a/')` returns `true`.\n\nAn application that screens dangerous schemes on the raw input and then stores or renders `normalize(input)` or `resolve(base, input)` turns an inert string into an executable `javascript:`, `data:`, or `vbscript:` URL, a stored or reflected cross-site scripting vector in the consuming application. `equal()` also treats an encoded and a plain scheme as the same, which can bypass equality-based allowlists.\n\n### Patches\n\nUpgrade to `fast-uri` `2.4.8`, `3.1.9`, or `4.2.3`.\n\n### Workarounds\n\nReject input whose scheme part (before the first `:`, and before any `/`, `?`, or `#`) contains `%`. Alternatively, check `parse(x).scheme` against an allowlist after normalization and use that same parsed result rather than the raw string.",
+    "type": "reviewed",
+    "severity": "medium",
+    "repository_advisory_url": "https://api.github.com/repos/fastify/fast-uri/security-advisories/GHSA-w74x-v6f9-j3xg",
+    "source_code_location": "https://github.com/fastify/fast-uri",
+    "identifiers": [
+      {
+        "value": "GHSA-w74x-v6f9-j3xg",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-110306",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/fastify/fast-uri/security/advisories/GHSA-w74x-v6f9-j3xg",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-110306",
+      "https://github.com/fastify/fast-uri/commit/39933a1f1422986f14e2d844f552238feb40f5d4",
+      "https://github.com/fastify/fast-uri/commit/597f254c86d151568511eeb9a1df761fd12520b3",
+      "https://github.com/fastify/fast-uri/commit/e60e716f41d1d73717e2d803d20b68d2c6d20a0f",
+      "https://cna.openjsf.org/security-advisories.html",
+      "https://github.com/fastify/fast-uri/releases/tag/v2.4.8",
+      "https://github.com/fastify/fast-uri/releases/tag/v3.1.9",
+      "https://github.com/fastify/fast-uri/releases/tag/v4.2.3",
+      "https://github.com/advisories/GHSA-w74x-v6f9-j3xg"
+    ],
+    "published_at": "2026-10-23T21:41:36Z",
+    "updated_at": "2026-10-23T21:41:38Z",
+    "github_reviewed_at": "2026-10-23T21:41:36Z",
+    "nvd_published_at": "2026-10-20T07:17:08Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "fast-uri"
+        },
+        "vulnerable_version_range": "< 2.4.8",
+        "first_patched_version": "2.4.8",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "fast-uri"
+        },
+        "vulnerable_version_range": ">= 3.0.0, < 3.1.9",
+        "first_patched_version": "3.1.9",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "fast-uri"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.2.3",
+        "first_patched_version": "4.2.3",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "score": 6.1
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-172",
+        "name": "Improper Encoding or Decoding of Data"
+      },
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "UlisesGascon",
+          "id": 5110813,
+          "node_id": "MDQ6VXNlcjUxMTA4MTM=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/5110813?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/UlisesGascon",
+          "html_url": "https://github.com/UlisesGascon",
+          "followers_url": "https://api.github.com/users/UlisesGascon/followers",
+          "following_url": "https://api.github.com/users/UlisesGascon/following{/other_user}",
+          "gists_url": "https://api.github.com/users/UlisesGascon/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/UlisesGascon/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/UlisesGascon/subscriptions",
+          "organizations_url": "https://api.github.com/users/UlisesGascon/orgs",
+          "repos_url": "https://api.github.com/users/UlisesGascon/repos",
+          "events_url": "https://api.github.com/users/UlisesGascon/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/UlisesGascon/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      },
+      {
+        "user": {
+          "login": "mcollina",
+          "id": 52195,
+          "node_id": "MDQ6VXNlcjUyMTk1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/52195?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/mcollina",
+          "html_url": "https://github.com/mcollina",
+          "followers_url": "https://api.github.com/users/mcollina/followers",
+          "following_url": "https://api.github.com/users/mcollina/following{/other_user}",
+          "gists_url": "https://api.github.com/users/mcollina/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/mcollina/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/mcollina/subscriptions",
+          "organizations_url": "https://api.github.com/users/mcollina/orgs",
+          "repos_url": "https://api.github.com/users/mcollina/repos",
+          "events_url": "https://api.github.com/users/mcollina/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/mcollina/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      }
+    ],
+    "comments": 1,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "score": 6.1
+    },
+    "epss": {
+      "percentage": 0.0025,
+      "percentile": 0.16142
+    }
+  },
+  {
+    "ghsa_id": "GHSA-2vc4-c4r6-p6v6",
+    "cve_id": "CVE-2026-100409",
+    "url": "https://api.github.com/advisories/GHSA-2vc4-c4r6-p6v6",
+    "html_url": "https://github.com/advisories/GHSA-2vc4-c4r6-p6v6",
+    "summary": "OpenNext Cloudflare: Cache interception can bypass middleware protection for encoded paths",
+    "description": "## Summary\n\nWhen cache interception is enabled, `@opennextjs/cloudflare` can interpret percent-encoded paths differently during middleware matching and cache lookup.\n\nAn encoded request may fail to match authorization middleware, then be decoded into the cache key of a protected route. The cached response may consequently be returned without invoking the middleware.\n\n`enableCacheInterception` is disabled by default.\n\n## Impact\n\nA remote unauthenticated attacker may retrieve cached content from routes intended to be protected by middleware.\n\nAn application is affected when it:\n\n- explicitly enables `enableCacheInterception`;\n- relies on middleware for access control; and\n- has a matching cached route.\n\n## Details\n\nMiddleware matching previously used the encoded request pathname, while cache interception decoded the pathname before selecting a cache entry.\n\nFor example, consider an application with:\n\n- middleware matcher `/admin/:path*`;\n- middleware returning `401 Authentication required` for `/admin`;\n- a statically generated, cached `/admin` route; and\n- cache interception enabled:\n\n```ts\nexport default defineCloudflareConfig({\n  incrementalCache: staticAssetsIncrementalCache,\n  enableCacheInterception: true,\n});\n```\n\nAn attacker can request:\n\n```http\nGET /%61dmin\n```\n\nThe encoded pathname does not match `/admin/:path*`, so the authorization middleware is not invoked. Cache interception then decodes `%61dmin` to `admin` and may return the cached `/admin` response:\n\n```http\nHTTP/1.1 200 OK\nx-opennext-cache: HIT\n\nProtected content\n```\n\nMalformed paths exposed an additional inconsistency. For example:\n\n```http\nGET /%61dmin/%ZZ\n```\n\nThe previous implementation decoded each segment independently. It decoded `%61dmin` to `admin` but retained the malformed `%ZZ` segment, allowing cache lookup to continue using a partially decoded pathname.\n\n## Patches\n\nThe fix aligns encoded-path handling across middleware matching and cache lookup, and rejects malformed paths instead of partially decoding them. See the upstream fixes in [opennextjs-aws#1199](https://github.com/opennextjs/opennextjs-aws/pull/1199) and [opennextjs-aws#1200](https://github.com/opennextjs/opennextjs-aws/pull/1200).\n\nUsers should upgrade to `@opennextjs/cloudflare@1.20.2` or later.\n\n## Workarounds\n\nIf upgrading is not immediately possible for an application:\n\n1. Disable cache interception by removing `enableCacheInterception: true`.\n2. Enforce authorization inside protected route handlers rather than relying exclusively on middleware.\n3. Reject encoded paths for protected routes at a trusted proxy before they reach the Worker.\n\nAdding individual encoded matcher variants is not a complete workaround because pathnames can have multiple equivalent encodings.",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": "https://api.github.com/repos/opennextjs/opennextjs-cloudflare/security-advisories/GHSA-2vc4-c4r6-p6v6",
+    "source_code_location": "https://github.com/opennextjs/opennextjs-cloudflare",
+    "identifiers": [
+      {
+        "value": "GHSA-2vc4-c4r6-p6v6",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-100409",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/opennextjs/opennextjs-cloudflare/security/advisories/GHSA-2vc4-c4r6-p6v6",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-100409",
+      "https://github.com/opennextjs/opennextjs-aws/pull/1199",
+      "https://github.com/opennextjs/opennextjs-aws/pull/1200",
+      "https://github.com/opennextjs/opennextjs-cloudflare/commit/38ea40b669be272ddf09a7df7e70c69d0b57404b",
+      "https://github.com/opennextjs/opennextjs-cloudflare/releases/tag/@opennextjs/cloudflare@1.20.2",
+      "https://github.com/advisories/GHSA-2vc4-c4r6-p6v6"
+    ],
+    "published_at": "2026-10-15T20:15:17Z",
+    "updated_at": "2026-10-15T20:15:20Z",
+    "github_reviewed_at": "2026-10-15T20:15:17Z",
+    "nvd_published_at": "2026-10-15T17:17:07Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@opennextjs/cloudflare"
+        },
+        "vulnerable_version_range": ">= 0.3.0, < 1.20.2",
+        "first_patched_version": "1.20.2",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-177",
+        "name": "Improper Handling of URL Encoding (Hex Encoding)"
+      },
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      }
+    ],
+    "credits": [
+
+    ],
+    "comments": 1,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5
+    },
+    "epss": {
+      "percentage": 0.00493,
+      "percentile": 0.42513
+    }
+  },
+  {
+    "ghsa_id": "GHSA-8pvw-jcv7-9cmj",
+    "cve_id": "CVE-2026-7120",
+    "url": "https://api.github.com/advisories/GHSA-8pvw-jcv7-9cmj",
+    "html_url": "https://github.com/advisories/GHSA-8pvw-jcv7-9cmj",
+    "summary": "@fastify/static vulnerable to Authorization Bypass via Non-Canonical URL Paths",
+    "description": "### Impact\n\n`@fastify/static` evaluates the `allowedPath` callback before normalizing dot segments and duplicate slashes in the pathname used for file resolution. Non-canonical pathnames such as `//file`, `/./file`, or `/public/../private/file` bypass `allowedPath` filtering while resolving to the intended file on disk.\n\nApplications that use `allowedPath` as a security boundary to restrict access to specific static files or path subtrees may unintentionally expose files that were intended to be denied.\n\n### Patches\n\nUpgrade to `@fastify/static` >= 10.1.2.\n\n### Workarounds\n\nNone. Upgrade to the patched version.",
+    "type": "reviewed",
+    "severity": "medium",
+    "repository_advisory_url": "https://api.github.com/repos/fastify/fastify-static/security-advisories/GHSA-8pvw-jcv7-9cmj",
+    "source_code_location": "https://github.com/fastify/fastify-static",
+    "identifiers": [
+      {
+        "value": "GHSA-8pvw-jcv7-9cmj",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-7120",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/fastify/fastify-static/security/advisories/GHSA-8pvw-jcv7-9cmj",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-7120",
+      "https://github.com/fastify/fastify-static/commit/878c72e920fabacf7e37739bf78057044717bf63",
+      "https://cna.openjsf.org/security-advisories.html",
+      "https://github.com/fastify/fastify-static/releases/tag/v10.1.2",
+      "https://github.com/advisories/GHSA-8pvw-jcv7-9cmj"
+    ],
+    "published_at": "2026-07-24T16:43:44Z",
+    "updated_at": "2026-07-24T16:43:46Z",
+    "github_reviewed_at": "2026-07-24T16:43:44Z",
+    "nvd_published_at": "2026-07-23T04:16:33Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@fastify/static"
+        },
+        "vulnerable_version_range": "<= 10.1.1",
+        "first_patched_version": "10.1.2",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "yuki-matsuhashi",
+          "id": 250794953,
+          "node_id": "U_kgDODvLTyQ",
+          "avatar_url": "https://avatars.githubusercontent.com/u/250794953?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/yuki-matsuhashi",
+          "html_url": "https://github.com/yuki-matsuhashi",
+          "followers_url": "https://api.github.com/users/yuki-matsuhashi/followers",
+          "following_url": "https://api.github.com/users/yuki-matsuhashi/following{/other_user}",
+          "gists_url": "https://api.github.com/users/yuki-matsuhashi/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/yuki-matsuhashi/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/yuki-matsuhashi/subscriptions",
+          "organizations_url": "https://api.github.com/users/yuki-matsuhashi/orgs",
+          "repos_url": "https://api.github.com/users/yuki-matsuhashi/repos",
+          "events_url": "https://api.github.com/users/yuki-matsuhashi/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/yuki-matsuhashi/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder"
+      },
+      {
+        "user": {
+          "login": "mcollina",
+          "id": 52195,
+          "node_id": "MDQ6VXNlcjUyMTk1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/52195?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/mcollina",
+          "html_url": "https://github.com/mcollina",
+          "followers_url": "https://api.github.com/users/mcollina/followers",
+          "following_url": "https://api.github.com/users/mcollina/following{/other_user}",
+          "gists_url": "https://api.github.com/users/mcollina/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/mcollina/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/mcollina/subscriptions",
+          "organizations_url": "https://api.github.com/users/mcollina/orgs",
+          "repos_url": "https://api.github.com/users/mcollina/repos",
+          "events_url": "https://api.github.com/users/mcollina/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/mcollina/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_developer"
+      },
+      {
+        "user": {
+          "login": "UlisesGascon",
+          "id": 5110813,
+          "node_id": "MDQ6VXNlcjUxMTA4MTM=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/5110813?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/UlisesGascon",
+          "html_url": "https://github.com/UlisesGascon",
+          "followers_url": "https://api.github.com/users/UlisesGascon/followers",
+          "following_url": "https://api.github.com/users/UlisesGascon/following{/other_user}",
+          "gists_url": "https://api.github.com/users/UlisesGascon/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/UlisesGascon/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/UlisesGascon/subscriptions",
+          "organizations_url": "https://api.github.com/users/UlisesGascon/orgs",
+          "repos_url": "https://api.github.com/users/UlisesGascon/repos",
+          "events_url": "https://api.github.com/users/UlisesGascon/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/UlisesGascon/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      }
+    ],
+    "comments": 1,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3
+    },
+    "epss": {
+      "percentage": 0.00369,
+      "percentile": 0.30512
+    }
+  },
+  {
+    "ghsa_id": "GHSA-7rqj-j65f-68wh",
+    "cve_id": "CVE-2026-73420",
+    "url": "https://api.github.com/advisories/GHSA-7rqj-j65f-68wh",
+    "html_url": "https://github.com/advisories/GHSA-7rqj-j65f-68wh",
+    "summary": "Auth.js: Email normalizer validates the address before Unicode normalization, allowing a homoglyph @ bypass",
+    "description": "## Summary\n\nThe default email-address normalizer used by the email/magic-link sign-in flow validates the address **before** applying Unicode normalization. An address can contain a Unicode character that is not an ASCII `@` (U+0040) but canonicalizes to one under NFKC/NFKD normalization (the normalization commonly applied by mail libraries and services for internationalized email). Such an address passes the normalizer's single-`@` check, but a downstream mail library that normalizes the string then sees two `@` separators and may deliver the passwordless sign-in link to a different recipient than intended. This is an instance of validating before canonicalizing.\n\n## Am I affected?\n\nYou may be affected if **all** of the following hold:\n\n- You use `next-auth` `>= 4.0.0, < 4.24.14`, or `@auth/core` `>= 0.1.0, < 0.41.3`.\n- You have the email / magic-link (passwordless) provider enabled.\n- You rely on the built-in default identifier normalizer (you have not supplied your own `normalizeIdentifier`).\n- Your `sendVerificationRequest` implementation uses a mail library or delivery service that applies Unicode normalization to recipient addresses (most internationalized-email/SMTPUTF8-capable senders do).\n\nYou are **not** affected if you do not use the email provider, or if your normalizer/mailer rejects or canonicalizes non-ASCII addresses before they are validated.\n\n## Impact\n\n- Account takeover: an attacker who knows a victim's email address can request a magic link that is delivered to an attacker-controlled mailbox, then use it to sign in as the victim.\n- No victim interaction is required to misroute the link; the attacker initiates the flow.\n\n## Patched version\n\nThe fix applies Unicode (NFKC) normalization before the address is validated, so homoglyph separators are collapsed and rejected up front. Upgrade to the first release containing this fix (pending; this advisory will be updated with the exact patched version before publication). No application code changes are required after upgrading.\n\n## Workarounds\n\nIf you cannot upgrade immediately:\n\n- Supply a custom `normalizeIdentifier` on the email provider that calls `identifier.normalize(\"NFKC\")` (and lower-cases/trims) **before** any validation, and rejects addresses that do not contain exactly one `@` after normalization.\n- Or reject any address whose local part or domain contains non-ASCII characters, if your user base does not require internationalized email addresses.\n\n## Credit\n\nReported by @kakashi-kx. Thank you for the responsible disclosure.",
+    "type": "reviewed",
+    "severity": "critical",
+    "repository_advisory_url": "https://api.github.com/repos/nextauthjs/next-auth/security-advisories/GHSA-7rqj-j65f-68wh",
+    "source_code_location": "https://github.com/nextauthjs/next-auth",
+    "identifiers": [
+      {
+        "value": "GHSA-7rqj-j65f-68wh",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-73420",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/nextauthjs/next-auth/security/advisories/GHSA-7rqj-j65f-68wh",
+      "https://github.com/nextauthjs/next-auth/commit/19d2feb24359fa8c79418907fc68d9ec8152ca94",
+      "https://github.com/nextauthjs/next-auth/commit/a63eee12a1a20cb35209e44195b097868517b9a0",
+      "https://github.com/nextauthjs/next-auth/releases/tag/@auth/core@0.41.3",
+      "https://github.com/nextauthjs/next-auth/releases/tag/next-auth@4.24.15",
+      "https://github.com/nextauthjs/next-auth/releases/tag/next-auth@5.0.0-beta.32",
+      "https://github.com/advisories/GHSA-7rqj-j65f-68wh"
+    ],
+    "published_at": "2026-07-23T14:40:15Z",
+    "updated_at": "2026-08-12T20:27:04Z",
+    "github_reviewed_at": "2026-07-23T14:40:15Z",
+    "nvd_published_at": null,
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@auth/core"
+        },
+        "vulnerable_version_range": ">= 0.1.0, < 0.41.3",
+        "first_patched_version": "0.41.3",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next-auth"
+        },
+        "vulnerable_version_range": ">= 4.10.3, < 4.24.15",
+        "first_patched_version": "4.24.15",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "next-auth"
+        },
+        "vulnerable_version_range": ">= 5.0.0-beta.1, <= 5.0.0-beta.31",
+        "first_patched_version": "5.0.0-beta.32",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 9.1
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "kakashi-kx",
+          "id": 194104974,
+          "node_id": "U_kgDOC5HOjg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/194104974?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/kakashi-kx",
+          "html_url": "https://github.com/kakashi-kx",
+          "followers_url": "https://api.github.com/users/kakashi-kx/followers",
+          "following_url": "https://api.github.com/users/kakashi-kx/following{/other_user}",
+          "gists_url": "https://api.github.com/users/kakashi-kx/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/kakashi-kx/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/kakashi-kx/subscriptions",
+          "organizations_url": "https://api.github.com/users/kakashi-kx/orgs",
+          "repos_url": "https://api.github.com/users/kakashi-kx/repos",
+          "events_url": "https://api.github.com/users/kakashi-kx/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/kakashi-kx/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      }
+    ],
+    "comments": 2,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "epss": {
+      "percentage": 0.00725,
+      "percentile": 0.54535
+    }
+  },
+  {
+    "ghsa_id": "GHSA-9rfg-v8g9-9367",
+    "cve_id": "CVE-2026-42462",
+    "url": "https://api.github.com/advisories/GHSA-9rfg-v8g9-9367",
+    "html_url": "https://github.com/advisories/GHSA-9rfg-v8g9-9367",
+    "summary": "Fedify has an LD-Signature Bypass via JSON-LD Named-Graph Restructuring",
+    "description": "As told on Discord earlier, multiple projects are affected, and we would like to coordinate. For now, we are aiming at a May 6th release date, but this is not set in stone yet.\n\n### Summary\n\nAn attacker can make use of JSON-LD features to restructure a JSON-LD document that would change how Fedify interprets it without changing its Linked Data Signature, allowing them to alter a third-party signed activity they have received.\n\n### Details\n\nThe vulnerability essentially boils down to the signature being on the canonical RDF graph representation of the JSON-LD document, and JSON-LD offering many ways to represent the same graph.\n\nOne of the issues is that by taking a signed `Activity` with an embedded `object`, an attacker can move the top-level `Activity` to a `@graph` property and move the activity's `object` to the top-level. Such a transformation preserves the signature and changes how the payload is interpreted by pretty much all ActivityPub implementations, making them process the object and ignore the formely-top-level activity. This can be used when the graph contains an embedded activity. In Mastodon, that is the case of `{ \"type\": \"Undo\", \"object\": { \"type\": \"Announce\" } }`, but other implementations may sign other activities that can be exploited in the same way.\n\nThe `@reverse` keyword can also be used to change the shape of a JSON-LD document without changing the underlying graph, and could be used in a similar way to reverse an `Activity` and its `object`.\n\nAnother problematic feature is `@included`, which can be used to “move” properties outside of the normal tree, effectively making them invisible to most ActivityPub implementations, while, again, preserving the signature. This allows removing statuses or actor properties once a signed `Create` or `Update` activity is received.\n\nGiven that we have seen no use of `@graph`, `@included` or `@reverse` in ActivityPub payloads and that they are very complex to handle correctly (the only JSON-LD API functions that “normalize” `@included` and `@reverse` are flattening and framing, which both lose the root node), we have decided to reject them, and recommend you do so as well.\n\nDetection of `@graph`, `@included` and `@reverse` should happen after compacting the incoming activity to your context, as aliases can be used for those keywords.\n\nAdditionally, after a quick scan of Fedify's source code, I could not verify that JSON-LD documents with a verified Linked Data Signature were compacted against your local JSON-LD context. Not doing that allows an attacker to rename aliases to non-standard names and use non-mapped aliases to replace existing values, while still leaving the signature intact. This allows an attacker to essentially replace arbitrary portions of any signed JSON-LD document and completely forge any activity while still passing verification. A similar issue was fixed in Mastodon a few years ago: https://github.com/mastodon/mastodon/pull/17426.\n\n### Impact\n\nThe impact is difficult to assess as this depends on the types of activities that are actually signed and processed in the wild.\n\nThe `@included` keyword allows “removing” arbitrary attributes, thus allowing replaying `Create` and `Update` activities while stripping away any attribute, such as content or metadata, which can lead to integrity and availability issues, although confidentiality issues are unlikely.\n\nThe `@graph` and `@reverse` keywords allow changing the root activity, which in the case of Mastodon allows sending an `Announce` from a `Undo { Announce }`, but might have wider consequences depending on what various servers sign.\n\nThe lack of compacting can allow rewriting any activity arbitrarily, thus leading to major integrity, availability, and possibly confidentiality issues (e.g. by replacing an actor's `inbox`).",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": "https://api.github.com/repos/fedify-dev/fedify/security-advisories/GHSA-9rfg-v8g9-9367",
+    "source_code_location": "https://github.com/fedify-dev/fedify",
+    "identifiers": [
+      {
+        "value": "GHSA-9rfg-v8g9-9367",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-42462",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/fedify-dev/fedify/security/advisories/GHSA-9rfg-v8g9-9367",
+      "https://github.com/fedify-dev/fedify/releases/tag/2.2.3",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-42462",
+      "https://github.com/advisories/GHSA-9rfg-v8g9-9367"
+    ],
+    "published_at": "2026-05-26T23:38:37Z",
+    "updated_at": "2026-06-11T13:30:32Z",
+    "github_reviewed_at": "2026-05-26T23:38:37Z",
+    "nvd_published_at": "2026-06-10T22:16:57Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@fedify/fedify"
+        },
+        "vulnerable_version_range": ">= 2.2.0, < 2.2.3",
+        "first_patched_version": "2.2.3",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@fedify/fedify"
+        },
+        "vulnerable_version_range": ">= 2.1.0, < 2.1.14",
+        "first_patched_version": "2.1.14",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@fedify/fedify"
+        },
+        "vulnerable_version_range": ">= 2.0.0, < 2.0.18",
+        "first_patched_version": "2.0.18",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@fedify/fedify"
+        },
+        "vulnerable_version_range": ">= 1.10.0, < 1.10.10",
+        "first_patched_version": "1.10.10",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "@fedify/fedify"
+        },
+        "vulnerable_version_range": "< 1.9.11",
+        "first_patched_version": "1.9.11",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:H/A:L",
+        "score": 7.0
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      },
+      {
+        "cwe_id": "CWE-347",
+        "name": "Improper Verification of Cryptographic Signature"
+      },
+      {
+        "cwe_id": "CWE-436",
+        "name": "Interpretation Conflict"
+      },
+      {
+        "cwe_id": "CWE-1289",
+        "name": "Improper Validation of Unsafe Equivalence in Input"
+      }
+    ],
+    "credits": [
+
+    ],
+    "comments": 1,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:H/A:L",
+      "score": 7.0
+    },
+    "epss": {
+      "percentage": 0.00171,
+      "percentile": 0.06514
+    }
+  },
+  {
+    "ghsa_id": "GHSA-xpcf-pg52-r92g",
+    "cve_id": "CVE-2026-39409",
+    "url": "https://api.github.com/advisories/GHSA-xpcf-pg52-r92g",
+    "html_url": "https://github.com/advisories/GHSA-xpcf-pg52-r92g",
+    "summary": "Hono has incorrect IP matching in ipRestriction() for IPv4-mapped IPv6 addresses",
+    "description": "## Summary\n\n`ipRestriction()` does not canonicalize IPv4-mapped IPv6 client addresses (e.g. `::ffff:127.0.0.1`) before applying IPv4 allow or deny rules. In environments such as Node.js dual-stack, this can cause IPv4 rules to fail to match, leading to unintended authorization behavior.\n\n## Details\n\nThe middleware classifies client addresses based on their textual form. Addresses containing \"`:`\" are treated as IPv6, including IPv4-mapped IPv6 addresses such as `::ffff:127.0.0.1`. These addresses are not normalized to IPv4 before matching.\n\nAs a result:\n\n* IPv4 static rules (e.g. `127.0.0.1`) do not match because the raw string differs\n* IPv4 CIDR rules (e.g. `127.0.0.0/8`, `10.0.0.0/8`) are skipped because the address is treated as IPv6\n\nFor example, with:\n\n`denyList: ['127.0.0.1']`\n\na request from `127.0.0.1` may be represented as `::ffff:127.0.0.1` and bypass the deny rule.\n\nThis behavior commonly occurs in Node.js environments where IPv4 clients are exposed as IPv4-mapped IPv6 addresses.\n\n## Impact\n\nApplications that rely on IPv4-based `ipRestriction()` rules may incorrectly allow or deny requests.\n\nIn affected deployments, a denied IPv4 client may bypass access restrictions. Conversely, legitimate clients may be rejected when using IPv4 allow lists.",
+    "type": "reviewed",
+    "severity": "medium",
+    "repository_advisory_url": "https://api.github.com/repos/honojs/hono/security-advisories/GHSA-xpcf-pg52-r92g",
+    "source_code_location": "https://github.com/honojs/hono",
+    "identifiers": [
+      {
+        "value": "GHSA-xpcf-pg52-r92g",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-39409",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/honojs/hono/security/advisories/GHSA-xpcf-pg52-r92g",
+      "https://github.com/honojs/hono/commit/48fa2233bc092f650119f42df043050737cabf39",
+      "https://github.com/honojs/hono/releases/tag/v4.12.12",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-39409",
+      "https://github.com/advisories/GHSA-xpcf-pg52-r92g"
+    ],
+    "published_at": "2026-04-08T00:17:14Z",
+    "updated_at": "2026-04-24T21:06:14Z",
+    "github_reviewed_at": "2026-04-08T00:17:14Z",
+    "nvd_published_at": "2026-04-08T15:16:14Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "hono"
+        },
+        "vulnerable_version_range": "< 4.12.12",
+        "first_patched_version": "4.12.12",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        "score": 5.3
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "r74tech",
+          "id": 57354947,
+          "node_id": "MDQ6VXNlcjU3MzU0OTQ3",
+          "avatar_url": "https://avatars.githubusercontent.com/u/57354947?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/r74tech",
+          "html_url": "https://github.com/r74tech",
+          "followers_url": "https://api.github.com/users/r74tech/followers",
+          "following_url": "https://api.github.com/users/r74tech/following{/other_user}",
+          "gists_url": "https://api.github.com/users/r74tech/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/r74tech/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/r74tech/subscriptions",
+          "organizations_url": "https://api.github.com/users/r74tech/orgs",
+          "repos_url": "https://api.github.com/users/r74tech/repos",
+          "events_url": "https://api.github.com/users/r74tech/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/r74tech/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      }
+    ],
+    "comments": 3,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3
+    },
+    "epss": {
+      "percentage": 0.00349,
+      "percentile": 0.28643
+    }
+  },
+  {
+    "ghsa_id": "GHSA-v2wj-q39q-566r",
+    "cve_id": "CVE-2026-39364",
+    "url": "https://api.github.com/advisories/GHSA-v2wj-q39q-566r",
+    "html_url": "https://github.com/advisories/GHSA-v2wj-q39q-566r",
+    "summary": "Vite: `server.fs.deny` bypassed with queries",
+    "description": "### Summary\n\nThe contents of files that are specified by [`server.fs.deny`](https://vite.dev/config/server-options#server-fs-deny) can be returned to the browser.\n\n### Impact\n\nOnly apps that match the following conditions are affected:\n\n- explicitly exposes the Vite dev server to the network (using `--host` or [`server.host` config option](https://vitejs.dev/config/server-options.html#server-host))\n- the sensitive file exists in the allowed directories specified by [`server.fs.allow`](https://vite.dev/config/server-options#server-fs-allow)\n- the sensitive file is denied with a pattern that matches a file by [`server.fs.deny`](https://vite.dev/config/server-options#server-fs-deny)\n\n### Details\n\nOn the Vite dev server, files that should be blocked by `server.fs.deny` (e.g., `.env`, `*.crt`) can be retrieved with HTTP 200 responses when query parameters such as `?raw`, `?import&raw`, or `?import&url&inline` are appended.\n\n### PoC\n\n1. Start the dev server: `pnpm exec vite root --host 127.0.0.1 --port 5175 --strictPort`\n2. Confirm that `server.fs.deny` is enforced (expect 403): `curl -i http://127.0.0.1:5175/src/.env | head -n 20`\n   <img width=\"3944\" height=\"1092\" alt=\"image\" src=\"https://github.com/user-attachments/assets/ecb9f2e0-e08f-4ac7-b194-e0f988c4cd4f\" />\n3. Confirm that the same files can be retrieved with query parameters (expect 200):\n   <img width=\"2014\" height=\"373\" alt=\"image\" src=\"https://github.com/user-attachments/assets/76bc2a6a-44f4-4161-ae47-eab5ae0c04a8\" />",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": "https://api.github.com/repos/vitejs/vite/security-advisories/GHSA-v2wj-q39q-566r",
+    "source_code_location": "https://github.com/vitejs/vite",
+    "identifiers": [
+      {
+        "value": "GHSA-v2wj-q39q-566r",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-39364",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/vitejs/vite/security/advisories/GHSA-v2wj-q39q-566r",
+      "https://github.com/vitejs/vite/pull/22160",
+      "https://github.com/vitejs/vite/commit/a9a3df299378d9cbc5f069e3536a369f8188c8ff",
+      "https://github.com/vitejs/vite/releases/tag/v7.3.2",
+      "https://github.com/vitejs/vite/releases/tag/v8.0.5",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-39364",
+      "https://github.com/advisories/GHSA-v2wj-q39q-566r"
+    ],
+    "published_at": "2026-04-06T18:03:32Z",
+    "updated_at": "2026-04-07T22:16:19Z",
+    "github_reviewed_at": "2026-04-06T18:03:32Z",
+    "nvd_published_at": "2026-04-07T20:16:30Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "vite"
+        },
+        "vulnerable_version_range": ">= 8.0.0, <= 8.0.4",
+        "first_patched_version": "8.0.5",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "vite"
+        },
+        "vulnerable_version_range": ">= 7.1.0, <= 7.3.1",
+        "first_patched_version": "7.3.2",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": 0.0
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "score": 8.2
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      },
+      {
+        "cwe_id": "CWE-284",
+        "name": "Improper Access Control"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "odgrso",
+          "id": 92903761,
+          "node_id": "U_kgDOBYmZUQ",
+          "avatar_url": "https://avatars.githubusercontent.com/u/92903761?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/odgrso",
+          "html_url": "https://github.com/odgrso",
+          "followers_url": "https://api.github.com/users/odgrso/followers",
+          "following_url": "https://api.github.com/users/odgrso/following{/other_user}",
+          "gists_url": "https://api.github.com/users/odgrso/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/odgrso/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/odgrso/subscriptions",
+          "organizations_url": "https://api.github.com/users/odgrso/orgs",
+          "repos_url": "https://api.github.com/users/odgrso/repos",
+          "events_url": "https://api.github.com/users/odgrso/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/odgrso/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "ritikchaddha",
+          "id": 44563978,
+          "node_id": "MDQ6VXNlcjQ0NTYzOTc4",
+          "avatar_url": "https://avatars.githubusercontent.com/u/44563978?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/ritikchaddha",
+          "html_url": "https://github.com/ritikchaddha",
+          "followers_url": "https://api.github.com/users/ritikchaddha/followers",
+          "following_url": "https://api.github.com/users/ritikchaddha/following{/other_user}",
+          "gists_url": "https://api.github.com/users/ritikchaddha/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/ritikchaddha/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/ritikchaddha/subscriptions",
+          "organizations_url": "https://api.github.com/users/ritikchaddha/orgs",
+          "repos_url": "https://api.github.com/users/ritikchaddha/repos",
+          "events_url": "https://api.github.com/users/ritikchaddha/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/ritikchaddha/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "neo-ai-engineer",
+          "id": 259903237,
+          "node_id": "U_kgDOD33PBQ",
+          "avatar_url": "https://avatars.githubusercontent.com/u/259903237?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/neo-ai-engineer",
+          "html_url": "https://github.com/neo-ai-engineer",
+          "followers_url": "https://api.github.com/users/neo-ai-engineer/followers",
+          "following_url": "https://api.github.com/users/neo-ai-engineer/following{/other_user}",
+          "gists_url": "https://api.github.com/users/neo-ai-engineer/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/neo-ai-engineer/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/neo-ai-engineer/subscriptions",
+          "organizations_url": "https://api.github.com/users/neo-ai-engineer/orgs",
+          "repos_url": "https://api.github.com/users/neo-ai-engineer/repos",
+          "events_url": "https://api.github.com/users/neo-ai-engineer/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/neo-ai-engineer/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "instantraaamen",
+          "id": 143004859,
+          "node_id": "U_kgDOCIYUuw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/143004859?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/instantraaamen",
+          "html_url": "https://github.com/instantraaamen",
+          "followers_url": "https://api.github.com/users/instantraaamen/followers",
+          "following_url": "https://api.github.com/users/instantraaamen/following{/other_user}",
+          "gists_url": "https://api.github.com/users/instantraaamen/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/instantraaamen/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/instantraaamen/subscriptions",
+          "organizations_url": "https://api.github.com/users/instantraaamen/orgs",
+          "repos_url": "https://api.github.com/users/instantraaamen/repos",
+          "events_url": "https://api.github.com/users/instantraaamen/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/instantraaamen/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "fg0x0",
+          "id": 35772301,
+          "node_id": "MDQ6VXNlcjM1NzcyMzAx",
+          "avatar_url": "https://avatars.githubusercontent.com/u/35772301?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/fg0x0",
+          "html_url": "https://github.com/fg0x0",
+          "followers_url": "https://api.github.com/users/fg0x0/followers",
+          "following_url": "https://api.github.com/users/fg0x0/following{/other_user}",
+          "gists_url": "https://api.github.com/users/fg0x0/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/fg0x0/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/fg0x0/subscriptions",
+          "organizations_url": "https://api.github.com/users/fg0x0/orgs",
+          "repos_url": "https://api.github.com/users/fg0x0/repos",
+          "events_url": "https://api.github.com/users/fg0x0/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/fg0x0/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "jonathanwd",
+          "id": 14881670,
+          "node_id": "MDQ6VXNlcjE0ODgxNjcw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/14881670?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/jonathanwd",
+          "html_url": "https://github.com/jonathanwd",
+          "followers_url": "https://api.github.com/users/jonathanwd/followers",
+          "following_url": "https://api.github.com/users/jonathanwd/following{/other_user}",
+          "gists_url": "https://api.github.com/users/jonathanwd/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/jonathanwd/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/jonathanwd/subscriptions",
+          "organizations_url": "https://api.github.com/users/jonathanwd/orgs",
+          "repos_url": "https://api.github.com/users/jonathanwd/repos",
+          "events_url": "https://api.github.com/users/jonathanwd/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/jonathanwd/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "kq5y",
+          "id": 46104508,
+          "node_id": "MDQ6VXNlcjQ2MTA0NTA4",
+          "avatar_url": "https://avatars.githubusercontent.com/u/46104508?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/kq5y",
+          "html_url": "https://github.com/kq5y",
+          "followers_url": "https://api.github.com/users/kq5y/followers",
+          "following_url": "https://api.github.com/users/kq5y/following{/other_user}",
+          "gists_url": "https://api.github.com/users/kq5y/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/kq5y/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/kq5y/subscriptions",
+          "organizations_url": "https://api.github.com/users/kq5y/orgs",
+          "repos_url": "https://api.github.com/users/kq5y/repos",
+          "events_url": "https://api.github.com/users/kq5y/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/kq5y/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "bluwy",
+          "id": 34116392,
+          "node_id": "MDQ6VXNlcjM0MTE2Mzky",
+          "avatar_url": "https://avatars.githubusercontent.com/u/34116392?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/bluwy",
+          "html_url": "https://github.com/bluwy",
+          "followers_url": "https://api.github.com/users/bluwy/followers",
+          "following_url": "https://api.github.com/users/bluwy/following{/other_user}",
+          "gists_url": "https://api.github.com/users/bluwy/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/bluwy/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/bluwy/subscriptions",
+          "organizations_url": "https://api.github.com/users/bluwy/orgs",
+          "repos_url": "https://api.github.com/users/bluwy/repos",
+          "events_url": "https://api.github.com/users/bluwy/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/bluwy/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      }
+    ],
+    "comments": 10,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    },
+    "epss": {
+      "percentage": 0.02259,
+      "percentile": 0.82844
+    }
+  },
+  {
+    "ghsa_id": "GHSA-27cr-4p5m-74rj",
+    "cve_id": "CVE-2026-32033",
+    "url": "https://api.github.com/advisories/GHSA-27cr-4p5m-74rj",
+    "html_url": "https://github.com/advisories/GHSA-27cr-4p5m-74rj",
+    "summary": "OpenClaw has a workspace-only sandbox guard mismatch for @-prefixed absolute paths",
+    "description": "A workspace-only file-system guard mismatch allowed `@`-prefixed absolute paths to bypass boundary validation in some tool path checks.\n\n### Impact\nWhen `tools.fs.workspaceOnly=true`, certain `@`-prefixed absolute paths (for example `@/etc/passwd`) could be validated before canonicalization while runtime path handling normalized the prefix differently. In affected code paths this could permit reads outside the intended workspace boundary.\n\nPer `SECURITY.md`, OpenClaw is primarily a personal-assistant runtime with trusted-user assumptions, and this path is gated behind non-default sandbox/tooling configuration. That reduces practical exposure, but the bypass is still a security bug and is fixed.\n\n### Affected Packages / Versions\n- Package: `openclaw` (npm)\n- Latest published at triage time: `2026.2.23`\n- Affected versions: `<= 2026.2.23`\n- Patched versions: `>= 2026.2.24`\n\n### Fix Commit(s)\n- `9ef0fc2ff8fa7b145d1e746d6eb030b1bf692260`\n\nOpenClaw thanks @tdjackey for reporting.",
+    "type": "reviewed",
+    "severity": "medium",
+    "repository_advisory_url": "https://api.github.com/repos/openclaw/openclaw/security-advisories/GHSA-27cr-4p5m-74rj",
+    "source_code_location": "https://github.com/openclaw/openclaw",
+    "identifiers": [
+      {
+        "value": "GHSA-27cr-4p5m-74rj",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-32033",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/openclaw/openclaw/security/advisories/GHSA-27cr-4p5m-74rj",
+      "https://github.com/openclaw/openclaw/commit/9ef0fc2ff8fa7b145d1e746d6eb030b1bf692260",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-32033",
+      "https://www.vulncheck.com/advisories/openclaw-path-traversal-via-prefixed-absolute-paths-in-workspace-boundary-validation",
+      "https://github.com/advisories/GHSA-27cr-4p5m-74rj"
+    ],
+    "published_at": "2026-03-03T22:11:54Z",
+    "updated_at": "2026-03-25T18:46:20Z",
+    "github_reviewed_at": "2026-03-03T22:11:54Z",
+    "nvd_published_at": "2026-03-19T22:16:38Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "openclaw"
+        },
+        "vulnerable_version_range": "<= 2026.2.23",
+        "first_patched_version": "2026.2.24",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "score": 5.7
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory"
+      },
+      {
+        "cwe_id": "CWE-180",
+        "name": "Incorrect Behavior Order: Validate Before Canonicalize"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "tdjackey",
+          "id": 6791132,
+          "node_id": "MDQ6VXNlcjY3OTExMzI=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/6791132?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/tdjackey",
+          "html_url": "https://github.com/tdjackey",
+          "followers_url": "https://api.github.com/users/tdjackey/followers",
+          "following_url": "https://api.github.com/users/tdjackey/following{/other_user}",
+          "gists_url": "https://api.github.com/users/tdjackey/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/tdjackey/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/tdjackey/subscriptions",
+          "organizations_url": "https://api.github.com/users/tdjackey/orgs",
+          "repos_url": "https://api.github.com/users/tdjackey/repos",
+          "events_url": "https://api.github.com/users/tdjackey/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/tdjackey/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      }
+    ],
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5
+    },
+    "epss": {
+      "percentage": 0.00389,
+      "percentile": 0.33583
+    }
+  }
+]

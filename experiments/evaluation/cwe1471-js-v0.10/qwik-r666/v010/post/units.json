@@ -1,0 +1,1239 @@
+[
+ {
+  "id": "3aab5957-6cad-48e0-8a72-d039e2f6a339",
+  "unit_key": "8579cb552544f7415a55acfa4b78036202c00121cc492547346ad310143801f5",
+  "path": "e2e/qwik-cli-e2e/utils/index.ts",
+  "start_line": 63,
+  "end_line": 65,
+  "start_column": 3,
+  "end_column": 4,
+  "sink_kind": "child_process.execSync",
+  "argument_role": "shell_command",
+  "mapping_status": "mapped",
+  "priority": "P2",
+  "decision_id": "D30_HIGH",
+  "reason": "\u01afu ti\u00ean cao: audit_claim, execution_candidate, flow_claim, important_unknown, not verified_blocker, shell_semantics, {'all': ['execution_candidate', {'not': 'verified_blocker'}, {'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}]}, {'all': ['flow_claim', 'important_unknown']}, {'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}; c\u00f2n thi\u1ebfu ['flow_claim_without_valid_endpoint_trace', 'source_library_input_or_unknown']; ngu\u1ed3n ['unknown'].",
+  "tools": [
+   "semgrep"
+  ],
+  "disposition": "review",
+  "candidate_key": "27a921db0adbb890e25b0916c7afb2c470586113918f2c431adc1ae3e8240d52",
+  "filter_rule": null,
+  "analysis_family": "command-injection",
+  "cwe": "CWE-78",
+  "evidence_state": "unavailable",
+  "kept_because": [
+   "evidence_step_failed"
+  ],
+  "matched_conditions": [
+   "audit_claim",
+   "execution_candidate",
+   "flow_claim",
+   "important_unknown",
+   "not verified_blocker",
+   "shell_semantics",
+   "{'all': ['execution_candidate', {'not': 'verified_blocker'}, {'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}]}",
+   "{'all': ['flow_claim', 'important_unknown']}",
+   "{'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}"
+  ],
+  "predicate_values": {
+   "agreement": false,
+   "flow_claim": true,
+   "audit_claim": true,
+   "strong_flow": false,
+   "shell_semantics": true,
+   "unresolved_unit": false,
+   "verified_blocker": false,
+   "evidence_conflict": false,
+   "important_unknown": true,
+   "execution_candidate": true
+  },
+  "unknown_fields": [
+   "flow_claim_without_valid_endpoint_trace",
+   "source_library_input_or_unknown"
+  ],
+  "source_types": [
+   "unknown"
+  ],
+  "shell_state": "absent",
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "tool": "semgrep",
+    "raw_id": "semgrep:0:0",
+    "rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+    "has_trace": false,
+    "trace_ref": null,
+    "claim_kind": "conditional_argument_flow",
+    "source_type": "unknown",
+    "claim_family": "flow",
+    "trace_length": 0,
+    "trace_status": "missing",
+    "endpoint_role": null,
+    "audit_oriented": true,
+    "source_location": null,
+    "candidate_status": "cwe78_candidate",
+    "canonical_rule_id": "detect-child-process",
+    "definition_sha256": "baee696b05b3c38fa5a82435ae458026ec81ce9a6e6a73116d68dc963496296c",
+    "endpoint_location": null,
+    "source_type_basis": "pinned_rule_definition",
+    "definition_verified": true,
+    "rule_claims_version": "rule-claims-v3",
+    "endpoint_argument_span": null
+   },
+   {
+    "tool": "semgrep",
+    "raw_id": "semgrep:0:1",
+    "rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+    "has_trace": false,
+    "trace_ref": null,
+    "claim_kind": "conditional_argument_flow",
+    "source_type": "unknown",
+    "claim_family": "flow",
+    "trace_length": 0,
+    "trace_status": "missing",
+    "endpoint_role": null,
+    "audit_oriented": true,
+    "source_location": null,
+    "candidate_status": "cwe78_candidate",
+    "canonical_rule_id": "detect-child-process",
+    "definition_sha256": "baee696b05b3c38fa5a82435ae458026ec81ce9a6e6a73116d68dc963496296c",
+    "endpoint_location": null,
+    "source_type_basis": "pinned_rule_definition",
+    "definition_verified": true,
+    "rule_claims_version": "rule-claims-v3",
+    "endpoint_argument_span": null
+   }
+  ],
+  "candidate": {
+   "key": "27a921db0adbb890e25b0916c7afb2c470586113918f2c431adc1ae3e8240d52",
+   "basis": "same_call_site",
+   "tools": [
+    "semgrep"
+   ],
+   "priority": "P2",
+   "unit_ids": [
+    "8579cb552544f7415a55acfa4b78036202c00121cc492547346ad310143801f5"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "B\u01b0\u1edbc ch\u1ea1y truy v\u1ea5n b\u1eb1ng ch\u1ee9ng kh\u00f4ng ho\u00e0n t\u1ea5t n\u00ean kh\u00f4ng \u0111\u1ed1i chi\u1ebfu \u0111\u01b0\u1ee3c.",
+   "status": "kept",
+   "version": "adjudicate-v0.3",
+   "evidence": [],
+   "kept_because": [
+    "evidence_step_failed"
+   ]
+  },
+  "policy_id": "command-injection-priority",
+  "policy_version": "0.2",
+  "policy_sha256": "5871819299fa7fab4e01b1ca2f62c262e2379f00934947311c13e3790c637cc5",
+  "spec_sha256": "c8beb99c3833b767e2fb32dd14a33af01951e16dbaf667bcd02df15274ac9ac7",
+  "rule_claims_version": "rule-claims-v3",
+  "rule_claims_sha256": "833fd765d3ebb223692a33a886acc3836b11ece2ea54c4f47dbe6a413df23994",
+  "reconciler_version": "reconcile-v0.1",
+  "findings": [
+   {
+    "id": "55351656-33a2-42e4-9c1b-d4def6d39319",
+    "tool": "semgrep",
+    "language": "javascript",
+    "raw_id": "semgrep:0:0",
+    "rule_id": "detect-child-process",
+    "raw_rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+    "file_path": "e2e/qwik-cli-e2e/utils/index.ts",
+    "start_line": 64,
+    "end_line": 64,
+    "start_column": 5,
+    "end_column": 100,
+    "message": "Detected calls to child_process from a function argument `tmpDir`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. ",
+    "cwe_ids": [
+     "CWE-78"
+    ],
+    "mapped_cwes": [
+     "CWE-78"
+    ],
+    "analysis_family": "command-injection",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "semgrep",
+    "raw_result": {
+     "ruleId": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+     "message": {
+      "text": "Detected calls to child_process from a function argument `tmpDir`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 64,
+         "snippet": {
+          "text": "    `node \"${workspaceRoot}/packages/create-qwik/create-qwik.cjs\" ${type} \"${join(tmpDir, appDir)}\"`"
+         },
+         "endColumn": 100,
+         "startLine": 64,
+         "startColumn": 5
+        },
+        "artifactLocation": {
+         "uri": "e2e/qwik-cli-e2e/utils/index.ts",
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "properties": {},
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     }
+    }
+   },
+   {
+    "id": "fc9edcd7-70b1-48b3-8118-83dad8f4c9a8",
+    "tool": "semgrep",
+    "language": "javascript",
+    "raw_id": "semgrep:0:1",
+    "rule_id": "detect-child-process",
+    "raw_rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+    "file_path": "e2e/qwik-cli-e2e/utils/index.ts",
+    "start_line": 64,
+    "end_line": 64,
+    "start_column": 5,
+    "end_column": 100,
+    "message": "Detected calls to child_process from a function argument `type`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. ",
+    "cwe_ids": [
+     "CWE-78"
+    ],
+    "mapped_cwes": [
+     "CWE-78"
+    ],
+    "analysis_family": "command-injection",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "semgrep",
+    "raw_result": {
+     "ruleId": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+     "message": {
+      "text": "Detected calls to child_process from a function argument `type`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 64,
+         "snippet": {
+          "text": "    `node \"${workspaceRoot}/packages/create-qwik/create-qwik.cjs\" ${type} \"${join(tmpDir, appDir)}\"`"
+         },
+         "endColumn": 100,
+         "startLine": 64,
+         "startColumn": 5
+        },
+        "artifactLocation": {
+         "uri": "e2e/qwik-cli-e2e/utils/index.ts",
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "properties": {},
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "636d658a-a178-4e76-b556-1438cd477f88",
+  "unit_key": "bc78b3f9d5689cdee021de23dfe859c083c29121a522c15248720e284ea1d212",
+  "path": "e2e/qwik-cli-e2e/utils/index.ts",
+  "start_line": 104,
+  "end_line": 107,
+  "start_column": 13,
+  "end_column": 5,
+  "sink_kind": "child_process.exec",
+  "argument_role": "shell_command",
+  "mapping_status": "mapped",
+  "priority": "P2",
+  "decision_id": "D30_HIGH",
+  "reason": "\u01afu ti\u00ean cao: audit_claim, execution_candidate, flow_claim, important_unknown, not verified_blocker, shell_semantics, {'all': ['execution_candidate', {'not': 'verified_blocker'}, {'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}]}, {'all': ['flow_claim', 'important_unknown']}, {'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}; c\u00f2n thi\u1ebfu ['flow_claim_without_valid_endpoint_trace', 'source_library_input_or_unknown']; ngu\u1ed3n ['unknown'].",
+  "tools": [
+   "eslint",
+   "semgrep"
+  ],
+  "disposition": "review",
+  "candidate_key": "48c445e1d6a1952b7a0f0e2a16a3539f44a241f58f1ba37a16cd936029625bf3",
+  "filter_rule": null,
+  "analysis_family": "command-injection",
+  "cwe": "CWE-78",
+  "evidence_state": "unavailable",
+  "kept_because": [
+   "evidence_step_failed"
+  ],
+  "matched_conditions": [
+   "audit_claim",
+   "execution_candidate",
+   "flow_claim",
+   "important_unknown",
+   "not verified_blocker",
+   "shell_semantics",
+   "{'all': ['execution_candidate', {'not': 'verified_blocker'}, {'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}]}",
+   "{'all': ['flow_claim', 'important_unknown']}",
+   "{'any': ['strong_flow', {'all': ['flow_claim', 'important_unknown']}, {'all': ['agreement', 'audit_claim', {'not': 'strong_flow'}]}]}"
+  ],
+  "predicate_values": {
+   "agreement": false,
+   "flow_claim": true,
+   "audit_claim": true,
+   "strong_flow": false,
+   "shell_semantics": true,
+   "unresolved_unit": false,
+   "verified_blocker": false,
+   "evidence_conflict": false,
+   "important_unknown": true,
+   "execution_candidate": true
+  },
+  "unknown_fields": [
+   "flow_claim_without_valid_endpoint_trace",
+   "source_library_input_or_unknown"
+  ],
+  "source_types": [
+   "unknown"
+  ],
+  "shell_state": "absent",
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "tool": "eslint",
+    "raw_id": "eslint:0:0",
+    "rule_id": "security/detect-child-process",
+    "has_trace": false,
+    "trace_ref": null,
+    "claim_kind": "non_literal_exec_argument",
+    "source_type": "unknown",
+    "claim_family": "audit",
+    "trace_length": 0,
+    "trace_status": "missing",
+    "endpoint_role": null,
+    "audit_oriented": true,
+    "source_location": null,
+    "candidate_status": "cwe78_candidate",
+    "canonical_rule_id": "security/detect-child-process",
+    "definition_sha256": "1081d255fe8fa6e06fff141ce3bf8649cdbadf77393ac474428096ccb348de7e",
+    "endpoint_location": null,
+    "source_type_basis": "pinned_rule_definition",
+    "definition_verified": true,
+    "rule_claims_version": "rule-claims-v3",
+    "endpoint_argument_span": null
+   },
+   {
+    "tool": "semgrep",
+    "raw_id": "semgrep:0:2",
+    "rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+    "has_trace": false,
+    "trace_ref": null,
+    "claim_kind": "conditional_argument_flow",
+    "source_type": "unknown",
+    "claim_family": "flow",
+    "trace_length": 0,
+    "trace_status": "missing",
+    "endpoint_role": null,
+    "audit_oriented": true,
+    "source_location": null,
+    "candidate_status": "cwe78_candidate",
+    "canonical_rule_id": "detect-child-process",
+    "definition_sha256": "baee696b05b3c38fa5a82435ae458026ec81ce9a6e6a73116d68dc963496296c",
+    "endpoint_location": null,
+    "source_type_basis": "pinned_rule_definition",
+    "definition_verified": true,
+    "rule_claims_version": "rule-claims-v3",
+    "endpoint_argument_span": null
+   }
+  ],
+  "candidate": {
+   "key": "48c445e1d6a1952b7a0f0e2a16a3539f44a241f58f1ba37a16cd936029625bf3",
+   "basis": "same_call_site",
+   "tools": [
+    "eslint",
+    "semgrep"
+   ],
+   "priority": "P2",
+   "unit_ids": [
+    "bc78b3f9d5689cdee021de23dfe859c083c29121a522c15248720e284ea1d212"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "B\u01b0\u1edbc ch\u1ea1y truy v\u1ea5n b\u1eb1ng ch\u1ee9ng kh\u00f4ng ho\u00e0n t\u1ea5t n\u00ean kh\u00f4ng \u0111\u1ed1i chi\u1ebfu \u0111\u01b0\u1ee3c.",
+   "status": "kept",
+   "version": "adjudicate-v0.3",
+   "evidence": [],
+   "kept_because": [
+    "evidence_step_failed"
+   ]
+  },
+  "policy_id": "command-injection-priority",
+  "policy_version": "0.2",
+  "policy_sha256": "5871819299fa7fab4e01b1ca2f62c262e2379f00934947311c13e3790c637cc5",
+  "spec_sha256": "c8beb99c3833b767e2fb32dd14a33af01951e16dbaf667bcd02df15274ac9ac7",
+  "rule_claims_version": "rule-claims-v3",
+  "rule_claims_sha256": "833fd765d3ebb223692a33a886acc3836b11ece2ea54c4f47dbe6a413df23994",
+  "reconciler_version": "reconcile-v0.1",
+  "findings": [
+   {
+    "id": "2042e6ad-9386-44a8-b4f3-5af17a26662b",
+    "tool": "eslint",
+    "language": "javascript",
+    "raw_id": "eslint:0:0",
+    "rule_id": "security/detect-child-process",
+    "raw_rule_id": "security/detect-child-process",
+    "file_path": "e2e/qwik-cli-e2e/utils/index.ts",
+    "start_line": 104,
+    "end_line": 107,
+    "start_column": 13,
+    "end_column": 5,
+    "message": "Found child_process.exec() with non Literal first argument",
+    "cwe_ids": [],
+    "mapped_cwes": [
+     "CWE-78"
+    ],
+    "analysis_family": "command-injection",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "eslint",
+    "raw_result": {
+     "level": "warning",
+     "ruleId": "security/detect-child-process",
+     "message": {
+      "text": "Found child_process.exec() with non Literal first argument"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 107,
+         "endColumn": 5,
+         "startLine": 104,
+         "startColumn": 13
+        },
+        "artifactLocation": {
+         "uri": "file:///tmp/scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk/source/qwik-eebf610e04cc3a690f11e10191d09ff0fca1c7ed/e2e/qwik-cli-e2e/utils/index.ts",
+         "index": 43
+        }
+       }
+      }
+     ],
+     "ruleIndex": 0
+    }
+   },
+   {
+    "id": "c6821134-9ba1-4fa4-b8b0-b2387da52cb7",
+    "tool": "semgrep",
+    "language": "javascript",
+    "raw_id": "semgrep:0:2",
+    "rule_id": "detect-child-process",
+    "raw_rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+    "file_path": "e2e/qwik-cli-e2e/utils/index.ts",
+    "start_line": 104,
+    "end_line": 104,
+    "start_column": 18,
+    "end_column": 25,
+    "message": "Detected calls to child_process from a function argument `command`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. ",
+    "cwe_ids": [
+     "CWE-78"
+    ],
+    "mapped_cwes": [
+     "CWE-78"
+    ],
+    "analysis_family": "command-injection",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "semgrep",
+    "raw_result": {
+     "ruleId": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.detect-child-process",
+     "message": {
+      "text": "Detected calls to child_process from a function argument `command`. This could lead to a command injection if the input is user controllable. Try to avoid calls to child_process, and if it is needed ensure user input is correctly sanitized or sandboxed. "
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 104,
+         "snippet": {
+          "text": "  const p = exec(command, {"
+         },
+         "endColumn": 25,
+         "startLine": 104,
+         "startColumn": 18
+        },
+        "artifactLocation": {
+         "uri": "e2e/qwik-cli-e2e/utils/index.ts",
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "properties": {},
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "cef58672-a88d-478b-a049-4e98bca0d74e",
+  "unit_key": "09828e84ebac28ba614e78ba7179135886d2c8ba10649431a5790375645cd3d0",
+  "path": "starters/dev-server.ts",
+  "start_line": 326,
+  "end_line": 347,
+  "start_column": 12,
+  "end_column": 4,
+  "sink_kind": "codeql-reported-sink",
+  "argument_role": null,
+  "mapping_status": "mapped",
+  "priority": "U",
+  "decision_id": "K10_DETECTED_KEPT",
+  "reason": "CodeQL b\u00e1o lu\u1ed3ng d\u1eef li\u1ec7u t\u1edbi v\u1ecb tr\u00ed n\u00e0y. Nh\u00f3m ph\u00e2n t\u00edch n\u00e0y ch\u01b0a c\u00f3 ch\u00ednh s\u00e1ch x\u1ebfp h\u1ea1ng v\u00e0 ch\u01b0a c\u00f3 \u0111i\u1ec1u ki\u1ec7n g\u1ea1n n\u00e0o \u0111\u00e3 \u0111\u01b0\u1ee3c \u0111o, n\u00ean c\u1ea3nh b\u00e1o \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean \u1edf danh s\u00e1ch r\u00e0.",
+  "tools": [
+   "codeql"
+  ],
+  "disposition": "review",
+  "candidate_key": "09828e84ebac28ba614e78ba7179135886d2c8ba10649431a5790375645cd3d0",
+  "filter_rule": null,
+  "analysis_family": "cross-site-scripting",
+  "cwe": "CWE-79",
+  "evidence_state": "insufficient",
+  "kept_because": [
+   "no_filter_condition_for_family"
+  ],
+  "matched_conditions": [
+   "detected",
+   "no_filter_condition_for_family"
+  ],
+  "predicate_values": {
+   "detected": true,
+   "run_complete": true
+  },
+  "unknown_fields": [
+   "priority_policy",
+   "filter_condition"
+  ],
+  "source_types": [],
+  "shell_state": null,
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "query": "detection",
+    "raw_id": "codeql-cross-site-scripting:0:0",
+    "message": "Stored cross-site scripting vulnerability due to [stored value](1).",
+    "rule_id": "js/stored-xss",
+    "mapped_cwes": [
+     "CWE-79",
+     "CWE-116"
+    ],
+    "reported_cwes": [
+     "cwe-079",
+     "cwe-116"
+    ]
+   }
+  ],
+  "candidate": {
+   "key": "09828e84ebac28ba614e78ba7179135886d2c8ba10649431a5790375645cd3d0",
+   "basis": "single_location",
+   "tools": [
+    "codeql"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "09828e84ebac28ba614e78ba7179135886d2c8ba10649431a5790375645cd3d0"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "CodeQL b\u00e1o lu\u1ed3ng d\u1eef li\u1ec7u t\u1edbi v\u1ecb tr\u00ed n\u00e0y. Nh\u00f3m ph\u00e2n t\u00edch n\u00e0y ch\u01b0a c\u00f3 ch\u00ednh s\u00e1ch x\u1ebfp h\u1ea1ng v\u00e0 ch\u01b0a c\u00f3 \u0111i\u1ec1u ki\u1ec7n g\u1ea1n n\u00e0o \u0111\u00e3 \u0111\u01b0\u1ee3c \u0111o, n\u00ean c\u1ea3nh b\u00e1o \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean \u1edf danh s\u00e1ch r\u00e0.",
+   "status": "kept",
+   "version": "adjudicate-v0.3",
+   "evidence": [],
+   "kept_because": [
+    "no_filter_condition_for_family"
+   ]
+  },
+  "policy_id": "cross-site-scripting-detect-and-keep",
+  "policy_version": "0.1",
+  "policy_sha256": "7134068bef3a9c7706837ddf24612ba2861a606281725bdf30101684e82554cc",
+  "spec_sha256": "7134068bef3a9c7706837ddf24612ba2861a606281725bdf30101684e82554cc",
+  "rule_claims_version": "not-applicable",
+  "rule_claims_sha256": "",
+  "reconciler_version": "detection-units-v1",
+  "findings": [
+   {
+    "id": "81712a46-4790-4a7b-a527-b2eb40957a45",
+    "tool": "codeql",
+    "language": "javascript",
+    "raw_id": "codeql-cross-site-scripting:0:0",
+    "rule_id": "js/stored-xss",
+    "raw_rule_id": "js/stored-xss",
+    "file_path": "starters/dev-server.ts",
+    "start_line": 326,
+    "end_line": 347,
+    "start_column": 12,
+    "end_column": 4,
+    "message": "Stored cross-site scripting vulnerability due to [stored value](1).",
+    "cwe_ids": [
+     "cwe-079",
+     "cwe-116"
+    ],
+    "mapped_cwes": [
+     "CWE-79",
+     "CWE-116"
+    ],
+    "analysis_family": "cross-site-scripting",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "codeql-cross-site-scripting",
+    "raw_result": {
+     "rule": {
+      "id": "js/stored-xss",
+      "index": 2
+     },
+     "ruleId": "js/stored-xss",
+     "message": {
+      "text": "Stored cross-site scripting vulnerability due to [stored value](1)."
+     },
+     "codeFlows": [
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "readdir ... ppsDir)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 46,
+              "startLine": 43,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "readdir ... ase\",\\n)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endLine": 45,
+              "endColumn": 2,
+              "startLine": 43,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appNames"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 43,
+              "startColumn": 7
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appNames"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 19,
+              "startLine": 343,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "a"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 26,
+              "startLine": 343,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "a"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 49,
+              "startLine": 343,
+              "startColumn": 48
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "`<li><a ... ></li>`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 67,
+              "startLine": 343,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appName ... </li>`) [ArrayElement]"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 68,
+              "startLine": 343,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appName ... oin(\"\")"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 77,
+              "startLine": 343,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "`<!-- S ... ml>\\n  `"
+            },
+            "physicalLocation": {
+             "region": {
+              "endLine": 347,
+              "endColumn": 4,
+              "startLine": 326,
+              "startColumn": 12
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "threadFlows": [
+        {
+         "locations": [
+          {
+           "location": {
+            "message": {
+             "text": "readdir ... ppsDir)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 46,
+              "startLine": 43,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "readdir ... ase\",\\n)"
+            },
+            "physicalLocation": {
+             "region": {
+              "endLine": 45,
+              "endColumn": 2,
+              "startLine": 43,
+              "startColumn": 18
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appNames"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 15,
+              "startLine": 43,
+              "startColumn": 7
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appNames"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 19,
+              "startLine": 343,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "a"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 26,
+              "startLine": 343,
+              "startColumn": 25
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "a"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 56,
+              "startLine": 343,
+              "startColumn": 55
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "`<li><a ... ></li>`"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 67,
+              "startLine": 343,
+              "startColumn": 31
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appName ... </li>`) [ArrayElement]"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 68,
+              "startLine": 343,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "appName ... oin(\"\")"
+            },
+            "physicalLocation": {
+             "region": {
+              "endColumn": 77,
+              "startLine": 343,
+              "startColumn": 11
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          },
+          {
+           "location": {
+            "message": {
+             "text": "`<!-- S ... ml>\\n  `"
+            },
+            "physicalLocation": {
+             "region": {
+              "endLine": 347,
+              "endColumn": 4,
+              "startLine": 326,
+              "startColumn": 12
+             },
+             "artifactLocation": {
+              "uri": "starters/dev-server.ts",
+              "index": 0,
+              "uriBaseId": "%SRCROOT%"
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 347,
+         "endColumn": 4,
+         "startLine": 326,
+         "startColumn": 12
+        },
+        "artifactLocation": {
+         "uri": "starters/dev-server.ts",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "ruleIndex": 2,
+     "relatedLocations": [
+      {
+       "id": 1,
+       "message": {
+        "text": "stored value"
+       },
+       "physicalLocation": {
+        "region": {
+         "endColumn": 46,
+         "startLine": 43,
+         "startColumn": 18
+        },
+        "artifactLocation": {
+         "uri": "starters/dev-server.ts",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      },
+      {
+       "physicalLocation": {
+        "region": {
+         "endColumn": 46,
+         "startLine": 43,
+         "startColumn": 18
+        },
+        "artifactLocation": {
+         "uri": "starters/dev-server.ts",
+         "index": 0,
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "partialFingerprints": {
+      "primaryLocationLineHash": "5dc1a7fdc0cce4c6:1",
+      "primaryLocationStartColumnFingerprint": "9"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "c04d75d4-65f0-47ad-81ef-09ff3da12f65",
+  "unit_key": "5ff0bac8c96669d9f058f79cd29621bb59d66e8b83e4197ac39b1937d038d8b9",
+  "path": "scripts/binding-wasm.ts",
+  "start_line": null,
+  "end_line": null,
+  "start_column": null,
+  "end_column": null,
+  "sink_kind": null,
+  "argument_role": null,
+  "mapping_status": "unmapped",
+  "priority": "U",
+  "decision_id": "D00_UNRESOLVED",
+  "reason": "Ch\u01b0a \u0111\u1ee7 c\u01a1 s\u1edf g\u00e1n \u01b0u ti\u00ean: audit_claim, important_unknown, unresolved_unit, {'any': ['unresolved_unit', 'evidence_conflict']}; c\u1ea7n r\u00e0 so\u00e1t ['argument_role_null', 'shell_unresolved', 'source_library_input_or_unknown', 'source_or_argument_parsing_unavailable'].",
+  "tools": [
+   "semgrep"
+  ],
+  "disposition": "review",
+  "candidate_key": "5ff0bac8c96669d9f058f79cd29621bb59d66e8b83e4197ac39b1937d038d8b9",
+  "filter_rule": null,
+  "analysis_family": "command-injection",
+  "cwe": "CWE-78",
+  "evidence_state": "insufficient",
+  "kept_because": [
+   "no_refuting_evidence"
+  ],
+  "matched_conditions": [
+   "audit_claim",
+   "important_unknown",
+   "unresolved_unit",
+   "{'any': ['unresolved_unit', 'evidence_conflict']}"
+  ],
+  "predicate_values": {
+   "agreement": false,
+   "flow_claim": false,
+   "audit_claim": true,
+   "strong_flow": false,
+   "shell_semantics": false,
+   "unresolved_unit": true,
+   "verified_blocker": false,
+   "evidence_conflict": false,
+   "important_unknown": true,
+   "execution_candidate": false
+  },
+  "unknown_fields": [
+   "argument_role_null",
+   "shell_unresolved",
+   "source_library_input_or_unknown",
+   "source_or_argument_parsing_unavailable"
+  ],
+  "source_types": [
+   "unknown"
+  ],
+  "shell_state": "unresolved",
+  "blocker_proof": null,
+  "finding_evidence": [
+   {
+    "tool": "semgrep",
+    "raw_id": "semgrep:0:3",
+    "rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.spawn-shell-true",
+    "has_trace": false,
+    "trace_ref": null,
+    "claim_kind": "shell_usage_audit",
+    "source_type": "unknown",
+    "claim_family": "audit",
+    "trace_length": 0,
+    "trace_status": "missing",
+    "endpoint_role": null,
+    "audit_oriented": true,
+    "source_location": null,
+    "candidate_status": "cwe78_candidate",
+    "canonical_rule_id": "spawn-shell-true",
+    "definition_sha256": "452fb593301edca721a151ed3c051f428ca1df1fc1af613380d58b076601b5ba",
+    "endpoint_location": null,
+    "source_type_basis": "pinned_rule_definition",
+    "definition_verified": true,
+    "rule_claims_version": "rule-claims-v3",
+    "endpoint_argument_span": null
+   }
+  ],
+  "candidate": {
+   "key": "5ff0bac8c96669d9f058f79cd29621bb59d66e8b83e4197ac39b1937d038d8b9",
+   "basis": "unmatched_location",
+   "tools": [
+    "semgrep"
+   ],
+   "priority": "U",
+   "unit_ids": [
+    "5ff0bac8c96669d9f058f79cd29621bb59d66e8b83e4197ac39b1937d038d8b9"
+   ]
+  },
+  "adjudication": {
+   "rule": null,
+   "rules": [],
+   "reason": "Kh\u00f4ng c\u00f3 b\u1eb1ng ch\u1ee9ng c\u1ee5 th\u1ec3 cho th\u1ea5y \u0111\u00e2y l\u00e0 c\u1ea3nh b\u00e1o sai.",
+   "status": "kept",
+   "version": "adjudicate-v0.3",
+   "evidence": [],
+   "kept_because": [
+    "no_refuting_evidence"
+   ]
+  },
+  "policy_id": "command-injection-priority",
+  "policy_version": "0.2",
+  "policy_sha256": "5871819299fa7fab4e01b1ca2f62c262e2379f00934947311c13e3790c637cc5",
+  "spec_sha256": "c8beb99c3833b767e2fb32dd14a33af01951e16dbaf667bcd02df15274ac9ac7",
+  "rule_claims_version": "rule-claims-v3",
+  "rule_claims_sha256": "833fd765d3ebb223692a33a886acc3836b11ece2ea54c4f47dbe6a413df23994",
+  "reconciler_version": "reconcile-v0.1",
+  "findings": [
+   {
+    "id": "c0598aee-23f4-435c-b3b9-3d4f80e3b6ba",
+    "tool": "semgrep",
+    "language": "javascript",
+    "raw_id": "semgrep:0:3",
+    "rule_id": "spawn-shell-true",
+    "raw_rule_id": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.spawn-shell-true",
+    "file_path": "scripts/binding-wasm.ts",
+    "start_line": 22,
+    "end_line": 29,
+    "start_column": 21,
+    "end_column": 9,
+    "message": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead.",
+    "cwe_ids": [
+     "CWE-78"
+    ],
+    "mapped_cwes": [
+     "CWE-78"
+    ],
+    "analysis_family": "command-injection",
+    "family_status": "resolved",
+    "family_basis": "pass_provenance",
+    "unresolved_reason": null,
+    "tool_pass": "semgrep",
+    "raw_result": {
+     "ruleId": "tmp.scan-21a44852-c9db-4baf-a1c7-31ceb4e12b00-7pheg3fk.javascript.spawn-shell-true",
+     "message": {
+      "text": "Found '$SPAWN' with '{shell: true}'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use '{shell: false}' instead."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "region": {
+         "endLine": 29,
+         "snippet": {
+          "text": "      const child = spawn(cmd, args, {\n        stdio: 'inherit',\n        shell: true,\n        env: {\n          ...process.env,\n          ...env,\n        },\n      });"
+         },
+         "endColumn": 9,
+         "startLine": 22,
+         "startColumn": 21
+        },
+        "artifactLocation": {
+         "uri": "scripts/binding-wasm.ts",
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ],
+     "properties": {},
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     }
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,864 @@
+[
+  {
+    "ghsa_id": "GHSA-5hjw-83fp-phq9",
+    "cve_id": "CVE-2026-107723",
+    "url": "https://api.github.com/advisories/GHSA-5hjw-83fp-phq9",
+    "html_url": "https://github.com/advisories/GHSA-5hjw-83fp-phq9",
+    "summary": "fast-jwt : Silent claim-validator bypass when JWT payload is a JSON array",
+    "description": "### Summary\n `fast-jwt`'s `createVerifier` silently skips **all** configured claim validators (`exp`, `nbf`, `iss`, `aud`, `sub`, `jti`, `nonce`) when a validly-signed JWT carries a JSON array as its payload instead of an object. The verifier reports success while having enforced only the signature. This breaks the library's documented `allowedIss` / `allowedAud` / `allowedSub` / expiry / replay-protection guarantees and violates RFC 7519 §7.2 step 10, which requires the JWT Claims Set to be a JSON object.\n\n### Details\nThe decoder validates the **header** is a non-array object but the **payload** check is missing the `Array.isArray` guard:\n\n  ```javascript\n  // src/decoder.js:49 — header check (correct)\n  if (!header || typeof header !== 'object' || Array.isArray(header)) {\n    throw new TokenError(TokenError.codes.malformed, 'The token header is not a valid JSON object.')\n  }\n\n  // src/decoder.js:65 — payload check (vulnerable)\n  if (!payload || typeof payload !== 'object') {     // typeof [] === 'object'\n    throw new TokenError(TokenError.codes.invalidPayload, 'The payload must be an object', { payload })\n  }\n\n  Because typeof [] === 'object' in JavaScript, an array payload passes the decoder.\n\n  In the verifier's validator loop, every check is short-circuited by an in-test that is always false for an array (arrays have only\n  numeric indices and length):\n\n  // src/verifier.js:304-323\n  for (const { type, claim, allowed, array, modifier, greater, errorCode, errorVerb } of validators) {\n    const value = payload[claim]\n    ...\n    if (!(claim in payload)) {     // 'exp' in [] === false, 'iss' in [] === false, etc.\n      continue                      // every validator silently skipped\n    }\n    ...\n  }\n\n  Result: exp, nbf, iss (allowedIss), aud (allowedAud), sub (allowedSub), jti, and nonce checks are all skipped without any error\n  returned to the caller. The verifier returns the array as the payload.\n\n  requiredClaims, which uses the same in-test but throws instead of continue (verifier.js:295), does block the bypass — but it is\n  opt-in and not commonly configured.\n\n  GHSA-gm45-q3v2-6cf8 (CVE-2025-30144) previously patched the case where an individual claim value is an array. That fix operates\n  inside the validator loop body and is never reached for this variant.\n```\n\n### PoC\n\n  ```javascript\nconst { createVerifier } = require('fast-jwt')\n  const crypto = require('crypto')\n\n  const key = 'shared-secret'\n  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')\n  const payload = Buffer.from(JSON.stringify(['attacker', 'role:admin'])).toString('base64url')\n  const sig = crypto.createHmac('sha256', key).update(`${header}.${payload}`).digest('base64url')\n  const token = `${header}.${payload}.${sig}`\n\n  const verify = createVerifier({\n    key,\n    allowedIss: ['legit-issuer'],\n    allowedAud: ['legit-audience'],\n    allowedSub: ['legit-subject']\n    // exp enforcement is on by default\n  })\n\n  console.log(verify(token))\n  // Output: [ 'attacker', 'role:admin' ]\n  // No error thrown. allowedIss/allowedAud/allowedSub/exp all skipped.\n\n  // Control: an object payload with the same garbage claims is correctly rejected:\n  const bad = Buffer.from(JSON.stringify({ iss: 'attacker', exp: 1 })).toString('base64url')\n  const sig2 = crypto.createHmac('sha256', key).update(`${header}.${bad}`).digest('base64url')\n  verify(`${header}.${bad}.${sig2}`)\n  // Throws: \"The token has expired at 1970-01-01T00:00:01.000Z.\"\n\n  Verified against fast-jwt v6.2.4 (current master, commit a510448).\n\n```\n\n  Suggested patch (src/decoder.js:65):\n\n  - if (!payload || typeof payload !== 'object') {\n  + if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {\n      throw new TokenError(TokenError.codes.invalidPayload, 'The payload must be an object', { payload })\n    }\n\n  This mirrors the existing header guard at line 49.\n\n### Impact\nType: Silent authorization-validator bypass. When a validly-signed JWT carries a JSON array as its payload, createVerifier skips every configured claim validator (exp, nbf, iss/allowedIss, aud/allowedAud, sub/allowedSub, jti, nonce) and returns success. Only the signature is actually checked; the verifier gives no error or warning that the configured defenses did not run.\n\nWho is impacted: Any application using fast-jwt's createVerifier with claim-validation options and where an attacker can produce or\n   influence a validly-signed token. The realistic deployments are:\n\n  - Shared-HMAC microservice meshes — any party holding the secret can mint a token accepted by every other verifier with audience, issuer, and expiry enforcement disabled.\n  - Multi-tenant token issuers and SSO backends — a tenant or upstream caller able to influence payload shape can obtain\n  forever-tokens accepted platform-wide.\n  - Delegated signing / weak issuer-side input validation — any issuer that serializes attacker-controlled JSON into the payload\n  without enforcing object shape.\n\n  Consequences: forever-tokens (expiry bypass), cross-service replay (audience bypass), issuer spoofing in federated/OIDC setups,\n  revocation-list bypass via missing jti, OIDC nonce replay, and audit-trail corruption (payload.sub is undefined so authenticated\n  requests appear unattributable in logs).",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": "https://api.github.com/repos/nearform/fast-jwt/security-advisories/GHSA-5hjw-83fp-phq9",
+    "source_code_location": "https://github.com/nearform/fast-jwt",
+    "identifiers": [
+      {
+        "value": "GHSA-5hjw-83fp-phq9",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-107723",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/nearform/fast-jwt/security/advisories/GHSA-5hjw-83fp-phq9",
+      "https://github.com/nearform/fast-jwt/pull/639",
+      "https://github.com/nearform/fast-jwt/commit/86e83efd8b5244f50859532d99244f0a9a9a4368",
+      "https://github.com/nearform/fast-jwt/releases/tag/v6.3.0",
+      "https://github.com/advisories/GHSA-5hjw-83fp-phq9"
+    ],
+    "published_at": "2026-10-08T22:01:58Z",
+    "updated_at": "2026-10-08T22:01:59Z",
+    "github_reviewed_at": "2026-10-08T22:01:58Z",
+    "nvd_published_at": null,
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "fast-jwt"
+        },
+        "vulnerable_version_range": "<= 6.2.4",
+        "first_patched_version": "6.3.0",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+        "score": 8.1
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1287",
+        "name": "Improper Validation of Specified Type of Input"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "rtvkiz",
+          "id": 23054515,
+          "node_id": "MDQ6VXNlcjIzMDU0NTE1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/23054515?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/rtvkiz",
+          "html_url": "https://github.com/rtvkiz",
+          "followers_url": "https://api.github.com/users/rtvkiz/followers",
+          "following_url": "https://api.github.com/users/rtvkiz/following{/other_user}",
+          "gists_url": "https://api.github.com/users/rtvkiz/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/rtvkiz/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/rtvkiz/subscriptions",
+          "organizations_url": "https://api.github.com/users/rtvkiz/orgs",
+          "repos_url": "https://api.github.com/users/rtvkiz/repos",
+          "events_url": "https://api.github.com/users/rtvkiz/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/rtvkiz/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      }
+    ],
+    "comments": 2,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "score": 8.1
+    },
+    "epss": {
+      "percentage": 0.00455,
+      "percentile": 0.3953
+    }
+  },
+  {
+    "ghsa_id": "GHSA-3hrh-pfw6-9m5x",
+    "cve_id": "CVE-2026-47675",
+    "url": "https://api.github.com/advisories/GHSA-3hrh-pfw6-9m5x",
+    "html_url": "https://github.com/advisories/GHSA-3hrh-pfw6-9m5x",
+    "summary": "Hono: Cookie helper does not sanitize sameSite and priority, allowing Set-Cookie injection",
+    "description": "### Summary\n\nThe `serialize()` function in `hono/cookie` validates `domain` and `path` options against characters that corrupt `Set-Cookie` header syntax (`;`, `\\r`, `\\n`), but does not apply the same validation to `sameSite` and `priority`. An application that passes user-controlled input into either option may produce a `Set-Cookie` response header containing attacker-chosen additional attributes.\n\n### Details\n\nWhen constructing a `Set-Cookie` header value, `serialize()` appends the `sameSite` and `priority` option values directly into the output string after a presentation-only transformation (capitalizing the first character). Although the TypeScript type signature constrains these options to specific string literals, that constraint is not enforced at runtime; any string value, including one containing `;` or line-feed characters, passes through unchanged.\n\nThe validation guard that rejects `;`, `\\r`, and `\\n` from `domain` and `path` is not applied to `sameSite` or `priority`. An application that passes a request-derived value to either option therefore provides an injection point into the header line.\n\nThis issue arises when an application passes user-controlled input to the `sameSite` or `priority` option of `setCookie()` or `serialize()`.\n\n### Impact\n\nAn attacker who can control the `sameSite` or `priority` option value may inject additional attributes into a `Set-Cookie` response header.\n\nThis may lead to:\n\n- Cookie attribute injection — overriding `Domain`, `Path`, `HttpOnly`, `Secure`, or `Max-Age` for the affected cookie\n- HTTP response header injection on runtimes that do not strictly validate header values, enabling a second attacker-controlled `Set-Cookie` header in the same response\n\nThis issue affects applications that pass user-derived input into the `sameSite` or `priority` option of `hono/cookie` serialization functions.",
+    "type": "reviewed",
+    "severity": "medium",
+    "repository_advisory_url": "https://api.github.com/repos/honojs/hono/security-advisories/GHSA-3hrh-pfw6-9m5x",
+    "source_code_location": "https://github.com/honojs/hono",
+    "identifiers": [
+      {
+        "value": "GHSA-3hrh-pfw6-9m5x",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-47675",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/honojs/hono/security/advisories/GHSA-3hrh-pfw6-9m5x",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-47675",
+      "https://github.com/honojs/hono/commit/905aedbc20661e0e2fa378783a7ec44a5c3df43d",
+      "https://github.com/honojs/hono/releases/tag/v4.12.21",
+      "https://github.com/advisories/GHSA-3hrh-pfw6-9m5x"
+    ],
+    "published_at": "2026-06-04T17:59:25Z",
+    "updated_at": "2026-06-04T17:59:27Z",
+    "github_reviewed_at": "2026-06-04T17:59:25Z",
+    "nvd_published_at": "2026-05-28T17:16:32Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "hono"
+        },
+        "vulnerable_version_range": "< 4.12.21",
+        "first_patched_version": "4.12.21",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N",
+        "score": 4.3
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-113",
+        "name": "Improper Neutralization of CRLF Sequences in HTTP Headers"
+      },
+      {
+        "cwe_id": "CWE-1287",
+        "name": "Improper Validation of Specified Type of Input"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "offset",
+          "id": 114768995,
+          "node_id": "U_kgDOBtc8Yw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/114768995?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/offset",
+          "html_url": "https://github.com/offset",
+          "followers_url": "https://api.github.com/users/offset/followers",
+          "following_url": "https://api.github.com/users/offset/following{/other_user}",
+          "gists_url": "https://api.github.com/users/offset/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/offset/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/offset/subscriptions",
+          "organizations_url": "https://api.github.com/users/offset/orgs",
+          "repos_url": "https://api.github.com/users/offset/repos",
+          "events_url": "https://api.github.com/users/offset/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/offset/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "reporter"
+      },
+      {
+        "user": {
+          "login": "0xEr3n",
+          "id": 98734964,
+          "node_id": "U_kgDOBeKTdA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/98734964?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/0xEr3n",
+          "html_url": "https://github.com/0xEr3n",
+          "followers_url": "https://api.github.com/users/0xEr3n/followers",
+          "following_url": "https://api.github.com/users/0xEr3n/following{/other_user}",
+          "gists_url": "https://api.github.com/users/0xEr3n/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/0xEr3n/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/0xEr3n/subscriptions",
+          "organizations_url": "https://api.github.com/users/0xEr3n/orgs",
+          "repos_url": "https://api.github.com/users/0xEr3n/repos",
+          "events_url": "https://api.github.com/users/0xEr3n/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/0xEr3n/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "analyst"
+      }
+    ],
+    "comments": 2,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N",
+      "score": 4.3
+    },
+    "epss": {
+      "percentage": 0.00216,
+      "percentile": 0.11908
+    }
+  },
+  {
+    "ghsa_id": "GHSA-247c-9743-5963",
+    "cve_id": "CVE-2026-33806",
+    "url": "https://api.github.com/advisories/GHSA-247c-9743-5963",
+    "html_url": "https://github.com/advisories/GHSA-247c-9743-5963",
+    "summary": "Fastify has a Body Schema Validation Bypass via Leading Space in Content-Type Header",
+    "description": "### Summary\nA validation bypass vulnerability exists in Fastify v5.x where request body validation schemas specified via `schema.body.content` can be completely circumvented by prepending a single space character (`\\x20`) to the `Content-Type` header. The body is still parsed correctly as JSON (or any other content type), but schema validation is entirely skipped.\nThis is a regression introduced by commit [`f3d2bcb`](https://github.com/fastify/fastify/commit/f3d2bcb3963cd570a582e5d39aab01a9ae692fe4) (fix for [CVE-2025-32442](https://github.com/fastify/fastify/security/advisories/GHSA-mg2h-6x62-wpwc)).\n\n### Details\nThe vulnerability is a **parser-validator differential** between two independent code paths that process the raw `Content-Type` header differently.\n**Parser path** (`lib/content-type.js`, line ~67) applies `trimStart()` before processing:\n```js\nconst type = headerValue.slice(0, sepIdx).trimStart().toLowerCase()\n// ' application/json' → trimStart() → 'application/json' → body is parsed ✓\n```\n\n**Validator path** (`lib/validation.js`, line 272) splits on `/[ ;]/` before trimming:\n\n```js\nfunction getEssenceMediaType(header) {\n  if (!header) return ''\n  return header.split(/[ ;]/, 1)[0].trim().toLowerCase()\n}\n// ' application/json'.split(/[ ;]/, 1) → ['']  (splits on the leading space!)\n// ''.trim() → ''\n// context[bodySchema][''] → undefined → NO validator found → validation skipped!\n```\n\nThe `ContentType` class applies `trimStart()` before processing, so the parser correctly identifies `application/json` and parses the body. However, `getEssenceMediaType` splits on `/[ ;]/` before trimming, so the leading space becomes a split point, producing an empty string. The validator looks up a schema for content-type `\"\"`, finds nothing, and skips validation entirely.\n**Regression source:** Commit [`f3d2bcb`](https://github.com/fastify/fastify/commit/f3d2bcb3963cd570a582e5d39aab01a9ae692fe4) (April 18, 2025) changed the split delimiter from `';'` to `/[ ;]/` to fix [CVE-2025-32442](https://github.com/fastify/fastify/security/advisories/GHSA-mg2h-6x62-wpwc). The old code (`header.split(';', 1)[0].trim()`) was **not** vulnerable to this vector because `.trim()` would correctly handle the leading space. The new regex-based split introduced the regression.\n\n### PoC\n\n```js\nconst fastify = require('fastify')({ logger: false });\n\nfastify.post('/transfer', {\n  schema: {\n    body: {\n      content: {\n        'application/json': {\n          schema: {\n            type: 'object',\n            required: ['amount', 'recipient'],\n            properties: {\n              amount: { type: 'number', maximum: 1000 },\n              recipient: { type: 'string', maxLength: 50 },\n              admin: { type: 'boolean', enum: [false] }\n            },\n            additionalProperties: false\n          }\n        }\n      }\n    }\n  }\n}, async (request) => {\n  return { processed: true, data: request.body };\n});\n\n(async () => {\n  await fastify.ready();\n\n  // BLOCKED — normal request with invalid payload\n  const res1 = await fastify.inject({\n    method: 'POST',\n    url: '/transfer',\n    headers: { 'content-type': 'application/json' },\n    payload: JSON.stringify({ amount: 9999, recipient: 'EVIL', admin: true })\n  });\n  console.log('Normal:', res1.statusCode);\n  // → 400 FST_ERR_VALIDATION\n\n  // BYPASS — single leading space\n  const res2 = await fastify.inject({\n    method: 'POST',\n    url: '/transfer',\n    headers: { 'content-type': ' application/json' },\n    payload: JSON.stringify({ amount: 9999, recipient: 'EVIL', admin: true })\n  });\n  console.log('Leading space:', res2.statusCode);\n  // → 200 (validation bypassed!)\n  console.log('Body:', res2.body);\n\n  await fastify.close();\n})();\n```\n\n**Output:**\n```\nNormal: 400\nLeading space: 200\nBody: {\"processed\":true,\"data\":{\"amount\":9999,\"recipient\":\"EVIL\",\"admin\":true}}\n```\n\n### Impact\nAny Fastify application that relies on <code>schema.body.content</code> (per-content-type body validation) to enforce data integrity or security constraints is affected. An attacker can bypass all body validation by adding a single space before the Content-Type value. The attack requires no authentication and has zero complexity — it is a single-character modification to an HTTP header.\nThis vulnerability is distinct from all previously patched content-type bypasses:\n\nCVE | Vector | Patched in 5.8.4?\n-- | -- | --\nCVE-2025-32442 | Casing / semicolon whitespace | ✅ Yes\nCVE-2026-25223 | Tab character (\\t) | ✅ Yes\nCVE-2026-3419 | Trailing garbage after subtype | ✅ Yes\nThis finding | Leading space (\\x20) | ❌ No\n\n\n**Recommended fix** — add `trimStart()` before the split in `getEssenceMediaType`:\n```js\nfunction getEssenceMediaType(header) {\n  if (!header) return ''\n  return header.trimStart().split(/[ ;]/, 1)[0].trim().toLowerCase()\n}\n```",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": "https://api.github.com/repos/fastify/fastify/security-advisories/GHSA-247c-9743-5963",
+    "source_code_location": "https://github.com/fastify/fastify",
+    "identifiers": [
+      {
+        "value": "GHSA-247c-9743-5963",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-33806",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/fastify/fastify/security/advisories/GHSA-247c-9743-5963",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-32442",
+      "https://github.com/fastify/fastify/commit/f3d2bcb3963cd570a582e5d39aab01a9ae692fe4",
+      "https://github.com/fastify/fastify/releases/tag/v5.8.5",
+      "https://github.com/fastify/fastify/security/advisories/GHSA-mg2h-6x62-wpwc",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-33806",
+      "https://cna.openjsf.org/security-advisories.html",
+      "https://github.com/advisories/GHSA-247c-9743-5963"
+    ],
+    "published_at": "2026-04-15T19:24:41Z",
+    "updated_at": "2026-04-24T20:42:06Z",
+    "github_reviewed_at": "2026-04-15T19:24:41Z",
+    "nvd_published_at": "2026-04-15T04:17:36Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "fastify"
+        },
+        "vulnerable_version_range": ">= 5.3.2, <= 5.8.4",
+        "first_patched_version": "5.8.5",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1287",
+        "name": "Improper Validation of Specified Type of Input"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "mcollina",
+          "id": 52195,
+          "node_id": "MDQ6VXNlcjUyMTk1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/52195?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/mcollina",
+          "html_url": "https://github.com/mcollina",
+          "followers_url": "https://api.github.com/users/mcollina/followers",
+          "following_url": "https://api.github.com/users/mcollina/following{/other_user}",
+          "gists_url": "https://api.github.com/users/mcollina/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/mcollina/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/mcollina/subscriptions",
+          "organizations_url": "https://api.github.com/users/mcollina/orgs",
+          "repos_url": "https://api.github.com/users/mcollina/repos",
+          "events_url": "https://api.github.com/users/mcollina/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/mcollina/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_developer"
+      },
+      {
+        "user": {
+          "login": "climba03003",
+          "id": 23028015,
+          "node_id": "MDQ6VXNlcjIzMDI4MDE1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/23028015?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/climba03003",
+          "html_url": "https://github.com/climba03003",
+          "followers_url": "https://api.github.com/users/climba03003/followers",
+          "following_url": "https://api.github.com/users/climba03003/following{/other_user}",
+          "gists_url": "https://api.github.com/users/climba03003/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/climba03003/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/climba03003/subscriptions",
+          "organizations_url": "https://api.github.com/users/climba03003/orgs",
+          "repos_url": "https://api.github.com/users/climba03003/repos",
+          "events_url": "https://api.github.com/users/climba03003/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/climba03003/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      },
+      {
+        "user": {
+          "login": "jsumners",
+          "id": 321201,
+          "node_id": "MDQ6VXNlcjMyMTIwMQ==",
+          "avatar_url": "https://avatars.githubusercontent.com/u/321201?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/jsumners",
+          "html_url": "https://github.com/jsumners",
+          "followers_url": "https://api.github.com/users/jsumners/followers",
+          "following_url": "https://api.github.com/users/jsumners/following{/other_user}",
+          "gists_url": "https://api.github.com/users/jsumners/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/jsumners/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/jsumners/subscriptions",
+          "organizations_url": "https://api.github.com/users/jsumners/orgs",
+          "repos_url": "https://api.github.com/users/jsumners/repos",
+          "events_url": "https://api.github.com/users/jsumners/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/jsumners/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      },
+      {
+        "user": {
+          "login": "UlisesGascon",
+          "id": 5110813,
+          "node_id": "MDQ6VXNlcjUxMTA4MTM=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/5110813?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/UlisesGascon",
+          "html_url": "https://github.com/UlisesGascon",
+          "followers_url": "https://api.github.com/users/UlisesGascon/followers",
+          "following_url": "https://api.github.com/users/UlisesGascon/following{/other_user}",
+          "gists_url": "https://api.github.com/users/UlisesGascon/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/UlisesGascon/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/UlisesGascon/subscriptions",
+          "organizations_url": "https://api.github.com/users/UlisesGascon/orgs",
+          "repos_url": "https://api.github.com/users/UlisesGascon/repos",
+          "events_url": "https://api.github.com/users/UlisesGascon/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/UlisesGascon/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      }
+    ],
+    "comments": 3,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "score": 7.5
+    },
+    "epss": {
+      "percentage": 0.00456,
+      "percentile": 0.40045
+    }
+  },
+  {
+    "ghsa_id": "GHSA-8g7p-jf3g-gxcp",
+    "cve_id": "CVE-2026-4598",
+    "url": "https://api.github.com/advisories/GHSA-8g7p-jf3g-gxcp",
+    "html_url": "https://github.com/advisories/GHSA-8g7p-jf3g-gxcp",
+    "summary": "jsrsasign is vulnerable to DoS through Infinite Loop when processing zero or negative inputs",
+    "description": "Versions of the package jsrsasign before 11.1.1 are vulnerable to Infinite loop via the bnModInverse function in ext/jsbn2.js when the BigInteger.modInverse implementation receives zero or negative inputs, allowing an attacker to hang the process permanently by supplying such crafted values (e.g., modInverse(0, m) or modInverse(-1, m)).",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": null,
+    "source_code_location": "https://github.com/kjur/jsrsasign",
+    "identifiers": [
+      {
+        "value": "GHSA-8g7p-jf3g-gxcp",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-4598",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-4598",
+      "https://github.com/kjur/jsrsasign/pull/648",
+      "https://github.com/kjur/jsrsasign/commit/ca5b027240287a1e71fe63019fc4400332594323",
+      "https://gist.github.com/Kr0emer/a1bf5cd4547cc630d2dcc5e761de8264",
+      "https://security.snyk.io/vuln/SNYK-JS-JSRSASIGN-15370938",
+      "https://access.redhat.com/errata/RHSA-2026:19375",
+      "https://access.redhat.com/errata/RHSA-2026:19409",
+      "https://access.redhat.com/errata/RHSA-2026:19410",
+      "https://access.redhat.com/errata/RHSA-2026:22840",
+      "https://access.redhat.com/errata/RHSA-2026:23361",
+      "https://access.redhat.com/errata/RHSA-2026:6568",
+      "https://access.redhat.com/errata/RHSA-2026:6720",
+      "https://access.redhat.com/security/cve/CVE-2026-4598",
+      "https://bugzilla.redhat.com/show_bug.cgi?id=2450210",
+      "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-4598.json",
+      "https://security.snyk.io/vuln/SNYK-JAVA-ORGWEBJARSNPM-15812263",
+      "https://github.com/advisories/GHSA-8g7p-jf3g-gxcp"
+    ],
+    "published_at": "2026-03-23T06:30:29Z",
+    "updated_at": "2026-07-21T13:42:16Z",
+    "github_reviewed_at": "2026-03-29T15:51:28Z",
+    "nvd_published_at": "2026-03-23T06:16:21Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "jsrsasign"
+        },
+        "vulnerable_version_range": "< 11.1.1",
+        "first_patched_version": "11.1.1",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:P",
+        "score": 7.7
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-835",
+        "name": "Loop with Unreachable Exit Condition"
+      },
+      {
+        "cwe_id": "CWE-1287",
+        "name": "Improper Validation of Specified Type of Input"
+      }
+    ],
+    "credits": [
+
+    ],
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    },
+    "epss": {
+      "percentage": 0.00569,
+      "percentile": 0.47551
+    }
+  },
+  {
+    "ghsa_id": "GHSA-mg2h-6x62-wpwc",
+    "cve_id": "CVE-2025-32442",
+    "url": "https://api.github.com/advisories/GHSA-mg2h-6x62-wpwc",
+    "html_url": "https://github.com/advisories/GHSA-mg2h-6x62-wpwc",
+    "summary": "Fastify vulnerable to invalid content-type parsing, which could lead to validation bypass",
+    "description": "### Impact\n\nIn applications that specify different validation strategies for different content types, it's possible to bypass the validation by providing a _slightly altered_ content type such as with different casing or altered whitespacing before `;`.\n\nUsers using the the following pattern are affected:\n\n```js\nfastify.post('/', {\n  handler(request, reply) {\n    reply.code(200).send(request.body)\n  },\n  schema: {\n    body: {\n      content: {\n        'application/json': {\n          schema: {\n            type: 'object',\n            properties: {\n              'foo': {\n                type: 'string',\n              }\n            },\n            required: ['foo']\n          }\n        },\n      }\n    }\n  }\n})\n```\n\nUser using the following pattern are **not** affected:\n\n```js\nfastify.post('/', {\n  handler(request, reply) {\n    reply.code(200).send(request.body)\n  },\n  schema: {\n    body: {\n      type: 'object',\n      properties: {\n        'foo': {\n          type: 'string',\n        }\n      },\n      required: ['foo']\n    }\n  }\n})\n```\n\n### Patches\n\nThis was patched in v5.3.1, but unfortunately it did not cover all problems. This has been fully patched in v5.3.2.\nVersion v4.9.0 was also affected by this issue. This has been fully patched in v4.9.1.\n\n### Workarounds\n\nDo not specify multiple content types in the schema.\n\n### References\n_Are there any links users can visit to find out more?_\n\nhttps://hackerone.com/reports/3087928",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": "https://api.github.com/repos/fastify/fastify/security-advisories/GHSA-mg2h-6x62-wpwc",
+    "source_code_location": "https://github.com/fastify/fastify",
+    "identifiers": [
+      {
+        "value": "GHSA-mg2h-6x62-wpwc",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2025-32442",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/fastify/fastify/security/advisories/GHSA-mg2h-6x62-wpwc",
+      "https://github.com/fastify/fastify/commit/436da4c06dfbbb8c24adee3a64de0c51e4f47418",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-32442",
+      "https://hackerone.com/reports/3087928",
+      "https://github.com/fastify/fastify/commit/f3d2bcb3963cd570a582e5d39aab01a9ae692fe4",
+      "https://github.com/advisories/GHSA-mg2h-6x62-wpwc"
+    ],
+    "published_at": "2025-04-18T15:02:41Z",
+    "updated_at": "2025-05-29T21:04:55Z",
+    "github_reviewed_at": "2025-04-18T15:02:41Z",
+    "nvd_published_at": "2025-04-18T16:15:23Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "fastify"
+        },
+        "vulnerable_version_range": ">= 5.0.0, <= 5.3.1",
+        "first_patched_version": "5.3.2",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "fastify"
+        },
+        "vulnerable_version_range": "= 4.29.0",
+        "first_patched_version": "4.29.1",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+        "score": 7.5
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1287",
+        "name": "Improper Validation of Specified Type of Input"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "Linkster78",
+          "id": 20249088,
+          "node_id": "MDQ6VXNlcjIwMjQ5MDg4",
+          "avatar_url": "https://avatars.githubusercontent.com/u/20249088?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/Linkster78",
+          "html_url": "https://github.com/Linkster78",
+          "followers_url": "https://api.github.com/users/Linkster78/followers",
+          "following_url": "https://api.github.com/users/Linkster78/following{/other_user}",
+          "gists_url": "https://api.github.com/users/Linkster78/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/Linkster78/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/Linkster78/subscriptions",
+          "organizations_url": "https://api.github.com/users/Linkster78/orgs",
+          "repos_url": "https://api.github.com/users/Linkster78/repos",
+          "events_url": "https://api.github.com/users/Linkster78/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/Linkster78/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "analyst"
+      },
+      {
+        "user": {
+          "login": "climba03003",
+          "id": 23028015,
+          "node_id": "MDQ6VXNlcjIzMDI4MDE1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/23028015?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/climba03003",
+          "html_url": "https://github.com/climba03003",
+          "followers_url": "https://api.github.com/users/climba03003/followers",
+          "following_url": "https://api.github.com/users/climba03003/following{/other_user}",
+          "gists_url": "https://api.github.com/users/climba03003/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/climba03003/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/climba03003/subscriptions",
+          "organizations_url": "https://api.github.com/users/climba03003/orgs",
+          "repos_url": "https://api.github.com/users/climba03003/repos",
+          "events_url": "https://api.github.com/users/climba03003/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/climba03003/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_developer"
+      },
+      {
+        "user": {
+          "login": "mcollina",
+          "id": 52195,
+          "node_id": "MDQ6VXNlcjUyMTk1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/52195?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/mcollina",
+          "html_url": "https://github.com/mcollina",
+          "followers_url": "https://api.github.com/users/mcollina/followers",
+          "following_url": "https://api.github.com/users/mcollina/following{/other_user}",
+          "gists_url": "https://api.github.com/users/mcollina/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/mcollina/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/mcollina/subscriptions",
+          "organizations_url": "https://api.github.com/users/mcollina/orgs",
+          "repos_url": "https://api.github.com/users/mcollina/repos",
+          "events_url": "https://api.github.com/users/mcollina/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/mcollina/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "coordinator"
+      },
+      {
+        "user": {
+          "login": "Eomm",
+          "id": 11404065,
+          "node_id": "MDQ6VXNlcjExNDA0MDY1",
+          "avatar_url": "https://avatars.githubusercontent.com/u/11404065?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/Eomm",
+          "html_url": "https://github.com/Eomm",
+          "followers_url": "https://api.github.com/users/Eomm/followers",
+          "following_url": "https://api.github.com/users/Eomm/following{/other_user}",
+          "gists_url": "https://api.github.com/users/Eomm/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/Eomm/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/Eomm/subscriptions",
+          "organizations_url": "https://api.github.com/users/Eomm/orgs",
+          "repos_url": "https://api.github.com/users/Eomm/repos",
+          "events_url": "https://api.github.com/users/Eomm/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/Eomm/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_verifier"
+      },
+      {
+        "user": {
+          "login": "jsumners",
+          "id": 321201,
+          "node_id": "MDQ6VXNlcjMyMTIwMQ==",
+          "avatar_url": "https://avatars.githubusercontent.com/u/321201?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/jsumners",
+          "html_url": "https://github.com/jsumners",
+          "followers_url": "https://api.github.com/users/jsumners/followers",
+          "following_url": "https://api.github.com/users/jsumners/following{/other_user}",
+          "gists_url": "https://api.github.com/users/jsumners/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/jsumners/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/jsumners/subscriptions",
+          "organizations_url": "https://api.github.com/users/jsumners/orgs",
+          "repos_url": "https://api.github.com/users/jsumners/repos",
+          "events_url": "https://api.github.com/users/jsumners/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/jsumners/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "remediation_reviewer"
+      }
+    ],
+    "comments": 13,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "score": 7.5
+    },
+    "epss": {
+      "percentage": 0.00744,
+      "percentile": 0.55193
+    }
+  },
+  {
+    "ghsa_id": "GHSA-qm95-pgcg-qqfq",
+    "cve_id": "CVE-2022-2421",
+    "url": "https://api.github.com/advisories/GHSA-qm95-pgcg-qqfq",
+    "html_url": "https://github.com/advisories/GHSA-qm95-pgcg-qqfq",
+    "summary": "Insufficient validation when decoding a Socket.IO packet",
+    "description": "Due to improper type validation in the `socket.io-parser` library (which is used by the `socket.io` and `socket.io-client` packages to encode and decode Socket.IO packets), it is possible to overwrite the _placeholder object which allows an attacker to place references to functions at arbitrary places in the resulting query object.\n\nExample:\n\n```js\nconst decoder = new Decoder();\n\ndecoder.on(\"decoded\", (packet) => {\n console.log(packet.data); // prints [ 'hello', [Function: splice] ]\n})\n\ndecoder.add('51-[\"hello\",{\"_placeholder\":true,\"num\":\"splice\"}]');\ndecoder.add(Buffer.from(\"world\"));\n```\n\nThis bubbles up in the `socket.io` package:\n\n```js\nio.on(\"connection\", (socket) => {\n socket.on(\"hello\", (val) => {\n // here, \"val\" could be a function instead of a buffer\n });\n});\n```\n\n:warning: IMPORTANT NOTE :warning:\n\nYou need to make sure that the payload that you received from the client is actually a `Buffer` object:\n\n```js\nio.on(\"connection\", (socket) => {\n socket.on(\"hello\", (val) => {\n if (!Buffer.isBuffer(val)) {\n socket.disconnect();\n return;\n }\n // ...\n });\n});\n```\n\n**If that's already the case, then you are not impacted by this issue, and there is no way an attacker could make your server crash (or escalate privileges, ...).**\n\nExample of values that could be sent by a malicious user:\n\n- a number that is out of bounds\n\nSample packet: `451-[\"hello\",{\"_placeholder\":true,\"num\":10}]`\n\n```js\nio.on(\"connection\", (socket) => {\n socket.on(\"hello\", (val) => {\n // val is `undefined`\n });\n});\n```\n\n- a value that is not a number, like `undefined`\n\nSample packet: `451-[\"hello\",{\"_placeholder\":true,\"num\":undefined}]`\n\n```js\nio.on(\"connection\", (socket) => {\n socket.on(\"hello\", (val) => {\n // val is `undefined`\n });\n});\n```\n\n- a string that is part of the prototype of `Array`, like \"push\"\n\nSample packet: `451-[\"hello\",{\"_placeholder\":true,\"num\":\"push\"}]`\n\n```js\nio.on(\"connection\", (socket) => {\n socket.on(\"hello\", (val) => {\n // val is a reference to the \"push\" function\n });\n});\n```\n\n- a string that is part of the prototype of `Object`, like \"hasOwnProperty\"\n\nSample packet: `451-[\"hello\",{\"_placeholder\":true,\"num\":\"hasOwnProperty\"}]`\n\n```js\nio.on(\"connection\", (socket) => {\n socket.on(\"hello\", (val) => {\n // val is a reference to the \"hasOwnProperty\" function\n });\n});\n```\n\nThis should be fixed by:\n\n- https://github.com/socketio/socket.io-parser/commit/b5d0cb7dc56a0601a09b056beaeeb0e43b160050, included in `socket.io-parser@4.2.1`\n- https://github.com/socketio/socket.io-parser/commit/b559f050ee02bd90bd853b9823f8de7fa94a80d4, included in `socket.io-parser@4.0.5`\n- https://github.com/socketio/socket.io-parser/commit/04d23cecafe1b859fb03e0cbf6ba3b74dff56d14, included in `socket.io-parser@3.4.2`\n- https://github.com/socketio/socket.io-parser/commit/fb21e422fc193b34347395a33e0f625bebc09983, included in `socket.io-parser@3.3.3`\n\n### Dependency analysis for the `socket.io` package\n\n| `socket.io` version | `socket.io-parser` version | Covered? |\n|---------------------|---------------------------------------------------------------------------------------------------------|------------------------|\n| `4.5.2...latest` | `~4.2.0` ([ref](https://github.com/socketio/socket.io/commit/9890b036cf942f6b6ad2afeb6a8361c32cd5d528)) | Yes :heavy_check_mark: |\n| `4.1.3...4.5.1` | `~4.0.4` ([ref](https://github.com/socketio/socket.io/commit/7c44893d7878cd5bba1eff43150c3e664f88fb57)) | Yes :heavy_check_mark: |\n| `3.0.5...4.1.2` | `~4.0.3` ([ref](https://github.com/socketio/socket.io/commit/752dfe3b1e5fecda53dae899b4a39e6fed5a1a17)) | Yes :heavy_check_mark: |\n| `3.0.0...3.0.4` | `~4.0.1` ([ref](https://github.com/socketio/socket.io/commit/1af3267e3f5f7884214cf2ca4d5282d620092fb0)) | Yes :heavy_check_mark: |\n| `2.3.0...2.5.0` | `~3.4.0` ([ref](https://github.com/socketio/socket.io/commit/cf39362014f5ff13a17168b74772c43920d6e4fd)) | Yes :heavy_check_mark: |\n\n\n### Dependency analysis for the `socket.io-client` package\n\n| `socket.io-client` version | `socket.io-parser` version | Covered? |\n|----------------------------|----------------------------------------------------------------------------------------------------------------|------------------------------------|\n| `4.5.0...latest` | `~4.2.0` ([ref](https://github.com/socketio/socket.io-client/commit/b862924b7f1720979e5db2f0154906b305d420e3)) | Yes :heavy_check_mark: |\n| `4.3.0...4.4.1` | `~4.1.1` ([ref](https://github.com/socketio/socket.io-client/commit/91b948b8607166fcc79f028a6428819277214188)) | No, but the impact is very limited |\n| `3.1.0...4.2.0` | `~4.0.4` ([ref](https://github.com/socketio/socket.io-client/commit/5d9b4eb42b1f5778e6f033096694acb331b132c4)) | Yes :heavy_check_mark: |\n| `3.0.5` | `~4.0.3` ([ref](https://github.com/socketio/socket.io-client/commit/cf9fc358365cc15a41260a51dc186c881bf086ca)) | Yes :heavy_check_mark: |\n| `3.0.0...3.0.4` | `~4.0.1` ([ref](https://github.com/socketio/socket.io-client/commit/b7e07ba633ceb9c1dc94cc894c10b9bfca536c7a)) | Yes :heavy_check_mark: |\n| `2.2.0...2.5.0` | `~3.3.0` ([ref](https://github.com/socketio/socket.io-client/commit/06e9a4ca2621176c30c352b2ba8b34fa42b8d0ba)) | Yes :heavy_check_mark: |\n",
+    "type": "reviewed",
+    "severity": "critical",
+    "repository_advisory_url": null,
+    "source_code_location": "https://github.com/socketio/socket.io-parser",
+    "identifiers": [
+      {
+        "value": "GHSA-qm95-pgcg-qqfq",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2022-2421",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-2421",
+      "https://csirt.divd.nl/cases/DIVD-2022-00045",
+      "https://csirt.divd.nl/cves/CVE-2022-2421",
+      "https://github.com/socketio/socket.io-parser/commit/b559f050ee02bd90bd853b9823f8de7fa94a80d4",
+      "https://github.com/socketio/socket.io-parser/commit/b5d0cb7dc56a0601a09b056beaeeb0e43b160050",
+      "https://github.com/socketio/socket.io-parser/commit/04d23cecafe1b859fb03e0cbf6ba3b74dff56d14",
+      "https://github.com/socketio/socket.io-parser/commit/fb21e422fc193b34347395a33e0f625bebc09983",
+      "https://csirt.divd.nl/CVE-2022-2421",
+      "https://csirt.divd.nl/DIVD-2022-00045",
+      "https://github.com/advisories/GHSA-qm95-pgcg-qqfq"
+    ],
+    "published_at": "2022-10-26T12:00:28Z",
+    "updated_at": "2024-04-22T19:11:12Z",
+    "github_reviewed_at": "2022-10-28T20:19:04Z",
+    "nvd_published_at": "2022-10-26T10:15:00Z",
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "socket.io-parser"
+        },
+        "vulnerable_version_range": ">= 4.1.0, < 4.2.1",
+        "first_patched_version": "4.2.1",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "socket.io-parser"
+        },
+        "vulnerable_version_range": ">= 4.0.0, < 4.0.5",
+        "first_patched_version": "4.0.5",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "socket.io-parser"
+        },
+        "vulnerable_version_range": "< 3.3.3",
+        "first_patched_version": "3.3.3",
+        "vulnerable_functions": [
+
+        ]
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "socket.io-parser"
+        },
+        "vulnerable_version_range": ">= 3.4.0, < 3.4.2",
+        "first_patched_version": "3.4.2",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 9.8
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-20",
+        "name": "Improper Input Validation"
+      },
+      {
+        "cwe_id": "CWE-89",
+        "name": "Improper Neutralization of Special Elements used in an SQL Command"
+      },
+      {
+        "cwe_id": "CWE-1287",
+        "name": "Improper Validation of Specified Type of Input"
+      }
+    ],
+    "credits": [
+      {
+        "user": {
+          "login": "darrachequesne",
+          "id": 13031701,
+          "node_id": "MDQ6VXNlcjEzMDMxNzAx",
+          "avatar_url": "https://avatars.githubusercontent.com/u/13031701?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/darrachequesne",
+          "html_url": "https://github.com/darrachequesne",
+          "followers_url": "https://api.github.com/users/darrachequesne/followers",
+          "following_url": "https://api.github.com/users/darrachequesne/following{/other_user}",
+          "gists_url": "https://api.github.com/users/darrachequesne/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/darrachequesne/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/darrachequesne/subscriptions",
+          "organizations_url": "https://api.github.com/users/darrachequesne/orgs",
+          "repos_url": "https://api.github.com/users/darrachequesne/repos",
+          "events_url": "https://api.github.com/users/darrachequesne/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/darrachequesne/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "analyst"
+      },
+      {
+        "user": {
+          "login": "kurt-r2c",
+          "id": 98792107,
+          "node_id": "U_kgDOBeNyqw",
+          "avatar_url": "https://avatars.githubusercontent.com/u/98792107?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/kurt-r2c",
+          "html_url": "https://github.com/kurt-r2c",
+          "followers_url": "https://api.github.com/users/kurt-r2c/followers",
+          "following_url": "https://api.github.com/users/kurt-r2c/following{/other_user}",
+          "gists_url": "https://api.github.com/users/kurt-r2c/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/kurt-r2c/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/kurt-r2c/subscriptions",
+          "organizations_url": "https://api.github.com/users/kurt-r2c/orgs",
+          "repos_url": "https://api.github.com/users/kurt-r2c/repos",
+          "events_url": "https://api.github.com/users/kurt-r2c/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/kurt-r2c/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "analyst"
+      }
+    ],
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 9.8
+    },
+    "epss": {
+      "percentage": 0.01441,
+      "percentile": 0.73545
+    }
+  }
+]
