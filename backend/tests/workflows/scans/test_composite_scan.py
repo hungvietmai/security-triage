@@ -292,12 +292,14 @@ def test_a_composite_scan_is_read_by_family_through_the_api(client, engine):
                 "units": 2,
                 "review": 2,
                 "filtered": 0,
+                "out_of_scope": 0,
                 "held": 0,
             }
         ],
         "units": 2,
         "review": 2,
         "filtered": 0,
+        "out_of_scope": 0,
         "held": 0,
     }
     assert (path["family"], path["cwe"], path["profile_id"]) == ("path-traversal", "CWE-22", PATH)
@@ -382,6 +384,7 @@ def test_the_report_and_the_sarif_export_keep_every_alert_of_both_families(clien
         "candidates": 6,
         "main_list": 5,
         "filtered": 1,
+        "out_of_scope": 0,
         "demoted": 0,
     }
     assert report["raw_alerts"] == {"semgrep": 2, "bandit": 2, "codeql": 2, PASS: 7}

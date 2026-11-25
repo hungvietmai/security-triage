@@ -14,6 +14,7 @@ from app.features.scans.models import Scan, ToolRun
 from app.features.sources.models import SourceSnapshot
 from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
 from app.scanners.sources import github_coordinate, npm_coordinate
+from app.triage.review_order import EVIDENCE_ORDER, Ranked, order_by_evidence
 from app.workflows.scans.detection import NO_FILTER_CONDITION
 from app.workflows.scans.exceptions import UnitNotFound
 from app.workflows.scans.families import (
@@ -25,11 +26,13 @@ from app.workflows.scans.families import (
     UNASSIGNED,
     UNRESOLVED_DECISION,
 )
+from app.workflows.scans.ordering import order_items
 from app.workflows.scans.schemas import (
     TIERS,
     Disposition,
     FamilyName,
     NpmSource,
+    ReviewOrder,
     ScanCreate,
     Tier,
     Tool,
@@ -39,6 +42,14 @@ from app.workflows.scans.schemas import (
 _QUEUE_ORDER = case(
     {tier: index for index, tier in enumerate(TIERS)}, value=UnitAssessment.priority
 )
+# Profiles whose manifest names the evidence order as the default order of the unit list
+# (`"review_order": "evidence-order-v1"`); the test of the profile checks the two agree.
+EVIDENCE_ORDER_PROFILES = frozenset({"multi-cwe-v0.14"})
+
+
+def default_order(scan: Scan) -> ReviewOrder:
+    profile = scan.config.get("profile_id") or scan.config.get("profile")
+    return "evidence" if profile in EVIDENCE_ORDER_PROFILES else "queue"
 
 
 def _snapshot_fields(data: ScanCreate) -> dict[str, Any]:
@@ -109,6 +120,24 @@ _EVIDENCE_INSUFFICIENT = {
     "evidence_baseline_does_not_report_this_alert",
     # A family that is detected and kept: no filter condition exists, so no evidence either.
     NO_FILTER_CONDITION,
+    # G7 (multi-cwe-v0.10): the cross-check could not evaluate the steps, or found no pair.
+    "crosscheck_undetermined",
+    "not_an_interpretation_pair",
+    # Per-reason adjudication (command-injection-v0.7): a reason with no second source, one a
+    # constant command does not answer, and one whose rule's claim is not known.
+    "argv_proof_not_confirmed_by_semgrep",
+    # Rule G9 (command-injection-v0.8): the proof holds but the second engine did not confirm.
+    "constant_origin_not_confirmed_by_second_source",
+    "wildcard_reason_not_refuted_by_a_constant_command",
+    "reason_of_unknown_claim",
+    # Rule G10 (sql-injection-v0.9): the unit holds an alert the rule does not decide about,
+    # the SQL text is not proven, is proven for a reason that may not filter, or the evidence
+    # pack did not examine or did not confirm the same expression.
+    "rule_without_sql_text_evidence",
+    "sql_text_not_proven",
+    "sql_text_proven_for_a_reason_that_does_not_filter",
+    "sql_text_query_did_not_examine_this_text",
+    "sql_text_not_confirmed_by_second_source",
 }
 _HELD_DECISIONS = (UNRESOLVED_DECISION, NOT_RANKED_DECISION)
 
@@ -211,7 +240,9 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
         family = stored or single
         if family is None:
             continue
-        entry = counts.setdefault(family, {"units": 0, "review": 0, "filtered": 0, "held": 0})
+        entry = counts.setdefault(
+            family, {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0}
+        )
         entry["units"] += count
         entry[disposition] += count
         entry["held"] += count if held else 0
@@ -232,7 +263,8 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
             if stored is None or unit_id not in languages:
                 continue
             entry = by_language.setdefault(
-                (stored, languages[unit_id]), {"units": 0, "review": 0, "filtered": 0, "held": 0}
+                (stored, languages[unit_id]),
+                {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0},
             )
             entry["units"] += 1
             entry[disposition] += 1
@@ -257,7 +289,8 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
                     "profile_id": summary["profile_id"],
                     "profile_sha256": summary["profile_sha256"],
                     **by_language.get(
-                        (family, language), {"units": 0, "review": 0, "filtered": 0, "held": 0}
+                        (family, language),
+                        {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0},
                     ),
                 }
             )
@@ -275,7 +308,9 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
             "profile_id": recorded.get(name, {}).get("profile_id"),
             "profile_sha256": recorded.get(name, {}).get("profile_sha256"),
             "runs": runs.get(name, []),
-            **counts.get(name, {"units": 0, "review": 0, "filtered": 0, "held": 0}),
+            **counts.get(
+                name, {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0}
+            ),
         }
         for name in names
     ]
@@ -315,6 +350,7 @@ def describe_scan(session: Session, scan: Scan) -> dict[str, Any]:
         "unit_counts": counts,
         "disposition_counts": {"review": 0, "filtered": 0} | dict(dispositions),
         "families": _families(session, scan),
+        "review_order": default_order(scan),
     }
 
 
@@ -365,8 +401,14 @@ def list_units(
     tool: Tool | None,
     disposition: Disposition | None = None,
     family: FamilyName | None = None,
+    order: ReviewOrder | None = None,
 ) -> PageResult[dict[str, Any]]:
-    """P1, P2, U, P3, P4, then unit_key: a total order, so pages never overlap."""
+    """The queue order (P1, P2, U, P3, P4, then unit_key) or the evidence order of the same units.
+
+    Both are total orders, so pages never overlap. `order` None is the scan's default order. The
+    evidence order ranks every unit the filters select (`app.triage.review_order`), then cuts the
+    page; each unit of such a page says why it has its place.
+    """
     statement = (
         select(LocationUnit)
         .join(UnitAssessment, UnitAssessment.unit_id == LocationUnit.id)
@@ -392,7 +434,21 @@ def list_units(
             # A tool's pass on a shared database is its own run, named "<tool>-<family>".
             .where(or_(ToolRun.tool == tool, ToolRun.tool.like(f"{tool}-%")))
         )
-    result = paginate(session, statement, page)
+    ranked: dict[uuid.UUID, Ranked] = {}
+    if (order or default_order(scan)) == "evidence":
+        units = session.scalars(statement).all()
+        by_id = {unit.id: unit for unit in units}
+        ordered = order_by_evidence(order_items(session, units))
+        window = ordered[page.offset : page.offset + page.limit]
+        ranked = {uuid.UUID(r.item.unit_id): r for r in window}
+        result = PageResult(
+            items=[by_id[uuid.UUID(r.item.unit_id)] for r in window],
+            total=len(ordered),
+            limit=page.limit,
+            offset=page.offset,
+        )
+    else:
+        result = paginate(session, statement, page)
     assessments = {}
     if result.items:
         # Lists only need tool names; complete trace/evidence JSON is reserved for detail reads.
@@ -422,12 +478,27 @@ def list_units(
                 disposition=assessments[unit.id].disposition,
                 adjudication=assessments[unit.id].adjudication,
             )
+            | ({"review_order": _order_record(ranked[unit.id])} if unit.id in ranked else {})
             for unit in result.items
         ],
         total=result.total,
         limit=result.limit,
         offset=result.offset,
     )
+
+
+def _order_record(ranked: Ranked) -> dict[str, Any]:
+    signals = ranked.signals
+    return {
+        "version": EVIDENCE_ORDER,
+        "position": ranked.position,
+        "queue_position": ranked.item.queue_position,
+        "data_flow": signals["data_flow"],
+        "data_flow_tools": signals["data_flow_tools"],
+        "call_site": signals["call_site"],
+        "tools": signals["tools"],
+        "reason": ranked.reason,
+    }
 
 
 def get_unit(session: Session, scan: Scan, unit_id: uuid.UUID) -> dict[str, Any]:

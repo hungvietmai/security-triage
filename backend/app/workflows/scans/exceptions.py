@@ -3,7 +3,7 @@ import urllib.error
 from botocore.exceptions import BotoCoreError, ClientError
 from sqlalchemy import exc as sa_exc
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import ConflictError, NotFoundError
 
 
 class ScanNotFound(NotFoundError):
@@ -12,6 +12,12 @@ class ScanNotFound(NotFoundError):
 
 class UnitNotFound(NotFoundError):
     detail = "Location unit not found in this scan"
+
+
+class ScansNotComparable(ConflictError):
+    """Two scans that cannot be compared: not finished, or not of the same snapshot."""
+
+    detail = "These scans cannot be compared"
 
 
 INFRA_ERRORS: tuple[type[Exception], ...] = (

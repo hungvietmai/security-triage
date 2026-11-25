@@ -166,3 +166,128 @@ def test_a_pass_without_sarif_fails_and_an_unknown_tool_is_refused(tmp_path):
             snapshot_sha256="5" * 64,
             repository_root=root,
         )
+
+
+def test_a_tool_that_crashes_while_writing_its_sarif_is_explained(tmp_path):
+    # Bandit 1.9.4 creates its SARIF file, then its formatter raises on a multi-line string
+    # whose snippet does not hold the first line of the issue: the file stays empty, exit 1.
+    root, source, output = tmp_path / "repo", tmp_path / "src", tmp_path / "out"
+    for folder in (root, source, output):
+        folder.mkdir()
+    (root / "bandit.ini").write_text("[bandit]\n", encoding="utf-8")
+
+    def crashing(argv, cwd, out, name, timeout, env=None):
+        Path(argv[argv.index("--output") + 1]).write_bytes(b"")
+        (out / f"{name}.stderr.log").write_text(
+            "Traceback (most recent call last):\n  ...\nRuntimeError: Unable to output report "
+            "using 'sarif' formatter: list index out of range\n",
+            encoding="utf-8",
+        )
+        return {"status": "failed", "exit_code": 1, "seconds": 1.0}
+
+    with pytest.raises(RuntimeError) as raised:
+        run_bandit_pass(
+            name="bandit-sql-injection",
+            binary="bandit",
+            source=source,
+            output=output,
+            snapshot_sha256="5" * 64,
+            repository_root=root,
+            config={"path": "bandit.ini", "sha256": digest(root / "bandit.ini")},
+            tests=["B608", "B610", "B611"],
+            timeout_seconds=60,
+            invoke_fn=crashing,
+        )
+    assert str(raised.value) == (
+        "Scanner produced an empty SARIF file (bandit exit status 1): RuntimeError: Unable to "
+        "output report using 'sarif' formatter: list index out of range"
+    )
+
+
+def test_a_bandit_pass_may_read_bandits_json_and_keep_it(tmp_path):
+    root, source, output = tmp_path / "repo", tmp_path / "src", tmp_path / "out"
+    for folder in (root, source, output):
+        folder.mkdir()
+    (root / "bandit.ini").write_text("[bandit]\n", encoding="utf-8")
+    raw: dict[str, Any] = {
+        "errors": [],
+        "results": [
+            {
+                "filename": "./db.py",
+                "line_range": [4],
+                "col_offset": 12,
+                "end_col_offset": 19,
+                "test_id": "B608",
+                "test_name": "hardcoded_sql_expressions",
+                "issue_text": "sql",
+                "issue_severity": "MEDIUM",
+                "issue_confidence": "LOW",
+                "issue_cwe": {"id": 89},
+                "code": "4 q = 'SELECT ' + a\n",
+            }
+        ],
+    }
+    calls: list[list[str]] = []
+
+    def bandit(argv, cwd, out, name, timeout, env=None):
+        calls.append([str(a) for a in argv])
+        Path(argv[argv.index("--output") + 1]).write_text(json.dumps(raw), encoding="utf-8")
+        return {"status": "completed", "exit_code": 0, "seconds": 1.0}
+
+    record, findings, complete = run_member_pass(
+        "bandit",
+        name="bandit-sql-injection",
+        config={
+            "timeout_seconds": 60,
+            "bandit": {
+                "version": "1.9.4",
+                "config": {"path": "bandit.ini", "sha256": digest(root / "bandit.ini")},
+                "rules": ["B608"],
+                "report": "json-to-sarif-v1",
+            },
+        },
+        source=source,
+        output=output,
+        snapshot_sha256="5" * 64,
+        repository_root=root,
+        invoke_fn=bandit,
+    )
+    ((argv),) = calls
+    assert argv[argv.index("--format") + 1] == "json"
+    assert argv[argv.index("--output") + 1] == str(output / "bandit-sql-injection.json")
+    # The raw JSON stays next to the SARIF written from it; the step names both.
+    kept = output / "bandit-sql-injection.json"
+    assert json.loads(kept.read_text(encoding="utf-8")) == raw
+    step: dict[str, Any] = dict(record)
+    assert step["report"] == "json-to-sarif-v1" and step["report_sha256"] == digest(kept)
+    assert record["sarif_sha256"] == digest(output / "bandit-sql-injection.sarif")
+    assert complete and record["status"] == "completed" and record["raw_findings"] == 1
+    ((finding),) = findings
+    assert (finding["tool"], finding["rule_id"], finding["reported_path"]) == (
+        "bandit",
+        "B608",
+        "db.py",
+    )
+    assert finding["raw_id"] == "bandit-sql-injection:0:0"
+    assert finding["reported_region"]["startColumn"] == 13
+    # A report that is not Bandit's JSON fails the pass with Bandit's exit status.
+    raw["results"] = "nothing"
+    with pytest.raises(RuntimeError, match=r"JSON report cannot be read \(bandit exit status 0\)"):
+        run_member_pass(
+            "bandit",
+            name="bandit-sql-injection",
+            config={
+                "timeout_seconds": 60,
+                "bandit": {
+                    "version": "1.9.4",
+                    "config": {"path": "bandit.ini", "sha256": digest(root / "bandit.ini")},
+                    "rules": ["B608"],
+                    "report": "json-to-sarif-v1",
+                },
+            },
+            source=source,
+            output=output,
+            snapshot_sha256="5" * 64,
+            repository_root=root,
+            invoke_fn=bandit,
+        )

@@ -20,12 +20,13 @@ import re
 import shutil
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
+from app.scanners import bandit_report
 from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.provenance import digest, pinned_file
 from app.scanners.sarif import Finding, sarif_findings
-from app.scanners.semgrep import stage_rule
+from app.scanners.semgrep import TARGET_SELECTIONS, control_semgrep_targets, stage_rule
 
 # The staged folder of a rule file, as it appears in Semgrep's rule ID: `...r<index>.<rule id>`.
 STAGED_RULE_ID = re.compile(r"(?:^|\.)r(\d+)\.([A-Za-z0-9_-]+)$")
@@ -75,8 +76,7 @@ def run_semgrep_pass(
         argv += ["--config", str(target)]
     argv += ["."]
     record = invoke_fn(argv, source, output, name, timeout_seconds)
-    if not sarif.exists():
-        raise RuntimeError("Scanner produced no SARIF output")
+    require_report(sarif, record, output, name, "semgrep")
     findings, complete = sarif_findings(sarif, name, snapshot_sha256)
     for finding in findings:
         # The pass name stays in the raw ID; the tool is Semgrep, as when run alone.
@@ -86,6 +86,29 @@ def run_semgrep_pass(
     if record["status"] == "completed" and not complete:
         record["status"] = "partial"
     return record, findings, complete
+
+
+def require_report(
+    report: Path, record: ProcessRecord, output: Path, name: str, tool: str, kind: str = "SARIF"
+) -> None:
+    """Stop the pass when the tool left no readable report, saying why as far as its logs tell.
+
+    A tool can crash while writing its report and leave an empty file behind (Bandit 1.9.4's
+    SARIF formatter does on some multi-line strings); the error then names the exit status and
+    the last line the tool wrote to stderr, so the missing data is explained where it is shown.
+    """
+    if report.exists() and report.stat().st_size > 0:
+        return
+    stderr = output / f"{name}.stderr.log"
+    lines = (
+        [line.strip() for line in stderr.read_text(encoding="utf-8", errors="replace").splitlines()]
+        if stderr.is_file()
+        else []
+    )
+    last = next((line for line in reversed(lines) if line), "")[:300]
+    what = f"an empty {kind} file" if report.exists() else f"no {kind} output"
+    reason = f"{tool} exit status {record.get('exit_code')}"
+    raise RuntimeError(f"Scanner produced {what} ({reason})" + (f": {last}" if last else ""))
 
 
 def run_bandit_pass(
@@ -100,21 +123,32 @@ def run_bandit_pass(
     tests: Sequence[str],
     timeout_seconds: float,
     invoke_fn: InvokeCallable = invoke,
+    report: str = bandit_report.SARIF,
+    version: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
-    """Run a member's pinned Bandit tests as the pass `name`; raw IDs start with `name`."""
+    """Run a member's pinned Bandit tests as the pass `name`; raw IDs start with `name`.
+
+    `report` is how the pass gets its SARIF log: Bandit's own SARIF formatter, or (for a profile
+    that names `json-to-sarif-v1`) Bandit's JSON report, kept as `<name>.json`, written out as SARIF
+    by `app.scanners.bandit_report` (see there for why and how).
+    """
     if not tests or any(not isinstance(test, str) or not test for test in tests):
         raise ValueError("Bandit needs a non-empty list of test IDs")
+    if report not in bandit_report.REPORTS:
+        raise ValueError(f"Unknown Bandit report: {report!r}")
     ini = output / f"{name}.ini"
     shutil.copyfile(pinned_file(config, repository_root), ini)
     sarif = output / f"{name}.sarif"
+    from_json = report == bandit_report.JSON_TO_SARIF
+    written = output / f"{name}.json" if from_json else sarif
     argv: list[str | Path] = [
         binary,
         "--recursive",
         ".",
         "--format",
-        "sarif",
+        "json" if from_json else "sarif",
         "--output",
-        sarif,
+        written,
         # An explicit ini stops Bandit from loading a .bandit file found in the scanned source.
         "--ini",
         ini,
@@ -127,8 +161,14 @@ def run_bandit_pass(
         "--quiet",
     ]
     record = invoke_fn(argv, source, output, name, timeout_seconds)
-    if not sarif.exists():
-        raise RuntimeError("Scanner produced no SARIF output")
+    require_report(written, record, output, name, "bandit", "JSON" if from_json else "SARIF")
+    if from_json:
+        bandit_report.convert_json_report(
+            written, sarif, version=version, exit_code=record.get("exit_code")
+        )
+        # The step names the report its SARIF was written from, and that report's hash. (Extra keys
+        # of the record: `ProcessRecord` in app.scanners.process is pinned by a study's manifest.)
+        record = cast(ProcessRecord, {**record, "report": report, "report_sha256": digest(written)})
     findings, complete = sarif_findings(sarif, name, snapshot_sha256)
     for finding in findings:
         finding["tool"] = "bandit"
@@ -137,6 +177,22 @@ def run_bandit_pass(
     if record["status"] == "completed" and not complete:
         record["status"] = "partial"
     return record, findings, complete
+
+
+def apply_target_selection(source: Path, selection: str) -> None:
+    """Make `source` hold exactly the worker's ignore file of `selection`, and nothing else.
+
+    When it already does (the composite's first member wrote it), the folder is left as it is, so no
+    tool ever sees it without the file.
+    """
+    present = sorted(source.rglob(".semgrepignore"))
+    root_file = source / ".semgrepignore"
+    if (
+        present == [root_file]
+        and root_file.read_text(encoding="utf-8") == TARGET_SELECTIONS[selection]
+    ):
+        return
+    control_semgrep_targets(source, selection)
 
 
 def run_member_pass(
@@ -150,9 +206,18 @@ def run_member_pass(
     repository_root: Path,
     invoke_fn: InvokeCallable = invoke,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
-    """A member's own pass of `tool` ("semgrep" or "bandit"), configured by its language config."""
+    """A member's own pass of `tool` ("semgrep" or "bandit"), configured by its language config.
+
+    A config that declares `semgrep_target_selection` applies it to `source` before its Semgrep
+    pass, and the step records it: the pass then reads the same files alone and inside a composite
+    (whose first member wrote the same selection, `profile.check_member_target_selections`). A
+    config without one reads whatever the folder holds, as every profile measured before did.
+    """
     if tool == "semgrep":
-        return run_semgrep_pass(
+        selection = config.get("semgrep_target_selection")
+        if selection is not None:
+            apply_target_selection(source, selection)
+        record, findings, complete = run_semgrep_pass(
             name=name,
             binary="semgrep",
             source=source,
@@ -164,6 +229,9 @@ def run_member_pass(
             timeout_seconds=config["timeout_seconds"],
             invoke_fn=invoke_fn,
         )
+        if selection is not None:
+            record = cast(ProcessRecord, {**record, "target_selection": selection})
+        return record, findings, complete
     if tool == "bandit":
         bandit = config["bandit"]
         return run_bandit_pass(
@@ -177,5 +245,7 @@ def run_member_pass(
             tests=bandit["rules"],
             timeout_seconds=config["timeout_seconds"],
             invoke_fn=invoke_fn,
+            report=bandit.get("report", bandit_report.SARIF),
+            version=bandit.get("version"),
         )
     raise ValueError(f"No member pass for {tool}")

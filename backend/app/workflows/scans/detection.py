@@ -38,6 +38,7 @@ from app.scanners.passes import STAGED_RULE_ID
 from app.scanners.process import InvokeCallable
 from app.scanners.profile import DetectionProfile
 from app.triage.adjudicate import ADJUDICATION_VERSION, REVIEW, RUN_INCOMPLETE
+from app.triage.parser_differential import adjudicate_interpretation_pairs
 from app.triage.path_evidence import adjudicate_server_chosen_paths
 from app.triage.reconcile import (
     MappingStatus,
@@ -46,9 +47,23 @@ from app.triage.reconcile import (
     _canonical_id,
     _region,
 )
+from app.triage.review_scope import apply_review_scope
+from app.triage.scoped_review import scope_review_list
+from app.triage.sql_text_evidence import adjudicate_sql_texts
 from app.workflows.scans.analysis import RunPipeline
 from app.workflows.scans.classification import Claim, RuleClaim
 from app.workflows.scans.results import LanguageResult
+from app.workflows.scans.sql_points import (
+    CONSUMER_CALL,
+    NO_PARTNER,
+    SAME_EXPRESSION,
+    SAME_POINT_LOCATOR,
+    SEVERAL_PARTNERS,
+    UNPARSED,
+    contains_point,
+    parse_modules,
+    string_consumer,
+)
 from app.workflows.scans.sql_sites import LINK_LOCATOR_VERSION as SQL_LINK_LOCATOR
 from app.workflows.scans.sql_sites import (
     LINKED,
@@ -102,6 +117,23 @@ LINKED_RULES = frozenset({("bandit", "B608")})
 SITE_TOOLS = frozenset({"codeql", "semgrep"})
 INSIDE_CALL = "inside_located_call"
 SITE_WITHOUT_OTHER_TOOL = "call_has_no_codeql_or_semgrep_alert"
+DETECTION_UNIT_VERSION_V4 = "detection-units-v4"
+# The unit merge that adds the same-point link of sql_points.py to sql-call-site-v2.
+SQL_SAME_POINT_MERGE = "sql-call-site-v3"
+_REASON_SAME_POINT = {
+    SAME_EXPRESSION: (
+        " Cảnh báo Bandit B608 ở dòng {line} được nối vào mục này: nó nằm trong chính vùng mà "
+        "{partners} báo, và không có lời gọi thực thi đã định vị nào ở đó."
+    ),
+    CONSUMER_CALL: (
+        " Cảnh báo Bandit B608 ở dòng {line} được nối vào mục này: câu SQL đó chỉ đi vào lời gọi "
+        "{callee}, nơi {partners} báo."
+    ),
+}
+_REASON_LOCATION_JOINED = (
+    "{tools} báo SQL injection tại vị trí này. Không xác định được lời gọi thực thi truy vấn chứa "
+    "trọn vùng được báo; chỉ cảnh báo Bandit cùng điểm được gộp vào."
+)
 _REASON_LINKED = (
     " Cảnh báo Bandit ở dòng {lines} (câu SQL gán cho `{variable}`) được nối vào mục này: biến đó "
     "chỉ được gán một lần trong phạm vi của nó và chỉ được đọc ở lời gọi này."
@@ -331,6 +363,8 @@ def keep_detected_v2(
     strings: Sequence[SqlString] = (),
     link_rules: frozenset[tuple[str, str]] = frozenset(),
     locator: str = SQL_SITE_LOCATOR,
+    same_point: bool = False,
+    sources: Mapping[str, str] | None = None,
 ) -> tuple[list[ReconciledUnit], list[dict[str, Any]]]:
     """Units of several tools' alerts, every one kept for review at `priority`.
 
@@ -344,6 +378,10 @@ def keep_detected_v2(
     With `link_rules` (units `sql-call-site-v2`), an alert of those rules on a statement that
     builds the SQL string of one execution call joins that call's unit (`link_decisions`);
     `locator` names the version in the unit identity.
+
+    With `same_point` (units `sql-call-site-v3`), an alert of those rules that stays alone after
+    that joins the one unit of CodeQL or Semgrep alerts at the same point (`same_point_links`,
+    reading `sources`). The unit keeps that unit's identity; every other unit is the v2 unit.
     """
     groups: dict[tuple[Any, ...], list[Finding]] = {}
     places: dict[tuple[Any, ...], tuple[SqlSite | None, Any]] = {}
@@ -356,6 +394,7 @@ def keep_detected_v2(
         else {}
     )
     linked: dict[str, SqlString] = {}
+    key_of: dict[str, tuple[Any, ...]] = {}
     for finding in findings:
         rule = canonical_of(finding)
         if rule is None or rule not in rules:
@@ -390,6 +429,31 @@ def keep_detected_v2(
             key = ("location", finding["reported_path"], location, finding["tool"])
             places[key] = (None, reported_span)
         groups.setdefault(key, []).append(finding)
+        key_of[finding["raw_id"]] = key
+
+    same_points: dict[str, dict[str, Any]] = {}
+    if same_point:
+        same_points = same_point_links(
+            findings,
+            key_of=key_of,
+            canonical=canonical,
+            decisions=decisions,
+            sites=sites,
+            sources=sources or {},
+            link_rules=link_rules,
+        )
+        for raw_id, record in same_points.items():
+            target = record.get("key")
+            if target is None:
+                continue
+            finding = next(f for f in groups[key_of[raw_id]] if f["raw_id"] == raw_id)
+            groups[key_of[raw_id]].remove(finding)
+            if not groups[key_of[raw_id]]:
+                del groups[key_of[raw_id]]
+                del places[key_of[raw_id]]
+            # After the unit's own alerts, so the unit keeps its reported region.
+            groups[target].append(finding)
+    joined = {raw_id: r for raw_id, r in same_points.items() if r.get("key") is not None}
 
     kept = [NO_FILTER_CONDITION] if complete else [RUN_INCOMPLETE, NO_FILTER_CONDITION]
     units: list[ReconciledUnit] = []
@@ -430,7 +494,19 @@ def keep_detected_v2(
                 identity["tool"] = key[3]
             status, basis = "unmapped", "single_location"
             method = "exact_span" if span else None
-            reason = _REASON_LOCATION.format(tools=named)
+            reason = (
+                _REASON_LOCATION_JOINED
+                if any(f["raw_id"] in joined for f in reported)
+                else _REASON_LOCATION
+            ).format(tools=named)
+        for finding in reported:
+            joint = joined.get(finding["raw_id"])
+            if joint is not None:
+                reason += _REASON_SAME_POINT[joint["kind"]].format(
+                    line=finding["reported_region"].get("startLine"),
+                    partners=", ".join(_TOOL_NAMES.get(t, t) for t in joint["partner_tools"]),
+                    callee=(joint.get("consumer") or {}).get("callee"),
+                )
         reason += _REASON_COMMON + ("" if complete else _INCOMPLETE_V2)
         unit_id = _canonical_id(identity)
         mappings: list[UnitMapping] = [
@@ -438,7 +514,11 @@ def keep_detected_v2(
                 "raw_id": finding["raw_id"],
                 "tool": finding["tool"],
                 "mapping_status": status,
-                "mapping_method": "explicit_link" if finding["raw_id"] in linked else method,
+                "mapping_method": (
+                    "explicit_link"
+                    if finding["raw_id"] in linked or finding["raw_id"] in joined
+                    else method
+                ),
             }
             for finding in reported
         ]
@@ -475,6 +555,11 @@ def keep_detected_v2(
                         if link_rules
                         else {}
                     ),
+                    **(
+                        {"same_point_linked": any(f["raw_id"] in joined for f in reported)}
+                        if same_point
+                        else {}
+                    ),
                 },
                 "unknown_fields": ["priority_policy", "filter_condition"],
                 "candidate": {
@@ -505,6 +590,7 @@ def keep_detected_v2(
                         "reported_cwes": list(finding["reported_cwes"]),
                         "message": finding["message"],
                         **_linked_by(linked.get(finding["raw_id"])),
+                        **_same_point_record(same_points.get(finding["raw_id"])),
                     }
                     for finding in reported
                 ],
@@ -512,6 +598,94 @@ def keep_detected_v2(
             }
         )
     return units, assessments
+
+
+def same_point_links(
+    findings: Sequence[Finding],
+    *,
+    key_of: Mapping[str, tuple[Any, ...]],
+    canonical: Mapping[str, str],
+    decisions: Mapping[str, dict[str, Any]],
+    sites: Sequence[SqlSite],
+    sources: Mapping[str, str],
+    link_rules: frozenset[tuple[str, str]],
+) -> dict[str, dict[str, Any]]:
+    """For a linked-rule alert outside a located call v2 left alone: the unit it joins, or why not.
+
+    It joins the one unit of CodeQL or Semgrep alerts whose reported region holds its start point
+    when neither lies in a located call (`same_expression`), else the one such unit with an alert
+    inside the call that consumes its SQL text (`consumer_call`, `sql_points.string_consumer`).
+    Several units there, or none, leave it alone with the reason.
+    """
+    candidates = [
+        f
+        for f in findings
+        if (f["tool"], canonical[f["raw_id"]]) in link_rules
+        and site_of(f["reported_region"], f["reported_path"], sites) is None
+        and (decisions.get(f["raw_id"]) or {}).get("site") is None
+    ]
+    if not candidates:
+        return {}
+    partners: dict[str, list[Finding]] = {}
+    for f in findings:
+        if f["tool"] in SITE_TOOLS:
+            partners.setdefault(f["reported_path"], []).append(f)
+    modules = parse_modules(sources, {f["reported_path"] for f in candidates})
+    out: dict[str, dict[str, Any]] = {}
+    for f in candidates:
+        region = f["reported_region"]
+        line, column = region.get("startLine") or 0, region.get("startColumn") or 1
+        mine = partners.get(f["reported_path"], [])
+        same = [
+            p
+            for p in mine
+            if site_of(p["reported_region"], p["reported_path"], sites) is None
+            and contains_point(p["reported_region"], line, column)
+        ]
+        record: dict[str, Any] = {"locator": SAME_POINT_LOCATOR}
+        chosen: list[Finding] = []
+        if same:
+            record["kind"] = SAME_EXPRESSION
+            chosen = same
+        else:
+            module = modules.get(f["reported_path"])
+            consumer, why = (
+                string_consumer(module, line, column) if module is not None else (None, UNPARSED)
+            )
+            if consumer is None:
+                out[f["raw_id"]] = {**record, "key": None, "reason": why}
+                continue
+            record.update(kind=CONSUMER_CALL, consumer=consumer)
+            chosen = [
+                p
+                for p in mine
+                if contains_point(
+                    consumer["span"],
+                    p["reported_region"].get("startLine") or 0,
+                    p["reported_region"].get("startColumn"),
+                )
+            ]
+        keys = {key_of[p["raw_id"]] for p in chosen}
+        if len(keys) != 1:
+            reason = NO_PARTNER if not keys else SEVERAL_PARTNERS
+            out[f["raw_id"]] = {**record, "key": None, "reason": reason}
+            continue
+        out[f["raw_id"]] = {
+            **record,
+            "key": next(iter(keys)),
+            "partners": sorted(p["raw_id"] for p in chosen),
+            "partner_tools": sorted({str(p["tool"]) for p in chosen}),
+            "reason": "linked",
+        }
+    return out
+
+
+def _same_point_record(record: Mapping[str, Any] | None) -> dict[str, Any]:
+    """What the same-point merge decided for a linked-rule alert: whom it joined, or why not."""
+    if record is None:
+        return {}
+    shown = {k: v for k, v in record.items() if k != "key"}
+    return {"same_point": shown}
 
 
 def _lines(statement: Mapping[str, Any]) -> str:
@@ -551,10 +725,14 @@ def scan_language_detection(
     SQL execution calls.
     """
     config = profile.configs[language]
-    merging = profile.unit_merge in (SQL_SITE_LOCATOR, SQL_LINK_LOCATOR)
-    linking = profile.unit_merge == SQL_LINK_LOCATOR
+    merging = profile.unit_merge in (SQL_SITE_LOCATOR, SQL_LINK_LOCATOR, SQL_SAME_POINT_MERGE)
+    linking = profile.unit_merge in (SQL_LINK_LOCATOR, SQL_SAME_POINT_MERGE)
+    same_point = profile.unit_merge == SQL_SAME_POINT_MERGE
     pack_version = config["codeql_bundle"][f"{language}_query_pack"]
     pack = settings.codeql_home / f"qlpacks/codeql/{language}-queries/{pack_version}"
+    if "codeql_query_pack" in config:
+        # The profile's own pinned pack (load_detection_profile checked its bytes).
+        pack = profile.root / config["codeql_query_pack"]
     extra: dict[str, Any] = {"bandit": config.get("bandit")} if merging else {}
     result = run_pipeline_fn(
         scanners=config["scanners"],
@@ -592,6 +770,7 @@ def scan_language_detection(
     }
     sites: list[SqlSite] = []
     strings: list[SqlString] = []
+    texts: dict[str, str] = {}
     if merging and language == "python":
         texts = load_source_texts(source, files, language)
         sites, unparsed = locate_all(texts)
@@ -609,7 +788,9 @@ def scan_language_detection(
             )
         result.steps["sink-locator"] = locator  # type: ignore[assignment]
     unit_version = (
-        DETECTION_UNIT_VERSION_V3
+        DETECTION_UNIT_VERSION_V4
+        if same_point
+        else DETECTION_UNIT_VERSION_V3
         if linking
         else DETECTION_UNIT_VERSION_V2
         if merging
@@ -630,8 +811,39 @@ def scan_language_detection(
             provenance={**provenance, "reconciler_version": unit_version},
             strings=strings,
             link_rules=LINKED_RULES if linking else frozenset(),
+            # sql-call-site-v3 keeps the identities of v2: its units are v2's plus same-point links.
             locator=SQL_LINK_LOCATOR if linking else SQL_SITE_LOCATOR,
+            same_point=same_point,
+            sources=texts if same_point else None,
         )
+        text_evidence = profile.evidence
+        if text_evidence is not None and language in text_evidence.languages:
+            # Rule G10 (sql_text_evidence.py) first, the review scope after: a unit the evidence
+            # filtered keeps its record wherever its file is, and only a unit still under review
+            # can leave the list by scope (scoped_review.py, as for a priority member).
+            step = result.steps.get(EVIDENCE_STEP)
+            assessments = adjudicate_sql_texts(
+                units,
+                assessments,
+                findings=result.findings,
+                evidence_findings=result.evidence_findings,
+                evidence_status=step["status"] if step else None,
+                complete=result.status == "completed",
+                sources=texts,
+                rule=text_evidence.rule,
+                control_rule=text_evidence.control_rule,
+                evidence_rule=text_evidence.evidence_rule,
+                filterable_rules=text_evidence.filterable_rules,
+                query_sha256=text_evidence.queries,
+                evidence_pass=f"{EVIDENCE_PASS_PREFIX}{family}",
+                replaced_reason=_REASON_COMMON,
+            )
+            assessments = scope_review_list(units, assessments, scope=config.get("review_scope"))
+        else:
+            # The member's declared review scope (review_scope.py): units in files it leaves out
+            # keep their identity and alerts but leave the review list. A config without one
+            # keeps every unit.
+            assessments = apply_review_scope(units, assessments, scope=config.get("review_scope"))
     elif result.status != "failed":
         units, assessments = keep_detected(
             result.findings,
@@ -658,6 +870,18 @@ def scan_language_detection(
                 filterable_rules=evidence.filterable_rules,
                 query_sha256=evidence.queries,
                 evidence_pass=f"{EVIDENCE_PASS_PREFIX}{family}",
+            )
+        crosscheck = profile.crosscheck
+        if crosscheck is not None and language in crosscheck.languages:
+            assessments = adjudicate_interpretation_pairs(
+                units,
+                assessments,
+                findings=result.findings,
+                complete=result.status == "completed",
+                rule=crosscheck.rule,
+                pair_rule=crosscheck.pair_rule,
+                query_sha256=config["codeql_query_sha256"],
+                detection_pass=f"codeql-{family}",
             )
     _write_json(
         output / "run.json",
@@ -692,7 +916,13 @@ def scan_language_detection(
         locator_version=(
             DETECTION_LOCATOR_VERSION
             if not merging
-            else (SQL_LINK_LOCATOR if linking else SQL_SITE_LOCATOR)
+            else (
+                SQL_SAME_POINT_MERGE
+                if same_point
+                else SQL_LINK_LOCATOR
+                if linking
+                else SQL_SITE_LOCATOR
+            )
             if language == "python"
             else LOCATION_SINK_KIND
         ),

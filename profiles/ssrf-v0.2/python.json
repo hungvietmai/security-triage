@@ -1,0 +1,31 @@
+{
+  "config_id": "ssrf-v0.2-python",
+  "purpose": "Experimental scan: detect CWE-918 (server-side request forgery) in Python with the standard queries py/full-ssrf and py/partial-ssrf (byte copies) and the project's query st/cwe-918-py/mcp-request-forgery (a parameter of an MCP tool handler reaching the URL of a request), all from the pinned pack rules/codeql/ssrf-mcp-py-v0.1, and keep every alert for review. No ranking policy and no filter condition.",
+  "scanners": [
+    "codeql"
+  ],
+  "semgrep_version": "1.178.0",
+  "codeql_version": "2.27.1",
+  "jobs": 1,
+  "timeout_seconds": 600,
+  "semgrep_rules": [],
+  "codeql_query_pack": "rules/codeql/ssrf-mcp-py-v0.1",
+  "codeql_queries": [
+    "queries/FullServerSideRequestForgery.ql",
+    "queries/PartialServerSideRequestForgery.ql",
+    "queries/McpRequestForgery.ql"
+  ],
+  "codeql_query_sha256": {
+    "queries/FullServerSideRequestForgery.ql": "f48ee50c0ccbce0df4f11d65b8db32851fc5baa9dc83150da02f190d67263cef",
+    "queries/PartialServerSideRequestForgery.ql": "799f1218d22381ff7257e7cb3bc8f0cc4480208de3169ecb0cde2618031f69f6",
+    "queries/McpRequestForgery.ql": "72637a52998b7534551f87fd899bd59f36cf8ac4db167e04d6190ad91ac0ac9d"
+  },
+  "codeql_bundle": {
+    "release": "codeql-bundle-v2.27.1",
+    "asset": "codeql-bundle-python-linux64.tar.zst",
+    "sha256": "ea86393c6c812542ae5a3a7122bcc760873707a50b25cc47d2fd7cfd514b0cb0",
+    "python_query_pack": "1.8.11",
+    "python_all_pack": "7.2.6"
+  },
+  "language": "python"
+}

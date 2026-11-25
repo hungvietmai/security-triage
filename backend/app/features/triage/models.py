@@ -112,7 +112,7 @@ class UnitAssessment(Identity, Base):
             name="ck_unit_assessment_priority",
         ),
         CheckConstraint(
-            "disposition IN ('review', 'filtered')",
+            "disposition IN ('review', 'filtered', 'out_of_scope')",
             name="ck_unit_assessment_disposition",
         ),
     )
@@ -125,6 +125,8 @@ class UnitAssessment(Identity, Base):
     priority: Mapped[str] = mapped_column(String(4))
     # 'filtered': a tool proved the candidate false, so it left the main review list.
     # The unit, its alerts and the evidence stay; `evidence` holds the adjudication record.
+    # 'out_of_scope': the unit lies in a file its family's declared review scope leaves out
+    # (app/triage/review_scope.py); it is stored and traceable, but neither reviewed nor filtered.
     disposition: Mapped[str] = mapped_column(String(16), default="review", server_default="review")
     decision_id: Mapped[str] = mapped_column(String(48))
     matched_conditions: Mapped[list[str]] = mapped_column(JSON_VALUE, default=list)

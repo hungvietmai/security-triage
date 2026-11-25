@@ -32,12 +32,14 @@ const COMMAND: Family = {
       units: 1,
       review: 1,
       filtered: 0,
+      out_of_scope: 0,
       held: 0,
     },
   ],
   units: 1,
   review: 1,
   filtered: 0,
+  out_of_scope: 0,
   held: 0,
 };
 const PATH: Family = {
@@ -58,12 +60,14 @@ const PATH: Family = {
       units: 2,
       review: 1,
       filtered: 1,
+      out_of_scope: 0,
       held: 0,
     },
   ],
   units: 2,
   review: 1,
   filtered: 1,
+  out_of_scope: 0,
   held: 0,
 };
 
@@ -189,6 +193,7 @@ describe("A scan with several analysis families", () => {
       units: 3,
       review: 3,
       filtered: 0,
+      out_of_scope: 0,
       held: 0,
     };
     const { scan } = seed({
@@ -260,7 +265,7 @@ describe("A scan with several analysis families", () => {
     expect(
       path.getByText("python · codeql-path-traversal: completed"),
     ).toBeInTheDocument();
-    // Units 2, main list 1, filtered 1, held 0.
+    // Units 2, main list 1, filtered 1, outside the review scope 0, held 0.
     expect(path.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
       "CWE-22 · Path traversal",
       "path-traversal-v0.2",
@@ -269,6 +274,7 @@ describe("A scan with several analysis families", () => {
       "2",
       "1",
       "1",
+      "0",
       "0",
     ]);
 
@@ -405,6 +411,7 @@ describe("A scan with several analysis families", () => {
       path: {
         review: 2,
         filtered: 0,
+        out_of_scope: 0,
         held: 2,
         runs: [
           {
@@ -416,6 +423,7 @@ describe("A scan with several analysis families", () => {
             units: 0,
             review: 0,
             filtered: 0,
+            out_of_scope: 0,
             held: 0,
           },
         ],
@@ -626,12 +634,14 @@ describe("A scan with several analysis families", () => {
           units: 0,
           review: 0,
           filtered: 0,
+          out_of_scope: 0,
           held: 0,
         },
       ],
       units: 1,
       review: 1,
       filtered: 0,
+      out_of_scope: 0,
       held: 0,
     };
     const scan = makeScan({
@@ -768,6 +778,7 @@ describe("A scan with several analysis families", () => {
           units: 0,
           review: 0,
           filtered: 0,
+          out_of_scope: 0,
           held: 0,
         },
         {
@@ -779,12 +790,14 @@ describe("A scan with several analysis families", () => {
           units: 0,
           review: 0,
           filtered: 0,
+          out_of_scope: 0,
           held: 0,
         },
       ],
       units: 1,
       review: 1,
       filtered: 0,
+      out_of_scope: 0,
       held: 0,
     };
     const scan = makeScan({
@@ -873,12 +886,14 @@ describe("A scan with several analysis families", () => {
           units: 0,
           review: 0,
           filtered: 0,
+          out_of_scope: 0,
           held: 0,
         },
       ],
       units: 1,
       review: 1,
       filtered: 0,
+      out_of_scope: 0,
       held: 0,
     };
     const scan = makeScan({

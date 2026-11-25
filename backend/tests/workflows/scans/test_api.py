@@ -393,6 +393,7 @@ def test_report_counts_detection_merging_and_filtering(client, engine, project_i
         "candidates": 1,
         "main_list": 0,
         "filtered": 1,
+        "out_of_scope": 0,
         "demoted": 0,
     }
     assert report["filtered_by_rule"] == {"G1_CODEQL_SAFETY_EVIDENCE": 1}

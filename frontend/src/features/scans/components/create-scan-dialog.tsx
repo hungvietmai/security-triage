@@ -45,7 +45,7 @@ import { isApiError } from "@/lib/api-client";
 
 const EMPTY: ScanCreate = {
   source: { kind: "npm", package: "", version: "" },
-  profile: "multi-cwe-v0.9",
+  profile: "multi-cwe-v0.21",
 };
 
 export function CreateScanDialog({ projectId }: { projectId: string }) {
@@ -125,7 +125,8 @@ export function CreateScanDialog({ projectId }: { projectId: string }) {
       <DialogTrigger asChild>
         <Button>Tạo scan</Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      {/* Long profile descriptions must not push the submit button off a short screen. */}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <form
           noValidate
           onSubmit={form.handleSubmit((data) => {

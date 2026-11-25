@@ -2,7 +2,9 @@ import type { Schemas } from "@/types/api";
 
 type Project = Schemas["ProjectRead"];
 type Scan = Schemas["ScanRead"];
-type Unit = Schemas["UnitDetail"];
+// Seeded units serve both the list (which may carry review_order) and the detail endpoint.
+type Unit = Schemas["UnitDetail"] &
+  Pick<Schemas["UnitListItem"], "review_order">;
 
 /** In-memory backend state shared by the MSW handlers; reset before each test. */
 export const db = {
@@ -14,6 +16,10 @@ export const db = {
     string,
     { evidence_results?: number; unranked_alerts?: number }
   >,
+  /** Per "scanId/baselineId": the comparison the API returns. */
+  comparisons: {} as Record<string, Schemas["ScanComparison"]>,
+  /** Per scan: its /report.sarif. */
+  sarif: {} as Record<string, Schemas["SarifLog"]>,
 };
 
 let sequence = 0;
@@ -24,6 +30,8 @@ export function resetDb() {
   db.scans = [];
   db.units = {};
   db.results = {};
+  db.comparisons = {};
+  db.sarif = {};
 }
 
 export function makeScan(overrides: Partial<Scan> = {}): Scan {
@@ -69,6 +77,7 @@ export function makeScan(overrides: Partial<Scan> = {}): Scan {
     unit_counts: { P1: 0, P2: 0, U: 0, P3: 0, P4: 0 },
     disposition_counts: { review: 0, filtered: 0 },
     families: [],
+    review_order: "queue",
     ...overrides,
   };
 }

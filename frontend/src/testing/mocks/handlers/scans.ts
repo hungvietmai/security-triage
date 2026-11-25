@@ -37,7 +37,8 @@ export const scansHandlers = [
       : HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
   }),
   http.get(`${env.API_URL}/scans/:scanId/units`, ({ params, request }) => {
-    if (!db.scans.some((scan) => scan.id === params.scanId))
+    const scan = db.scans.find((scan) => scan.id === params.scanId);
+    if (!scan)
       return HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
     const search = new URL(request.url).searchParams;
     const tier = search.get("tier");
@@ -46,13 +47,25 @@ export const scansHandlers = [
     const family = search.get("family");
     const limit = Number(search.get("limit") ?? 20);
     const offset = Number(search.get("offset") ?? 0);
-    const units = (db.units[String(params.scanId)] ?? []).filter(
+    const selected = (db.units[String(params.scanId)] ?? []).filter(
       (unit) =>
         (!tier || unit.priority === tier) &&
         (!tool || unit.tools.includes(tool)) &&
         (!disposition || unit.disposition === disposition) &&
         (!family || unit.analysis_family === family),
     );
+    // Seeded units are in evidence order when they carry review_order; the queue order is
+    // their queue_position, without the record (as the server answers).
+    const units =
+      (search.get("order") ?? scan.review_order) === "evidence"
+        ? selected
+        : [...selected]
+            .sort(
+              (a, b) =>
+                (a.review_order?.queue_position ?? 0) -
+                (b.review_order?.queue_position ?? 0),
+            )
+            .map((unit) => ({ ...unit, review_order: null }));
     const page: Schemas["UnitPage"] = {
       items: units.slice(offset, offset + limit),
       total: units.length,
@@ -67,6 +80,7 @@ export const scansHandlers = [
       return HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
     const units = db.units[scan.id] ?? [];
     const filtered = units.filter((unit) => unit.disposition === "filtered");
+    const outside = units.filter((unit) => unit.disposition === "out_of_scope");
     const tools = [...new Set(units.flatMap((unit) => unit.tools))].sort();
     const evidence = db.results[scan.id]?.evidence_results ?? 0;
     const unranked = db.results[scan.id]?.unranked_alerts ?? 0;
@@ -92,8 +106,9 @@ export const scansHandlers = [
         unranked_alerts: unranked,
         units: units.length,
         candidates: units.length,
-        main_list: units.length - filtered.length,
+        main_list: units.length - filtered.length - outside.length,
         filtered: filtered.length,
+        out_of_scope: outside.length,
         demoted: 0,
       },
       sources: Object.fromEntries(
@@ -117,6 +132,7 @@ export const scansHandlers = [
           (unit) => unit.analysis_family === family.family,
         );
         const gone = mine.filter((unit) => unit.disposition === "filtered");
+        const away = mine.filter((unit) => unit.disposition === "out_of_scope");
         return {
           family: family.family,
           cwe: family.cwe,
@@ -126,8 +142,19 @@ export const scansHandlers = [
           detection_alerts: mine.length,
           units: mine.length,
           candidates: mine.length,
-          main_list: mine.length - gone.length,
+          main_list: mine.length - gone.length - away.length,
           filtered: gone.length,
+          out_of_scope: away.length,
+          // One mock unit per file outside the scope; mock units carry no language.
+          out_of_scope_files: away.map((unit) => ({
+            path: unit.path ?? "",
+            language: null,
+            scope: "review-scope-v1",
+            reason: "mã kiểm thử",
+            candidates: 1,
+            raw_alerts: unit.tools.length,
+            tools: unit.tools,
+          })),
           main_list_by_priority: { P1: 0, P2: 0, U: 0, P3: 0, P4: 0 },
           filtered_by_rule: {},
           evidence_states: {},
@@ -140,6 +167,7 @@ export const scansHandlers = [
             candidates: run.units,
             main_list: run.review,
             filtered: run.filtered,
+            out_of_scope: run.out_of_scope,
           })),
         };
       }),
@@ -147,6 +175,25 @@ export const scansHandlers = [
       candidates: [],
     };
     return HttpResponse.json(report);
+  }),
+  http.get(`${env.API_URL}/scans/:scanId/compare/:baselineId`, ({ params }) => {
+    const comparison =
+      db.comparisons[`${String(params.scanId)}/${String(params.baselineId)}`];
+    if (!comparison)
+      return HttpResponse.json(
+        {
+          detail:
+            "The scans read different snapshots (archive SHA-256 differs)",
+        },
+        { status: 409 },
+      );
+    return HttpResponse.json(comparison);
+  }),
+  http.get(`${env.API_URL}/scans/:scanId/report.sarif`, ({ params }) => {
+    const sarif = db.sarif[String(params.scanId)];
+    if (!sarif)
+      return HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
+    return HttpResponse.json(sarif);
   }),
   http.get(`${env.API_URL}/scans/:scanId/units/:unitId`, ({ params }) => {
     const unit = db.units[String(params.scanId)]?.find(

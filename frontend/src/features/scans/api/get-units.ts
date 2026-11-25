@@ -20,6 +20,7 @@ export function getUnits(
       tool: params.tool ?? undefined,
       disposition: params.disposition ?? undefined,
       family: params.family ?? undefined,
+      order: params.order ?? undefined,
     },
     signal,
   });

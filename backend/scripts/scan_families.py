@@ -54,6 +54,7 @@ from app.workflows.scans.families import (
     compose,
     scan_language_families,
 )
+from app.workflows.scans.scope_step import scope_and_store
 
 Acquire = Callable[..., AcquiredSource]
 MEMBER_FILES = ("units.json", "assessments.json", "findings.json")
@@ -181,8 +182,12 @@ def run(
                         language, profile=member.profile, family=member.family, **common
                     )
                 else:
-                    alone = scan_language(
+                    ranked = scan_language(
                         language, profile=member.profile, files=acquired.source_files, **common
+                    )
+                    # As a scan does: the config's declared review scope, after adjudication.
+                    alone = scope_and_store(
+                        ranked, member.profile, language=language, folder=target
                     )
                 record(member.family, language, alone.pipeline.status, begin, alone.pipeline.steps)
             finish(folder, [output / member.family / lang / "codeql-db" for lang in scanned])

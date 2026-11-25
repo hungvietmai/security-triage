@@ -55,7 +55,9 @@ from app.workflows.scans.families import (
     to_language_result,
 )
 from app.workflows.scans.persist import claim_scan, mark_scan_failed, persist_scan_result
+from app.workflows.scans.reason_ledger import apply_reason_ledger
 from app.workflows.scans.results import LanguageResult, ScanResult
+from app.workflows.scans.scope_step import scope_and_store
 from app.workflows.scans.snapshots import acquire_snapshot, prepare_snapshot
 
 if TYPE_CHECKING:
@@ -65,12 +67,14 @@ logger = logging.getLogger(__name__)
 
 MAX_RETRIES = 3
 # The soft limit must cover every step of the largest profile running to its timeout
-# (`worst_case_seconds`): multi-cwe-v0.7 needs 14160 s, multi-cwe-v0.6 13560 s, multi-cwe-v0.5
+# (`worst_case_seconds`): multi-cwe-v0.20 needs 15540 s (multi-cwe-v0.13 plus Joern's two steps of
+# command-injection-v0.8, 600 s each), multi-cwe-v0.10 14520 s, multi-cwe-v0.9 14340 s,
+# multi-cwe-v0.7 14160 s, multi-cwe-v0.6 13560 s, multi-cwe-v0.5
 # 12360 s, multi-cwe-v0.3 and v0.4 11760 s, multi-cwe-v0.2 9960 s, multi-cwe-v0.1 8760 s,
 # command-injection-v0.3 7560 s.
 # A test keeps this above every profile, and TIME_LIMIT below the broker's visibility timeout
 # (app.workers.celery_app, 18000 s).
-SOFT_TIME_LIMIT = 14400
+SOFT_TIME_LIMIT = 15720
 # The soft limit interrupts only the main thread, which then waits for a scanner thread still
 # running, bounded by that step's timeout, before it can mark the scan failed. The hard limit
 # must leave that time, or the scan would be killed and stay "running". The longest step is
@@ -89,7 +93,10 @@ def _language_seconds(config: dict[str, Any], *, locator: bool) -> int:
         name in config.get("adjudication", {})
         for name in ("semgrep_evidence", "codeql_evidence", "codeql_construction_evidence")
     )
-    return len(scanners) * 60 + (steps + locator) * int(config["timeout_seconds"])
+    # Rule G9's second source: Joern's graph build and its script, each at the block's own limit.
+    origin = config.get("adjudication", {}).get("constant_origin")
+    joern = 2 * int(origin["second_source"]["timeout_seconds"]) if origin else 0
+    return len(scanners) * 60 + (steps + locator) * int(config["timeout_seconds"]) + joern
 
 
 def worst_case_seconds(profile: LoadedProfile) -> int:
@@ -245,7 +252,7 @@ def scan_snapshot(
                         json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
                     )
             elif isinstance(profile, EvidenceProfile):
-                language_result = scan_language_evidence(
+                evidence_result = scan_language_evidence(
                     language,
                     profile=profile,
                     settings=settings,
@@ -255,13 +262,25 @@ def scan_snapshot(
                     run_pipeline_fn=run_pipeline_fn,
                     invoke_fn=invoke_fn,
                 )
+                # Profiles that adjudicate reason by reason add the ledger (path-traversal-v0.4).
+                language_result = apply_reason_ledger(
+                    evidence_result, profile, snapshot_sha256=snapshot.sha256
+                )
+                if language_result is not evidence_result:
+                    for name, rows in (
+                        ("units.json", language_result.units),
+                        ("assessments.json", language_result.assessments),
+                    ):
+                        (output / name).write_text(
+                            json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+                        )
             elif isinstance(profile, DetectionProfile):
                 # Its queries run on a database another member creates.
                 raise ValueError(
                     f"Profile {profile.profile_id} only runs as a member of a composite profile"
                 )
             else:
-                language_result = scan_language(
+                assessed = scan_language(
                     language,
                     profile=profile,
                     settings=settings,
@@ -271,6 +290,11 @@ def scan_snapshot(
                     snapshot_sha256=snapshot.sha256,
                     run_pipeline_fn=run_pipeline_fn,
                     invoke_fn=invoke_fn,
+                )
+                # A config that declares a review scope (command-injection-v0.9): units of test
+                # code still under review leave the list; filtered units keep their record.
+                language_result = scope_and_store(
+                    assessed, profile, language=language, folder=output
                 )
             family = FAMILY_OF_PROFILE.get(profile.profile_id)
             if not isinstance(profile, CompositeProfile) and family is not None:
@@ -326,8 +350,18 @@ def scan_snapshot(
                     name: {
                         key: value
                         for key, value in step.items()
-                        # A composite scan also says what each step is and whom it serves.
-                        if key in {"status", "seconds", "raw_findings", "kind", "serves"}
+                        # A composite scan also says what each step is and whom it serves; a
+                        # pass whose SARIF is written from another report names it and its hash.
+                        if key
+                        in {
+                            "status",
+                            "seconds",
+                            "raw_findings",
+                            "kind",
+                            "serves",
+                            "report",
+                            "report_sha256",
+                        }
                     }
                     for name, step in result.pipeline.steps.items()
                 }

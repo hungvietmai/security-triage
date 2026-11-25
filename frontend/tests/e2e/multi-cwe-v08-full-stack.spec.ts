@@ -11,7 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
  *   FULL_STACK_MIXED_SCAN=<scan id> FULL_STACK_PARTIAL_SCAN=<scan id> \
  *     npx playwright test multi-cwe-v08-full-stack
  *
- * The first test creates a scan from the form, picking multi-cwe-v0.8 (the default is multi-cwe-v0.9), of development data
+ * The first test creates a scan from the form, picking multi-cwe-v0.8 (the default is multi-cwe-v0.21), of development data
  * of the CWE-22 study (GHSA development split, pre-patch commit; never held-out data). The second opens
  * multi-cwe-v0.8 scans of the synthetic six-family development input, which has Python and
  * JavaScript, queued through the API: a clean one (FULL_STACK_MIXED_SCAN) and one whose JavaScript
@@ -156,7 +156,7 @@ test.describe("multi-cwe-v0.8: CWE-22 as one family on the complete stack", () =
     const main = page.getByRole("main");
     await main.getByRole("button", { name: "Tạo scan" }).click();
     const dialog = page.getByRole("dialog", { name: "Tạo scan mới" });
-    // multi-cwe-v0.9 is the form's default now; multi-cwe-v0.8 is picked explicitly.
+    // The form's default is multi-cwe-v0.21 now; multi-cwe-v0.8 is picked explicitly.
     await dialog.getByRole("combobox", { name: "Profile" }).click();
     await page.getByRole("option", { name: PROFILE_LABEL }).click();
     await expect(dialog.getByRole("combobox", { name: "Profile" })).toHaveText(

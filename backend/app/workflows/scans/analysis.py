@@ -9,10 +9,12 @@ from typing import Any
 from app.core.config import Settings
 from app.scanners import bandit, eslint
 from app.scanners.acquisition import load_source_texts
+from app.scanners.joern import JOERN_STEP, run_joern_confirm
 from app.scanners.pipeline import PipelineResult
 from app.scanners.process import InvokeCallable, ProcessRecord
 from app.scanners.profile import EvidenceProfile, ScanProfile
 from app.scanners.provenance import digest
+from app.scanners.sarif import unanalysed_files
 from app.scanners.semgrep import run_sink_locator
 from app.triage.adjudicate import (
     adjudicate,
@@ -21,9 +23,16 @@ from app.triage.adjudicate import (
     construction_evidence_index,
     semgrep_evidence_index,
 )
+from app.triage.argv_proof import argv_evidence_index, constant_argv_proofs
 from app.triage.assess import assert_finding_conservation, assess_units, verified_definitions
+from app.triage.const_origin import constant_origin_proofs
 from app.triage.policy import validate_policy
-from app.triage.reconcile import RECONCILIATION_VERSION, ReconciledUnit, reconcile_findings
+from app.triage.reconcile import (
+    RECONCILIATION_VERSION,
+    ReconciledUnit,
+    normalized_path,
+    reconcile_findings,
+)
 from app.triage.safety_evidence import (
     EVIDENCE_LOCATOR_VERSION,
     EVIDENCE_UNIT_VERSION,
@@ -51,10 +60,11 @@ def _locate_sinks(
     sources: dict[str, str],
     config: dict[str, Any],
     invoke_fn: InvokeCallable,
-) -> tuple[list[SinkRecord], ProcessRecord]:
+) -> tuple[list[SinkRecord], ProcessRecord, list[str] | None]:
+    """Located calls, the locator's step record, and the files it could not read (None: unknown)."""
     if language == "python":
         sinks: list[SinkRecord] = []
-        unparsed = 0
+        unparsed: list[str] = []
         for path in sorted(sources):
             try:
                 sinks.extend(locate_python_sinks(path, sources[path]))
@@ -62,14 +72,19 @@ def _locate_sinks(
                 # Python 2 code or a deliberately broken file: the standard-library parser
                 # rejects it, so no call is located there. Its alerts stay unmatched, and the
                 # run counts as partial so that nothing is filtered on an incomplete picture.
-                unparsed += 1
+                unparsed.append(path)
         if unparsed:
-            return sinks, {
-                "status": "partial",
-                "raw_findings": len(sinks),
-                "error": f"{unparsed} Python file(s) could not be parsed; no call located there",
-            }
-        return sinks, {"status": "completed", "raw_findings": len(sinks)}
+            return (
+                sinks,
+                {
+                    "status": "partial",
+                    "raw_findings": len(sinks),
+                    "error": f"{len(unparsed)} Python file(s) could not be parsed; no call located "
+                    "there",
+                },
+                unparsed,
+            )
+        return sinks, {"status": "completed", "raw_findings": len(sinks)}, []
     record, text = run_sink_locator(
         binary="semgrep",
         source=source,
@@ -84,14 +99,54 @@ def _locate_sinks(
         # A located call the reader cannot take apart (a regular expression with a quote in a
         # callback, for one) used to fail the whole scan. Its alerts now stay unmatched and the
         # run counts as partial, so nothing is filtered on an incomplete picture.
-        return sinks, {
-            **record,
-            "status": "partial",
-            "raw_findings": len(sinks),
-            "error": f"{len(unreadable)} located JavaScript call(s) could not be read as a call "
-            "expression; no call located there",
-        }
-    return sinks, {**record, "raw_findings": len(sinks)}
+        return (
+            sinks,
+            {
+                **record,
+                "status": "partial",
+                "raw_findings": len(sinks),
+                "error": f"{len(unreadable)} located JavaScript call(s) could not be read as a "
+                "call expression; no call located there",
+            },
+            None,
+        )
+    named: list[str] | None = [] if record["status"] == "completed" else None
+    return sinks, {**record, "raw_findings": len(sinks)}, named
+
+
+# partial_runs value of a language config's adjudication block: G2 may act on a partial run's
+# candidates in files every tool analysed (app.triage.adjudicate, profile command-injection-v0.6).
+PER_CANDIDATE = "per-candidate-v1"
+# reasons value of a language config's adjudication block: every alert of a candidate is a reason
+# with its own status, and rule G8 may refute pattern claims (profile command-injection-v0.7).
+PER_REASON = "per-reason-v1"
+
+
+def _unanalysed(
+    result: PipelineResult, scanners: list[str], output: Path, unparsed: list[str] | None
+) -> frozenset[str] | None:
+    """Every file a detection scanner or the sink locator did not analyse; None when unknown.
+
+    A failed step, or a partial step whose SARIF log names no file, gives None: the adjudicator
+    then keeps every candidate. The evidence passes are not read here; the rules that use them
+    (G1, G3) never act on a partial run.
+    """
+    files: set[str] = set()
+    for name in scanners:
+        step = result.steps.get(name)
+        status = step["status"] if step is not None else None
+        if status == "completed":
+            continue
+        log = output / f"{name}.sarif"
+        named = unanalysed_files(log.read_bytes()) if status == "partial" and log.is_file() else []
+        if not named:
+            return None
+        files.update(named)
+    if result.steps["sink-locator"]["status"] != "completed":
+        if not unparsed:
+            return None
+        files.update(unparsed)
+    return frozenset(files)
 
 
 def _codeql_evidence(config: dict[str, Any], result: PipelineResult) -> dict[str, Any] | None:
@@ -193,6 +248,69 @@ def _constant_evidence(config: dict[str, Any], result: PipelineResult) -> dict[s
     }
 
 
+def _argv_evidence(config: dict[str, Any], result: PipelineResult) -> dict[str, Any] | None:
+    """What Semgrep's argv element rules reported, for `adjudicate` (rule G8)."""
+    spec = config.get("adjudication", {}).get("semgrep_evidence")
+    if spec is None or "argv_element_rule" not in spec:
+        return None
+    step = result.steps.get("semgrep-evidence")
+    found = [f for f in result.evidence_findings if f["tool"] == "semgrep-evidence"]
+    return {
+        "tool": "semgrep",
+        "tool_version": f"Semgrep CE {config['semgrep_version']}, evidence rules {spec['version']}",
+        "status": step["status"] if step else "not_run",
+        "element_rule": spec["argv_element_rule"],
+        "constant_rule": spec["argv_constant_rule"],
+        "rules_sha256": spec["rules"]["sha256"],
+        "locations": argv_evidence_index(
+            found,
+            element_rule=spec["argv_element_rule"],
+            constant_rule=spec["argv_constant_rule"],
+        ),
+    }
+
+
+def _origin_evidence(
+    config: dict[str, Any],
+    proofs: dict[tuple[str, str, tuple[int, int, int, int]], dict[str, Any]],
+    result: PipelineResult,
+    *,
+    profile: ScanProfile,
+    source: Path,
+    output: Path,
+    invoke_fn: InvokeCallable,
+) -> dict[str, Any]:
+    """Joern's own reading of the calls the constant-origin proof holds for (rule G9).
+
+    The step is recorded as `joern-confirm`. A failed step (Joern missing from the image, a script
+    that differs from its pin, a timeout) confirms nothing, so every candidate is kept.
+    """
+    second = config["adjudication"]["constant_origin"]["second_source"]
+    seeds = sorted(
+        {
+            (clean, corners[0], kind)
+            for (path, kind, corners), proof in proofs.items()
+            if proof.get("id") and (clean := normalized_path(path)) is not None
+        }
+    )
+    record, confirmed = run_joern_confirm(
+        source=source,
+        output=output,
+        repository_root=profile.root,
+        spec=second,
+        seeds=seeds,
+        invoke_fn=invoke_fn,
+    )
+    result.steps[JOERN_STEP] = record
+    return {
+        "tool": "joern",
+        "tool_version": f"Joern {second['version']}, {Path(second['script']['path']).parent.name}",
+        "status": record["status"],
+        "script_sha256": second["script"]["sha256"],
+        "confirmed": confirmed,
+    }
+
+
 def _assess_pipeline(
     result: PipelineResult,
     language: str,
@@ -206,7 +324,9 @@ def _assess_pipeline(
     config = profile.configs[language]
     pack_version = config["codeql_bundle"][f"{language}_query_pack"]
     sources = load_source_texts(source, files, language)
-    sinks, locator = _locate_sinks(language, profile, source, output, sources, config, invoke_fn)
+    sinks, locator, unparsed = _locate_sinks(
+        language, profile, source, output, sources, config, invoke_fn
+    )
     result.steps["sink-locator"] = locator
     units = reconcile_findings(result.findings, sinks, sources)
     assert_finding_conservation(result.findings, units)
@@ -254,15 +374,48 @@ def _assess_pipeline(
         },
     )
     # Group units of one call into a candidate, then filter only on specific evidence.
+    complete = result.status == "completed" and locator["status"] == "completed"
+    per_candidate = config.get("adjudication", {}).get("partial_runs") == PER_CANDIDATE
+    per_reason = config.get("adjudication", {}).get("reasons") == PER_REASON
+    # Rule G9: the constant-origin proof and, for the calls it holds for, Joern's confirmation.
+    origin_proofs = (
+        constant_origin_proofs(sinks, sources)
+        if per_reason and "constant_origin" in config.get("adjudication", {})
+        else None
+    )
+    origin_evidence = (
+        _origin_evidence(
+            config,
+            origin_proofs,
+            result,
+            profile=profile,
+            source=source,
+            output=output,
+            invoke_fn=invoke_fn,
+        )
+        if origin_proofs is not None
+        else None
+    )
     assessments = adjudicate(
         units,
         assessments,
         result.findings,
-        complete=result.status == "completed" and locator["status"] == "completed",
+        complete=complete,
+        per_candidate=per_candidate,
+        unanalysed_files=(
+            _unanalysed(result, config["scanners"], output, unparsed)
+            if per_candidate and not complete
+            else None
+        ),
         codeql_evidence=_codeql_evidence(config, result),
         semgrep_evidence=_semgrep_evidence(config, result),
         constant_evidence=_constant_evidence(config, result),
         construction_evidence=_construction_evidence(config, result),
+        per_reason=per_reason,
+        argv_evidence=_argv_evidence(config, result) if per_reason else None,
+        argv_proofs=constant_argv_proofs(sinks, sources) if per_reason else None,
+        origin_evidence=origin_evidence,
+        origin_proofs=origin_proofs,
     )
     return units, assessments
 

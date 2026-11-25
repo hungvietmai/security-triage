@@ -125,10 +125,12 @@ export interface paths {
     };
     /**
      * List Units
-     * @description Location units in queue order (P1, P2, U, P3, P4, then unit_key).
+     * @description Location units in queue order (P1, P2, U, P3, P4, then unit_key) or in evidence order.
      *
      *     `disposition=review` is the main review list; `filtered` lists what evidence removed.
-     *     `family` selects one analysis family (one CWE) of the scan.
+     *     `family` selects one analysis family (one CWE) of the scan. `order` defaults to the scan's
+     *     `review_order`: `evidence` for multi-cwe-v0.14 (experimental), else `queue`. In evidence
+     *     order each unit carries `review_order`, why it has its place; ties keep the queue order.
      */
     get: operations["list_units_api_v1_scans__scan_id__units_get"];
     put?: never;
@@ -199,10 +201,179 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/scans/{scan_id}/compare/{baseline_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Compare Scans
+     * @description What this scan reports beyond `baseline_id`, a scan of the same snapshot in another mode.
+     *
+     *     Per family and language: units unchanged, units that took new alerts into an item the
+     *     baseline already had (merged), units only this scan has (new: the extra items to review),
+     *     and what is missing when a step did not complete. Each alert points at its result in this
+     *     scan's /report.sarif.
+     */
+    get: operations["compare_scans_api_v1_scans__scan_id__compare__baseline_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** ComparedAlert */
+    ComparedAlert: {
+      /** Tool */
+      tool: string;
+      /**
+       * Tool Pass
+       * @description The pass that reported it, e.g. bandit-sql-injection
+       */
+      tool_pass: string;
+      /** Rule Id */
+      rule_id: string;
+      /** Path */
+      path: string | null;
+      /** Start Line */
+      start_line: number | null;
+      /** Start Column */
+      start_column: number | null;
+      /**
+       * Raw Id
+       * @description pass:run:result in the tool's own stored SARIF
+       */
+      raw_id: string | null;
+      /**
+       * Sarif Run Index
+       * @description Run of this result in the scan's /report.sarif
+       */
+      sarif_run_index: number | null;
+      /**
+       * Sarif Result Index
+       * @description Index of this result in that run
+       */
+      sarif_result_index: number | null;
+      /**
+       * In Baseline
+       * @description Whether the baseline scan has the same alert (tool, rule, region)
+       */
+      in_baseline?: boolean | null;
+    };
+    /** ComparedUnit */
+    ComparedUnit: {
+      /**
+       * Unit Id
+       * Format: uuid
+       */
+      unit_id: string;
+      /**
+       * Unit Key
+       * @description Its key: the SARIF results of this unit carry it as unitKey
+       */
+      unit_key: string;
+      /**
+       * Baseline Unit Key
+       * @description For a merged unit, the baseline unit whose alerts it holds
+       */
+      baseline_unit_key: string | null;
+      /** Path */
+      path: string | null;
+      /** Start Line */
+      start_line: number | null;
+      /** Tools */
+      tools: string[];
+      /**
+       * Disposition
+       * @description review, filtered or out_of_scope in its own scan
+       * @default review
+       * @enum {string}
+       */
+      disposition: "review" | "filtered" | "out_of_scope";
+      /** Alerts */
+      alerts: components["schemas"]["ComparedAlert"][];
+    };
+    /** ComparisonFamily */
+    ComparisonFamily: {
+      /** Family */
+      family: string;
+      /** Language */
+      language: string;
+      /** Scan Member */
+      scan_member: string | null;
+      /** Baseline Member */
+      baseline_member: string | null;
+      /** Scan Steps */
+      scan_steps: components["schemas"]["ReportStep"][];
+      /** Baseline Steps */
+      baseline_steps: components["schemas"]["ReportStep"][];
+      /**
+       * Complete
+       * @description Every step serving this family completed in both scans
+       */
+      complete: boolean;
+      /** Missing */
+      missing: components["schemas"]["MissingData"][];
+      /** Baseline Units */
+      baseline_units: number;
+      /** Scan Units */
+      scan_units: number;
+      /**
+       * Unchanged
+       * @description Scan units whose alerts are exactly one baseline unit's
+       */
+      unchanged: number;
+      /**
+       * Merged
+       * @description Scan units that hold one baseline unit's alerts plus new ones
+       */
+      merged: components["schemas"]["ComparedUnit"][];
+      /**
+       * New
+       * @description Scan units with no alert of the baseline
+       */
+      new: components["schemas"]["ComparedUnit"][];
+      /**
+       * Regrouped
+       * @description Scan units that regroup baseline alerts
+       */
+      regrouped: components["schemas"]["ComparedUnit"][];
+      /**
+       * Removed
+       * @description Baseline units none of whose alerts the scan has
+       */
+      removed: components["schemas"]["ComparedUnit"][];
+      /** New Alerts */
+      new_alerts: number;
+      /** New Alerts In Merged */
+      new_alerts_in_merged: number;
+      /** New Alerts In New Units */
+      new_alerts_in_new_units: number;
+      /**
+       * Extra Review Items
+       * @description Items to review only in the scan: its new units that are not out of scope
+       */
+      extra_review_items: number;
+      /**
+       * New Out Of Scope
+       * @description New units outside the scan's declared review scope
+       * @default 0
+       */
+      new_out_of_scope: number;
+      /**
+       * Invariant Holds
+       * @description scan units = baseline units + new - removed, with nothing regrouped
+       */
+      invariant_holds: boolean;
+    };
     /**
      * ErrorResponse
      * @description Body of every error response; matches FastAPI's own HTTPException shape.
@@ -227,6 +398,7 @@ export interface components {
         | "cross-site-scripting"
         | "ssrf"
         | "path-traversal-js"
+        | "parser-differential"
         | "unassigned";
       /**
        * Cwe
@@ -253,6 +425,12 @@ export interface components {
       review: number;
       /** Filtered */
       filtered: number;
+      /**
+       * Out Of Scope
+       * @description Units outside the family's declared review scope
+       * @default 0
+       */
+      out_of_scope: number;
       /**
        * Held
        * @description Units kept for review because no family could be named or the family ranked nothing
@@ -305,6 +483,12 @@ export interface components {
        * @default 0
        */
       filtered: number;
+      /**
+       * Out Of Scope
+       * @description Units outside the declared review scope
+       * @default 0
+       */
+      out_of_scope: number;
       /**
        * Held
        * @default 0
@@ -373,6 +557,16 @@ export interface components {
       raw_result: {
         [key: string]: unknown;
       };
+      /**
+       * Sarif Run Index
+       * @description Run of this alert in the scan's /report.sarif
+       */
+      sarif_run_index?: number | null;
+      /**
+       * Sarif Result Index
+       * @description Index of this alert in that run of /report.sarif
+       */
+      sarif_result_index?: number | null;
     };
     /** GitHubSource */
     GitHubSource: {
@@ -404,6 +598,29 @@ export interface components {
        * @constant
        */
       status: "ok";
+    };
+    /** MissingData */
+    MissingData: {
+      /**
+       * Scan
+       * @enum {string}
+       */
+      scan: "scan" | "baseline";
+      /** Step */
+      step: string;
+      /** Kind */
+      kind: string | null;
+      /** Status */
+      status: string | null;
+      /** Error */
+      error: string | null;
+      /** Meaning */
+      meaning: string;
+      /**
+       * Unanalysed Files
+       * @description For a partial step, files its stored SARIF names in warning or error notifications
+       */
+      unanalysed_files: string[] | null;
     };
     /** NpmSource */
     NpmSource: {
@@ -515,7 +732,7 @@ export interface components {
        * Disposition
        * @enum {string}
        */
-      disposition: "review" | "filtered";
+      disposition: "review" | "filtered" | "out_of_scope";
       /** Filter Rule */
       filter_rule: string | null;
       /**
@@ -538,6 +755,7 @@ export interface components {
             | "cross-site-scripting"
             | "ssrf"
             | "path-traversal-js"
+            | "parser-differential"
             | "unassigned"
           )
         | null;
@@ -581,6 +799,7 @@ export interface components {
         | "cross-site-scripting"
         | "ssrf"
         | "path-traversal-js"
+        | "parser-differential"
         | "unassigned";
       /** Cwe */
       cwe: string | null;
@@ -609,6 +828,17 @@ export interface components {
       main_list: number;
       /** Filtered */
       filtered: number;
+      /**
+       * Out Of Scope
+       * @description Candidates in files the family's declared review scope leaves out: stored and exported in SARIF, not in the review list, not filtered on evidence
+       * @default 0
+       */
+      out_of_scope: number;
+      /**
+       * Out Of Scope Files
+       * @description Each file outside the review scope that holds alerts
+       */
+      out_of_scope_files?: components["schemas"]["ReportScopeFile"][];
       /** Main List By Priority */
       main_list_by_priority: {
         [key: string]: number;
@@ -655,6 +885,43 @@ export interface components {
       main_list: number;
       /** Filtered */
       filtered: number;
+      /**
+       * Out Of Scope
+       * @description Candidates outside the review scope
+       * @default 0
+       */
+      out_of_scope: number;
+      /**
+       * Steps
+       * @description What ran for this family and language: every data step that served it, with its state (a failed or partial tool shows here)
+       */
+      steps?: components["schemas"]["ReportStep"][];
+    };
+    /**
+     * ReportScopeFile
+     * @description One file outside a family's declared review scope, with what its tools reported there.
+     */
+    ReportScopeFile: {
+      /** Path */
+      path: string;
+      /** Language */
+      language: string | null;
+      /**
+       * Scope
+       * @description The review scope that leaves it out, e.g. review-scope-v1
+       */
+      scope: string;
+      /**
+       * Reason
+       * @description Why the scope leaves it out, in the report's words
+       */
+      reason: string;
+      /** Candidates */
+      candidates: number;
+      /** Raw Alerts */
+      raw_alerts: number;
+      /** Tools */
+      tools: string[];
     };
     /** ReportStages */
     ReportStages: {
@@ -699,10 +966,82 @@ export interface components {
        */
       filtered: number;
       /**
+       * Out Of Scope
+       * @description Candidates outside their family's declared review scope; kept on file, not in the review list and not filtered
+       * @default 0
+       */
+      out_of_scope: number;
+      /**
        * Demoted
        * @description Main-list candidates ranked P3 or P4, not filtered
        */
       demoted: number;
+    };
+    /**
+     * ReportStep
+     * @description One step that ran for a family in one language: a tool pass, the shared database...
+     */
+    ReportStep: {
+      /**
+       * Name
+       * @description Step name, e.g. codeql-sql-injection, semgrep-sql-injection
+       */
+      name: string;
+      /**
+       * Kind
+       * @description detection, shared, evidence, member-evidence or locator
+       */
+      kind: string | null;
+      /**
+       * Status
+       * @description completed, partial or failed
+       */
+      status: string | null;
+      /**
+       * Raw Findings
+       * @description Results the step reported, when it reports any
+       */
+      raw_findings: number | null;
+    };
+    /**
+     * ReviewOrderRead
+     * @description Why a unit has its place in the evidence order (`app.triage.review_order`).
+     */
+    ReviewOrderRead: {
+      /**
+       * Version
+       * @description The evidence order, e.g. evidence-order-v1
+       */
+      version: string;
+      /**
+       * Position
+       * @description 1-based position in the evidence order of this list
+       */
+      position: number;
+      /**
+       * Queue Position
+       * @description 1-based position of the unit in the queue order
+       */
+      queue_position: number;
+      /**
+       * Data Flow
+       * @description A tool reported a data-flow path to this location
+       */
+      data_flow: boolean;
+      /** Data Flow Tools */
+      data_flow_tools: string[];
+      /**
+       * Call Site
+       * @description The alert lies on an execution call the locator found
+       */
+      call_site: boolean;
+      /**
+       * Tools
+       * @description Number of tools that reported the unit
+       */
+      tools: number;
+      /** Reason */
+      reason: string;
     };
     /**
      * SarifLog
@@ -733,6 +1072,32 @@ export interface components {
       /** Status */
       status: string;
     };
+    /**
+     * ScanComparison
+     * @description What one scan reports beyond another scan of the same snapshot (two scan modes).
+     */
+    ScanComparison: {
+      /** Version */
+      version: string;
+      /**
+       * Scan Id
+       * Format: uuid
+       */
+      scan_id: string;
+      /**
+       * Baseline Id
+       * Format: uuid
+       */
+      baseline_id: string;
+      /** Scan Profile */
+      scan_profile: string | null;
+      /** Baseline Profile */
+      baseline_profile: string | null;
+      /** Snapshot Sha256 */
+      snapshot_sha256: string;
+      /** Families */
+      families: components["schemas"]["ComparisonFamily"][];
+    };
     /** ScanCreate */
     ScanCreate: {
       /** Source */
@@ -741,7 +1106,7 @@ export interface components {
         | components["schemas"]["GitHubSource"];
       /**
        * Profile
-       * @description command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload).
+       * @description command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). command-injection-v0.5: v0.3 with Bandit writing JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the run; a file Bandit skipped makes the pass partial). command-injection-v0.6 (experimental): v0.5 where a partial Python run is adjudicated per candidate: the local rule G2 (whole command a string literal) may filter a candidate whose file every detection scanner and the sink locator analysed, when every partial step names the files it skipped; anything else on a partial run is kept. command-injection-v0.7 (experimental): v0.6 adjudicated reason by reason on Python: every alert of a candidate is a reason with its own status, and a candidate is filtered only when every reason is refuted (flow claims by G1 or G3, pattern claims by a constant-command proof); rule G8 refutes pattern claims at a subprocess call whose argument list is constant, by the project's parser and Semgrep evidence rules. command-injection-v0.8 (experimental): v0.7 plus rule G9 on Python: a pattern claim is refuted when the project proves the command is built from constants only (literals, formatting of constants, a name bound once to a constant) and Joern, run after the merge on its own graph of the source, confirms the same call; without Joern in the worker image the step fails and G9 filters nothing. command-injection-v0.9 and command-injection-v0.10 (experimental): v0.7 and v0.8 with a review scope for Python (review-scope-v1): after adjudication, a unit still under review that lies in test code gets the disposition out_of_scope; it is stored, exported and counted apart, and a unit filtered by evidence keeps its record. path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. path-traversal-v0.4 (experimental): v0.2 with a reason ledger: each baseline alert and each of its flows (source) records whether the evidence query still reports it; decisions are v0.2's, and a location is kept when the run is incomplete or the comparison is not possible. path-traversal-v0.5 (experimental): v0.4 whose ledger also keeps a location where a flow cannot be named (an alert or evidence result without sources), even when the evidence query reports nothing there. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload). multi-cwe-v0.10 (experimental): multi-cwe-v0.9 plus parser-differential-js-v0.1 (CWE-1471, JavaScript/TypeScript): a query of the project reports each validation or security step that decides on the request Content-Type value together with the body readers of the same package, and filter rule G7 cross-checks the two on probe values of the media-type grammar; a step is kept for review with the value it does not recognise while a reader still accepts it. multi-cwe-v0.11 (experimental): multi-cwe-v0.9 with ssrf-v0.2 as the CWE-918 member: the standard queries of ssrf-v0.1 (byte copies) plus a query of the project that follows the input of an MCP tool call (Python MCP SDK and FastMCP, MCP TypeScript SDK) to the URL of an outbound request; every alert is kept for review. multi-cwe-v0.12: the standard scan mode until 2026-11-22, v0.9 with sql-injection-v0.4 as the CWE-89 member: CodeQL and Semgrep on the same file selection, merged inside one located SQL call, without Bandit. multi-cwe-v0.13: the deep-review mode until 2026-11-24, v0.9 with sql-injection-v0.5 as the CWE-89 member: it also runs Bandit, which writes JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the whole run), and joins a B608 alert to the call that runs its SQL string. multi-cwe-v0.9 is the measured deep-review profile, with Bandit writing SARIF itself. multi-cwe-v0.14 (experimental): multi-cwe-v0.13 whose review list is in evidence order by default (evidence-order-v1: a tool-reported data flow to the location, then an alert on a located execution call, then the number of tools; ties keep the queue order); units, tiers and filter decisions are those of multi-cwe-v0.13. multi-cwe-v0.15 and multi-cwe-v0.16 (experimental): multi-cwe-v0.12 and multi-cwe-v0.13 whose CWE-89 member (sql-injection-v0.6, sql-injection-v0.7) declares its file scope: its Semgrep pass reads the files the first member selects (the whole tree but node_modules), alone or in the composite, and its Python units in test code (review-scope-v1) are out of scope: stored and traceable to SARIF, but not in the review list. multi-cwe-v0.17 (experimental): multi-cwe-v0.16 whose CWE-89 member (sql-injection-v0.8) merges with sql-call-site-v3: a Bandit B608 alert the v2 merge leaves alone joins the one CodeQL or Semgrep unit at the same point of execution (the same expression outside a located call, or the one call its SQL text reaches); nothing leaves the review list. multi-cwe-v0.18 (the standard scan mode from 2026-11-23 to 2026-11-24): multi-cwe-v0.12 whose CWE-22 members carry a reason ledger: path-traversal-v0.5 for Python (a location with a flow that cannot be named is kept) and path-traversal-js-v0.4 for JavaScript/TypeScript (rule G6 with a ledger per alert; a call that still holds an unrefuted alert is kept). multi-cwe-v0.19 (the standard scan mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.18 whose CWE-78 member is command-injection-v0.7 (Python: Bandit read from its JSON report, a reason ledger per alert and rule G8). multi-cwe-v0.20 (the deep-review mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.13 whose CWE-78 member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker without Joern keeps every such candidate). multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode since 2026-11-25): multi-cwe-v0.19 and multi-cwe-v0.20 whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 Python units of test code that are still under review leave the review list (out_of_scope, a decision about files, not evidence); every other family is unchanged. multi-cwe-v0.23 and multi-cwe-v0.24 (experimental): multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-89 members are sql-injection-v0.6 and sql-injection-v0.7, so the review scope for Python test code covers both families that run pattern tools (CWE-78 and CWE-89); every other family is unchanged. multi-cwe-v0.25 (experimental): multi-cwe-v0.24 whose CWE-89 member is sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that holds only Bandit B608 alerts when the system proves that no value put into the reported SQL text is data and a CodeQL evidence query confirms the same expression; accepted on development data, not measured on new data.
        * @default command-injection-v0.1
        * @enum {string}
        */
@@ -750,7 +1115,15 @@ export interface components {
         | "command-injection-v0.2"
         | "command-injection-v0.3"
         | "command-injection-v0.4"
+        | "command-injection-v0.5"
+        | "command-injection-v0.6"
+        | "command-injection-v0.7"
+        | "command-injection-v0.8"
+        | "command-injection-v0.9"
+        | "command-injection-v0.10"
         | "path-traversal-v0.2"
+        | "path-traversal-v0.4"
+        | "path-traversal-v0.5"
         | "multi-cwe-v0.1"
         | "multi-cwe-v0.2"
         | "multi-cwe-v0.3"
@@ -759,7 +1132,23 @@ export interface components {
         | "multi-cwe-v0.6"
         | "multi-cwe-v0.7"
         | "multi-cwe-v0.8"
-        | "multi-cwe-v0.9";
+        | "multi-cwe-v0.9"
+        | "multi-cwe-v0.10"
+        | "multi-cwe-v0.11"
+        | "multi-cwe-v0.12"
+        | "multi-cwe-v0.13"
+        | "multi-cwe-v0.14"
+        | "multi-cwe-v0.15"
+        | "multi-cwe-v0.16"
+        | "multi-cwe-v0.17"
+        | "multi-cwe-v0.18"
+        | "multi-cwe-v0.19"
+        | "multi-cwe-v0.20"
+        | "multi-cwe-v0.21"
+        | "multi-cwe-v0.22"
+        | "multi-cwe-v0.23"
+        | "multi-cwe-v0.24"
+        | "multi-cwe-v0.25";
     };
     /** ScanRead */
     ScanRead: {
@@ -801,7 +1190,7 @@ export interface components {
       };
       /**
        * Disposition Counts
-       * @description Units in the main review list and units filtered on evidence
+       * @description Units in the main review list and units filtered on evidence; units outside a declared review scope, when the scan has any
        */
       disposition_counts: {
         [key: string]: number;
@@ -811,6 +1200,12 @@ export interface components {
        * @description Analysis families of the scan; one for a single-profile scan
        */
       families: components["schemas"]["FamilyRead"][];
+      /**
+       * Review Order
+       * @description Default order of the unit list: 'evidence' for a profile that names one (multi-cwe-v0.14), else 'queue'
+       * @enum {string}
+       */
+      review_order: "queue" | "evidence";
     };
     /**
      * ScanReport
@@ -978,7 +1373,7 @@ export interface components {
        * Disposition
        * @enum {string}
        */
-      disposition: "review" | "filtered";
+      disposition: "review" | "filtered" | "out_of_scope";
       /**
        * Candidate Key
        * @description Shared by units of the same call
@@ -1001,6 +1396,7 @@ export interface components {
             | "cross-site-scripting"
             | "ssrf"
             | "path-traversal-js"
+            | "parser-differential"
             | "unassigned"
           )
         | null;
@@ -1077,21 +1473,10 @@ export interface components {
       findings: components["schemas"]["FindingRead"][];
     };
     /**
-     * UnitPage
-     * @description One page of a scan's location units in queue order.
+     * UnitListItem
+     * @description A unit as the list gives it; in evidence order it also says why it has its place.
      */
-    UnitPage: {
-      /** Items */
-      items: components["schemas"]["UnitSummary"][];
-      /** Total */
-      total: number;
-      /** Limit */
-      limit: number;
-      /** Offset */
-      offset: number;
-    };
-    /** UnitSummary */
-    UnitSummary: {
+    UnitListItem: {
       /**
        * Id
        * Format: uuid
@@ -1133,7 +1518,7 @@ export interface components {
        * Disposition
        * @enum {string}
        */
-      disposition: "review" | "filtered";
+      disposition: "review" | "filtered" | "out_of_scope";
       /**
        * Candidate Key
        * @description Shared by units of the same call
@@ -1156,6 +1541,7 @@ export interface components {
             | "cross-site-scripting"
             | "ssrf"
             | "path-traversal-js"
+            | "parser-differential"
             | "unassigned"
           )
         | null;
@@ -1180,6 +1566,22 @@ export interface components {
        * @description Why the unit stays in the review list
        */
       kept_because: string[];
+      /** @description Present when the list is in evidence order */
+      review_order?: components["schemas"]["ReviewOrderRead"] | null;
+    };
+    /**
+     * UnitPage
+     * @description One page of a scan's location units, in queue order or in evidence order.
+     */
+    UnitPage: {
+      /** Items */
+      items: components["schemas"]["UnitListItem"][];
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
     };
     /** ValidationError */
     ValidationError: {
@@ -1452,7 +1854,7 @@ export interface operations {
       query?: {
         tier?: ("P1" | "P2" | "U" | "P3" | "P4") | null;
         tool?: ("semgrep" | "bandit" | "eslint" | "codeql") | null;
-        disposition?: ("review" | "filtered") | null;
+        disposition?: ("review" | "filtered" | "out_of_scope") | null;
         family?:
           | (
               | "command-injection"
@@ -1461,9 +1863,11 @@ export interface operations {
               | "cross-site-scripting"
               | "ssrf"
               | "path-traversal-js"
+              | "parser-differential"
               | "unassigned"
             )
           | null;
+        order?: ("queue" | "evidence") | null;
         /** @description Maximum number of items to return */
         limit?: number;
         /** @description Number of items to skip */
@@ -1609,6 +2013,56 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  compare_scans_api_v1_scans__scan_id__compare__baseline_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        baseline_id: string;
+        scan_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanComparison"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not finished, or not the same snapshot */
+      409: {
         headers: {
           [name: string]: unknown;
         };

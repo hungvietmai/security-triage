@@ -87,6 +87,7 @@ export function ScanFamilies({
               "Đơn vị",
               "Rà chính",
               "Đã gạn",
+              "Ngoài phạm vi rà",
               "Giữ lại chưa xếp hạng",
             ].map((heading) => (
               <TableHead key={heading}>{heading}</TableHead>
@@ -106,7 +107,7 @@ export function ScanFamilies({
                 {perLanguage(family)
                   ? family.runs.map((run) => (
                       <p key={run.language}>
-                        {`${run.language}: ${run.status} · ${run.units} đơn vị, ${run.review} rà chính, ${run.filtered} đã gạn`}
+                        {`${run.language}: ${run.status} · ${run.units} đơn vị, ${run.review} rà chính, ${run.filtered} đã gạn${run.out_of_scope ? `, ${run.out_of_scope} ngoài phạm vi rà` : ""}`}
                       </p>
                     ))
                   : runStates(family)}
@@ -127,6 +128,7 @@ export function ScanFamilies({
               <TableCell>{family.units}</TableCell>
               <TableCell>{family.review}</TableCell>
               <TableCell>{family.filtered}</TableCell>
+              <TableCell>{family.out_of_scope ?? 0}</TableCell>
               <TableCell>{family.held}</TableCell>
             </TableRow>
           ))}

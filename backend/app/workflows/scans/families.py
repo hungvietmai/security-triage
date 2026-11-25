@@ -66,7 +66,9 @@ from app.workflows.scans.detection import (
     detection_claim,
     scan_language_detection,
 )
+from app.workflows.scans.reason_ledger import apply_path_evidence_reasons, apply_reason_ledger
 from app.workflows.scans.results import LanguageResult
+from app.workflows.scans.scope_step import scope_and_store
 
 # The version of what the composition makes itself (held units, run records). Composite
 # manifests name how members may share a family: one of COMPOSITIONS. v0.2 changes only that;
@@ -120,6 +122,12 @@ FAMILIES = {
         "Path traversal (JavaScript/TypeScript)",
         (DetectionProfile,),
     ),
+    # CWE-1471 on JavaScript/TypeScript (experimental multi-cwe-v0.10): a gate and the body readers
+    # of one package that decide on the same request Content-Type value. Its own query describes
+    # the pairs; rule G7 cross-checks them (app.triage.parser_differential).
+    "parser-differential": Family(
+        "parser-differential", "CWE-1471", "Parser differential", (DetectionProfile,)
+    ),
 }
 # The analysis family each pinned profile handles. A profile that is not listed cannot be a
 # member: its family, and with it the conditions under which it may filter, is unknown.
@@ -128,15 +136,32 @@ FAMILY_OF_PROFILE = {
     "command-injection-v0.2": "command-injection",
     "command-injection-v0.3": "command-injection",
     "command-injection-v0.4": "command-injection",
+    "command-injection-v0.5": "command-injection",
+    "command-injection-v0.6": "command-injection",
+    "command-injection-v0.7": "command-injection",
+    "command-injection-v0.8": "command-injection",
+    "command-injection-v0.9": "command-injection",
+    "command-injection-v0.10": "command-injection",
     "path-traversal-v0.2": "path-traversal",
+    "path-traversal-v0.4": "path-traversal",
+    "path-traversal-v0.5": "path-traversal",
+    "path-traversal-js-v0.4": "path-traversal",
     "sql-injection-v0.1": "sql-injection",
     "sql-injection-v0.2": "sql-injection",
     "sql-injection-v0.3": "sql-injection",
+    "sql-injection-v0.4": "sql-injection",
+    "sql-injection-v0.5": "sql-injection",
+    "sql-injection-v0.6": "sql-injection",
+    "sql-injection-v0.7": "sql-injection",
+    "sql-injection-v0.8": "sql-injection",
+    "sql-injection-v0.9": "sql-injection",
     "cross-site-scripting-v0.1": "cross-site-scripting",
     "ssrf-v0.1": "ssrf",
+    "ssrf-v0.2": "ssrf",
     "path-traversal-js-v0.1": "path-traversal-js",
     "path-traversal-js-v0.2": "path-traversal",
     "path-traversal-js-v0.3": "path-traversal",
+    "parser-differential-js-v0.1": "parser-differential",
 }
 # A member whose queries run on the shared database gets its own analysis pass. Its raw IDs
 # start with this prefix and the family, so they stay unique next to the primary CodeQL pass.
@@ -162,6 +187,8 @@ STEP_KINDS = {
     "codeql": "detection",
     "semgrep-evidence": "evidence",
     "codeql-evidence": "evidence",
+    # Rule G9's second source (command-injection-v0.8): Joern's answer about the proven calls.
+    "joern-confirm": "evidence",
     "sink-locator": "locator",
 }
 # Steps of the primary pipeline that every member using CodeQL depends on.
@@ -314,6 +341,14 @@ def member_passes(member: Member, language: str) -> list[tuple[str, str]]:
     """(tool, pass name) of every pass a non-primary member runs for `language`, in order."""
     scanners = member.profile.configs[language]["scanners"]
     return [(tool, pass_name(member, tool)) for tool in scanners if tool in MEMBER_PASS_TOOLS]
+
+
+def _with_ledger(folder: Path, before: LanguageResult, after: LanguageResult) -> LanguageResult:
+    """`after`, its units and assessments written over the member's files when a ledger acted."""
+    if after is not before:
+        for name, rows in (("units.json", after.units), ("assessments.json", after.assessments)):
+            _write_json(folder / name, rows)
+    return after
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -746,7 +781,7 @@ def scan_language_families(
     def run_primary(folder: Path) -> LanguageResult:
         assert isinstance(primary.profile, ScanProfile)
         try:
-            return scan_language(
+            ranked = scan_language(
                 language,
                 profile=primary.profile,
                 settings=settings,
@@ -757,6 +792,9 @@ def scan_language_families(
                 run_pipeline_fn=primary_pipeline,
                 invoke_fn=invoke_fn,
             )
+            # A member whose config declares a review scope (command-injection-v0.9): units of
+            # test code still under review leave the list, as when the profile is scanned alone.
+            return scope_and_store(ranked, primary.profile, language=language, folder=output)
         finally:
             # The member wrote its files next to the tools' output; keep them with its family.
             for name in MEMBER_FILES:
@@ -775,7 +813,7 @@ def scan_language_families(
         def run_on_shared_database(folder: Path, member: Member = member) -> LanguageResult:
             profile = member.profile
             if isinstance(profile, DetectionProfile):
-                return scan_language_detection(
+                detected = scan_language_detection(
                     language,
                     profile=profile,
                     family=member.family,
@@ -787,8 +825,14 @@ def scan_language_families(
                     invoke_fn=invoke_fn,
                     files=files,
                 )
+                # A member whose manifest declares a ledger for its evidence rule (G6) adds it.
+                return _with_ledger(
+                    folder,
+                    detected,
+                    apply_path_evidence_reasons(detected, profile, language=language),
+                )
             assert isinstance(profile, EvidenceProfile)
-            return scan_language_evidence(
+            assessed = scan_language_evidence(
                 language,
                 profile=profile,
                 settings=settings,
@@ -797,6 +841,12 @@ def scan_language_families(
                 snapshot_sha256=snapshot_sha256,
                 run_pipeline_fn=shared_database_pipeline(member),
                 invoke_fn=invoke_fn,
+            )
+            # The CWE-22 Python member's reason ledger (path-traversal-v0.4, v0.5), as when alone.
+            return _with_ledger(
+                folder,
+                assessed,
+                apply_reason_ledger(assessed, profile, snapshot_sha256=snapshot_sha256),
             )
 
         run_member(member, run_on_shared_database)

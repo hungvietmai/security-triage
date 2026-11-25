@@ -1,4 +1,4 @@
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/common/page-header";
 import { QueryError } from "@/components/common/query-error";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { paths } from "@/config/paths";
 import { useScan } from "@/features/scans/api/get-scan";
+import { CompareForm } from "@/features/scans/components/compare-form";
 import { ScanFamilies } from "@/features/scans/components/scan-families";
 import { ScanHeader } from "@/features/scans/components/scan-header";
 import { ScanReportPanel } from "@/features/scans/components/scan-report";
@@ -22,9 +23,11 @@ import { UnitsTable } from "@/features/scans/components/units-table";
 import {
   DISPOSITIONS,
   isScanActive,
+  REVIEW_ORDERS,
   TIERS,
   TOOLS,
   type Disposition,
+  type ReviewOrder,
 } from "@/features/scans/types";
 import { isApiError } from "@/lib/api-client";
 
@@ -34,6 +37,7 @@ export function ScanRoute() {
   const { scanId } = route.useParams();
   const search = route.useSearch();
   const navigate = route.useNavigate();
+  const navigateTo = useNavigate();
   const [unitId, setUnitId] = useState<string | null>(null);
   const query = useScan({ scanId });
   const updateSearch = (next: Partial<typeof search>) => {
@@ -65,6 +69,16 @@ export function ScanRoute() {
         </Link>
       </Button>
       <ScanHeader scan={scan} />
+      {!isScanActive(scan.status) && (
+        <CompareForm
+          onCompare={(baselineId) =>
+            void navigateTo({
+              to: paths.scanCompare.path,
+              params: { scanId, baselineId },
+            })
+          }
+        />
+      )}
       {scan.status === "failed" ? (
         <Alert variant="destructive">
           <AlertTitle>Scan thất bại</AlertTitle>
@@ -108,6 +122,28 @@ export function ScanRoute() {
               </Button>
             ))}
           </div>
+          {scan.review_order === "evidence" && (
+            <div className="flex flex-wrap gap-2" aria-label="Thứ tự danh sách">
+              {(Object.keys(REVIEW_ORDERS) as ReviewOrder[]).map((order) => {
+                const active = (search.order ?? scan.review_order) === order;
+                return (
+                  <Button
+                    key={order}
+                    variant={active ? "default" : "outline"}
+                    aria-pressed={active}
+                    onClick={() =>
+                      updateSearch({
+                        order: order === scan.review_order ? undefined : order,
+                        page: 1,
+                      })
+                    }
+                  >
+                    {REVIEW_ORDERS[order]}
+                  </Button>
+                );
+              })}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2" aria-label="Danh sách">
             {(Object.keys(DISPOSITIONS) as Disposition[]).map((list) => (
               <Button

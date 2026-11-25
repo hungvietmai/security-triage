@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { QueryError } from "@/components/common/query-error";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,12 +19,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useUnit } from "@/features/scans/api/get-unit";
+import { SarifResultSheet } from "@/features/scans/components/sarif-result-sheet";
 import {
+  ASSUMPTION_STATUSES,
+  CLAIM_FAMILIES,
   EVIDENCE_STATES,
   FAMILIES,
   FILTER_RULES,
+  G6_CONDITIONS,
   KEPT_REASONS,
+  REASON_STATUSES,
   type Finding,
+  type SarifPosition,
   type UnitDetail,
 } from "@/features/scans/types";
 import { getDataFlows } from "@/features/scans/utils/data-flows";
@@ -39,8 +45,16 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function FindingEvidence({ finding }: { finding: Finding }) {
+function FindingEvidence({
+  finding,
+  onTrace,
+}: {
+  finding: Finding;
+  onTrace: (position: Omit<SarifPosition, "scanId">) => void;
+}) {
   const flows = getDataFlows(finding.raw_result);
+  const run = finding.sarif_run_index ?? null;
+  const result = finding.sarif_result_index ?? null;
   return (
     <article className="space-y-3 rounded-md border p-3">
       <h4 className="font-medium">
@@ -72,7 +86,21 @@ function FindingEvidence({ finding }: { finding: Finding }) {
         {/* One pass name can run in both languages (CWE-22 under multi-cwe-v0.8): the language
             names the tool run, and with it the raw SARIF, that the alert came from. */}
         <Detail label="Ngôn ngữ">{finding.language}</Detail>
+        <Detail label="Mã trong SARIF của công cụ (raw_id)">
+          <span className="font-mono break-all">{finding.raw_id ?? "—"}</span>
+        </Detail>
       </dl>
+      {/* The same alert in the scan's /report.sarif, with its securityTriage reason. */}
+      {run !== null && result !== null && (
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`Mở kết quả SARIF của ${finding.raw_id ?? finding.id}`}
+          onClick={() => onTrace({ run, result, rawId: finding.raw_id })}
+        >
+          Mở kết quả trong report.sarif
+        </Button>
+      )}
       <h5 className="font-medium">Vết dữ liệu</h5>
       {flows.length === 0 ? (
         <p className="text-muted-foreground">công cụ không cung cấp vết</p>
@@ -94,11 +122,192 @@ function FindingEvidence({ finding }: { finding: Finding }) {
   );
 }
 
+type ReasonFlow = {
+  source: { path: string; startLine: number; startColumn?: number };
+  status: string;
+};
+
+type Reason = {
+  raw_id: string;
+  tool: string;
+  rule_id: string;
+  claim_family: string | null;
+  status: string;
+  refuted_by: string | null;
+  kept_because: string | null;
+  // CWE-22 ledger (path-traversal-v0.4): the flows of one alert, one per source.
+  flows?: ReasonFlow[];
+  // G6 ledger (path-traversal-js-v0.4): what the evidence verified about this alert.
+  g6?: G6Record;
+};
+
+type G6Record = {
+  conditions: Record<string, boolean | null>;
+  scope: {
+    call: { path: string; startLine: number } | null;
+    others_in_call: { startLine?: number; refuted: boolean }[];
+  };
+  control_raw_id: string | null;
+  evidence_raw_id: string | null;
+  assumptions: { id: string; status: string }[];
+};
+
+function mark(value: boolean | null) {
+  return value === true ? "✓" : value === false ? "✗" : "—";
+}
+
+// G6's evidence for one alert: each condition with its outcome, the call it covers, the
+// compared results in the evidence pass's SARIF and the assumptions the proof rests on.
+function G6Evidence({ record }: { record: G6Record }) {
+  const others = record.scope.others_in_call;
+  return (
+    <div className="space-y-1">
+      <ul className="space-y-1" aria-label="Điều kiện G6">
+        {/* In the order G6 checks them; a condition this version does not know comes last. */}
+        {[
+          ...Object.keys(G6_CONDITIONS).filter(
+            (name) => name in record.conditions,
+          ),
+          ...Object.keys(record.conditions).filter(
+            (name) => !(name in G6_CONDITIONS),
+          ),
+        ]
+          .map((name) => [name, record.conditions[name] ?? null] as const)
+          .map(([name, value]) => (
+            <li key={name}>
+              {mark(value)} {G6_CONDITIONS[name] ?? name}
+            </li>
+          ))}
+      </ul>
+      {record.scope.call && (
+        <p className="wrap-anywhere">
+          Lời gọi: {record.scope.call.path}:{record.scope.call.startLine}
+          {others.length > 0 &&
+            ` · ${others.filter((o) => !o.refuted).length}/${others.length} cảnh báo khác chưa bị bác bỏ`}
+        </p>
+      )}
+      {(record.control_raw_id || record.evidence_raw_id) && (
+        <p className="font-mono text-xs wrap-anywhere">
+          {record.control_raw_id ?? "—"} →{" "}
+          {record.evidence_raw_id ?? "không có kết quả bằng chứng"}
+        </p>
+      )}
+      {record.assumptions.length > 0 && (
+        <p className="text-muted-foreground">
+          Giả định:{" "}
+          {record.assumptions
+            .map(
+              (a) => `${a.id} (${ASSUMPTION_STATUSES[a.status] ?? a.status})`,
+            )
+            .join("; ")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// The per-reason ledger (command-injection-v0.7, path-traversal-v0.4): one row per alert of the
+// candidate, so a reviewer sees which reason is refuted, by which rule, and which one keeps the
+// item. A CWE-22 alert also lists its flows, one per source, each with its own status.
+function ReasonLedger({ reasons }: { reasons: Reason[] }) {
+  const withFlows = reasons.some((reason) => (reason.flows ?? []).length > 0);
+  const withG6 = reasons.some((reason) => reason.g6 !== undefined);
+  return (
+    <div>
+      <h4 className="font-medium">Lý do báo và trạng thái</h4>
+      <Table aria-label="Lý do báo và trạng thái">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="whitespace-normal">
+              Công cụ · luật, mã cảnh báo gốc
+            </TableHead>
+            <TableHead className="whitespace-normal">Khẳng định</TableHead>
+            <TableHead className="whitespace-normal">Trạng thái</TableHead>
+            <TableHead className="whitespace-normal">
+              Bác bỏ bởi / vì sao còn giữ
+            </TableHead>
+            {withFlows && (
+              <TableHead className="whitespace-normal">Luồng (nguồn)</TableHead>
+            )}
+            {withG6 && (
+              <TableHead className="whitespace-normal">Bằng chứng G6</TableHead>
+            )}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {reasons.map((reason) => (
+            <TableRow key={reason.raw_id}>
+              {/* raw_id names the alert in the SARIF the tool wrote; the sheet's raw alerts open
+                  it in /report.sarif. Cells wrap so the row fits the sheet without scrolling. */}
+              <TableCell className="wrap-anywhere whitespace-normal">
+                {reason.tool} · {reason.rule_id}
+                <span className="block font-mono text-xs text-muted-foreground">
+                  {reason.raw_id}
+                </span>
+              </TableCell>
+              <TableCell className="whitespace-normal">
+                {CLAIM_FAMILIES[reason.claim_family ?? ""] ??
+                  reason.claim_family ??
+                  "—"}
+              </TableCell>
+              <TableCell className="whitespace-normal">
+                {REASON_STATUSES[reason.status] ?? reason.status}
+              </TableCell>
+              <TableCell className="whitespace-normal">
+                {reason.refuted_by
+                  ? (FILTER_RULES[reason.refuted_by] ?? reason.refuted_by)
+                  : (KEPT_REASONS[reason.kept_because ?? ""] ??
+                    reason.kept_because ??
+                    "—")}
+              </TableCell>
+              {withFlows && (
+                <TableCell className="whitespace-normal">
+                  {(reason.flows ?? []).length === 0 ? (
+                    "—"
+                  ) : (
+                    <ul className="space-y-1">
+                      {(reason.flows ?? []).map((flow) => (
+                        // Two sources may share a line; the column keeps the keys apart.
+                        <li
+                          key={`${flow.source.path}:${flow.source.startLine}:${flow.source.startColumn ?? ""}`}
+                          className="wrap-anywhere"
+                        >
+                          {flow.source.path}:{flow.source.startLine} ·{" "}
+                          {REASON_STATUSES[flow.status] ?? flow.status}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </TableCell>
+              )}
+              {withG6 && (
+                <TableCell className="whitespace-normal">
+                  {reason.g6 ? <G6Evidence record={reason.g6} /> : "—"}
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
 function Adjudication({ unit }: { unit: UnitDetail }) {
   const record = unit.adjudication;
   const candidate = unit.candidate;
   const filtered = unit.disposition === "filtered";
+  const outside = unit.disposition === "out_of_scope";
   const evidence = Array.isArray(record?.evidence) ? record.evidence : [];
+  const reasons = Array.isArray(record?.reasons)
+    ? (record.reasons as Reason[])
+    : [];
+  // Rule G7 records what it compared on every unit, kept or filtered.
+  const examined = record?.examined as { crosscheck?: unknown } | undefined;
+  const crosscheck =
+    !filtered && examined && typeof examined.crosscheck === "object"
+      ? examined.crosscheck
+      : null;
   const members = Array.isArray(candidate?.unit_ids)
     ? candidate.unit_ids.length
     : 1;
@@ -114,7 +323,9 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
         <Detail label="Kết quả">
           {filtered
             ? "Đã gạn khỏi danh sách rà chính. Cảnh báo gốc vẫn được giữ ở bên dưới."
-            : "Nằm trong danh sách rà chính."}
+            : outside
+              ? "Ngoài phạm vi rà của nhóm (mã kiểm thử): không vào danh sách rà chính, và không phải là đã gạn theo bằng chứng. Cảnh báo gốc vẫn được giữ ở bên dưới và trong SARIF."
+              : "Nằm trong danh sách rà chính."}
         </Detail>
         <Detail label="Trạng thái bằng chứng">
           {EVIDENCE_STATES[unit.evidence_state]}
@@ -146,6 +357,15 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
             : unit.tools.join(", ")}
         </Detail>
       </dl>
+      {reasons.length > 0 && <ReasonLedger reasons={reasons} />}
+      {crosscheck !== null && (
+        <div>
+          <h4 className="font-medium">Bằng chứng đối chiếu</h4>
+          <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
+            {JSON.stringify(crosscheck, null, 2)}
+          </pre>
+        </div>
+      )}
       {evidence.length > 0 && (
         <div>
           <h4 className="font-medium">Bằng chứng gạn</h4>
@@ -158,7 +378,8 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
   );
 }
 
-function UnitEvidence({ unit }: { unit: UnitDetail }) {
+function UnitEvidence({ scanId, unit }: { scanId: string; unit: UnitDetail }) {
+  const [position, setPosition] = useState<SarifPosition | null>(null);
   return (
     <div className="space-y-6 p-4 pt-0">
       <Adjudication unit={unit} />
@@ -239,7 +460,11 @@ function UnitEvidence({ unit }: { unit: UnitDetail }) {
           Thiếu vết không có nghĩa là an toàn.
         </p>
         {unit.findings.map((finding) => (
-          <FindingEvidence key={finding.id} finding={finding} />
+          <FindingEvidence
+            key={finding.id}
+            finding={finding}
+            onTrace={(at) => setPosition({ ...at, scanId })}
+          />
         ))}
         {unit.findings.length === 0 && (
           <p>Không có cảnh báo thô. công cụ không cung cấp vết</p>
@@ -249,6 +474,7 @@ function UnitEvidence({ unit }: { unit: UnitDetail }) {
         <Detail label="policy_sha256">{unit.policy_sha256}</Detail>
         <Detail label="spec_sha256">{unit.spec_sha256}</Detail>
       </dl>
+      <SarifResultSheet position={position} onClose={() => setPosition(null)} />
     </div>
   );
 }
@@ -276,7 +502,7 @@ function UnitContent({ scanId, unitId }: { scanId: string; unitId: string }) {
         )}
       </div>
     );
-  return <UnitEvidence unit={unit.data} />;
+  return <UnitEvidence scanId={scanId} unit={unit.data} />;
 }
 
 export function UnitDetailSheet({
@@ -297,7 +523,9 @@ export function UnitDetailSheet({
     >
       <SheetContent
         showCloseButton={false}
-        className="w-full overflow-y-auto sm:max-w-2xl"
+        // The sheet's own data-[side=right]:sm:max-w-sm outranks a plain sm:max-w-2xl, which left
+        // the sheet 384 px wide and the ledger table scrolling sideways; match its variant.
+        className="w-full overflow-y-auto data-[side=right]:sm:max-w-2xl"
       >
         <SheetHeader>
           <SheetTitle>Chi tiết đơn vị</SheetTitle>

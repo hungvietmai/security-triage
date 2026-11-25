@@ -15,7 +15,11 @@ TIERS: tuple[Tier, ...] = ("P1", "P2", "U", "P3", "P4")  # queue order, for disp
 Tool = Literal["semgrep", "bandit", "eslint", "codeql"]
 # "filtered": the candidate met a filter condition of its family, so it left the main review
 # list and is kept on file. It is evidence against the alert, not a verified false positive.
-Disposition = Literal["review", "filtered"]
+# "out_of_scope": the unit lies in a file its family's declared review scope leaves out (test code
+# for review-scope-v1). It is stored and traceable to SARIF, but neither reviewed nor filtered.
+Disposition = Literal["review", "filtered", "out_of_scope"]
+# The order of a scan's unit list: the queue (tier, then unit key) or the evidence order.
+ReviewOrder = Literal["queue", "evidence"]
 # An analysis family of a scan; "unassigned" holds findings whose family could not be named.
 FamilyName = Literal[
     "command-injection",
@@ -24,6 +28,7 @@ FamilyName = Literal[
     "cross-site-scripting",
     "ssrf",
     "path-traversal-js",
+    "parser-differential",
     "unassigned",
 ]
 # What the evidence says about a unit. This is not the scan's status and not the filter
@@ -69,7 +74,15 @@ class ScanCreate(InputSchema):
         "command-injection-v0.2",
         "command-injection-v0.3",
         "command-injection-v0.4",
+        "command-injection-v0.5",
+        "command-injection-v0.6",
+        "command-injection-v0.7",
+        "command-injection-v0.8",
+        "command-injection-v0.9",
+        "command-injection-v0.10",
         "path-traversal-v0.2",
+        "path-traversal-v0.4",
+        "path-traversal-v0.5",
         "multi-cwe-v0.1",
         "multi-cwe-v0.2",
         "multi-cwe-v0.3",
@@ -79,6 +92,22 @@ class ScanCreate(InputSchema):
         "multi-cwe-v0.7",
         "multi-cwe-v0.8",
         "multi-cwe-v0.9",
+        "multi-cwe-v0.10",
+        "multi-cwe-v0.11",
+        "multi-cwe-v0.12",
+        "multi-cwe-v0.13",
+        "multi-cwe-v0.14",
+        "multi-cwe-v0.15",
+        "multi-cwe-v0.16",
+        "multi-cwe-v0.17",
+        "multi-cwe-v0.18",
+        "multi-cwe-v0.19",
+        "multi-cwe-v0.20",
+        "multi-cwe-v0.21",
+        "multi-cwe-v0.22",
+        "multi-cwe-v0.23",
+        "multi-cwe-v0.24",
+        "multi-cwe-v0.25",
     ] = Field(
         default="command-injection-v0.1",
         description="command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and "
@@ -89,8 +118,35 @@ class ScanCreate(InputSchema):
         "change, and a constant-command filter rule for JavaScript/TypeScript. "
         "command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for "
         "JavaScript/TypeScript that proves an exec or execSync command line built only from "
-        "constants and numbers (filter rule G5). "
-        "path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. multi-cwe-v0.1: "
+        "constants and numbers (filter rule G5). command-injection-v0.5: v0.3 with Bandit "
+        "writing JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail "
+        "and lose the run; a file Bandit skipped makes the pass partial). "
+        "command-injection-v0.6 (experimental): v0.5 where a partial Python run is adjudicated "
+        "per candidate: the local rule G2 (whole command a string literal) may filter a candidate "
+        "whose file every detection scanner and the sink locator analysed, when every partial "
+        "step names the files it skipped; anything else on a partial run is kept. "
+        "command-injection-v0.7 (experimental): v0.6 adjudicated reason by reason on Python: "
+        "every alert of a candidate is a reason with its own status, and a candidate is "
+        "filtered only when every reason is refuted (flow claims by G1 or G3, pattern claims by "
+        "a constant-command proof); rule G8 refutes pattern claims at a subprocess call whose "
+        "argument list is constant, by the project's parser and Semgrep evidence rules. "
+        "command-injection-v0.8 (experimental): v0.7 plus rule G9 on Python: a pattern claim is "
+        "refuted when the project proves the command is built from constants only (literals, "
+        "formatting of constants, a name bound once to a constant) and Joern, run after the "
+        "merge on its own graph of the source, confirms the same call; without Joern in the "
+        "worker image the step fails and G9 filters nothing. "
+        "command-injection-v0.9 and command-injection-v0.10 (experimental): v0.7 and v0.8 with a "
+        "review scope for Python (review-scope-v1): after adjudication, a unit still under "
+        "review that lies in test code gets the disposition out_of_scope; it is stored, "
+        "exported and counted apart, and a unit filtered by evidence keeps its record. "
+        "path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. path-traversal-v0.4 "
+        "(experimental): v0.2 with a reason ledger: each baseline alert and each of its flows "
+        "(source) records whether the evidence query still reports it; decisions are v0.2's, "
+        "and a location is kept when the run is incomplete or the comparison is not possible. "
+        "path-traversal-v0.5 (experimental): v0.4 whose ledger also keeps a location where a "
+        "flow cannot be named (an alert or evidence result without sources), even when the "
+        "evidence query reports nothing there. "
+        "multi-cwe-v0.1: "
         "command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; "
         "each alert is routed to one analysis family and assessed by that member profile. "
         "multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and "
@@ -122,7 +178,65 @@ class ScanCreate(InputSchema):
         "then a CodeQL evidence pack on the same database, and filter rule G6, which takes a "
         "js/path-injection alert out of the review list only when the pack proves its whole path "
         "chosen by the server (constants, server directories and the location a proven multer "
-        "storage gave an upload).",
+        "storage gave an upload). multi-cwe-v0.10 (experimental): multi-cwe-v0.9 plus "
+        "parser-differential-js-v0.1 (CWE-1471, JavaScript/TypeScript): a query of the project "
+        "reports each validation or security step that decides on the request Content-Type value "
+        "together with the body readers of the same package, and filter rule G7 cross-checks the "
+        "two on probe values of the media-type grammar; a step is kept for review with the value "
+        "it does not recognise while a reader still accepts it. multi-cwe-v0.11 (experimental): "
+        "multi-cwe-v0.9 with ssrf-v0.2 as the CWE-918 member: the standard queries of ssrf-v0.1 "
+        "(byte copies) plus a query of the project that follows the input of an MCP tool call "
+        "(Python MCP SDK and FastMCP, MCP TypeScript SDK) to the URL of an outbound request; "
+        "every alert is kept for review. multi-cwe-v0.12: the standard scan mode until "
+        "2026-11-22, v0.9 "
+        "with sql-injection-v0.4 as the CWE-89 member: CodeQL and Semgrep on the same file "
+        "selection, merged inside one located SQL call, without Bandit. multi-cwe-v0.13: the "
+        "deep-review mode until 2026-11-24, v0.9 with sql-injection-v0.5 as the CWE-89 member: "
+        "it also "
+        "runs Bandit, which writes JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF "
+        "formatter can fail and lose the whole run), and joins a B608 alert to the call that runs "
+        "its SQL string. multi-cwe-v0.9 is the measured deep-review profile, with Bandit writing "
+        "SARIF itself. multi-cwe-v0.14 (experimental): multi-cwe-v0.13 whose review list is in "
+        "evidence order by default (evidence-order-v1: a tool-reported data flow to the location, "
+        "then an alert on a located execution call, then the number of tools; ties keep the queue "
+        "order); units, tiers and filter decisions are those of multi-cwe-v0.13. "
+        "multi-cwe-v0.15 and multi-cwe-v0.16 (experimental): multi-cwe-v0.12 and multi-cwe-v0.13 "
+        "whose CWE-89 member (sql-injection-v0.6, sql-injection-v0.7) declares its file scope: its "
+        "Semgrep pass reads the files the first member selects (the whole tree but node_modules), "
+        "alone or in the composite, and its Python units in test code (review-scope-v1) are "
+        "out of scope: stored and traceable to SARIF, but not in the review list. "
+        "multi-cwe-v0.17 (experimental): multi-cwe-v0.16 whose CWE-89 member (sql-injection-v0.8) "
+        "merges with sql-call-site-v3: a Bandit B608 alert the v2 merge leaves alone joins the one "
+        "CodeQL or Semgrep unit at the same point of execution (the same expression outside a "
+        "located call, or the one call its SQL text reaches); nothing leaves the review list. "
+        "multi-cwe-v0.18 (the standard scan mode from 2026-11-23 to 2026-11-24): multi-cwe-v0.12 "
+        "whose "
+        "CWE-22 members carry a reason "
+        "ledger: path-traversal-v0.5 for Python (a location with a flow that cannot be named is "
+        "kept) and path-traversal-js-v0.4 for JavaScript/TypeScript (rule G6 with a ledger per "
+        "alert; a call that still holds an unrefuted alert is kept). "
+        "multi-cwe-v0.19 (the standard scan mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.18 "
+        "whose CWE-78 "
+        "member is command-injection-v0.7 (Python: Bandit read from its JSON report, a reason "
+        "ledger per alert and rule G8). "
+        "multi-cwe-v0.20 (the deep-review mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.13 "
+        "whose CWE-78 "
+        "member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker "
+        "without Joern keeps every such candidate). "
+        "multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode "
+        "since 2026-11-25): multi-cwe-v0.19 and multi-cwe-v0.20 "
+        "whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 "
+        "Python units of test code that are still under review leave the review list "
+        "(out_of_scope, a decision about files, not evidence); every other family is unchanged. "
+        "multi-cwe-v0.23 and multi-cwe-v0.24 (experimental): multi-cwe-v0.21 and multi-cwe-v0.22 "
+        "whose CWE-89 members are sql-injection-v0.6 and sql-injection-v0.7, so the review scope "
+        "for Python test code covers both families that run pattern tools (CWE-78 and CWE-89); "
+        "every other family is unchanged. "
+        "multi-cwe-v0.25 (experimental): multi-cwe-v0.24 whose CWE-89 member is "
+        "sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that "
+        "holds only Bandit B608 alerts when the system proves that no value put into the "
+        "reported SQL text is data and a CodeQL evidence query confirms the same expression; "
+        "accepted on development data, not measured on new data.",
     )
 
 
@@ -168,6 +282,7 @@ class FamilyRun(BaseModel):
     units: int = Field(default=0, description="Units of this language")
     review: int = 0
     filtered: int = 0
+    out_of_scope: int = Field(default=0, description="Units outside the declared review scope")
     held: int = 0
 
 
@@ -186,6 +301,9 @@ class FamilyRead(BaseModel):
     units: int
     review: int
     filtered: int
+    out_of_scope: int = Field(
+        default=0, description="Units outside the family's declared review scope"
+    )
     held: int = Field(
         description="Units kept for review because no family could be named or the family "
         "ranked nothing"
@@ -207,11 +325,29 @@ class ScanRead(BaseModel):
     tool_runs: list[ToolRunRead]
     unit_counts: dict[Tier, int]
     disposition_counts: dict[Disposition, int] = Field(
-        description="Units in the main review list and units filtered on evidence"
+        description="Units in the main review list and units filtered on evidence; units "
+        "outside a declared review scope, when the scan has any"
     )
     families: list[FamilyRead] = Field(
         description="Analysis families of the scan; one for a single-profile scan"
     )
+    review_order: ReviewOrder = Field(
+        description="Default order of the unit list: 'evidence' for a profile that names one "
+        "(multi-cwe-v0.14), else 'queue'"
+    )
+
+
+class ReviewOrderRead(BaseModel):
+    """Why a unit has its place in the evidence order (`app.triage.review_order`)."""
+
+    version: str = Field(description="The evidence order, e.g. evidence-order-v1")
+    position: int = Field(description="1-based position in the evidence order of this list")
+    queue_position: int = Field(description="1-based position of the unit in the queue order")
+    data_flow: bool = Field(description="A tool reported a data-flow path to this location")
+    data_flow_tools: list[str]
+    call_site: bool = Field(description="The alert lies on an execution call the locator found")
+    tools: int = Field(description="Number of tools that reported the unit")
+    reason: str
 
 
 class UnitSummary(BaseModel):
@@ -241,8 +377,16 @@ class UnitSummary(BaseModel):
     kept_because: list[str] = Field(description="Why the unit stays in the review list")
 
 
-class UnitPage(Page[UnitSummary]):
-    """One page of a scan's location units in queue order."""
+class UnitListItem(UnitSummary):
+    """A unit as the list gives it; in evidence order it also says why it has its place."""
+
+    review_order: ReviewOrderRead | None = Field(
+        default=None, description="Present when the list is in evidence order"
+    )
+
+
+class UnitPage(Page[UnitListItem]):
+    """One page of a scan's location units, in queue order or in evidence order."""
 
 
 class FindingRead(BaseModel):
@@ -268,6 +412,12 @@ class FindingRead(BaseModel):
     unresolved_reason: str | None
     tool_pass: str | None = Field(description="The tool pass that produced the finding")
     raw_result: dict[str, Any]
+    sarif_run_index: int | None = Field(
+        default=None, description="Run of this alert in the scan's /report.sarif"
+    )
+    sarif_result_index: int | None = Field(
+        default=None, description="Index of this alert in that run of /report.sarif"
+    )
 
 
 class UnitDetail(UnitSummary):
@@ -320,6 +470,15 @@ class ReportCandidate(BaseModel):
     )
 
 
+class ReportStep(BaseModel):
+    """One step that ran for a family in one language: a tool pass, the shared database..."""
+
+    name: str = Field(description="Step name, e.g. codeql-sql-injection, semgrep-sql-injection")
+    kind: str | None = Field(description="detection, shared, evidence, member-evidence or locator")
+    status: str | None = Field(description="completed, partial or failed")
+    raw_findings: int | None = Field(description="Results the step reported, when it reports any")
+
+
 class ReportFamilyLanguage(BaseModel):
     """The before/after counts of one analysis family in one language."""
 
@@ -330,6 +489,24 @@ class ReportFamilyLanguage(BaseModel):
     candidates: int
     main_list: int
     filtered: int
+    out_of_scope: int = Field(default=0, description="Candidates outside the review scope")
+    steps: list[ReportStep] = Field(
+        default_factory=list,
+        description="What ran for this family and language: every data step that served it, "
+        "with its state (a failed or partial tool shows here)",
+    )
+
+
+class ReportScopeFile(BaseModel):
+    """One file outside a family's declared review scope, with what its tools reported there."""
+
+    path: str
+    language: str | None
+    scope: str = Field(description="The review scope that leaves it out, e.g. review-scope-v1")
+    reason: str = Field(description="Why the scope leaves it out, in the report's words")
+    candidates: int
+    raw_alerts: int
+    tools: list[str]
 
 
 class ReportFamily(BaseModel):
@@ -347,6 +524,14 @@ class ReportFamily(BaseModel):
     candidates: int
     main_list: int
     filtered: int
+    out_of_scope: int = Field(
+        default=0,
+        description="Candidates in files the family's declared review scope leaves out: stored "
+        "and exported in SARIF, not in the review list, not filtered on evidence",
+    )
+    out_of_scope_files: list[ReportScopeFile] = Field(
+        default_factory=list, description="Each file outside the review scope that holds alerts"
+    )
     main_list_by_priority: dict[Tier, int]
     filtered_by_rule: dict[str, int]
     evidence_states: dict[EvidenceState, int] = Field(description="Candidates per state")
@@ -373,6 +558,11 @@ class ReportStages(BaseModel):
     main_list: int = Field(description="Candidates left after filtering")
     filtered: int = Field(
         description="Candidates that met a filter condition of their family; kept on file"
+    )
+    out_of_scope: int = Field(
+        default=0,
+        description="Candidates outside their family's declared review scope; kept on file, "
+        "not in the review list and not filtered",
     )
     demoted: int = Field(description="Main-list candidates ranked P3 or P4, not filtered")
 
@@ -410,6 +600,98 @@ class ScanReport(BaseModel):
         description="For a composite scan: composition version and the pinned member profiles"
     )
     candidates: list[ReportCandidate]
+
+
+class ComparedAlert(BaseModel):
+    tool: str
+    tool_pass: str = Field(description="The pass that reported it, e.g. bandit-sql-injection")
+    rule_id: str
+    path: str | None
+    start_line: int | None
+    start_column: int | None
+    raw_id: str | None = Field(description="pass:run:result in the tool's own stored SARIF")
+    sarif_run_index: int | None = Field(
+        description="Run of this result in the scan's /report.sarif"
+    )
+    sarif_result_index: int | None = Field(description="Index of this result in that run")
+    in_baseline: bool | None = Field(
+        default=None,
+        description="Whether the baseline scan has the same alert (tool, rule, region)",
+    )
+
+
+class ComparedUnit(BaseModel):
+    unit_id: uuid.UUID
+    unit_key: str = Field(description="Its key: the SARIF results of this unit carry it as unitKey")
+    baseline_unit_key: str | None = Field(
+        description="For a merged unit, the baseline unit whose alerts it holds"
+    )
+    path: str | None
+    start_line: int | None
+    tools: list[str]
+    disposition: Disposition = Field(
+        default="review", description="review, filtered or out_of_scope in its own scan"
+    )
+    alerts: list[ComparedAlert]
+
+
+class MissingData(BaseModel):
+    scan: Literal["scan", "baseline"]
+    step: str
+    kind: str | None
+    status: str | None
+    error: str | None
+    meaning: str
+    unanalysed_files: list[str] | None = Field(
+        description="For a partial step, files its stored SARIF names in warning or error "
+        "notifications"
+    )
+
+
+class ComparisonFamily(BaseModel):
+    family: str
+    language: str
+    scan_member: str | None
+    baseline_member: str | None
+    scan_steps: list[ReportStep]
+    baseline_steps: list[ReportStep]
+    complete: bool = Field(description="Every step serving this family completed in both scans")
+    missing: list[MissingData]
+    baseline_units: int
+    scan_units: int
+    unchanged: int = Field(description="Scan units whose alerts are exactly one baseline unit's")
+    merged: list[ComparedUnit] = Field(
+        description="Scan units that hold one baseline unit's alerts plus new ones"
+    )
+    new: list[ComparedUnit] = Field(description="Scan units with no alert of the baseline")
+    regrouped: list[ComparedUnit] = Field(description="Scan units that regroup baseline alerts")
+    removed: list[ComparedUnit] = Field(
+        description="Baseline units none of whose alerts the scan has"
+    )
+    new_alerts: int
+    new_alerts_in_merged: int
+    new_alerts_in_new_units: int
+    extra_review_items: int = Field(
+        description="Items to review only in the scan: its new units that are not out of scope"
+    )
+    new_out_of_scope: int = Field(
+        default=0, description="New units outside the scan's declared review scope"
+    )
+    invariant_holds: bool = Field(
+        description="scan units = baseline units + new - removed, with nothing regrouped"
+    )
+
+
+class ScanComparison(BaseModel):
+    """What one scan reports beyond another scan of the same snapshot (two scan modes)."""
+
+    version: str
+    scan_id: uuid.UUID
+    baseline_id: uuid.UUID
+    scan_profile: str | None
+    baseline_profile: str | None
+    snapshot_sha256: str
+    families: list[ComparisonFamily]
 
 
 class SarifLog(BaseModel):

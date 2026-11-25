@@ -11,6 +11,7 @@
         "filtered": 0,
         "held": 0,
         "label": "Command injection",
+        "out_of_scope": 0,
         "profile_id": "command-injection-v0.3",
         "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
         "review": 2,
@@ -24,6 +25,7 @@
             "filtered": 0,
             "held": 0,
             "language": "python",
+            "out_of_scope": 0,
             "profile_id": "command-injection-v0.3",
             "profile_sha256": "1b3b824acbead5fc9a115cce03a7b28e31b5b20c75cb94da0ecf210433862406",
             "raw_findings": 6,
@@ -40,6 +42,7 @@
         "filtered": 0,
         "held": 0,
         "label": "Path traversal",
+        "out_of_scope": 0,
         "profile_id": "path-traversal-v0.2",
         "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e",
         "review": 4,
@@ -52,6 +55,7 @@
             "filtered": 0,
             "held": 0,
             "language": "python",
+            "out_of_scope": 0,
             "profile_id": "path-traversal-v0.2",
             "profile_sha256": "65f9c8006a7980d35684dc0cef1a8dcd2efd9f60cc82589253eb087c8d27209e",
             "raw_findings": 8,
@@ -68,6 +72,7 @@
         "filtered": 0,
         "held": 0,
         "label": "SQL injection",
+        "out_of_scope": 0,
         "profile_id": "sql-injection-v0.1",
         "profile_sha256": "be69a770d1754c66b76466d066911ff0a606150a6c1d2d341e04e06be0647181",
         "review": 4,
@@ -78,6 +83,7 @@
             "filtered": 0,
             "held": 0,
             "language": "python",
+            "out_of_scope": 0,
             "profile_id": "sql-injection-v0.1",
             "profile_sha256": "be69a770d1754c66b76466d066911ff0a606150a6c1d2d341e04e06be0647181",
             "raw_findings": 4,
@@ -413,8 +419,53 @@
             "filtered": 0,
             "language": "python",
             "main_list": 2,
+            "out_of_scope": 0,
             "profile_id": "command-injection-v0.3",
-            "status": "completed"
+            "status": "completed",
+            "steps": [
+              {
+                "kind": "detection",
+                "name": "bandit",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "detection",
+                "name": "codeql",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "shared",
+                "name": "codeql-create",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "evidence",
+                "name": "codeql-evidence",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "detection",
+                "name": "semgrep",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "evidence",
+                "name": "semgrep-evidence",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "locator",
+                "name": "sink-locator",
+                "raw_findings": 2,
+                "status": "completed"
+              }
+            ]
           }
         ],
         "main_list": 2,
@@ -425,6 +476,8 @@
           "P4": 0,
           "U": 0
         },
+        "out_of_scope": 0,
+        "out_of_scope_files": [],
         "raw_alerts": 6,
         "units": 2
       },
@@ -447,8 +500,23 @@
             "filtered": 0,
             "language": "python",
             "main_list": 4,
+            "out_of_scope": 0,
             "profile_id": "path-traversal-v0.2",
-            "status": "completed"
+            "status": "completed",
+            "steps": [
+              {
+                "kind": "shared",
+                "name": "codeql-create",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "detection+evidence",
+                "name": "codeql-path-traversal",
+                "raw_findings": 8,
+                "status": "completed"
+              }
+            ]
           }
         ],
         "main_list": 4,
@@ -459,6 +527,8 @@
           "P4": 0,
           "U": 0
         },
+        "out_of_scope": 0,
+        "out_of_scope_files": [],
         "raw_alerts": 8,
         "units": 4
       },
@@ -481,8 +551,23 @@
             "filtered": 0,
             "language": "python",
             "main_list": 4,
+            "out_of_scope": 0,
             "profile_id": "sql-injection-v0.1",
-            "status": "completed"
+            "status": "completed",
+            "steps": [
+              {
+                "kind": "shared",
+                "name": "codeql-create",
+                "raw_findings": null,
+                "status": "completed"
+              },
+              {
+                "kind": "detection",
+                "name": "codeql-sql-injection",
+                "raw_findings": 4,
+                "status": "completed"
+              }
+            ]
           }
         ],
         "main_list": 4,
@@ -493,6 +578,8 @@
           "P4": 0,
           "U": 4
         },
+        "out_of_scope": 0,
+        "out_of_scope_files": [],
         "raw_alerts": 4,
         "units": 4
       }
@@ -533,6 +620,7 @@
       "evidence_results": 4,
       "filtered": 0,
       "main_list": 10,
+      "out_of_scope": 0,
       "raw_alerts": 18,
       "units": 10,
       "unranked_alerts": 0

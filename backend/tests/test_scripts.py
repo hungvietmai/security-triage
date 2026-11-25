@@ -26,6 +26,7 @@ def test_openapi_export_is_deterministic_json_with_every_route():
         "/api/v1/projects/{project_id}",
         "/api/v1/projects/{project_id}/scans",
         "/api/v1/scans/{scan_id}",
+        "/api/v1/scans/{scan_id}/compare/{baseline_id}",
         "/api/v1/scans/{scan_id}/report",
         "/api/v1/scans/{scan_id}/report.sarif",
         "/api/v1/scans/{scan_id}/units",
@@ -87,6 +88,38 @@ def test_check_worker_checks_screening_tools_only_when_a_profile_uses_them():
     profile = load_profile(ROOT, manifest)
     with pytest.raises(ProfileError, match="python profile bandit differs"):
         check_worker.check_pins(profile, {**pins, "BANDIT_VERSION": "0.0.0"})
+
+
+def _joern_distribution(folder: Path, version: str) -> str:
+    """A folder laid out as Joern's distribution: the launcher and the library that names it."""
+    (folder / "lib").mkdir(parents=True)
+    (folder / "lib" / f"io.joern.joern-cli-{version}.jar").write_bytes(b"")
+    (folder / "joern").write_text("#!/bin/sh\n", encoding="utf-8")
+    return str(folder / "joern")
+
+
+def test_check_worker_checks_joern_only_for_a_profile_that_names_it(tmp_path):
+    manifest = "profiles/command-injection-v0.8/profile.json"
+    pinned = check_worker.read_pins(ROOT / check_worker.JOERN_PINS)["JOERN_VERSION"]
+    installed = _joern_distribution(tmp_path / "pinned", pinned.removeprefix("v"))
+    other = _joern_distribution(tmp_path / "other", "0.0.1")
+
+    def check(manifest, binary):
+        return check_worker.check(
+            ROOT, manifest, tool_version_fn=_fake_tool_version([]), which_fn=lambda name: binary
+        )
+
+    # The worker starts without Joern: rule G9 then keeps every candidate.
+    assert check(manifest, None).endswith(check_worker.JOERN_MISSING)
+    assert check(manifest, installed).endswith(f"joern {pinned}")
+    with pytest.raises(ProfileError, match=f"joern version mismatch: v0.0.1 != {pinned}"):
+        check(manifest, other)
+    # A profile without the second source says nothing about Joern, installed or not.
+    assert "joern" not in check("profiles/command-injection-v0.7/profile.json", other)
+    with pytest.raises(ProfileError, match="python profile joern differs from tools/joern"):
+        check_worker.check_joern(
+            [load_profile(ROOT, manifest)], lambda: "v0.0.0", which_fn=lambda name: installed
+        )
 
 
 @pytest.mark.parametrize(

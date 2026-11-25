@@ -2,6 +2,17 @@
 # Scan worker: the backend runtime plus the pinned Semgrep/CodeQL and the scan profile.
 # Build context is the repository root (tools/, profiles/ and pinned experiments/ files);
 # the API keeps the light backend/Dockerfile image.
+#
+# Joern (the second source of rule G9, profile command-injection-v0.8) is optional: build the image
+# of tools/joern/ first and pass --build-arg JOERN_IMAGE=security-triage-joern:v4.0.690. Without the
+# argument the image holds no Joern, the `joern-confirm` step fails and rule G9 filters nothing.
+ARG JOERN_IMAGE=joern-none
+
+FROM python:3.12-slim-bookworm AS joern-none
+RUN mkdir -p /opt/joern-cli /opt/java/openjdk
+
+FROM ${JOERN_IMAGE} AS joern
+
 FROM python:3.12-slim-bookworm AS dependencies
 COPY --from=ghcr.io/astral-sh/uv:0.12.17 /uv /usr/local/bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy
@@ -27,14 +38,28 @@ COPY experiments/mappings /srv/triage/experiments/mappings
 COPY experiments/policy /srv/triage/experiments/policy
 COPY experiments/locators /srv/triage/experiments/locators
 # Pinned CodeQL safety-evidence packs: path-traversal-v0.2, the CodeQL adjudication step of
-# command-injection-v0.2, the JavaScript construction evidence of command-injection-v0.4 and the
-# CWE-22 JavaScript server-chosen-path evidence of path-traversal-js-v0.3 (multi-cwe-v0.9).
+# command-injection-v0.2, the JavaScript construction evidence of command-injection-v0.4, the
+# CWE-22 JavaScript server-chosen-path evidence of path-traversal-js-v0.3 (multi-cwe-v0.9), and the
+# CWE-1471 detection query of parser-differential-js-v0.1 (multi-cwe-v0.10).
 COPY rules/codeql/path-traversal-v0.2 /srv/triage/rules/codeql/path-traversal-v0.2
 COPY rules/codeql/command-injection-evidence-v0.2 /srv/triage/rules/codeql/command-injection-evidence-v0.2
 COPY rules/codeql/command-injection-evidence-js-v0.1 /srv/triage/rules/codeql/command-injection-evidence-js-v0.1
 COPY rules/codeql/path-traversal-evidence-js-v0.1 /srv/triage/rules/codeql/path-traversal-evidence-js-v0.1
+COPY rules/codeql/parser-differential-js-v0.1 /srv/triage/rules/codeql/parser-differential-js-v0.1
+# CWE-918 packs of ssrf-v0.2 (multi-cwe-v0.11): standard SSRF queries (byte copies) and the MCP tool-input query.
+COPY rules/codeql/ssrf-mcp-js-v0.1 /srv/triage/rules/codeql/ssrf-mcp-js-v0.1
+COPY rules/codeql/ssrf-mcp-py-v0.1 /srv/triage/rules/codeql/ssrf-mcp-py-v0.1
+# The CWE-89 evidence pack of sql-injection-v0.9 (rule G10), on the scan's own Python database.
+COPY rules/codeql/sql-text-evidence-py-v0.1 /srv/triage/rules/codeql/sql-text-evidence-py-v0.1
 # Pinned Semgrep safety-evidence rules (dead branches) with their synthetic check cases.
 COPY rules/semgrep /srv/triage/rules/semgrep
+# Joern's confirmation script of rule G9 (pinned by command-injection-v0.8), and Joern itself with
+# its JDK when the image is built with JOERN_IMAGE; both folders are empty otherwise.
+COPY rules/joern /srv/triage/rules/joern
+COPY --from=joern /opt/java/openjdk /opt/java/openjdk
+COPY --from=joern /opt/joern-cli /opt/joern-cli
+# No JAVA_HOME: Joern's launchers take `java` from PATH, and CodeQL keeps its own runtime.
+ENV PATH="${PATH}:/opt/joern-cli:/opt/java/openjdk/bin"
 WORKDIR /app
 COPY --chown=appuser:appuser backend/ .
 USER appuser

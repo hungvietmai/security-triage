@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from app.scanners import bandit_report
 from app.scanners.bandit import run_bandit
 from app.scanners.codeql import query_pack_for_language, run_codeql, run_codeql_evidence
 from app.scanners.eslint import run_eslint
@@ -162,6 +163,8 @@ def run_pipeline(
                         tests=screening["rules"],
                         timeout_seconds=timeout_seconds,
                         invoke_fn=invoke_fn,
+                        report=screening.get("report", bandit_report.SARIF),
+                        version=screening.get("version"),
                     )
                 else:
                     assert screening is not None

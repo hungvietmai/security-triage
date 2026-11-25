@@ -98,6 +98,10 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.worker
+      args:
+        # Set JOERN_IMAGE=security-triage-joern:v4.0.690 (built from tools/joern/) to give the
+        # worker Joern, the second source of rule G9; the default builds a worker without it.
+        JOERN_IMAGE: ${JOERN_IMAGE:-joern-none}
     init: true
     restart: unless-stopped
     # Refuse to start unless the profile hashes and scanner versions match the pins.

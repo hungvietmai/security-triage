@@ -19,6 +19,7 @@ import { paths } from "@/config/paths";
 import { getReadinessQueryOptions } from "@/features/health/api/get-readiness";
 import { getProjectQueryOptions } from "@/features/projects/api/get-project";
 import { getProjectsQueryOptions } from "@/features/projects/api/get-projects";
+import { getComparisonQueryOptions } from "@/features/scans/api/get-comparison";
 import { getScanQueryOptions } from "@/features/scans/api/get-scan";
 import { scanSearchSchema } from "@/app/routes/scans/search";
 import "@/types/router";
@@ -117,6 +118,21 @@ const scanRoute = createRoute({
   },
 });
 
+const scanCompareRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: paths.scanCompare.path,
+  component: lazyRouteComponent(
+    () => import("@/app/routes/scans/compare"),
+    "ScanCompareRoute",
+  ),
+  staticData: { crumb: paths.scanCompare.label },
+  loader: ({ context, params }) => {
+    void context.queryClient.prefetchQuery(
+      getComparisonQueryOptions(params.scanId, params.baselineId),
+    );
+  },
+});
+
 const systemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "system",
@@ -135,6 +151,7 @@ const routeTree = rootRoute.addChildren([
   projectsRoute.addChildren([projectsIndexRoute, projectRoute]),
   scansRoute,
   scanRoute,
+  scanCompareRoute,
   findingsRoute,
   systemRoute,
 ]);

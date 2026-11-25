@@ -123,3 +123,24 @@ def sarif_findings(path: Path, tool: str, snapshot: str) -> tuple[list[Finding],
                 }
             )
     return records, complete
+
+
+def unanalysed_files(raw: bytes) -> list[str]:
+    """Files a SARIF log's tool execution notifications name at warning or error level."""
+    try:
+        doc = json.loads(raw)
+    except ValueError:
+        return []
+    files: set[str] = set()
+    for run in doc.get("runs") or []:
+        for invocation in run.get("invocations") or []:
+            for note in invocation.get("toolExecutionNotifications") or []:
+                if (note.get("level") or "warning") not in {"warning", "error"}:
+                    continue
+                for location in note.get("locations") or []:
+                    uri = (
+                        (location.get("physicalLocation") or {}).get("artifactLocation") or {}
+                    ).get("uri")
+                    if isinstance(uri, str):
+                        files.add(uri.removeprefix("./"))
+    return sorted(files)

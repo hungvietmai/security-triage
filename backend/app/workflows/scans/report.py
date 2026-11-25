@@ -18,6 +18,7 @@ and nothing is silently dropped:
                     them and the SARIF export carries them.
 """
 
+import uuid
 from typing import Any
 
 from sqlalchemy import func, select
@@ -100,10 +101,11 @@ def _candidates(
         family = first_unit.analysis_family or single
         language = next((languages[u.id] for u, _ in members_of_key if u.id in languages), None)
         member = members.get((family or "", language or ""))
-        # Units of one candidate are decided together; "filtered" needs every one.
-        disposition = (
-            "filtered" if all(a.disposition == "filtered" for _, a in members_of_key) else "review"
-        )
+        # Units of one candidate are decided together; "filtered" needs every one. Units of one
+        # candidate share a file, so a review scope leaves all of them out or none.
+        dispositions = {a.disposition for _, a in members_of_key}
+        disposition = next(iter(dispositions)) if len(dispositions) == 1 else "review"
+        scope = first.evidence.get("review_scope") if disposition == "out_of_scope" else None
         candidates.append(
             {
                 "candidate_key": key,
@@ -122,7 +124,9 @@ def _candidates(
                 # Every rule whose evidence was complete, not only the first.
                 "filter_rules": (adjudication or {}).get("rules")
                 or [rule for rule in [(adjudication or {}).get("rule")] if rule],
-                "reason": (adjudication or {}).get("reason") or first.reason,
+                "reason": first.reason
+                if scope
+                else (adjudication or {}).get("reason") or first.reason,
                 "unit_ids": [unit.id for unit, _ in members_of_key],
                 "raw_alerts": sum(alerts.get(unit.id, 0) for unit, _ in members_of_key),
                 "analysis_family": family,
@@ -132,11 +136,12 @@ def _candidates(
                 ),
                 "language": language,
                 "profile_id": member["profile_id"] if member else (None if members else own),
+                "review_scope": scope,
             }
         )
     candidates.sort(
         key=lambda c: (
-            c["disposition"] == "filtered",
+            _DISPOSITION_ORDER[c["disposition"]],
             _TIER_ORDER[c["priority"]],
             c["path"] or "",
             c["start_line"] or 0,
@@ -144,6 +149,36 @@ def _candidates(
         )
     )
     return candidates
+
+
+# The review list first, then what evidence filtered, then what lies outside the review scope.
+_DISPOSITION_ORDER = {"review": 0, "filtered": 1, "out_of_scope": 2}
+
+
+def _scope_files(outside: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each file outside a review scope, with its candidates, alerts and tools."""
+    files: dict[tuple[str, str | None], dict[str, Any]] = {}
+    for candidate in outside:
+        scope = candidate["review_scope"] or {}
+        entry = files.setdefault(
+            (candidate["path"] or "", candidate["language"]),
+            {
+                "path": candidate["path"] or "",
+                "language": candidate["language"],
+                "scope": scope.get("scope", ""),
+                "reason": scope.get("label", ""),
+                "candidates": 0,
+                "raw_alerts": 0,
+                "tools": set(),
+            },
+        )
+        entry["candidates"] += 1
+        entry["raw_alerts"] += candidate["raw_alerts"]
+        entry["tools"].update(candidate["tools"])
+    return [
+        {**entry, "tools": sorted(entry["tools"])}
+        for _, entry in sorted(files.items(), key=lambda item: (item[0][0], item[0][1] or ""))
+    ]
 
 
 def _by_rule(filtered: list[dict[str, Any]]) -> dict[str, int]:
@@ -170,10 +205,13 @@ def _family_reports(
     reports = []
     for name in (*FAMILIES, UNASSIGNED):
         mine = [c for c in candidates if c["analysis_family"] == name]
-        if not mine:
+        # A family a member assessed stays in the report with no candidate: what ran and found
+        # nothing (or did not complete) is part of what the scan says.
+        if not mine and not any(family == name for family, _ in runs):
             continue
         main = [c for c in mine if c["disposition"] == "review"]
         filtered = [c for c in mine if c["disposition"] == "filtered"]
+        outside = [c for c in mine if c["disposition"] == "out_of_scope"]
         reports.append(
             {
                 "family": name,
@@ -186,6 +224,8 @@ def _family_reports(
                 "candidates": len(mine),
                 "main_list": len(main),
                 "filtered": len(filtered),
+                "out_of_scope": len(outside),
+                "out_of_scope_files": _scope_files(outside),
                 "main_list_by_priority": {
                     tier: sum(c["priority"] == tier for c in main) for tier in TIERS
                 },
@@ -195,16 +235,51 @@ def _family_reports(
                     for state in _EVIDENCE_STATES
                     if (count := sum(c["evidence_state"] == state for c in mine))
                 },
-                "languages": _language_rows(name, mine, runs),
+                "languages": _language_rows(name, mine, runs, scan.config.get("steps") or {}),
             }
         )
     return reports
 
 
-def _language_rows(
-    family: str, mine: list[dict[str, Any]], runs: dict[tuple[str, str], dict[str, Any]]
+# Steps that only probe a tool's version; every other step's output feeds the family's units.
+# (Steps are listed by exclusion so that a new kind of pass, such as a member's combined
+# "detection+evidence" pass, is never left out of what the report says ran.)
+PROBE_STEP_KINDS = frozenset({"version"})
+
+
+def family_steps(
+    steps: dict[str, dict[str, dict[str, Any]]], family: str, language: str
 ) -> list[dict[str, Any]]:
-    """The family's counts per language, with that language's member and run state.
+    """The steps of one language that served `family`: what actually ran for it, with its state.
+
+    A composite scan records whom each step serves; a single-profile scan does not, and all its
+    steps serve its one family.
+    """
+    out = []
+    for name, step in sorted((steps.get(language) or {}).items()):
+        serves = step.get("serves")
+        if serves is not None and family not in serves:
+            continue
+        if step.get("kind") in PROBE_STEP_KINDS or name.endswith("-version"):
+            continue
+        out.append(
+            {
+                "name": name,
+                "kind": step.get("kind"),
+                "status": step.get("status"),
+                "raw_findings": step.get("raw_findings"),
+            }
+        )
+    return out
+
+
+def _language_rows(
+    family: str,
+    mine: list[dict[str, Any]],
+    runs: dict[tuple[str, str], dict[str, Any]],
+    steps: dict[str, dict[str, dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """The family's counts per language, with that language's member, run state and steps.
 
     detection_alerts here counts the alerts of the language's candidates; for a family whose
     member stores evidence-query results with its units, those results are counted too.
@@ -228,6 +303,8 @@ def _language_rows(
                 "candidates": len(theirs),
                 "main_list": sum(c["disposition"] == "review" for c in theirs),
                 "filtered": sum(c["disposition"] == "filtered" for c in theirs),
+                "out_of_scope": sum(c["disposition"] == "out_of_scope" for c in theirs),
+                "steps": family_steps(steps, family, language),
             }
         )
     return rows
@@ -284,6 +361,7 @@ def build_report(session: Session, scan: Scan) -> dict[str, Any]:
             "candidates": len(candidates),
             "main_list": len(main),
             "filtered": len(filtered),
+            "out_of_scope": sum(c["disposition"] == "out_of_scope" for c in candidates),
             "demoted": sum(c["priority"] in _DEMOTED for c in main),
         },
         "sources": {
@@ -302,8 +380,48 @@ def build_report(session: Session, scan: Scan) -> dict[str, Any]:
     }
 
 
-def build_sarif(session: Session, scan: Scan) -> dict[str, Any]:
+def sarif_positions(session: Session, scan: Scan) -> dict[uuid.UUID, tuple[int, int]]:
+    """Each exported finding's run and result index in `build_sarif`'s log, without building it.
+
+    The same rows in the same order as `build_sarif` (findings by language, tool and result index; a
+    finding in a unit this scan does not read is skipped), but only their IDs: the comparison needs
+    the positions, not the results, and building the whole log read every raw result.
+    """
+    kept = set(
+        session.scalars(
+            select(LocationUnit.id)
+            .join(UnitAssessment, UnitAssessment.unit_id == LocationUnit.id)
+            .where(*service.result_filters(scan))
+        )
+    )
+    run_index: dict[tuple[str, str], int] = {}
+    results: dict[tuple[str, str], int] = {}
+    positions: dict[uuid.UUID, tuple[int, int]] = {}
+    for finding_id, language, tool, unit_id in session.execute(
+        select(Finding.id, ToolRun.language, ToolRun.tool, UnitFinding.unit_id)
+        .join(ToolRun, ToolRun.id == Finding.tool_run_id)
+        .outerjoin(UnitFinding, UnitFinding.finding_id == Finding.id)
+        .where(ToolRun.scan_id == scan.id)
+        .order_by(ToolRun.language, ToolRun.tool, Finding.result_index)
+    ):
+        if unit_id is not None and unit_id not in kept:
+            continue
+        key = (language, tool)
+        index = run_index.setdefault(key, len(run_index))
+        positions[finding_id] = (index, results.get(key, 0))
+        results[key] = results.get(key, 0) + 1
+    return positions
+
+
+def build_sarif(
+    session: Session,
+    scan: Scan,
+    positions: dict[uuid.UUID, tuple[int, int]] | None = None,
+) -> dict[str, Any]:
     """Every stored result, one run per tool pass, annotated with its candidate and disposition.
+
+    With `positions`, also record for each exported finding its run index and result index in the
+    returned log, so another view (the scan comparison) can point at the exact result.
 
     A filtered candidate's alerts carry a SARIF suppression with the filter reason, so a SARIF
     viewer hides them by default without losing them. An alert also carries its analysis
@@ -394,6 +512,21 @@ def build_sarif(session: Session, scan: Scan) -> dict[str, Any]:
                 "ranked": True,
                 "resultRole": role,
             }
+            if assessment.disposition == "out_of_scope":
+                triage["reviewScope"] = assessment.evidence.get("review_scope")
+            # Per-reason adjudication (command-injection-v0.7): this alert's own entry of the
+            # candidate's ledger, so the exported result says whether its reason was refuted.
+            ledger = (adjudication or {}).get("reasons") or []
+            entry = next(
+                (r for r in ledger if r.get("raw_id") == finding.evidence.get("raw_id")), None
+            )
+            if entry is not None:
+                triage["reason"] = {
+                    "status": entry["status"],
+                    "claimFamily": entry["claim_family"],
+                    "refutedBy": entry["refuted_by"],
+                    "keptBecause": entry["kept_because"],
+                }
         classification = finding.evidence.get("classification")
         if classification is not None:
             triage["mappedCwes"] = classification["mapped_cwes"]
@@ -411,6 +544,11 @@ def build_sarif(session: Session, scan: Scan) -> dict[str, Any]:
                     "justification": (adjudication or {}).get("reason") or assessment.reason,
                 }
             ]
+        elif assessment is not None and assessment.disposition == "out_of_scope":
+            # Outside the declared review scope: not reviewed, and not evidence against the alert.
+            result["suppressions"] = [
+                {"kind": "external", "status": "accepted", "justification": assessment.reason}
+            ]
         entry = runs.setdefault(
             (run.language, run.tool),
             {
@@ -419,5 +557,10 @@ def build_sarif(session: Session, scan: Scan) -> dict[str, Any]:
                 "results": [],
             },
         )
+        if positions is not None:
+            positions[finding.id] = (
+                list(runs).index((run.language, run.tool)),
+                len(entry["results"]),
+            )
         entry["results"].append(result)
     return {"$schema": SARIF_SCHEMA, "version": "2.1.0", "runs": list(runs.values())}

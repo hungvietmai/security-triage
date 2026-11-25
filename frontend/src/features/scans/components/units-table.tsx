@@ -20,6 +20,7 @@ import {
   UNITS_PAGE_SIZE,
   type Disposition,
   type Family,
+  type ReviewOrder,
   type Tier,
   type Tool,
   type Unit,
@@ -40,6 +41,7 @@ export function UnitsTable({
   tool,
   list,
   family,
+  order,
   onPageChange,
   onSelect,
 }: {
@@ -49,6 +51,7 @@ export function UnitsTable({
   tool?: Tool;
   list?: Disposition;
   family?: Family;
+  order?: ReviewOrder;
   onPageChange: (page: number) => void;
   onSelect: (unitId: string) => void;
 }) {
@@ -61,6 +64,7 @@ export function UnitsTable({
       tool,
       disposition: list,
       family,
+      order,
     },
   });
   if (query.isPending) return <p role="status">Đang tải đơn vị…</p>;
@@ -73,6 +77,8 @@ export function UnitsTable({
       />
     );
   const data = query.data;
+  // The server ranks the list by evidence (experimental) and says why for each unit.
+  const ranked = data.items.some((unit) => unit.review_order);
   return (
     <div className="space-y-4">
       {data.items.length === 0 ? (
@@ -85,6 +91,7 @@ export function UnitsTable({
           <TableHeader>
             <TableRow>
               {[
+                ...(ranked ? ["Lý do ưu tiên"] : []),
                 "Mức",
                 "Nhóm",
                 "file:dòng",
@@ -108,6 +115,22 @@ export function UnitsTable({
                 className="cursor-pointer"
                 onClick={() => onSelect(unit.id)}
               >
+                {ranked && (
+                  <TableCell className="max-w-72 whitespace-normal">
+                    {unit.review_order ? (
+                      <span
+                        title={`Vị trí theo bằng chứng ${unit.review_order.position}, theo hàng đợi ${unit.review_order.queue_position}`}
+                      >
+                        <Badge variant="secondary" className="mr-1">
+                          #{unit.review_order.position}
+                        </Badge>
+                        {unit.review_order.reason}
+                      </span>
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
+                )}
                 <TableCell>
                   <Badge variant="outline">{unit.priority}</Badge>
                 </TableCell>
@@ -165,7 +188,7 @@ export function UnitsTable({
                 <TableCell className="max-w-56 whitespace-normal">
                   {unit.disposition === "filtered"
                     ? `${DISPOSITIONS.filtered}: ${FILTER_RULES[unit.filter_rule ?? ""] ?? unit.filter_rule ?? "có bằng chứng"}`
-                    : DISPOSITIONS.review}
+                    : DISPOSITIONS[unit.disposition]}
                 </TableCell>
                 <TableCell className="max-w-56 whitespace-normal">
                   {EVIDENCE_STATES[unit.evidence_state]}

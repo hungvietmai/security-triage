@@ -10,7 +10,8 @@ import { expect, test } from "@playwright/test";
  *   FULL_STACK_URL=http://127.0.0.1:5173 FULL_STACK_OUTPUT=../artifacts/cwe22js-eval/rule/ui-v09 \
  *     npx playwright test multi-cwe-v09-full-stack
  *
- * The test keeps the form's default, multi-cwe-v0.9, and scans a development repository of the G6 study (the
+ * The test picks multi-cwe-v0.9 (the measured deep-review profile; the form's default is the standard
+ * mode, multi-cwe-v0.21 since 2026-11-25, and the deep mode is multi-cwe-v0.22) and scans a development repository of the G6 study (the
  * `multer` topic source, development split; never measured data): its JavaScript CWE-22 alerts on
  * multer's stored upload path are filtered by G6, and one alert from the request body is kept. The scan
  * page, the before/after report and the downloaded SARIF must show that, with every original alert
@@ -24,7 +25,7 @@ const SOURCE = {
   commit: "34ceb297be8b43615decc7c55747135c05d860b8",
 };
 const PROFILE_LABEL =
-  "CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Thử nghiệm: gạn CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";
+  "Rà sâu, bản đã đo · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Bandit tự viết SARIF; gạn CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";
 const RULE = "G6_JS_SERVER_CHOSEN_PATH";
 
 type Scan = {
@@ -70,7 +71,7 @@ test.describe("multi-cwe-v0.9: rule G6 on the complete stack", () => {
   test.skip(!stack, "Set FULL_STACK_URL to a running stack to run this test");
   test.setTimeout(45 * 60_000);
 
-  test("creates the default multi-cwe-v0.9 scan from the form, filters the proven upload paths and exports every alert", async ({
+  test("creates a multi-cwe-v0.9 scan from the form, filters the proven upload paths and exports every alert", async ({
     page,
   }) => {
     const api = `${stack}/api/v1`;
@@ -83,7 +84,9 @@ test.describe("multi-cwe-v0.9: rule G6 on the complete stack", () => {
     const main = page.getByRole("main");
     await main.getByRole("button", { name: "Tạo scan" }).click();
     const dialog = page.getByRole("dialog", { name: "Tạo scan mới" });
-    // multi-cwe-v0.9 is the form's default: nothing is picked.
+    // The form's default is the standard mode (multi-cwe-v0.21); the measured deep profile is picked.
+    await dialog.getByRole("combobox", { name: "Profile" }).click();
+    await page.getByRole("option", { name: PROFILE_LABEL }).click();
     await expect(dialog.getByRole("combobox", { name: "Profile" })).toHaveText(
       PROFILE_LABEL,
     );

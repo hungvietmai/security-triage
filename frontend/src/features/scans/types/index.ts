@@ -4,11 +4,24 @@ import type { Schemas } from "@/types/api";
 export type Scan = Schemas["ScanRead"];
 export type ScanCreate = Schemas["ScanCreate"];
 export type ScanAccepted = Schemas["ScanAccepted"];
-export type Unit = Schemas["UnitSummary"];
+export type Unit = Schemas["UnitListItem"];
 export type UnitDetail = Schemas["UnitDetail"];
 export type UnitPage = Schemas["UnitPage"];
 export type Finding = Schemas["FindingRead"];
 export type ScanReport = Schemas["ScanReport"];
+export type ScanComparison = Schemas["ScanComparison"];
+export type ComparisonFamily = Schemas["ComparisonFamily"];
+export type ComparedUnit = Schemas["ComparedUnit"];
+export type ComparedAlert = Schemas["ComparedAlert"];
+export type SarifLog = Schemas["SarifLog"];
+/** A result of a scan's /report.sarif; a removed unit's alerts sit in the baseline scan's export.
+ * `rawId` names the same alert in the SARIF the tool wrote: pass, run index and result index. */
+export type SarifPosition = {
+  scanId: string;
+  run: number;
+  result: number;
+  rawId: string | null;
+};
 export type Disposition = Unit["disposition"];
 export type Tier = Unit["priority"];
 export type Family = NonNullable<Unit["analysis_family"]>;
@@ -38,9 +51,18 @@ export const TOOLS = [
   "codeql",
 ] as const satisfies readonly Tool[];
 // The main review list, and candidates a tool proved false (kept, shown separately).
+export type ReviewOrder = NonNullable<UnitsQuery["order"]>;
+// The evidence order is experimental (multi-cwe-v0.14); the queue order is the tier, then the unit key.
+export const REVIEW_ORDERS = {
+  evidence: "Theo bằng chứng (thử nghiệm)",
+  queue: "Theo mức ưu tiên (hàng đợi)",
+} as const satisfies Record<ReviewOrder, string>;
+// A unit outside its family's declared review scope (CWE-89 test code under multi-cwe-v0.15/v0.16) is
+// stored and traceable, but neither in the review list nor filtered on evidence.
 export const DISPOSITIONS = {
   review: "Danh sách rà chính",
   filtered: "Đã gạn",
+  out_of_scope: "Ngoài phạm vi rà",
 } as const satisfies Record<Disposition, string>;
 export const FILTER_RULES: Record<string, string> = {
   G3_SEMGREP_DEAD_BRANCH:
@@ -53,6 +75,28 @@ export const FILTER_RULES: Record<string, string> = {
     "CodeQL chứng minh chuỗi lệnh JavaScript chỉ gồm hằng và giá trị số",
   G6_JS_SERVER_CHOSEN_PATH:
     "CodeQL chứng minh đường dẫn CWE-22 do máy chủ chọn (thư mục cố định, vị trí multer đặt cho tệp tải lên)",
+  G7_JS_CONTENT_TYPE_AGREEMENT:
+    "Bước kiểm tra và mọi bộ đọc body diễn giải Content-Type như nhau trên mọi giá trị thử",
+  G8_CONSTANT_ARGV:
+    "Danh sách đối số của lời gọi Python là hằng (hệ thống và Semgrep cùng xác nhận từng phần tử)",
+  G9_CONSTANT_ORIGIN:
+    "Lệnh của lời gọi Python chỉ gồm hằng (hệ thống chứng minh, Joern xác nhận)",
+  G10_SQL_TEXT_NOT_DATA:
+    "Văn bản SQL chỉ nhận hằng, số và placeholder (hệ thống chứng minh, CodeQL xác nhận)",
+};
+// Status of one reason (one alert) in a per-reason ledger (command-injection-v0.7).
+export const REASON_STATUSES: Record<string, string> = {
+  refuted: "Đã bác bỏ",
+  refuted_under_assumption:
+    "Đã bác bỏ, theo giả định A1 (môi trường chạy tin cậy)",
+  open: "Còn mở",
+  contradicted: "Mâu thuẫn với bằng chứng khác",
+  not_checked: "Chưa kiểm được (thiếu dữ liệu)",
+};
+// Claim family of a reason: what the rule asserts.
+export const CLAIM_FAMILIES: Record<string, string> = {
+  flow: "Luồng dữ liệu",
+  audit: "Bắt mẫu",
 };
 // Analysis families of a scan: one CWE each, or findings whose family could not be named.
 export const FAMILIES = {
@@ -62,6 +106,7 @@ export const FAMILIES = {
   "cross-site-scripting": "CWE-79 · Cross-site scripting (XSS)",
   ssrf: "CWE-918 · Server-side request forgery (SSRF)",
   "path-traversal-js": "CWE-22 · Path traversal (JavaScript/TypeScript)",
+  "parser-differential": "CWE-1471 · Parser differential",
   unassigned: "Chưa xác định nhóm",
 } as const satisfies Record<Family, string>;
 // What the evidence says about a unit. Separate from the scan's status and from the filter
@@ -97,6 +142,65 @@ export const KEPT_REASONS: Record<string, string> = {
   rule_not_claimed: "Không thành viên nào của lượt quét khai rule này",
   definition_unverified: "Không xác định được một định nghĩa rule đã ghim",
   ambiguous_family: "Nhiều hơn một nhóm phân tích khai rule này",
+  interpreters_disagree:
+    "Bước kiểm tra bỏ qua một giá trị Content-Type mà bộ đọc body vẫn nhận",
+  crosscheck_undetermined:
+    "Không đối chiếu được hai bước (phép toán hoặc biểu thức chính quy chưa mô hình hóa)",
+  not_an_interpretation_pair:
+    "Cảnh báo không mang mô tả của một cặp bước để đối chiếu",
+  candidate_file_not_analysed_by_every_tool:
+    "Lượt chạy dở và một công cụ không phân tích được chính tệp này",
+  constant_proof_contradicted_by_flow_claim:
+    "Lệnh được chứng minh là hằng, nhưng một luồng dữ liệu tới đó chưa bị bác bỏ",
+  argv_proof_not_confirmed_by_semgrep:
+    "Danh sách đối số được chứng minh là hằng, nhưng Semgrep không xác nhận đủ từng phần tử",
+  constant_origin_not_confirmed_by_second_source:
+    "Lệnh được chứng minh chỉ gồm hằng, nhưng Joern không xác nhận lời gọi này",
+  wildcard_reason_not_refuted_by_a_constant_command:
+    "Lý do là ký tự đại diện trong lệnh shell; lệnh hằng không trả lời lý do này",
+  reason_of_unknown_claim: "Chưa xác định được luật của cảnh báo khẳng định gì",
+  rule_without_path_evidence:
+    "Gói bằng chứng không xét luật này (chỉ js/path-injection được xét)",
+  evidence_query_did_not_examine_this_path:
+    "Truy vấn đối chứng không báo đúng vị trí này nên không đối chiếu được",
+  path_not_proven_server_chosen:
+    "Không chứng minh được toàn bộ đường dẫn do máy chủ chọn",
+  another_path_in_the_call_not_proven:
+    "Một đường dẫn khác trong cùng lời gọi chưa được chứng minh",
+  another_alert_in_the_call_not_refuted:
+    "Lời gọi còn cảnh báo khác chưa bị bác bỏ: bằng chứng chỉ bao phủ một phần",
+  baseline_alert_names_no_source:
+    "Cảnh báo gốc không nêu nguồn nên không đối chiếu được từng luồng",
+  evidence_result_names_no_source:
+    "Kết quả bằng chứng không nêu nguồn nên không biết luồng nào còn được báo",
+  // Rule G10 (sql-injection-v0.9, CWE-89 Python).
+  rule_without_sql_text_evidence:
+    "Quy tắc G10 chỉ xét mục chỉ có cảnh báo Bandit B608; mục này có cảnh báo khác",
+  sql_text_not_proven:
+    "Không chứng minh được rằng mọi giá trị đưa vào văn bản SQL không phải dữ liệu",
+  sql_text_proven_for_a_reason_that_does_not_filter:
+    "Văn bản SQL được chứng minh theo lý do chưa được phép gạn (chỉ gồm hằng, hoặc không thực thi)",
+  sql_text_query_did_not_examine_this_text:
+    "Truy vấn đối chứng không báo đúng biểu thức này nên không đối chiếu được",
+  sql_text_not_confirmed_by_second_source:
+    "Văn bản SQL được chứng minh không chứa dữ liệu, nhưng CodeQL không xác nhận biểu thức này",
+};
+// Conditions rule G6 checks for one alert (path-traversal-js-v0.4 ledger).
+export const G6_CONDITIONS: Record<string, string> = {
+  detection_complete: "Lượt phát hiện hoàn tất",
+  evidence_step_complete: "Lượt bằng chứng hoàn tất",
+  rule_covered_by_evidence: "Luật được gói bằng chứng xét",
+  control_examined_exact_region: "Truy vấn đối chứng báo đúng vùng",
+  call_named: "Biết lời gọi chứa đường dẫn",
+  whole_value_server_chosen:
+    "Toàn bộ đường dẫn do máy chủ chọn (nguồn là tệp tải lên, cấu hình multer đã chứng minh)",
+  every_other_path_in_call_proven:
+    "Mọi đường dẫn khác trong lời gọi được chứng minh",
+  every_alert_in_call_refuted: "Mọi cảnh báo trong lời gọi đã bị bác bỏ",
+};
+export const ASSUMPTION_STATUSES: Record<string, string> = {
+  checked_by_query: "truy vấn tự kiểm",
+  declared: "giả định của quy tắc, không kiểm được từ mã",
 };
 export const UNITS_PAGE_SIZE = 20;
 export const SCAN_POLL_INTERVAL = 3_000;
@@ -104,3 +208,10 @@ export const SCAN_POLL_INTERVAL = 3_000;
 export function isScanActive(status: Scan["status"]) {
   return status === "queued" || status === "running";
 }
+// What a unit of the scan is against the baseline scan of the same snapshot (GET /scans/{id}/compare/{baseline}).
+export const COMPARISON_GROUPS = {
+  new: "Mới: chỉ lượt này có, phải rà thêm",
+  merged: "Đã gộp: mục cũ có thêm cảnh báo",
+  regrouped: "Chia lại: cảnh báo của nhiều mục cũ, hoặc một phần",
+  removed: "Bị bỏ: mục của lượt mốc không còn cảnh báo nào",
+} as const satisfies Record<"new" | "merged" | "regrouped" | "removed", string>;

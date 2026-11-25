@@ -1,0 +1,27 @@
+{
+  "config_id": "ssrf-v0.2-javascript",
+  "purpose": "Experimental scan: detect CWE-918 (server-side request forgery) in JavaScript and TypeScript with the standard query js/request-forgery (byte copy, server-side remote sources) and the project's query st/cwe-918-js/mcp-request-forgery (the input of an MCP tool call reaching the URL of a request), both from the pinned pack rules/codeql/ssrf-mcp-js-v0.1, and keep every alert for review. No ranking policy and no filter condition.",
+  "scanners": [
+    "codeql"
+  ],
+  "semgrep_version": "1.178.0",
+  "codeql_version": "2.27.1",
+  "jobs": 1,
+  "timeout_seconds": 600,
+  "semgrep_rules": [],
+  "codeql_query_pack": "rules/codeql/ssrf-mcp-js-v0.1",
+  "codeql_queries": [
+    "queries/RequestForgery.ql",
+    "queries/McpRequestForgery.ql"
+  ],
+  "codeql_query_sha256": {
+    "queries/RequestForgery.ql": "935b8e54e10997d0792a5c346c9a0da79c9d977c51f3a7096acfb9f6464866b1",
+    "queries/McpRequestForgery.ql": "5dcc6aa0e4264241971afd258cfe1441646ff8fc43286b51b0ddec7b8305da26"
+  },
+  "codeql_bundle": {
+    "release": "codeql-bundle-v2.27.1",
+    "sha256": "8d30281899f150633913b08cf4eae755be607f282d643ad418ad638f4210e833",
+    "javascript_query_pack": "2.4.6"
+  },
+  "language": "javascript"
+}

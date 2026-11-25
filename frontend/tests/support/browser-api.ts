@@ -122,6 +122,7 @@ export async function installBrowserApi(page: Page, { failed = false } = {}) {
           candidates: units.length,
           main_list: units.length,
           filtered: 0,
+          out_of_scope: 0,
           demoted: 0,
         },
         sources: {

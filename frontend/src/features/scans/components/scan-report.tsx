@@ -41,10 +41,46 @@ const STAGES: {
   { key: "main_list", label: "Danh sách rà chính sau khi gạn" },
   { key: "filtered", label: "Đã gạn vì thỏa điều kiện gạn của nhóm" },
   {
+    key: "out_of_scope",
+    label:
+      "Ngoài phạm vi rà đã khai báo (mã kiểm thử): không vào danh sách rà, có trong SARIF",
+    whenPresent: true,
+  },
+  {
     key: "demoted",
     label: "Chỉ hạ ưu tiên (P3/P4), vẫn trong danh sách rà chính",
   },
 ];
+
+// Steps that run no analysis of their own (the shared CodeQL database, the sink locator) show only
+// when incomplete; every other step of a family is listed as what ran.
+const QUIET_STEPS = new Set(["shared", "locator"]);
+
+const STEP_STATES: Record<string, string> = {
+  partial: "dở",
+  failed: "lỗi",
+};
+
+type ReportStep = {
+  name: string;
+  kind: string | null;
+  status: string | null;
+};
+
+// What ran for one family and language: its tool passes, plus any data step that did not complete
+// (a partial or failed step means part of the family's data is missing).
+function ranSteps(steps: ReportStep[] | undefined): string {
+  const shown = (steps ?? []).filter(
+    (step) => !QUIET_STEPS.has(step.kind ?? "") || step.status !== "completed",
+  );
+  if (!shown.length) return "";
+  const names = shown.map((step) =>
+    step.status && step.status !== "completed"
+      ? `${step.name} (${STEP_STATES[step.status] ?? step.status})`
+      : step.name,
+  );
+  return ` · đã chạy: ${names.join(", ")}`;
+}
 
 function Counts({
   label,
@@ -106,6 +142,18 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
         typeof record.seconds === "number" ? record.seconds.toFixed(1) : "—",
         typeof record.raw_findings === "number" ? record.raw_findings : "—",
       ]),
+  );
+  // Files a family's declared review scope leaves out: their alerts are kept and exported, not reviewed.
+  const outsideFiles = report.families.flatMap((family) =>
+    (family.out_of_scope_files ?? []).map((file) => [
+      FAMILIES[family.family],
+      file.path,
+      file.language ?? "—",
+      `${file.reason} (${file.scope})`,
+      file.candidates,
+      file.raw_alerts,
+      file.tools.join(", "),
+    ]),
   );
   return (
     <section className="space-y-4" aria-label="Báo cáo trước–sau">
@@ -172,11 +220,26 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
           family.languages
             .map(
               (row) =>
-                `${row.language} (${row.profile_id ?? "—"}${row.status ? `, ${row.status}` : ""}): ${row.candidates} ứng viên, ${row.main_list} rà chính, ${row.filtered} đã gạn`,
+                `${row.language} (${row.profile_id ?? "—"}${row.status ? `, ${row.status}` : ""}): ${row.candidates} ứng viên, ${row.main_list} rà chính, ${row.filtered} đã gạn${row.out_of_scope ? `, ${row.out_of_scope} ngoài phạm vi rà` : ""}${ranSteps(row.steps)}`,
             )
             .join("; ") || "—",
         ])}
       />
+      {outsideFiles.length > 0 && (
+        <Counts
+          label="Tệp ngoài phạm vi rà"
+          head={[
+            "Nhóm",
+            "Tệp",
+            "Ngôn ngữ",
+            "Lý do",
+            "Mục",
+            "Cảnh báo",
+            "Công cụ",
+          ]}
+          rows={outsideFiles}
+        />
+      )}
       <Counts
         label="Đóng góp của từng công cụ"
         head={["Công cụ", "Ứng viên có báo", "Chỉ công cụ này báo"]}

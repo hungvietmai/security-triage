@@ -2,14 +2,18 @@
 
 Runs before Celery in the worker container: every file of every profile must match its hash,
 and the installed Semgrep, CodeQL, Bandit and ESLint must be the versions in tools/pins.env
-and the profiles. Bandit and ESLint are checked only when a profile uses them.
+and the profiles. Bandit and ESLint are checked only when a profile uses them. Joern is optional
+(tools/joern/): a profile that names it must name the pinned version, and an installed copy must
+be that version; without Joern the worker starts and rule G9 keeps every candidate.
 """
 
+import shutil
 import tempfile
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
 from app.core.config import get_settings
+from app.scanners.joern import installed_version
 from app.scanners.process import (
     ProcessRecord,
     ToolName,
@@ -28,6 +32,8 @@ from app.workflows.scans.families import members_of
 
 # Screening tools a profile config may add, and the pin that fixes each one's version.
 SCREENING_PINS: dict[ToolName, str] = {"bandit": "BANDIT_VERSION", "eslint": "ESLINT_VERSION"}
+JOERN_PINS = "tools/joern/pins.env"
+JOERN_MISSING = "joern not installed (rule G9 keeps every candidate)"
 
 
 def read_pins(path: Path) -> dict[str, str]:
@@ -55,6 +61,41 @@ def check_pins(profile: AnyProfile, pins: dict[str, str]) -> None:
                 raise ProfileError(f"{language} profile {tool} differs from tools/pins.env")
 
 
+def check_joern(
+    members: Sequence[AnyProfile],
+    pinned: Callable[[], str],
+    *,
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> str | None:
+    """What the ready line says about Joern; None when no profile names it as a second source.
+
+    `pinned` reads JOERN_VERSION of tools/joern/pins.env, and only when a profile needs it.
+    """
+    sources = [
+        (language, config.get("adjudication", {}).get("constant_origin", {}).get("second_source"))
+        for member in members
+        for language, config in member.configs.items()
+    ]
+    named = sorted(
+        (language, str(second.get("version")))
+        for language, second in sources
+        if second and second.get("tool") == "joern"
+    )
+    if not named:
+        return None
+    version = pinned()
+    for language, declared in named:
+        if declared != version:
+            raise ProfileError(f"{language} profile joern differs from {JOERN_PINS}")
+    binary = which_fn("joern")
+    if binary is None:
+        return JOERN_MISSING
+    actual = installed_version(binary)
+    if actual != version:
+        raise ProfileError(f"joern version mismatch: {actual} != {version}")
+    return f"joern {version}"
+
+
 def member_profiles(profile: LoadedProfile) -> list[AnyProfile]:
     """The profiles whose rules a scan with `profile` runs: itself, or a composite's members."""
     if not isinstance(profile, CompositeProfile):
@@ -71,6 +112,7 @@ def check(
     manifests: str | Iterable[str],
     *,
     tool_version_fn: ToolVersionCallable = tool_version,
+    which_fn: Callable[[str], str | None] = shutil.which,
 ) -> str:
     pins = read_pins(root / "tools/pins.env")
     profiles = [
@@ -94,8 +136,13 @@ def check(
             tool_version_fn(
                 tool, version, logs, tool, steps, working_directory=logs, invoke_fn=invoke
             )
+    joern = check_joern(
+        members, lambda: read_pins(root / JOERN_PINS)["JOERN_VERSION"], which_fn=which_fn
+    )
     loaded = ", ".join(f"{p.profile_id} sha256={p.manifest_sha256}" for p in profiles)
-    versions = ", ".join(f"{tool} {version}" for tool, version in tools.items())
+    versions = ", ".join(
+        [f"{tool} {version}" for tool, version in tools.items()] + ([joern] if joern else [])
+    )
     return f"Worker ready: profiles {loaded}, {versions}"
 
 

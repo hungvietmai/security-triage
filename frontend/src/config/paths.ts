@@ -5,6 +5,10 @@ export const paths = {
   project: { path: "/projects/$projectId", label: "Dự án" },
   scans: { path: "/scans", label: "Lượt quét" },
   scan: { path: "/scans/$scanId", label: "Chi tiết lượt quét" },
+  scanCompare: {
+    path: "/scans/$scanId/compare/$baselineId",
+    label: "So sánh lượt quét",
+  },
   findings: { path: "/findings", label: "Cảnh báo" },
   system: { path: "/system", label: "Hệ thống" },
 } as const;

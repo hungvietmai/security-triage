@@ -1,0 +1,58 @@
+{
+  "kind": "detection",
+  "profile_id": "ssrf-v0.2",
+  "languages": {
+    "javascript": {
+      "config": "profiles/ssrf-v0.2/javascript.json"
+    },
+    "python": {
+      "config": "profiles/ssrf-v0.2/python.json"
+    }
+  },
+  "rules": {
+    "javascript": {
+      "js/request-forgery": [
+        "CWE-918"
+      ],
+      "st/cwe-918-js/mcp-request-forgery": [
+        "CWE-918"
+      ]
+    },
+    "python": {
+      "py/full-ssrf": [
+        "CWE-918"
+      ],
+      "py/partial-ssrf": [
+        "CWE-918"
+      ],
+      "st/cwe-918-py/mcp-request-forgery": [
+        "CWE-918"
+      ]
+    }
+  },
+  "priority": "U",
+  "policy": {
+    "id": "ssrf-detect-and-keep",
+    "version": "0.2",
+    "source": "profiles/ssrf-v0.2/DETECTION.md"
+  },
+  "specification": "profiles/ssrf-v0.2/DETECTION.md",
+  "files": {
+    "profiles/ssrf-v0.2/DETECTION.md": "737b5bb5a4b8d48dc5902967b1dde6581b02a3047bc80e7c8039aba0bc3d49f7",
+    "profiles/ssrf-v0.2/javascript.json": "89aaa220fc94f15758a1ac503efa4215e82e162823b2449d2ccdf9d6164cb539",
+    "profiles/ssrf-v0.2/python.json": "584496c5fcb84499557270538607b5d877cc57ea39d35b9402fbfd5c54484408",
+    "rules/codeql/ssrf-mcp-js-v0.1/McpTool.qll": "0fa99099b0ddd354055a8076491e51e5e634e151b4186c954b194ca0cf35575c",
+    "rules/codeql/ssrf-mcp-js-v0.1/README.md": "1c68a84f43dc72fda2ee08b58fb1745725dc63fbaa2397de838749a61d43fe77",
+    "rules/codeql/ssrf-mcp-js-v0.1/codeql-pack.lock.yml": "7b2468cf3ec5147095a7f757da6be43b1f46f7346c2a889db980d8b81168c6b1",
+    "rules/codeql/ssrf-mcp-js-v0.1/qlpack.yml": "f58feb0d609ca5326caa021ce5c1cba51a7b389394e3a5a59a4e4830e11e1a31",
+    "rules/codeql/ssrf-mcp-js-v0.1/queries/McpRequestForgery.ql": "5dcc6aa0e4264241971afd258cfe1441646ff8fc43286b51b0ddec7b8305da26",
+    "rules/codeql/ssrf-mcp-js-v0.1/queries/RequestForgery.ql": "935b8e54e10997d0792a5c346c9a0da79c9d977c51f3a7096acfb9f6464866b1",
+    "rules/codeql/ssrf-mcp-py-v0.1/McpTool.qll": "fb6faf2c186abc612d50444dbcba9e4bfac599b81fdbf7d0d9846413dff09a68",
+    "rules/codeql/ssrf-mcp-py-v0.1/README.md": "683148e1d8fd946fefabc827f9eb8fb5067e65ad1594e80f656d05a9298ea3b5",
+    "rules/codeql/ssrf-mcp-py-v0.1/codeql-pack.lock.yml": "b4e2a719729f32ab25998458b1a3685fabf1957c48ce6b3c6ff074b17e658a27",
+    "rules/codeql/ssrf-mcp-py-v0.1/qlpack.yml": "e72482acf7938072698c3329c9198770ee123111c40a6ea85359f81e6eeacd05",
+    "rules/codeql/ssrf-mcp-py-v0.1/queries/FullServerSideRequestForgery.ql": "f48ee50c0ccbce0df4f11d65b8db32851fc5baa9dc83150da02f190d67263cef",
+    "rules/codeql/ssrf-mcp-py-v0.1/queries/McpRequestForgery.ql": "72637a52998b7534551f87fd899bd59f36cf8ac4db167e04d6190ad91ac0ac9d",
+    "rules/codeql/ssrf-mcp-py-v0.1/queries/PartialServerSideRequestForgery.ql": "799f1218d22381ff7257e7cb3bc8f0cc4480208de3169ecb0cde2618031f69f6"
+  }
+}

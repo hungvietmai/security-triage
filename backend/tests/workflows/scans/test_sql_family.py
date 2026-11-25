@@ -604,6 +604,7 @@ def test_sql_units_are_all_in_the_review_list_with_their_labels(client, engine):
             "units": 4,
             "review": 4,
             "filtered": 0,
+            "out_of_scope": 0,
             "held": 0,
         }
     ]

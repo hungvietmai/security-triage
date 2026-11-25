@@ -93,8 +93,8 @@ describe("Create scan dialog", () => {
         package: "@scope/package",
         version: "1.2.3-beta.1+build.2",
       },
-      // The form's default: the main choice.
-      profile: "multi-cwe-v0.9",
+      // The form's default: the standard scan mode (since 2026-11-25, CWE-78 member command-injection-v0.9).
+      profile: "multi-cwe-v0.21",
     });
   });
 
@@ -145,7 +145,7 @@ describe("Create scan dialog", () => {
     );
   });
 
-  it("lists the G6 profile first, as the default, with multi-cwe-v0.8 after it", async () => {
+  it("lists the standard mode first, as the default, then deep review and multi-cwe-v0.8", async () => {
     let input: Schemas["ScanCreate"] | undefined;
     server.use(
       http.post(
@@ -168,10 +168,95 @@ describe("Create scan dialog", () => {
     const { user, dialog } = await openForm();
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     const options = screen.getAllByRole("option").map((o) => o.textContent);
+    // The two modes since 2026-11-25: the CWE-78 Python member has a review scope for test code.
     expect(options[0]).toMatch(
-      /gạn CWE-22 JavaScript\/TypeScript theo bằng chứng \(G6\)/,
+      /^Quét thường · .*CWE-78 Python: sổ lý do, quy tắc G8, mã kiểm thử ngoài phạm vi rà; CWE-89 Python: CodeQL \+ Semgrep; CWE-22 có sổ lý do/,
     );
-    expect(options[1]).toMatch(/CWE-22 một nhóm cho Python và JavaScript/);
+    expect(options[1]).toMatch(
+      /^Rà sâu · .*CWE-78 Python thêm quy tắc G9 \(Joern xác nhận\), mã kiểm thử ngoài phạm vi rà; CWE-89 Python thêm Bandit và bước gộp/,
+    );
+    // Exactly one entry is the standard mode and one the deep mode.
+    expect(options.filter((o) => /^Quét thường · /.test(o ?? ""))).toHaveLength(
+      1,
+    );
+    expect(options.filter((o) => /^Rà sâu · /.test(o ?? ""))).toHaveLength(1);
+    // The measured deep-review profile stays listed after them.
+    expect(options[2]).toMatch(/^Rà sâu, bản đã đo · .*Bandit tự viết SARIF/);
+    // The evidence-ordered deep mode (experimental, measured once, not integrated) follows it.
+    expect(options[3]).toMatch(
+      /^Rà sâu, thử nghiệm: xếp danh sách rà theo bằng chứng/,
+    );
+    // The two modes with the CWE-89 member's declared file scope (experimental) follow it.
+    expect(options[4]).toMatch(
+      /^Quét thường, thử nghiệm: phạm vi tệp CWE-89 khai báo/,
+    );
+    expect(options[5]).toMatch(
+      /^Rà sâu, thử nghiệm: phạm vi tệp CWE-89 khai báo/,
+    );
+    expect(options[6]).toMatch(
+      /^Rà sâu, thử nghiệm: phạm vi tệp CWE-89 và gộp cùng điểm/,
+    );
+    // The two modes whose CWE-89 member also has the review scope (experimental) follow them.
+    expect(options[7]).toMatch(
+      /^Quét thường, thử nghiệm: phạm vi rà CWE-78 và CWE-89/,
+    );
+    expect(options[8]).toMatch(
+      /^Rà sâu, thử nghiệm: phạm vi rà CWE-78 và CWE-89/,
+    );
+    // The deep mode whose CWE-89 member filters by rule G10 (experimental) follows them.
+    expect(options[9]).toMatch(
+      /^Rà sâu, thử nghiệm: gạn CWE-89 theo bằng chứng \(G10\)/,
+    );
+    // The previous modes follow, newest first: those of 2026-11-24 to 2026-11-25 (the same CWE-78
+    // members without the review scope), those before 2026-11-24 (CWE-78 member
+    // command-injection-v0.3), then the standard mode before 2026-11-23, without CWE-22 reason ledgers.
+    expect(options[10]).toMatch(
+      /^Quét thường, bản trước 25\/11: CWE-78 chưa có phạm vi rà · .*CWE-78 Python: sổ lý do và quy tắc G8/,
+    );
+    expect(options[11]).toMatch(
+      /^Rà sâu, bản trước 25\/11: CWE-78 chưa có phạm vi rà · .*CWE-78 Python thêm quy tắc G9/,
+    );
+    expect(options[12]).toMatch(
+      /^Quét thường, bản trước 24\/11: CWE-78 chưa có sổ lý do/,
+    );
+    expect(options[13]).toMatch(
+      /^Rà sâu, bản trước 24\/11: CWE-78 chưa có G8 và G9/,
+    );
+    expect(options[14]).toMatch(/^Quét thường, bản trước 23\/11/);
+    expect(options[15]).toMatch(/CWE-22 một nhóm cho Python và JavaScript/);
+    // The CWE-1471 pilot is listed after them, never the default.
+    expect(options[16]).toMatch(/CWE-1471 · Thí điểm/);
+    // The standard mode, selected by default, says what its CWE-78 member does, and that a unit
+    // out of scope is not a filtered one.
+    expect(
+      dialog.getByText(/quy tắc G8 gạn lời gọi subprocess/),
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByText(/đếm riêng là ngoài phạm vi rà, không tính là đã gạn/),
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByText(/về phát hiện thì chưa đủ dữ liệu/),
+    ).toBeInTheDocument();
+    // The mode it replaced stays one choice away and names its successor.
+    await user.click(
+      screen.getByRole("option", { name: /^Quét thường, bản trước 25\/11/ }),
+    );
+    expect(
+      dialog.getByText(
+        /Chế độ quét thường từ 24\/11 tới 25\/11; từ 25\/11 là multi-cwe-v0\.21/,
+      ),
+    ).toBeInTheDocument();
+    await user.click(dialog.getByRole("combobox", { name: "Profile" }));
+    // The deep mode says where Bandit's alerts come from and what it needs for rule G9.
+    await user.click(screen.getByRole("option", { name: /^Rà sâu · / }));
+    expect(
+      dialog.getByText(/Bandit của nhóm CWE-89 Python xuất báo cáo JSON/),
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByText(/worker không có Joern vẫn quét xong/),
+    ).toBeInTheDocument();
+    expect(dialog.getByText(/kể cả bởi G9, giữ nguyên/)).toBeInTheDocument();
+    await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     // The same scan without G6 stays one choice away.
     await user.click(
       screen.getByRole("option", { name: /CWE-22 một nhóm cho Python/ }),
