@@ -1,0 +1,343 @@
+# Safety evidence for CWE-78 from Semgrep CE, version 0.2.
+# Pinned by the command-injection-v0.7 scan profile; see README.md in this directory.
+# The first three rules are those of command-injection-evidence-v0.1/dead-branch.yaml, byte for
+# byte (rule G3). The last two serve rule G8:
+#
+# st-argv-element          every element of a list or tuple written as the argument list of a
+#                          subprocess call (the control rule: what Semgrep enumerated)
+# st-argv-constant-element the elements that are one string literal (adjacent literals
+#                          included) or sys.executable; the regular expression makes the whole
+#                          element match, because metavariable-pattern also matches inside it
+#
+# Generated once; edit only by creating a new version directory.
+rules:
+  - id: st-cmd-flow-none
+    mode: taint
+    languages: [python]
+    severity: INFO
+    message: Data from a request, a parameter, argv, the environment or input() reaches this command.
+    pattern-sources:
+      - pattern: request.$ATTRIBUTE
+      - pattern: flask.request.$ATTRIBUTE
+      - pattern: sys.argv
+      - pattern: os.environ
+      - pattern: input(...)
+      - patterns:
+          - pattern-inside: |
+              def $FUNCTION(..., $PARAMETER, ...):
+                  ...
+          - focus-metavariable: $PARAMETER
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: subprocess.$CALL($COMMAND, ...)
+              - pattern: os.system($COMMAND)
+              - pattern: os.popen($COMMAND, ...)
+              - pattern: asyncio.create_subprocess_shell($COMMAND, ...)
+          - focus-metavariable: $COMMAND
+  - id: st-cmd-flow-all
+    mode: taint
+    languages: [python]
+    severity: INFO
+    message: The same data reaches this command without passing through a branch that never runs.
+    pattern-sources:
+      - pattern: request.$ATTRIBUTE
+      - pattern: flask.request.$ATTRIBUTE
+      - pattern: sys.argv
+      - pattern: os.environ
+      - pattern: input(...)
+      - patterns:
+          - pattern-inside: |
+              def $FUNCTION(..., $PARAMETER, ...):
+                  ...
+          - focus-metavariable: $PARAMETER
+    pattern-sanitizers:
+      - patterns:
+          - pattern: |
+              if $L > $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L > $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L > $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L > $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L < $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L < $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L < $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L < $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L >= $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L >= $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L >= $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L >= $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L <= $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L <= $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L <= $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L <= $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L == $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L == $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L == $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L == $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L != $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L != $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L != $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L != $R)
+          - focus-metavariable: $V
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: subprocess.$CALL($COMMAND, ...)
+              - pattern: os.system($COMMAND)
+              - pattern: os.popen($COMMAND, ...)
+              - pattern: asyncio.create_subprocess_shell($COMMAND, ...)
+          - focus-metavariable: $COMMAND
+  - id: st-dead-assignment
+    languages: [python]
+    severity: INFO
+    message: This assignment is in a branch whose constant condition never selects it.
+    pattern-either:
+      - patterns:
+          - pattern: |
+              if $L > $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L > $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L > $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L > $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L < $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L < $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L < $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L < $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L >= $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L >= $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L >= $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L >= $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L <= $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L <= $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L <= $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L <= $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L == $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L == $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L == $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L == $R)
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L != $R:
+                  ...
+              else:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: $L != $R
+          - focus-metavariable: $V
+      - patterns:
+          - pattern: |
+              if $L != $R:
+                  ...
+                  $X = $V
+                  ...
+          - metavariable-comparison:
+              comparison: not ($L != $R)
+          - focus-metavariable: $V
+  - id: st-argv-element
+    message: "An element of the argument list of this process call."
+    languages: [python]
+    severity: INFO
+    patterns:
+      - pattern-either:
+          - pattern: subprocess.$FN([..., $ELEMENT, ...], ...)
+          - pattern: subprocess.$FN((..., $ELEMENT, ...), ...)
+          - pattern: subprocess.$FN(args=[..., $ELEMENT, ...], ...)
+          - pattern: subprocess.$FN(args=(..., $ELEMENT, ...), ...)
+      - metavariable-regex:
+          metavariable: $FN
+          regex: ^(run|call|check_call|check_output|Popen)$
+      - focus-metavariable: $ELEMENT
+  - id: st-argv-constant-element
+    message: "This element of the argument list is one string literal (or adjacent literals) or sys.executable."
+    languages: [python]
+    severity: INFO
+    patterns:
+      - pattern-either:
+          - pattern: subprocess.$FN([..., $ELEMENT, ...], ...)
+          - pattern: subprocess.$FN((..., $ELEMENT, ...), ...)
+          - pattern: subprocess.$FN(args=[..., $ELEMENT, ...], ...)
+          - pattern: subprocess.$FN(args=(..., $ELEMENT, ...), ...)
+      - metavariable-regex:
+          metavariable: $FN
+          regex: ^(run|call|check_call|check_output|Popen)$
+      - metavariable-pattern:
+          metavariable: $ELEMENT
+          pattern-either:
+            - pattern: '"..."'
+            - pattern: sys.executable
+      - metavariable-regex:
+          metavariable: $ELEMENT
+          regex: '^(?:sys\.executable|(?:(?:[rRuUbB]|[bB][rR]|[rR][bB])?(?:"(?:[^"\\\n]|\\.)*"|''(?:[^''\\\n]|\\.)*'')\s*)+)$'
+      - focus-metavariable: $ELEMENT
