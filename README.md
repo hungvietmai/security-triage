@@ -9,8 +9,10 @@ và CodeQL. Repository gồm hai phần:
   nhưng chỉ loại được khoảng 9% FP (4/43), còn v0.3 không loại thêm FP nào.
   Trạng thái đầy đủ: **[docs/research.md](docs/research.md)**.
 - **Ứng dụng web** ([frontend/](frontend/), [backend/](backend/)): quét một package npm hoặc
-  một commit GitHub, chọn một trong ba mươi bảy profile.
-  - **Mặc định của form tạo lượt quét:** `multi-cwe-v0.21`, chế độ quét thường, từ 25/11. Trước đó là
+  một commit GitHub, chọn một trong 42 profile của form (API nhận thêm `multi-cwe-v0.31` và `multi-cwe-v0.32`, tổng cộng 44 mục
+  trong `backend/app/core/config.py`).
+  - **Mặc định của form tạo lượt quét:** `multi-cwe-v0.26`, chế độ quét thường, từ 26/11 (chế độ rà sâu từ 26/11:
+    `multi-cwe-v0.27`). Trước đó là `multi-cwe-v0.21` (từ 25/11),
     `multi-cwe-v0.19` (từ 24/11), `multi-cwe-v0.18` (từ 23/11), `multi-cwe-v0.12` (từ 20/11) và `multi-cwe-v0.9` (từ
     18/11, sau phép đo của quy tắc G6). Chế độ rà sâu là `multi-cwe-v0.22` (từ 24/11 tới 25/11: `multi-cwe-v0.20`;
     trước 24/11: `multi-cwe-v0.13`).
@@ -120,8 +122,8 @@ và CodeQL. Repository gồm hai phần:
       `/scans/{id}/compare/{mốc}`; mỗi cảnh báo của mục thay đổi mở được đúng kết quả SARIF gốc), hoặc
       `GET /api/v1/scans/{rà sâu}/compare/{quét thường}`, hoặc
       `python tools/triage_cli.py modes --api … --github OWNER/REPO@COMMIT --output …` (lệnh `modes` và tùy chọn `--mode`
-      vẫn gọi cặp `multi-cwe-v0.12`/`multi-cwe-v0.13`; hai chế độ hiện hành chạy bằng `--profile multi-cwe-v0.21` và
-      `--profile multi-cwe-v0.22`, rồi `compare`). Kết quả cho biết mục nào chỉ
+      vẫn gọi cặp `multi-cwe-v0.12`/`multi-cwe-v0.13`; hai chế độ hiện hành chạy bằng `--profile multi-cwe-v0.26` và
+      `--profile multi-cwe-v0.27`, rồi `compare`). Kết quả cho biết mục nào chỉ
       có ở rà sâu, mục nào đã gộp thêm cảnh báo, bước nào chạy dở. Cách chọn chế độ và kịch bản CI:
       [docs/demo/README.md](docs/demo/README.md), Flow 3; [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 33.
   - `multi-cwe-v0.14` (**thử nghiệm**, ngay sau `v0.9` trong form): chế độ rà sâu `v0.13` có danh sách rà xếp theo
@@ -156,8 +158,8 @@ và CodeQL. Repository gồm hai phần:
     hai mục tiêu đạt; phần phát hiện thêm đến từ Bandit; so với CodeQL (K3) thì không đạt. Việc ghép vào hai hồ sơ
     ghép không đổi các số đó; nghiệm thu hồ sơ ghép và hướng mở rộng: [docs/plans/pipeline-v2.md](docs/plans/pipeline-v2.md),
     mục 11 và 12.
-  - `multi-cwe-v0.21` (**chế độ quét thường, mặc định của form từ 25/11**, mục đầu của form) và `multi-cwe-v0.22`
-    (**chế độ rà sâu từ 25/11**, mục thứ hai của form): `multi-cwe-v0.19` và
+  - `multi-cwe-v0.21` (**chế độ quét thường từ 25/11 tới 26/11**; từ 26/11 là `multi-cwe-v0.26`) và `multi-cwe-v0.22`
+    (**chế độ rà sâu từ 25/11 tới 26/11**; từ 26/11 là `multi-cwe-v0.27`): `multi-cwe-v0.19` và
     `multi-cwe-v0.20` với thành viên CWE-78 `command-injection-v0.9` và `command-injection-v0.10`. Hai thành viên này là
     `v0.7` và `v0.8` thêm **phạm vi rà** cho Python: sau thẩm định, mục còn ở danh sách rà mà nằm ở mã kiểm thử ra khỏi
     danh sách rà. Mục đó vẫn được lưu, có trong SARIF và được đếm riêng, không tính là đã gạn; mục đã gạn theo bằng
@@ -181,8 +183,42 @@ và CodeQL. Repository gồm hai phần:
     cảnh báo Bandit B608 bị gạn khi hệ thống chứng minh mọi giá trị đưa vào văn bản SQL được báo là hằng, số
     hoặc placeholder, và truy vấn bằng chứng của CodeQL xác nhận đúng biểu thức đó. Chỉ có tác dụng ở chế độ rà
     sâu (quét thường không chạy Bandit cho CWE-89). Đã qua cổng trên dữ liệu phát triển; phần gạn được nhỏ: 89/1 671
-    mục rà sâu CWE-89 (5,3 %) ở khối phát triển, tối đa 7/293 (2,4 %) ở khối 7 kho đã lưu; chưa đo trên dữ liệu mới
+    mục rà sâu CWE-89 (5,3 %) ở khối phát triển, tối đa 7/293 (2,4 %) ở khối 7 kho đã lưu. Đã đo trên 17 kho mới ngày
+    26/11: theo tiêu chí chốt trước, không an toàn như đã xây (5/24 mục bị gạn được đọc mù là chưa xác định) và không làm
+    danh sách rà ngắn đi ở kho nào (64 mục bị gạn đều ở mã kiểm thử vốn ngoài phạm vi rà); giữ ở mức thử nghiệm
     ([docs/plans/pipeline-v2.md](docs/plans/pipeline-v2.md), mục 18 và 19).
+  - `multi-cwe-v0.31` (**thử nghiệm, chỉ chọn qua API**): `multi-cwe-v0.27` với thành viên CWE-89
+    `sql-injection-v0.10`. Python tính bằng chứng giá trị SQL (L1), áp dụng phạm vi rà rồi chia
+    `bandit-base-list-v1`: mục đã chứng minh và mục chỉ Semgrep báo vào danh sách tham khảo,
+    mục có Bandit hoặc CodeQL còn lại vào danh sách rà. Giữ nguyên trạng thái của mọi mục.
+    Danh sách nằm trong cột `unit_assessments.review_list` (migration 0010): số "rà" của nhóm bỏ
+    mục tham khảo ra, có số "tham khảo" riêng, bộ lọc "Danh sách rà / Tham khảo" và lý do trong
+    giao diện, báo cáo, so sánh và SARIF xuất. Nghiệm thu trên stack (DIRAC, erpnext): 32/32 phép
+    kiểm, tập D trùng từng mục với chuỗi nghiên cứu.
+    Xem [đặc tả](profiles/sql-injection-v0.10/LIST.md).
+  - `multi-cwe-v0.26` (**chế độ quét thường, mặc định của form từ 26/11**, mục đầu của form) và `multi-cwe-v0.27`
+    (**chế độ rà sâu từ 26/11**, mục thứ hai của form): `multi-cwe-v0.21` và `multi-cwe-v0.22` với thành viên CWE-78
+    `command-injection-v0.11` và `command-injection-v0.12`. Python và các nhóm khác không đổi. Với **CWE-78 của
+    JavaScript/TypeScript**:
+    - bốn luật Semgrep của dự án cho lệnh shell ghép từ phần không phải hằng, ở các dạng mà luật gốc và ESLint không
+      nêu (`promisify(exec)`, `shell` qua biến tùy chọn, `cmd /c`, `execFile` gọi một shell);
+    - bộ định vị lời gọi v2;
+    - phạm vi rà cho thư mục kiểm thử (`test/`, `tests/`, `testing/`): mục ở đó vẫn được lưu, đếm riêng, không tính
+      là đã gạn.
+    Phần này thêm mục rà, không bớt cảnh báo sai. Đo một lần trên tập kiểm mới (26/11, 21 ca ở 21 kho, nhãn do trợ lý
+    AI gán, chủ đề án chưa duyệt): theo quy tắc chốt trước là đủ điều kiện; tìm 18 ca so với 13 của chế độ trước và
+    8–11 của từng công cụ chạy riêng, không mất ca nào; 5 ca chỉ có nhờ luật `promisify(exec)`, ba luật còn lại
+    không báo gì; danh sách rà có 28 mục sai có nhãn so với 6–7 của một công cụ, tức yêu cầu giảm cảnh báo sai chưa
+    đạt cho JS/TS ([docs/plans/pipeline-v2.md](docs/plans/pipeline-v2.md), mục 22.7 và 22.8).
+    Một luồng JS/TS riêng theo bằng chứng (`command-injection-js-v0.1`, hồ sơ ghép thử nghiệm `multi-cwe-v0.28`) đã
+    được xây và đo một lần trên dữ liệu mới (27/11): danh sách rà của nó tìm nhiều ca hơn từng công cụ nhưng không
+    ít mục sai hơn công cụ nào, nên không đạt và không được đưa vào ứng dụng
+    ([docs/plans/pipeline-js.md](docs/plans/pipeline-js.md), mục 10).
+    Luồng Python cho CWE-22 và CWE-79 (27/11, giai đoạn 1): hai thành viên thử nghiệm chạy CodeQL, Semgrep và
+    Bandit và gộp theo lời gọi (`path-traversal-v0.6`, `cross-site-scripting-py-v0.1`, hồ sơ ghép
+    `multi-cwe-v0.29`; giai đoạn 2a thêm bước rào chắn cho CWE-22 trong `multi-cwe-v0.30`). Đo một lần trên tập giữ
+    lại (27/11): CWE-22 "đạt một phần", CWE-79 "không đạt"; bước rào chắn không gạn mục nào nên danh sách rà không ít
+    mục sai hơn công cụ nào; chưa đưa vào ứng dụng ([docs/plans/pipeline-py.md](docs/plans/pipeline-py.md), mục 13).
   - `multi-cwe-v0.18` (**chế độ quét thường từ 23/11 tới 24/11**; từ 24/11 là `multi-cwe-v0.19`): `multi-cwe-v0.12` với
     hai thành viên CWE-22 có sổ lý do:
     - `path-traversal-v0.5` cho Python;
@@ -489,7 +525,7 @@ khởi động nếu hash của bất kỳ profile nào hoặc phiên bản scan
 kèm scanner. Không commit mã nguồn người dùng, dữ liệu object store hay CodeQL database vào Git.
 
 **Joern là tùy chọn.** Image worker mặc định không có Joern (2,2 GB). Để dùng quy tắc G9 của chế độ rà sâu
-(`multi-cwe-v0.22`, thành viên `command-injection-v0.10`), dựng image Joern theo [`tools/joern/README.md`](tools/joern/README.md) (tải khoảng 1,8 GB,
+(chế độ rà sâu hiện hành `multi-cwe-v0.27`, thành viên `command-injection-v0.12`; trước 26/11 là `multi-cwe-v0.22` với `command-injection-v0.10`), dựng image Joern theo [`tools/joern/README.md`](tools/joern/README.md) (tải khoảng 1,8 GB,
 ghim phiên bản và SHA-256 ở [`tools/joern/pins.env`](tools/joern/pins.env)) rồi dựng stack với biến `JOERN_IMAGE`:
 
 ```bash

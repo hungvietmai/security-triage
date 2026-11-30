@@ -92,7 +92,13 @@ the report's family table adds a "Theo ngôn ngữ" column. `multi-cwe-v0.7` sta
 as the measured experiment, and its scans still show `path-traversal-js` as a family of its own.
 The unit sheet lists each alert with its own pass, language and location: under `multi-cwe-v0.8` both
 languages run a pass named `codeql-path-traversal`, so the language names the tool run and raw SARIF.
-The two scan modes are the form's first two entries: `multi-cwe-v0.21` ("Quét thường", the default since 2026-11-25:
+The two scan modes are the form's first two entries since 2026-11-26: `multi-cwe-v0.26` ("Quét thường", the default)
+and `multi-cwe-v0.27` ("Rà sâu"). They are the modes of 2026-11-25 described next, with a CWE-78 member that adds
+project Semgrep rules, sink locator v2 and a review scope for JavaScript/TypeScript (`command-injection-v0.11` and
+`command-injection-v0.12`); their descriptions start with what changed for JavaScript/TypeScript and the one
+measurement on the held-out set, then repeat the text of the mode they replace. `multi-cwe-v0.21` and
+`multi-cwe-v0.22` are listed as "bản trước 26/11" before the modes of "bản trước 25/11". The modes of 2026-11-25
+were: `multi-cwe-v0.21` ("Quét thường", the default from 2026-11-25 to 2026-11-26:
 `multi-cwe-v0.19` with the CWE-78 member `command-injection-v0.9`, reason ledger, rule G8 and a review scope for
 Python test code) and `multi-cwe-v0.22` ("Rà sâu": `multi-cwe-v0.20` with `command-injection-v0.10`, rule G9 confirmed
 by Joern; its description says a worker without Joern still finishes and filters nothing by G9). Both descriptions say
@@ -107,7 +113,11 @@ rà CWE-78 và CWE-89": the modes whose CWE-89 member also leaves Python test co
 follows them: `multi-cwe-v0.24` whose CWE-89 member filters a Bandit-only unit by rule G10
 (`FILTER_RULES.G10_SQL_TEXT_NOT_DATA`; the five `KEPT_REASONS` that start with `sql_text_` or
 `rule_without_sql_text_evidence` say why a unit stayed). Its filtered CWE-89 units appear in "Đã gạn" with that rule,
-the original Bandit alert stays in the unit sheet and the SARIF export. The single profiles
+the original Bandit alert stays in the unit sheet and the SARIF export. Under `multi-cwe-v0.26` and
+`multi-cwe-v0.27` a JavaScript/TypeScript CWE-78 unit in a `test`, `tests` or
+`testing` folder is in "Ngoài phạm vi rà" and a unit that holds only an alert of a project rule
+(`st-js-…`) is at tier P3, or at tier U when the alert lies in no located call; the single profiles
+`command-injection-v0.11` and `command-injection-v0.12` follow `command-injection-v0.10`. The single profiles
 `command-injection-v0.9` and `command-injection-v0.10` follow `command-injection-v0.8`. The report's family table
 lists, per language, what ran ("đã chạy: …", a partial or failed step marked), from `languages[].steps`.
 Among the single-family entries, `command-injection-v0.5` follows `command-injection-v0.4`: CWE-78 as v0.3, with Bandit
@@ -144,6 +154,17 @@ test code has the disposition `out_of_scope`, a third list "Ngoài phạm vi rà
 unit sheet says so, the report adds the stage row and the table "Tệp ngoài phạm vi rà" (`out_of_scope_files`, only when
 there is one), and the comparison counts a new out-of-scope unit apart (`new_out_of_scope`)
 (`tests/integration/scans/review-scope.test.tsx`).
+A unit still under review can sit on the review list or the reference list (`review_list`, e.g. `multi-cwe-v0.31`):
+the scan page's "Danh sách rà chính" keeps `list=review` in the URL and sends `review_list=review`
+to the API, showing the review count without reference units; "Tham khảo: N" (only when N > 0 or
+the filter is set) keeps `reviewList=reference` in the URL and sends `review_list=reference` to the API.
+The unit sheet shows
+the list and its Vietnamese reason (`REVIEW_LISTS`, `REVIEW_LIST_REASONS` in `features/scans/types`), the family
+table has a "Tham khảo" column, the report a reference stage row, the comparison notes `new_reference`. The form
+is typed against `FormProfile` (the API profiles minus the API-only `multi-cwe-v0.31` and `multi-cwe-v0.32`;
+the latter puts a CWE-78 JavaScript/TypeScript unit on the reference list when only one tool's audit rule
+reports it)
+(`tests/integration/scans/reference-list.test.tsx`).
 The comparison of two scans of one snapshot has its own page, `/scans/$scanId/compare/$baselineId`
 (`app/routes/scans/compare.tsx`, `features/scans/components/scan-comparison.tsx`), opened from the scan page's form
 "Mã lượt quét mốc" (`compare-form.tsx`). It shows the family table and the changed units by group

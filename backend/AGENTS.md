@@ -226,7 +226,9 @@ readers of the same package; G7 evaluates both on the probe set `rfc9110-media-t
 with a witness (`interpreters_disagree`), filters it when every probe agrees, and keeps it when the evaluator
 cannot decide (`crosscheck_undetermined`) or the run did not complete. The structured result is stored in
 `adjudication.examined.crosscheck`. `tests/triage/test_parser_differential.py` and
-`tests/workflows/scans/test_parser_differential_rule.py` check it; it raised the soft limit of `run_scan` to 14 700 s (15 720 s since `multi-cwe-v0.20`).
+`tests/workflows/scans/test_parser_differential_rule.py` check it; it raised the soft limit of
+`run_scan` to 14 700 s. The current soft limit is 16 200 s and the hard limit 17 700 s,
+covering `multi-cwe-v0.31`'s worst case of 16 020 s.
 
 `multi-cwe-v0.11` (experimental, the MCP SSRF study) is `multi-cwe-v0.9` with `profiles/ssrf-v0.2/` as the
 CWE-918 member instead of `ssrf-v0.1`; every other member is that of v0.9, byte for byte. Its Python and
@@ -239,8 +241,8 @@ the worst case equals v0.9's; alerts are detected and kept, one unit per reporte
 standard query and of the MCP query at the same call share a unit. `tests/workflows/scans/test_ssrf_mcp_member.py`
 checks the composition; each pack's `tests/check.py` runs its synthetic suite in the worker image.
 
-`multi-cwe-v0.12` (the standard scan mode from 2026-11-20 to 2026-11-22; then `multi-cwe-v0.18` and `multi-cwe-v0.19`,
-now `multi-cwe-v0.21`) is
+`multi-cwe-v0.12` (the standard scan mode from 2026-11-20 to 2026-11-22; then `multi-cwe-v0.18`, `multi-cwe-v0.19` and
+`multi-cwe-v0.21`, now `multi-cwe-v0.26`) is
 `multi-cwe-v0.9` with `profiles/sql-injection-v0.4/` as the CWE-89 member: the Semgrep rules, CodeQL query and `sql-call-site-v2` merge of `sql-injection-v0.3`, but no Bandit
 pass for Python (`scanners: ["semgrep", "codeql"]`); its JavaScript config is v0.3's own file. The deep-review mode
 until 2026-11-24 (then `multi-cwe-v0.20`, now `multi-cwe-v0.22`) was `multi-cwe-v0.13`: v0.9 with `profiles/sql-injection-v0.5/`, which is v0.3 plus `"report": "json-to-sarif-v1"` in
@@ -356,8 +358,8 @@ modules they name are hashed by the held-out protocol of 2026-11-24: a behaviour
 new composite, never an edit.
 `profiles/command-injection-v0.9/` and `profiles/command-injection-v0.10/` (the CWE-78 members of the two scan modes
 since 2026-11-25) are v0.7 and v0.8 plus one key
-at the top of the Python config, `"review_scope": "review-scope-v1"` (`profile.load_profile` accepts a scope of
-`REVIEW_SCOPES` for a Python config only). `workflows/scans/scope_step.scope_and_store` runs after `scan_language` has
+at the top of the Python config, `"review_scope": "review-scope-v1"` (`profile.load_profile` accepted a scope of
+`REVIEW_SCOPES` for a Python config only until `command-injection-v0.11`, see below). `workflows/scans/scope_step.scope_and_store` runs after `scan_language` has
 adjudicated the run and rewrites the run's `assessments.json` when a unit moved; every caller of `scan_language` goes
 through it: `task.scan_snapshot` (single profile, before `hold_unranked`), `families.scan_language_families` (primary
 member) and `scripts/scan_families.py` (a member scanned alone). It calls
@@ -366,8 +368,8 @@ still under review in test code becomes `out_of_scope` (`S1_OUTSIDE_REVIEW_SCOPE
 reason ledger; a unit an evidence rule filtered keeps its record in any file, so "filtered by evidence" counts the same
 units with and without the scope. `triage/review_scope.py` is pinned by the CWE-89 measurement: call it, do not edit it.
 `analysis.py` and `adjudicate.py` are untouched; a config without the key gets its result back, object for object.
-`multi-cwe-v0.21` (the standard scan mode and the form's default since 2026-11-25) and `multi-cwe-v0.22` (the
-deep-review mode since 2026-11-25; the owner's decision after the third test set, `../docs/plans/pipeline-v2.md`
+`multi-cwe-v0.21` (the standard scan mode and the form's default from 2026-11-25 to 2026-11-26) and `multi-cwe-v0.22`
+(the deep-review mode from 2026-11-25 to 2026-11-26; the owner's decision after the third test set, `../docs/plans/pipeline-v2.md`
 section 15) are `multi-cwe-v0.19` and `multi-cwe-v0.20` with
 these members; nothing else differs and the worst cases are theirs. The scope is a decision about files, not evidence:
 never count `out_of_scope` as filtered. Their locked `COMPOSITION.md` files still call them experimental.
@@ -408,6 +410,153 @@ of the product proof are development data (`../artifacts/cwe89-values/`, `../art
 `rules/codeql/sql-text-evidence-py-v0.1/tests/check.py` in the worker image. `profile.py`, `detection.py` and
 `families.py` changed for it (an opt-in key, a call for members that name the pack, a registry entry), so the hash
 manifests of earlier measurements that list them record the state at their measurement, not the current files.
+`profiles/command-injection-v0.11/` (experimental) is v0.9 for Python (the same config file) with a new
+JavaScript/TypeScript config: v0.3's file plus four project Semgrep rules (`rules/semgrep/command-injection-js-v0.1/`,
+one rule per file, staged after the four upstream rules so those keep their staged names), sink locator v2
+(`experiments/locators/sink-locator-v2-javascript.yaml`) and `"review_scope": "review-scope-v1"`.
+`profile.load_profile` accepts a scope on a Python or JavaScript config (`REVIEW_SCOPE_LANGUAGES`); the scope's
+file-name patterns are Python's, so a JavaScript config gets its folder pattern only. Its rule claims are
+`rule-claims-v4.json`: v3's entries unchanged plus one `audit` entry per project rule, so every CWE-78 assessment of
+this profile, Python included, records `rule-claims-v4`; decisions for Python are v0.9's. `triage/sinks_javascript.py`
+resolves a name bound to `promisify(exec|execFile)` of a destructured or imported member only for results of the v2
+locator (`_V2_RULE`); a result of v0 or v1 is read as before. A project rule's alert inside a located call makes a P3
+candidate when it stands alone; outside any located call it is an unmapped unit at U. No filter rule is added: for
+JavaScript/TypeScript only G4 filters. `multi-cwe-v0.26` (the standard scan mode and the form's default since
+2026-11-26; its locked `COMPOSITION.md` still calls it experimental) is `multi-cwe-v0.21` with this member; every
+other member keeps its manifest. `profiles/command-injection-v0.12/` is the member of the deep-review mode: the
+Python config file of v0.10 and the JavaScript config file, locator and rule claims of v0.11, all by reference, so
+it adds no code; `multi-cwe-v0.27` (the deep-review mode since 2026-11-26) is `multi-cwe-v0.22` with it. The owner
+switched the modes after the held-out measurement below (`../docs/plans/pipeline-v2.md` section 22.8). The worst
+cases are those of the modes they replace. Development data only (`../docs/plans/pipeline-v2.md` section 22,
+`../artifacts/cwe78-js-ext/replay/`): the replay ran in a worker image with the working tree mounted over it, not
+through the stack. Measured once on the held-out set H3-JS on 2026-11-26 (`../artifacts/cwe78-js-heldout/`, plan section
+22.7: eligible by the pre-registered rule; 18 of 21 cases against 13 for v0.9; requirement 1 not met). Its protocol
+names both manifests by hash, so a behaviour change is a new member version, never an edit; the set is used and is
+not scanned again. `tests/workflows/scans/test_cwe78_javascript_member.py`,
+`tests/scanners/test_priority_review_scope.py`, `tests/triage/test_sinks_javascript.py`; the rules' and the locator's
+own cases run with `rules/semgrep/command-injection-js-v0.1/tests/check.py` and
+`experiments/locators/check_sink_locator_v2.py` in the worker image.
+`profiles/command-injection-js-v0.1/` (experimental, JavaScript/TypeScript only; design `../docs/plans/pipeline-js.md`)
+is the JavaScript config of v0.11 with two additions, both opt-in keys of a priority config that `profile.load_profile`
+checks. `"codeql_query_pack"` (with `codeql_query_pack_id`, `codeql_pack_files`, `codeql_query_rules`) makes the
+primary CodeQL step run the profile's own pack `rules/codeql/command-injection-mcp-js-v0.1` instead of the installed
+standard pack: byte copies of the two standard queries (same SHA-256) plus `st/cwe-78-js/mcp-command-injection`, whose
+source is the input of an MCP tool call. `analysis.scan_language` passes the pack's path and
+`analysis._own_pack_definitions` gives each query the rule ID and pack the config names, so `rule-claims-js-v1.json`
+(v4's JavaScript entries; the CodeQL ones name the profile's pack; the MCP query is a `flow` claim with source
+`mcp_tool_input`) matches them. `"review_list": "evidence-list-v1"` (JavaScript configs only) runs
+`triage/evidence_list.split_review_list` in `scope_step.scope_and_store`, after adjudication and after the review
+scope: every unit still under review gets `review_list` (`review` at P1 or P2, `reference` at U, P3 or P4) in its
+assessment; disposition, priority, alerts and the adjudication record do not change, and a reference unit is never
+counted as filtered or out of scope. `profile.REVIEW_LISTS` and `evidence_list.EVIDENCE_LISTS` name the same lists.
+`family-composition-v0.3` (`profile.PRIMARY_PER_LANGUAGE`) lets a member entry of a composite manifest name the
+`languages` it serves (`profile.language_view`: the same manifest, fewer configs) and gives each language its own
+member that runs the scanners (`profile.check_language_primaries`, `families._ordered`, `families._participating`;
+`CompositeProfile.configs` and `task.worst_case_seconds` read the per-language members). `profiles/multi-cwe-v0.28/`
+(experimental) is `multi-cwe-v0.26` whose CWE-78 family has `command-injection-v0.9` for Python, by its unchanged
+manifest, and `command-injection-js-v0.1` for JavaScript/TypeScript; every other member keeps its manifest and the
+worst case is v0.26's. Neither profile is registered in `core/config.py`, the API schema, the form or
+`Dockerfile.worker` until the member has been measured; the tests name them through a copy of the settings.
+Compositions v0.1 and v0.2 behave as before. Tests: `tests/triage/test_evidence_list.py`,
+`tests/workflows/scans/test_cwe78_javascript_flow.py`; the pack's own cases run with
+`rules/codeql/command-injection-mcp-js-v0.1/tests/check.py` in the worker image. Measured once on the new set H4-JS
+on 2026-11-27 (`../artifacts/cwe78-js-flow/heldout/REPORT.md`, `../docs/plans/pipeline-js.md` section 10): the
+frozen scorer's verdict is "không đọc được" (the application's unpack refused one archive the round had built);
+by the reading written down before scoring, without that case, the verdict is "không đạt": the review list finds
+more cases than each tool (18 against 6, 16, 16 of 30) but not fewer safe-labelled units (3 against 3, 3, 0). The
+profiles stay unregistered and the scan modes unchanged. The protocol names the manifest by hash, so a behaviour
+change is a new member version, never an edit; the set is used and is not scanned again.
+`"review_list": "evidence-list-v2"` adds a corroboration condition on complete runs: a P1/P2 unit
+is on `review` only if its assessment names at least two distinct `tools` or a `finding_evidence`
+claim has `claim_family: "flow"` and `audit_oriented: false`; otherwise it is on `reference` with
+its own sentence. Missing `tools` or `finding_evidence` counts as not corroborated. Every v2 entry
+records `corroboration` (`tools`, `non_audit_flow_rules`). On an incomplete run (`pipeline.status`
+not `completed`), the condition is not applied: placement follows v1, the entry has
+`run_complete: false`, and P1/P2 gets the incomplete-run sentence. Complete runs omit that key.
+`profiles/command-injection-js-v0.2/` (experimental) is v0.1's JavaScript config with only
+`config_id` and `review_list` changed, selecting `evidence-list-v2`; packs, claims table, policy
+and locator are v0.1's by reference. `families.FAMILY_OF_PROFILE` names `command-injection-js-v0.2`.
+`profiles/multi-cwe-v0.32/` (experimental) is `multi-cwe-v0.28` with its CWE-78 JavaScript/TypeScript
+member changed to `command-injection-js-v0.2`; every other member keeps its manifest. After its one
+measurement on the held-out set H5-JS (2026-11-29, `../artifacts/cwe78-js-h5/REPORT.md`) the owner had
+`multi-cwe-v0.32` registered for a trial: in `core/config.py` and the API schema only, not in the form
+(`FormProfile` in the frontend excludes it, as it does `multi-cwe-v0.31`); the member stays unregistered.
+`Dockerfile.worker` copies the pack `rules/codeql/command-injection-mcp-js-v0.1`, which the member's
+JavaScript config names. Tests: `tests/triage/test_evidence_list_v2.py`,
+`tests/workflows/scans/test_cwe78_js_corroboration.py`. Design: `../docs/plans/cwe78-js-corroboration.md`.
+`profiles/path-traversal-v0.6/` and `profiles/cross-site-scripting-py-v0.1/` (experimental, Python only; design
+`../docs/plans/pipeline-py.md`, stage 1) are schema-2 detection members for CWE-22 and CWE-79. Each runs three member
+passes (`codeql-<family>`, `semgrep-<family>`, `bandit-<family>`): the standard CodeQL queries directly under
+`Security/CWE-022/` (`py/path-injection`, `py/tarslip`) or `Security/CWE-079/` (`py/reflective-xss`,
+`py/jinja2/autoescape-false`), the unchanged upstream Semgrep files of `rules/semgrep/path-traversal-py-v0.1` (5) or
+`rules/semgrep/cross-site-scripting-py-v0.1` (23), and Bandit `B202` or `B308`, `B701`, `B702`, `B703`, `B704` through
+the JSON report. The rules were chosen by a selection rule hashed before anything ran
+(`../artifacts/py-families/SELECTION-RULES.md`); every one maps to the family's CWE and the CWE a tool reports is kept.
+`"units": "path-call-site-v1"` or `"html-call-site-v1"` (`profile.DETECTION_UNIT_MERGES`) selects the v2 merge of
+`detection.keep_detected_v2` with the calls `workflows/scans/call_sites.py` locates for the family: file-access calls
+(`open`, `send_file`, `os.remove`, `shutil.copyfile`, `Path(...).read_text`, `extractall` and the like) or HTML-output
+calls (`HttpResponse` and four subclasses, `make_response`, `Response`, `render_template_string`, `mark_safe`,
+`SafeString`, `SafeText`, `format_html`, `Markup`, `Template`, `Environment`; names are resolved through the file's
+imports). The path locator names the file access, never the path-building call: CodeQL reports the path argument, which
+is often an `os.path.join(...)` call, while Semgrep and Bandit report the `open(...)` call, and they must meet in one
+unit. The callee lists come from a synthetic probe (`../artifacts/py-families/probe/CALLEES.md`). `detection.SiteWording`
+carries the unit's sink kind (`file-access-call`, `html-output-call`), both reasons and the predicate name; its default
+is the SQL wording, so the SQL merge modes produce what they did. Units are `detection-units-v2` at tier U with
+`K10_DETECTED_KEPT`, the config's `review-scope-v1` applies, and **nothing is filtered**: `path-traversal-v0.6` does not
+replace `path-traversal-v0.5`, which filters by its barrier evidence. An evidence rule for either family needs its own
+gate first and is never another family's rule. `profiles/multi-cwe-v0.29/` (experimental) is `multi-cwe-v0.26` with
+`path-traversal-v0.6` as the Python CWE-22 member and `cross-site-scripting-py-v0.1` added, so its Python run has five
+families; every other member keeps its manifest. Each new pass has 500 s, which puts the worst case at 15 540 s, under
+the current soft limit of 16 200 s (hard limit 17 700 s, covering v0.31's worst case of
+16 020 s); a deep-mode variant would not fit. None of the three profiles is registered in
+`core/config.py`, the API schema, the form or `Dockerfile.worker`. A pass name has at most 32 characters
+(`tool_runs.tool`): `codeql-evidence-cross-site-scripting` has 36, so an evidence pass for CWE-79 needs another name.
+Tests: `tests/workflows/scans/test_call_sites.py`, `tests/workflows/scans/test_python_family_members.py`,
+`tests/workflows/scans/test_python_families_composite.py` (the composite through the scan task, the database and the
+API; it names the profile through a copy of the settings). Not measured:
+the project has no labelled real Python code for CWE-79 and has run no pattern tool on real Python code for CWE-22; the
+acceptance run used synthetic files only (`../artifacts/py-families/acceptance/`).
+`profiles/path-traversal-v0.7/` (experimental, Python only; stage 2a of `../docs/plans/pipeline-py.md`) is
+`path-traversal-v0.6` with the family's own barrier evidence on merged units. Three opt-in keys carry it, and a profile
+without them behaves as before. (1) A schema-2 detection config may name `codeql_query_pack`
+(`profile._detection_query_pack` now also checks schema 2): the member's CodeQL pass runs
+`rules/codeql/path-traversal-py-v0.3`, byte copies of the baseline query `st/cwe-22/none`, the evidence query
+`st/cwe-22/all`, `SafetyEvidence.qll` (the files `path-traversal-v0.2` pins, same SHA-256) and the standard `TarSlip.ql`.
+The baseline alerts are the member's CodeQL path alerts; the evidence query's results sit in the unit of the baseline
+alert at the same place, as in v0.5. (2) `"pass_timeout_seconds": {"semgrep": 240, "bandit": 120}` in a schema-2 config
+gives the member's Semgrep and Bandit passes a time limit of their own (`profile.pass_timeout_seconds`,
+`passes._pass_timeout`, summed per tool by `task.worst_case_seconds`), so the CodeQL pass keeps the 1200 s v0.5 gives
+the two queries; a separate evidence pass of that size does not fit under the soft limit. (3) `"barrier_evidence"` in
+the manifest (`profile.DetectionBarriers`: rule `G1_CODEQL_SAFETY_EVIDENCE` as v0.5 records it, Python, the baseline
+and evidence rules; accepted only for schema 2, units `path-call-site-v1`, the profile's own pack, and never together
+with an `evidence` block). In the merging branch of `detection.scan_language_detection` such a member calls
+`triage/path_barrier_units.adjudicate_barrier_units` (pure, `path-barrier-units-v1`) and then
+`scoped_review.scope_review_list`: adjudication first, the review scope after. The rule calls the two pinned functions
+of v0.5 as they are, `safety_evidence.assess_with_evidence` and `safety_ledger_v2.apply_ledger_v2`, on the results of
+the two pack queries, so every baseline location gets exactly v0.5's decision; a merged unit is filtered (P4,
+`EV_HIDDEN_BY_EVIDENCE`) only when the member's run is complete, every baseline location in it is filtered and it holds
+no other alert. A Semgrep, Bandit or `py/tarslip` alert has no evidence rule, so a unit that holds one is kept
+(`EV_KEPT_UNIT_NOT_FULLY_REFUTED`, `another_alert_in_the_unit_has_no_evidence_rule`), as is a unit with a second
+location that is kept, and a unit in a file the locator could not parse (`calls_of_the_file_were_not_located`: without
+located calls another tool's alert at the same call may sit in another unit). The loader ties the rule to what runs: it
+reads the `@id` of every query in `codeql_queries` and requires both barrier rules among them (an evidence query that
+never ran would make silence filter everything), requires every `.qll` of the pack to be pinned, and refuses a null
+pack. `adjudication.locations` records each location's decision and
+`path_barrier_units.lost_against_locations` counts the locations v0.5 would filter that a merged unit keeps. A kept
+unit with a location v0.5 keeps at P1 is P1; every other kept unit stays at U. `profiles/multi-cwe-v0.30/`
+(experimental, not registered) is `multi-cwe-v0.29` with this member; its worst case is 15 600 s. Acceptance criteria
+were hashed before the module was written (`../artifacts/py-families/stage2a/ACCEPTANCE.md`); the replay of the two
+queries' stored results (251 earlier scans of members that use the v0.2 pack, 3 114 baseline locations, development
+data, no rescan) through the new rule and through v0.5's two functions shows no location filtered that they keep and
+no difference of disposition, tier or decision. `passes.py` and `task.py` changed for the time-limit key and
+`profile.py`, `detection.py`, `families.py` for the others (all opt-in), so the hash manifests of earlier measurements
+that list them record the state at their measurement, not the current files. An independent read-only review by Codex found six of these gaps before any real code was scanned
+(`../docs/plans/pipeline-py.md` section 10). Tests: `tests/workflows/scans/test_path_barrier_units.py`,
+`tests/workflows/scans/test_path_barrier_member.py`. Measured once on the held-out sets of `../artifacts/py-families/heldout/` (2026-11-27, `../docs/plans/pipeline-py.md` section 13): the barrier step filtered none of the 81 CWE-22 units, so the review list held more safe units than each tool alone; both profiles stay unregistered. `triage/value_proof.py` (`value-origin-v1`, pure) proves that the path argument (CWE-22)
+or the HTML argument (CWE-79) of a located call is built from constants, through `const_origin._Prover`, so it accepts
+exactly the forms of `const-origin-v1`; it is **not wired into any profile**: its frozen gate on the development set
+(`../artifacts/py-families/data/GATES.md`, `GATE-RESULT.md`) ended "too little data" for CWE-22 and "stop" for CWE-79.
+Tests: `tests/triage/test_value_proof.py`.
 `multi-cwe-v0.14` (experimental) is `multi-cwe-v0.13` plus `"review_order": "evidence-order-v1"` in the composite
 manifest (`CompositeProfile.review_order`; `profile.REVIEW_ORDERS` is the only accepted value). Units, tiers, filter
 decisions, run status and SARIF are v0.13's; only the default order of `GET /scans/{id}/units` changes
@@ -478,10 +627,62 @@ then marks the locator step and the scan partial, so nothing is filtered and eve
 (`tests/workflows/scans/test_javascript_locator_unreadable.py`). `parse_javascript_sink_output` still
 raises on such a call; use it only where losing a call silently is wrong.
 
+`sql-injection-v0.10` is a detection member with `DetectionProfile.value_evidence` (`ValueEvidence`),
+used by the API-registered experimental `multi-cwe-v0.31`, which replaces v0.27's SQL member only.
+`families.evidence_pass_spec` selects either the old evidence pack or the value pack; the new pack
+runs four v0.2 queries as `codeql-evidence-sql-injection` (180 s). In Python, detection runs
+`triage.sql_value_lists.values_step`, then `scope_review_list`, then `split_bandit_base`.
+The value step projects only alerts from the three SQL detection passes, with `callee: None`,
+for the measured origins, Pyright and combine ports. Pyright uses `invoke_fn` with environment
+keys scrubbed case-insensitively and a shared 300 s budget for its version and analysis calls;
+classification, mirroring and instrumentation do not count. A failed Python run skips the value
+and list steps and leaves alerts to the existing not-ranked hold, as v0.7 does. A partial run
+leaves D empty with `run_incomplete` and still assigns lists. A failed evidence pass, classifier
+exception or Pyright failure also leaves D empty. `classifier_failed` also covers evidence-conversion
+and combine errors: the pinned `LIST.md` names four failure reasons. Only remaining Python
+review units whose paths end in `.py` get `bandit-base-list-v1`, matching the gate-5 population:
+D first goes to reference, then Bandit/CodeQL units to
+review, Semgrep-only units to reference. Dispositions never change. D proofs and step failure
+reasons persist in adjudication; JavaScript gets no list. The v0.9 G10 branch stays separate.
+`scripts.check_worker` requires the Pyright version in `tools/pyright/pins.env` when any registered
+member has `value_evidence`; a worker image without Pyright no longer starts.
+P depends on the worker's Python environment: Pyright resolves imports from `/opt/venv`, so a
+backend dependency bump can change P without any pinned hash changing.
+The family run's `evidence_steps` includes `sql-values`, with its failure reason after the status
+when it did not complete. Tests: `tests/workflows/scans/test_sql_value_member.py`.
+The list is also stored in the nullable column `unit_assessments.review_list` (`review` or `reference`;
+migration `0010`, CHECK `ck_unit_assessment_review_list`), set by `persist.py` from
+`assessment["review_list"]["list"]`. Every count reads it: a review-disposition unit whose column is `reference`
+counts under `reference`, not `review`, in family and per-language runs and in `disposition_counts`; the report
+adds `reference` to its rows and stages; the comparison has `new_reference`; `/report.sarif` carries `reviewList`.
+`GET /scans/{id}/units?review_list=review|reference` filters (a NULL column with disposition `review` counts as
+`review`, so older scans keep their list). Scans without lists give the same numbers as before plus `reference: 0`.
+`ReviewListRead.reason` is free text, so evidence-list-v1's sentences also validate.
+Tests: `tests/workflows/scans/test_review_list_api.py`.
+
 The task's time limits and the broker's visibility timeout cover the largest profile
-(`task.worst_case_seconds`); change them together. `multi-cwe-v0.20` needs 15 540 s (`multi-cwe-v0.10` 14 520 s): the
-soft limit is 15 720 s, the hard limit 17 220 s and the visibility timeout 5 h (18 000 s,
+(`task.worst_case_seconds`); change them together. `multi-cwe-v0.31` needs 16 020 s (v0.27's
+15 540 s plus 180 s evidence and 300 s Pyright): the soft limit is 16 200 s, the hard limit
+17 700 s and the visibility timeout 5 h (18 000 s,
 `app/workers/celery_app.py`).
+
+The unregistered Python CWE-78 members `command-injection-py-v0.1` and
+`command-injection-py-v0.2` select `triage/sinks_python_v2.py` with `python-sinks-v2`,
+adding pexpect and anyio calls while leaving the measured v1 locator unchanged. Three B1
+Semgrep audit rules (`st-py-asyncio-shell`, `st-py-pexpect`, `st-py-anyio-process`) and the B2
+CodeQL pack `rules/codeql/command-injection-wrapper-py-v0.1` add alerts. The pack includes two
+byte-identical standard queries and `st/cwe-78-py/wrapper-call-site`. After adjudication and
+scope, `evidence-list-py-v1` puts a unit on review with two distinct tools or a non-audit
+flow claim, at any tier; incomplete runs keep every review unit on review. In v0.2 only the
+B2 claim changes from flow to audit, so B2-only units join reference; B2 stays in LT and the
+list filters nothing. Under v0.2 a B2-only unit at a located call would move from P2
+(decision D30) to P3 (D40) because the tier reads the claim family; dispositions do not
+change (every CodeQL alert is a flow claim for adjudication, `adjudicate.py` around line
+768); no such unit exists on the development data; the lists ignore tier.
+`multi-cwe-v0.33`/`v0.34` use v0.1/v0.2 only for Python and keep the
+other members unchanged. Neither pair is registered. The v0.1 development gate passed;
+its stored-data carry-over and known locator/reconciliation limits are recorded in
+`../docs/plans/cwe78-py-both.md`. Do not edit the pinned member rules, pack or old profiles.
 
 To add an analysis family: add it to `families.FAMILIES` and its profiles to
 `FAMILY_OF_PROFILE`, give it a member profile, and leave it without filter conditions until

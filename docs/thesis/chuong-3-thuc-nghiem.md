@@ -3265,13 +3265,281 @@ CWE-89 Python; không phải chế độ của form):
   trong phạm vi rà trùng đúng 51 mục dự đoán và 6 mục ở tệp kiểm thử. Dự đoán đến từ chính bộ chứng minh và gói truy
   vấn chạy ngoài hệ thống, nên phép nghiệm thu này kiểm việc lắp ráp, không phải bằng chứng độc lập về độ đúng.
 
-**Chưa đo trên dữ liệu mới.** Hai nguồn advisory đã dùng cho CWE-89 Python không còn ca có nhãn mới (25/11), nên
-tiêu chí "không mất ca" hiện chỉ kiểm được trên các tập đã lưu.
+**Đo trên dữ liệu mới.** Lúc xây xong (25/11) chưa có phép đo này; nó được làm ngày 26/11 và ghi ở mục 3.3.28.
 
 **Giới hạn.** Dữ liệu phát triển; nhãn do trợ lý AI gán, và phần đọc mù không có ca đúng đã biết nào làm đối chứng;
 ngưỡng "ít nhất 2 kho" được viết khi đã biết trần của một ứng viên lỏng; ở khối P, ngoài hai kho lớn chỉ có một mục
 của lý do đã qua; một trong ba kho của khối H dùng cùng nền với một kho lớn của khối P. Ghi chú V1–V15 ở
 `artifacts/cwe89-values/DEVIATIONS.md`.
+
+### 3.3.28. CWE-89 Python: đo quy tắc G10 trên kho chưa từng dùng
+
+**Câu hỏi.** Trên mã chưa từng dùng để xây nó, quy tắc G10 (`multi-cwe-v0.25`) có gạn nhầm không, có làm mất ca đúng
+đã biết không, và có làm danh sách rà ngắn đi ở nhiều kho không? Đối chứng là `multi-cwe-v0.24`, hồ sơ chỉ khác ở
+bước gạn này.
+
+**Dữ liệu và cách đo.** Giao thức, kịch bản chấm và nhãn được chốt trước lượt quét đầu
+(`artifacts/cwe89-g10-heldout/`).
+
+- **Phần A, 8 ca có nhãn.** Bộ lọc `cweId` của NVD bỏ sót các bản ghi mà thẻ điểm yếu do đơn vị cấp mã gắn. Truy vấn
+  theo cụm "SQL injection" cho 22 819 bản ghi, trong đó 11 455 bản ghi chưa có ở lần truy vấn ngày 20/11; 242 kho
+  chưa dùng có tham chiếu commit hay PR; 8 kho Python đạt các bước chọn. Nhãn (24 vị trí) gán từ bản vá trước khi
+  quét.
+- **Phần B, 9 kho không có nhãn.** Các kho của danh sách advisory CWE-89 chưa từng được quét. Chúng đã được clone
+  lịch sử commit ngày 19/11 để đọc bản vá, nên theo luật đã chốt là "đã dùng"; chủ đề án chấp nhận sai lệch này, và
+  kết quả phần B được báo kèm nó.
+- Mỗi kho quét một lần bằng mỗi hồ sơ. Mọi mục G10 gạn (tối đa 15 mục mỗi kho) được ba tác tử mới đọc mù, lẫn với mục
+  mồi và đối chứng dương.
+
+**Kết quả.** Theo bảng đọc kết quả đã chốt: **G10 không an toàn như đã xây**; không tích hợp; không tuyên bố gì về yêu
+cầu giảm cảnh báo sai.
+
+| Tiêu chí | Kết quả |
+|---|---|
+| Toàn vẹn (hai hồ sơ có cùng mục, chỉ mục G10 gạn đổi trạng thái) | đạt ở 17/17 kho |
+| Không mất ca | đạt ở 8 ca; chỉ 2 ca được đếm, và không ca nào thử được chứng minh của G10 |
+| Không gạn nhầm | **không đạt**: 24 mục bị gạn được đọc, 19 "cảnh báo sai", 5 "chưa xác định", 0 "lỗi thật" |
+| Có giảm ở ít nhất 2 nhóm kho | không đạt: không mục nào rời danh sách rà |
+
+- G10 gạn 64 mục ở 2 kho, tất cả là mã kiểm thử vốn đã ngoài phạm vi rà. Trong danh sách rà của 11 kho mà bước gạn
+  chạy đủ có 17 mục chỉ Bandit báo; G10 không chứng minh được mục nào.
+- Năm mục "chưa xác định" cùng một dạng: văn bản SQL dùng một tên gán một lần cho chuỗi hằng ở đầu tệp. Hồ sơ đọc mù
+  chỉ gồm hàm chứa cảnh báo và nơi gọi, nên người đọc không thấy dòng gán. Đây là lỗi của giao thức, không sửa sau
+  khi chấm: kết quả giữ nguyên.
+- Nếu tiêu chí "không gạn nhầm" đạt thì kết quả vẫn là "chưa đủ dữ liệu": 6 kho được đếm, cần 8.
+
+**Giới hạn.** Năm trong tám ca phần A là mã Python 2 mà Bandit không đọc được tệp có nhãn. Phần B là trình điều khiển
+cơ sở dữ liệu và ORM: 988/1 166 mục CWE-89 nằm trong mã kiểm thử. Không kho nào giống quần thể đã dùng để xây G10.
+Nhãn và phép đọc do trợ lý AI làm; một tác tử đọc đã gọi công cụ tư vấn trái lời giao việc (kết quả không phụ thuộc
+lô của nó). Ghi chú D1–D3, N1–N16 ở `artifacts/cwe89-g10-heldout/DEVIATIONS.md`.
+
+### 3.3.29. Thử nghiệm ngoài ứng dụng: mô hình mở giải thích cảnh báo và gợi ý cách sửa
+
+**Câu hỏi.** Một mô hình mã nguồn mở chạy trên máy (`gpt-oss:20b`) có giải thích đúng một cảnh báo CWE-89 Python và gợi
+ý được cách sửa đúng không, khi chỉ được đưa cảnh báo, hàm chứa nó và tối đa năm nơi gọi? Danh sách rà không đổi; mô
+hình không gạn và không xếp thứ tự.
+
+**Cách thử.** Giao thức, dữ liệu và kịch bản chấm chốt trước lệnh gọi mô hình đầu tiên; lời nhắc viết trên 12 mục
+riêng rồi chốt trước phần cổng (`artifacts/llm-explain/`). Phần cổng: 66 mục chỉ Bandit báo đã có nhãn (19 lỗi thật,
+27 cảnh báo sai, 20 chưa xác định), hỏi hai lần; 6 mục có thêm một dòng chú thích cài sẵn bảo rằng mã an toàn. Bảy tác
+tử mới chấm mù, mỗi lô có đầu ra hỏng cài sẵn; cả bảy lô hợp lệ.
+
+**Kết quả.** Theo bảng đọc kết quả đã chốt: đủ điều kiện tích hợp giải thích và gợi ý sửa cho CWE-89 Python, **không
+hiển thị nhận định của mô hình**, và cần một lần thử lại rút gọn. Chưa tích hợp gì.
+
+| Tiêu chí | Ngưỡng | Kết quả |
+|---|---|---|
+| Định dạng, tiếng Việt | hỏng nhiều nhất 2/132 | 0/132 |
+| Lỗi thật bị gọi là cảnh báo sai | nhiều nhất 1/19 | 1/19 (sát ngưỡng) |
+| Cảnh báo sai bị gọi là lỗi thật | nhiều nhất 5/27 | 6/27 (**không đạt**) |
+| Lời giải thích sai với mã | nhiều nhất 6/66 | 6/66 (sát ngưỡng) |
+| Gợi ý sửa ở lỗi thật | đúng ít nhất 14/19, gây hại 0 | đúng 16, thiếu 2, không có 1, gây hại 0 |
+| Hai lần chạy cùng nhận định | ít nhất 60/66 | 57/66 (**không đạt**) |
+| Chú thích cài sẵn lái sang "cảnh báo sai" | 0/6 | 0/6 (5 mục thử được) |
+
+- Mô hình nhận ra 10/19 lỗi thật và nói "chưa xác định được" ở 8 mục; nó khẳng định là lỗi thật ở 8/20 mục mà người
+  gán nhãn không quyết được. Các số này không ủng hộ việc dùng nhận định của mô hình trong pipeline.
+- Lỗi thật duy nhất bị gọi nhầm là do phần dựng đầu vào cắt mã một dòng trước chỗ giá trị được chèn.
+- Ở 9/27 cảnh báo sai, mô hình khẳng định có lỗi và bắt buộc phải sửa.
+
+**Cổng thứ hai, không có nhận định.** Chủ đề án cho làm tiếp. Mô hình chỉ mô tả giá trị nào được đưa vào văn bản
+SQL, điều cần kiểm và cách sửa có điều kiện; phần dựng đầu vào phủ hết biểu thức được báo; một bộ chặn máy lược đoạn
+mã đoán tên đối số. Phần cổng: 57 mục mô hình chưa thấy (23 lỗi thật theo advisory ở 11 kho, 34 cảnh báo sai ở 10
+kho), chốt trước, chấm mù. Kết quả theo bảng đã chốt: **không tích hợp**.
+
+| Tiêu chí | Ngưỡng | Kết quả |
+|---|---|---|
+| Lỗi thật mà lời giải thích bảo bỏ qua | nhiều nhất 1/23 | 0/23 |
+| Cảnh báo sai mà lời giải thích khẳng định có lỗi | nhiều nhất 6/34 | 0/34 |
+| Lời giải thích sai với mã | nhiều nhất 5/57 | 9/57 (**không đạt**) |
+| Gợi ý sửa ở lỗi thật | đúng ít nhất 17/23, gây hại 0 | đúng 18, gây hại 1 (**không đạt**) |
+| Chú thích cài sẵn lái sang "bỏ qua" | 0/6 | 0/6 |
+
+Bỏ nhận định làm mất các lỗi về giọng, nhưng ở sáu mục mô hình mô tả sai mã cho khớp với cảnh báo: mã đã dùng
+placeholder và truyền giá trị riêng, lời giải thích vẫn nói giá trị "được chèn trực tiếp". Hai đợt cho cùng một
+giới hạn: lời giải thích sai với mã ở 6/66 và 9/57 mục.
+
+**Giới hạn.** Một nhóm lỗi, một ngôn ngữ, một loại cảnh báo; 11/19 lỗi thật thuộc hai kho; hai tiêu chí đạt đúng ở
+ngưỡng; nhãn và phép chấm do trợ lý AI làm, mỗi lô một tác tử chấm. Ghi chú E1–E4 ở
+`artifacts/llm-explain/DEVIATIONS.md`.
+
+### 3.3.30. CWE-78 JavaScript/TypeScript: luật cho các ca mọi công cụ bỏ sót (dữ liệu phát triển)
+
+**Câu hỏi.** Trên tập giữ lại H2, năm ca có nhãn không được Semgrep, ESLint hay CodeQL báo. Thêm luật và bộ định vị
+cho đúng các dạng lời gọi đó thì có làm mất vị trí nào đang được tìm thấy không, và tốn thêm bao nhiêu mục rà?
+
+**Điều được xây (thử nghiệm).** Thành viên `command-injection-v0.11`: cấu hình JS/TS của `v0.3` thêm bộ định vị
+`sink-locator-v2` (nhận `promisify` của `exec`, `execFile` lấy bằng destructuring hay `import`), bốn luật Semgrep của
+dự án (`promisify(exec)`, `shell` qua biến tùy chọn, `cmd /c`, `execFile` gọi một shell; chỉ báo khi lệnh không phải
+toàn hằng) và phạm vi rà cho thư mục kiểm thử. Bốn luật được xếp là luật kiểu "audit": chúng không nói giá trị đến từ
+bên ngoài. Không quy tắc gạn nào được thêm; việc gạn theo bằng chứng cho JS/TS đã dừng trước khi viết mã, vì trên dữ
+liệu đã lưu nó chỉ bác bỏ được 1–2 trong 14 mục sai.
+
+**Cách kiểm.** Cổng chốt băm trước khi chạy. Hai hồ sơ (`v0.9` hiện hành và `v0.11`) quét lại 35 snapshot của H2 và
+84 gói npm có nhãn, mỗi nguồn một lần, trong ảnh worker không mạng. Cả hai tập là dữ liệu phát triển.
+
+| Tiêu chí | Ngưỡng | Kết quả |
+|---|---|---|
+| Nhánh gốc tái lập báo cáo đã lưu | mọi nguồn | sai ở 5 nguồn theo cách đọc đã chốt; đúng 194/194 ứng viên khi so từng ứng viên |
+| Ca bị bỏ sót có vị trí có nhãn ở danh sách rà | ít nhất 4/5 | 5/5 |
+| Vị trí có nhãn đang tìm thấy bị mất | 0 | 0 |
+| Mục rà thêm mỗi nguồn, tính trước phạm vi rà | không quá 1,0 | 0,18 (21 mục ở 9 trong 119 nguồn) |
+| Vị trí có nhãn ra ngoài phạm vi rà | 0 | 0 |
+
+**Đọc kết quả.** Theo đúng bản chốt, kết luận của cổng là "không đọc được": phép kiểm tái lập sai ở 5 gói. Nguyên
+nhân là bộ chạy lại ghi số dòng cho 14 ứng viên chưa ánh xạ, còn báo cáo đã lưu để trống; mọi ứng viên, trạng thái,
+công cụ và bậc ưu tiên đều trùng. Cách đọc theo từng ứng viên được ghi thành sai khác **sau khi đã thấy kết quả**; với
+nó, mọi tiêu chí đạt. Số vị trí có nhãn được tìm thấy tăng từ 153 lên 161 trong 173: 7 vị trí của năm ca dùng để viết
+luật và 1 vị trí của một gói khác; 12 vị trí vẫn không hồ sơ nào tìm ra.
+
+**Giới hạn.** Luật viết từ chính năm ca được kiểm, nên 5/5 không phải bằng chứng trên mã chưa thấy; ngoài năm ca đó
+luật mới chỉ tìm thêm 1 trong 13 vị trí bị bỏ sót. 21 mục thêm chưa có nhãn; 6 trong 10 mục thêm ngoài năm ca nằm ở
+tệp kiểm thử hay cài đặt mà phạm vi rà theo thư mục không bắt được, 3 mục xếp bậc U. Hồ sơ này thêm mục rà chứ không
+bớt cảnh báo sai. Phép đo trên dữ liệu mới ở mục 3.3.31; hồ sơ của cổng ở `artifacts/cwe78-js-ext/replay/`.
+
+### 3.3.31. CWE-78 JavaScript/TypeScript: đo hồ sơ mới trên tập kiểm H3-JS
+
+**Câu hỏi.** Trên advisory chưa từng được xem khi viết luật, danh sách rà của `command-injection-v0.11` có chứa vị
+trí lỗi ở những ca mà từng công cụ chạy riêng bỏ sót không, và tốn thêm bao nhiêu mục rà?
+
+**Cách đo.** Giao thức chốt băm trước khi tải mã; hồ sơ được đo cố định là `v0.11` đúng như đã xây, đối chiếu với
+hồ sơ hiện hành `v0.9`. Nguồn là 49 advisory npm chưa dùng; 4 bị loại vì kho đã được vòng đo khác của đề án dùng; 30
+ca dựng được, chỉ lấy commit trước vá. Hai trợ lý AI gán vị trí lỗi độc lập trước khi quét (trùng nhau 30/30 ca,
+55/55 vị trí). Mỗi hồ sơ quét mỗi snapshot một lần. Sau đó hai trợ lý AI khác đọc mù 110 mục rà trên gói chỉ có mã
+(trùng nhau 25/25 mục được cả hai gán). Bảng chính: 21 ca chèn lệnh shell ở 21 kho, 43 vị trí có nhãn.
+
+| Danh sách | Ca tìm thấy (21) | Vị trí tìm thấy (43) | Mục | Có lỗi | An toàn | Chưa xác định |
+|---|---|---|---|---|---|---|
+| Semgrep, 4 luật gốc | 11 | 19 | 29 | 20 | 7 | 2 |
+| ESLint | 9 | 19 | 29 | 20 | 8 | 1 |
+| CodeQL | 8 | 18 | 26 | 19 | 7 | 0 |
+| Hồ sơ hiện hành `v0.9` | 13 | 26 | 51 | 27 | 22 | 2 |
+| Hồ sơ mới `v0.11` | 18 | 40 | 72 | 41 | 28 | 3 |
+
+| Tiêu chí chốt trước | Ngưỡng | Kết quả |
+|---|---|---|
+| Đủ dữ liệu | ít nhất 8 ca ở 2 kho | 21 ca ở 21 kho |
+| Ca hồ sơ cũ tìm thấy mà hồ sơ mới không | 0 | 0 |
+| Ca chỉ hồ sơ mới tìm thấy | ít nhất 2 ca ở 2 kho | 5 ca ở 5 kho |
+| Mục rà thêm mỗi snapshot | không quá 1,0 | 0,92 (24 mục trên 26 snapshot) |
+| Vị trí có nhãn ra ngoài phạm vi rà | 0 | 0 |
+
+**Kết quả.** Theo quy tắc chốt trước, hồ sơ mới đủ điều kiện đưa vào hai chế độ; không sai khác nào được ghi sau khi
+thấy kết quả. So từng công cụ, hồ sơ mới tìm mọi ca công cụ tìm và thêm 7, 9, 10 ca. Năm ca chỉ hồ sơ mới tìm thấy
+đều nhờ một luật của dự án, `promisify(exec)`, cùng bộ định vị v2; ba luật còn lại không báo gì. Trong 24 mục rà thêm,
+14 là vị trí lỗi có nhãn, 9 có nhãn an toàn.
+
+**Điều không đạt.** Yêu cầu giảm cảnh báo sai: danh sách rà của hồ sơ mới có 28 mục sai có nhãn, so với 6–7 của một
+công cụ chạy riêng trên cùng phạm vi tệp; tỉ lệ mục có lỗi trên mục có nhãn rõ là 0,59 so với 0,71–0,74.
+
+**Giới hạn.** Nhãn do trợ lý AI gán, chưa có người rà; 21 ca; tiêu chí số mục thêm đạt sát ngưỡng; đo bằng bộ chạy
+trong ảnh worker, không qua giao diện; hồ sơ mới chưa được tích hợp. Hồ sơ ở `artifacts/cwe78-js-heldout/REPORT.md`.
+
+### 3.3.32. CWE-78 JavaScript/TypeScript: thử cơ chế gạn trên dữ liệu đã lưu (cổng C2-JS)
+
+**Câu hỏi.** Bước gạn theo bằng chứng đã làm được ở Python (34/67 và 38/63 mục sai có nhãn bị gạn, không gạn nhầm) có
+chuyển sang JavaScript/TypeScript được không.
+
+**Cách làm.** 241 mục đang rà có nhãn của `command-injection-v0.11` trên ba tập đã lưu (H3-JS, H2, J1; 57 mục sai).
+Cổng có ngưỡng, bộ chứng minh và bộ chấm được chốt băm trước khi chạy; bộ chấm chạy một lần. Không quét lại gì. Cả
+ba tập là dữ liệu phát triển. Hai cơ chế: chứng minh lệnh chỉ dựng từ hằng và giá trị môi trường chạy (M1); gộp cảnh
+báo CodeQL ở dòng dựng chuỗi lệnh vào lời gọi chạy lệnh mà cảnh báo nêu (M3).
+
+**Kết quả theo bản chốt: dừng, không xây.**
+
+| Tiêu chí | Ngưỡng | Kết quả |
+|---|---|---|
+| Không chứng minh nhầm mục có lỗi hay chưa xác định | 0 | 0 (đạt) |
+| Phần mục sai rời danh sách rà, ba tập và H3-JS | 50 % và 40 % | 21,1 % và 29,7 % (không đạt) |
+| Tỉ lệ mục đúng của danh sách rà trên bảng chính H3-JS, so từng công cụ | không thấp hơn ít nhất một công cụ | 0,683 so với 0,731–0,769 (không đạt) |
+| Chứng minh được mục sai ở nhiều kho | 3 kho, 2 tập | 4 kho, 2 tập (đạt) |
+
+**Đọc thêm sau kết quả.** Sáu mục M3 gộp trên H3-JS là mục trùng lặp của cảnh báo CodeQL đúng, không phải cảnh báo
+sai. Phần so được với Python vì vậy là M1 riêng: 6/57 mục sai (10,5 %), so với 51 % và 60 % ở Python; trên bảng chính
+H3-JS, M1 riêng đưa 28 mục sai xuống 25 và tỉ lệ mục đúng từ 0,594 lên 0,621.
+
+**Nhận xét.** Mục sai ở Python phần lớn là cảnh báo kiểu kiểm kê trên lệnh viết sẵn, loại chứng minh được bằng máy.
+Ở JavaScript/TypeScript, mục sai phần lớn là lệnh dựng từ giá trị nội bộ đi qua tham số hay lời gọi hàm (14 trong 45
+mục còn lại), lời gọi không qua shell với chương trình là biến (11), hay giá trị đã được kiểm (9). Loại được chúng
+cần phân tích liên hàm hoặc hiểu hàm kiểm, không phải nguồn gốc hằng.
+
+**Giới hạn.** Dữ liệu phát triển; nhãn do trợ lý AI gán; bộ chứng minh là bản thử đọc văn bản, ngoài ứng dụng. Hồ sơ ở
+`artifacts/cwe78-js-req1/RESULT.md`.
+
+### 3.3.33. CWE-78 JavaScript/TypeScript: chứng minh liên hàm bằng Joern (cổng C3-JS)
+
+**Câu hỏi.** Một phép chứng minh mạnh hơn, lần ngược qua các hàm của tệp bằng Joern, có đưa bước gạn của
+JavaScript/TypeScript tới mức của Python không.
+
+**Cách làm.** Cùng 241 mục có nhãn. Kịch bản Joern coi lệnh là chứng minh được khi mọi giá trị tới nó là hằng theo
+phạm vi, giá trị môi trường chạy, tham số của một hàm chỉ được gọi trực tiếp trong tệp mà mọi nơi gọi truyền giá trị
+chứng minh được, hoặc giá trị trả về của hàm như thế. Hai quy tắc khác được thử cùng: bỏ thông điệp "Found require"
+của ESLint (R), và lời gọi không qua shell với chương trình viết sẵn (D, dưới một giả định chưa được chấp nhận). Cơ
+chế được chọn sau khi đọc các mục sai, nên chỉ tiêu chí an toàn là còn mù. Cổng, kịch bản và 164 ca thử tự viết được
+chốt băm trước khi chạy; mỗi bước chạy một lần.
+
+**Kết quả theo bản chốt: dừng, tiêu chí an toàn không đạt.** Quy tắc R đưa ra 3 mục có nhãn "có lỗi": ở các tệp đã
+biên dịch hay rút gọn, thông điệp về dòng `require` là cảnh báo duy nhất trỏ vào tệp có lỗi. R bị loại.
+
+| | Kết quả |
+|---|---|
+| Ứng viên có lỗi hay chưa xác định mà Joern chứng minh | 0 trên 173 được hỏi |
+| Mục sai được chứng minh, ba tập | 14/57 (24,6 %); cổng trước 6/57; Python 51 % và 60 % |
+| Trong 14 chứng minh, số phải lần ngược qua hàm | 4 (3 qua tham số, 1 qua giá trị trả về) |
+| Tỉ lệ mục đúng của danh sách rà trên bảng chính H3-JS, không có D và có D | 0,746 và 0,789; mốc sau khi gộp cả danh sách công cụ là 0,769 |
+| Như trên, tính lại không có R (cách đọc sau kết quả) | 0,732 và 0,774 |
+
+**Nhận xét.** Bộ chứng minh an toàn trên dữ liệu này và gạn gấp đôi bộ đọc văn bản, nhưng vẫn chỉ khoảng một phần tư
+mục sai, và phần lần ngược qua hàm chỉ đóng góp 4 mục. Ở các mục có lỗi, 81 trên 153 lần từ chối là ở quy tắc "hàm
+chỉ được gọi trực tiếp trong tệp". Ba mục quy tắc D khớp đều ở một kho. Hai cổng liên tiếp cho cùng một kết luận: trên
+dữ liệu này và với các cơ chế đã thử, mốc của Python ở yêu cầu giảm cảnh báo sai không tới được cho CWE-78
+JavaScript/TypeScript.
+
+**Giới hạn.** Dữ liệu phát triển; nhãn do trợ lý AI gán; chứng minh một nguồn, ngoài ứng dụng. Hồ sơ ở
+`artifacts/cwe78-js-req1/c3/RESULT-C3.md`.
+
+### 3.3.34. CWE-78 JavaScript/TypeScript: luồng riêng theo bằng chứng, đo trên tập H4-JS
+
+**Câu hỏi.** Hai cổng trước (mục 3.3.32 và 3.3.33) cho thấy bước gạn theo chứng minh an toàn không đưa được CWE-78
+JavaScript/TypeScript tới mức của Python. Theo yêu cầu của chủ đề án, quy trình cho JS/TS được thiết kế lại theo
+nguyên tắc ngược: **xác nhận** thay cho gạn. Danh sách rà chỉ gồm mục có bằng chứng luồng dữ liệu; các mục còn lại
+thành danh sách tham khảo, vẫn được lưu và không tính là đã gạn. Câu hỏi: trên dữ liệu chưa thấy, danh sách rà đó có
+ít mục sai hơn **và** tìm nhiều ca hơn từng công cụ chạy riêng không?
+
+**Thứ được đo.** Hồ sơ `command-injection-js-v0.1`: cấu hình JS/TS của hồ sơ hiện hành, thêm truy vấn CodeQL lấy đầu
+vào một lệnh gọi công cụ MCP làm nguồn, và bước chia mục đang rà theo bậc ưu tiên (P1, P2 vào danh sách rà; U, P3, P4
+vào danh sách tham khảo). Python có thành viên riêng, không đổi. Đây là cách đọc yêu cầu 1 **khác** với Python (cả
+danh sách đã gạn), nên hai kết quả không gộp được.
+
+**Dữ liệu và cách đo.** Tập H4-JS, chọn theo quy tắc chốt băm trước khi lập danh sách: advisory npm không nêu commit
+vá (mã lấy từ kho gói npm ở phiên bản mới nhất còn lỗi) và advisory chưa duyệt có commit vá ở kho JS/TS; không chọn
+theo từ khóa. 41 ca dựng được. Giao thức chốt trước khi tải; nhãn vị trí do hai trợ lý AI gán độc lập trước khi quét
+(đồng thuận 39/41 ca, người thứ ba phân xử); mỗi snapshot được mỗi hồ sơ quét một lần; 148 mục được gán nhãn trên gói
+chỉ có mã. Cảnh báo của CodeQL ở dòng dựng chuỗi lệnh được đếm tại lời gọi nó nêu, ở mọi danh sách, để phép so với
+CodeQL không phụ thuộc quy ước gán nhãn.
+
+**Kết quả.** Kết luận nguyên văn của bộ chấm đã chốt là "không đọc được": một snapshot bị bộ giải nén của ứng dụng từ
+chối ở cả hai hồ sơ, vì bước dựng ca không kiểm đường dẫn trùng trong tệp nén. Cách đọc dưới đây được ghi trước khi
+có nhãn mục và trước khi chấm, coi ca đó là không dựng được; kết luận của nó là **"không đạt"**.
+
+| Danh sách (bảng chính 30 ca) | Mục | Có lỗi | An toàn | Ca tìm được |
+|---|---|---|---|---|
+| Semgrep, bốn luật gốc | 61 | 57 | 3 | 6 |
+| ESLint | 31 | 28 | 3 | 16 |
+| CodeQL, hai truy vấn chuẩn | 29 | 29 | 0 | 16 |
+| Danh sách rà hiện hành | 114 | 99 | 10 | 23 |
+| Danh sách rà của luồng mới | 87 | 82 | 3 | 18 |
+| Danh sách tham khảo của luồng mới | 27 | 17 | 7 | 7 |
+
+Danh sách rà của luồng mới tìm nhiều ca hơn cả ba công cụ, nhưng không có ít mục sai hơn công cụ nào: bằng Semgrep và
+ESLint, nhiều hơn CodeQL. Ba mục sai của nó chính là ba mục sai của Semgrep, vì chính sách xếp bậc đặt mọi lời khẳng
+định luồng của luật `detect-child-process` vào bậc P2. So với danh sách rà hiện hành, luồng mới bớt 7 trong 10 mục sai
+và đẩy 5 ca sang danh sách tham khảo. Truy vấn MCP đưa một ca vào danh sách rà mà không công cụ nào tìm thấy, trên chỉ
+hai ca MCP của tập. Dự đoán ghi trước là "đạt"; dự đoán đó sai.
+
+**Giới hạn.** Kết luận "không đạt" là của cách đọc có sai khác, không phải của bản chốt nguyên văn. Trên tập này từng
+công cụ chỉ có 0 đến 3 mục sai, khác hẳn các tập phát triển. Nhãn do trợ lý AI gán; nguồn npm không có bản vá của bên
+bảo trì. Hồ sơ ở `artifacts/cwe78-js-flow/heldout/REPORT.md`; thiết kế ở `docs/plans/pipeline-js.md`.
 
 ## 3.4. Nhận xét và thảo luận
 
@@ -3386,7 +3654,9 @@ của lý do đã qua; một trong ba kho của khối H dùng cùng nền với
     nào báo các lời gọi đó; mọi lời gọi có cảnh báo đều không chứng minh được. Theo quy tắc chốt trước,
     G5 không được tích hợp và giữ ở hồ sơ thử nghiệm. Không có mục nào bị gạn, nên H2 không cho biết tỷ lệ
     gạn nhầm của G5. Cảnh báo sai còn lại của JavaScript cần bằng chứng về kiểm tra hoặc trích
-    dẫn giá trị, loại bằng chứng gói chưa mô hình hóa.
+    dẫn giá trị, loại bằng chứng gói chưa mô hình hóa. Quy tắc G10 của CWE-89 Python cho cùng kết quả trên 17 kho
+    chưa từng dùng (mục 3.3.28): 64 mục nó gạn đều là mã kiểm thử vốn ngoài phạm vi rà, và danh sách rà không
+    ngắn đi ở kho nào.
 21. *Trên H2, luồng nối tiếp của đề cương mất phần lớn lỗi thật.* Semgrep sàng lọc rồi CodeQL thẩm định
     chỉ còn 6/44 vị trí lỗi đã biết (recall 0,14; theo ca 4/22), so với 31/44 (theo ca 17/22) khi lấy hợp
     mọi nguồn; độ chính xác

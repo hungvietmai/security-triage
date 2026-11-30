@@ -217,7 +217,8 @@ Các kết quả chính:
       AI gán; hiệu quả tập trung ở ba kho, và kho có nhiều mục ngoài phạm vi nhất chạy dở ở CodeQL và bước bằng
       chứng Semgrep ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 14).
 17. Đổi hai chế độ quét (25/11, quyết định của chủ đề án sau mục 16):
-    - **Hồ sơ:** quét thường là `multi-cwe-v0.21` (mặc định của form), rà sâu là `multi-cwe-v0.22`; hai hồ sơ trước
+    - **Hồ sơ:** quét thường là `multi-cwe-v0.21`, rà sâu là `multi-cwe-v0.22` (từ 26/11 là `multi-cwe-v0.26` và
+      `multi-cwe-v0.27`, khác ở phần CWE-78 JavaScript/TypeScript, xem mục 23); hai hồ sơ trước
       (`multi-cwe-v0.19`, `v0.20`) còn chọn được trong form.
     - **Điều đã có số đo:** danh sách rà của nhóm CWE-78 ngắn hơn (147 → 66 và 121 → 64 mục trên tập kiểm thứ ba);
       trong 14 mục bị đưa ra có nhãn, không mục nào có nhãn đúng.
@@ -263,8 +264,55 @@ Các kết quả chính:
     - **Đã xây (thử nghiệm):** quy tắc G10 trong `multi-cwe-v0.25`, với nguồn xác nhận thứ hai là một gói truy vấn
       CodeQL (xác nhận 89/89 mục trên ba kho phát triển, không chứng minh mục nào hệ thống từ chối). Nghiệm thu trên
       hệ thống thật bằng hai kho phát triển: DIRAC 37 mục bị gạn, trùng đúng dự đoán (danh sách rà CWE-89 của kho từ
-      406 còn 369); erpnext 57 mục, 51 mục trong phạm vi rà trùng đúng dự đoán. **Chưa đo trên dữ liệu mới**: hai nguồn advisory đã biết không còn ca có nhãn mới cho CWE-89 Python
-      ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 19).
+      406 còn 369); erpnext 57 mục, 51 mục trong phạm vi rà trùng đúng dự đoán. ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 19).
+    - **Đo trên dữ liệu mới (26/11; Chương 3 mục 3.3.28):** 17 kho chưa từng dùng, giao thức chốt trước. Theo tiêu
+      chí đã chốt, G10 không an toàn như đã xây: 5/24 mục bị gạn được đọc mù là "chưa xác định" (hồ sơ đọc không
+      cho thấy dòng gán hằng mà chứng minh dựa vào; không mục nào là lỗi thật). G10 không làm danh sách rà ngắn đi
+      ở kho nào: cả 64 mục nó gạn là mã kiểm thử vốn ngoài phạm vi rà. Quy tắc giữ ở hồ sơ thử nghiệm, không tích
+      hợp ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 20).
+21. Thử nghiệm ngoài ứng dụng: mô hình mở giải thích cảnh báo và gợi ý cách sửa (Chương 3 mục 3.3.29; 26/11).
+    `gpt-oss:20b` chạy cục bộ, 66 mục CWE-89 Python có nhãn, tiêu chí chốt trước, chấm mù. Gợi ý sửa đúng ở 16/19 lỗi
+    thật và không gợi ý nào gây hại; lời giải thích sai với mã ở 6/66 mục và 1/19 lỗi thật bị gọi là cảnh báo sai,
+    cả hai đúng ở ngưỡng. Nhận định của mô hình không đủ tin (6/27 cảnh báo sai bị gọi là lỗi thật; hai lần chạy
+    lệch nhau ở 9/66 mục), nên theo bảng đã chốt chỉ đủ điều kiện tích hợp phần giải thích và gợi ý sửa, không
+    hiển thị nhận định. Cổng thứ hai, với lời nhắc không có nhận định trên 57 mục mô hình chưa thấy, không đạt: lời giải
+    thích sai với mã ở 9/57 mục và một gợi ý sửa gây hại, dù không lỗi thật nào bị bảo bỏ qua. Không tích hợp
+    ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 21).
+22. CWE-78 JavaScript/TypeScript, bước mở rộng đầu (Chương 3 mục 3.3.30; 26/11; dữ liệu phát triển).
+    Gạn theo bằng chứng dừng trước khi viết mã: chứng minh lệnh hằng chỉ bác bỏ được 1–2 trong 14 mục sai đã có nhãn.
+    Phần phát hiện đã xây ở dạng thử nghiệm (`command-injection-v0.11`: bộ định vị lời gọi v2, bốn luật Semgrep của dự
+    án, phạm vi rà cho thư mục kiểm thử). Chạy lại 119 nguồn có nhãn: 5/5 ca mà cả ba công cụ bỏ sót có vị trí có nhãn ở
+    danh sách rà, không vị trí có nhãn nào bị mất, 21 mục rà thêm. Kết luận của cổng theo bản chốt là "không đọc được"
+    (phép kiểm tái lập sai ở 5 gói vì lỗi biểu diễn của bộ chạy lại) và chỉ đạt với một sai khác ghi sau khi thấy kết
+    quả. Luật viết từ chính năm ca đó; ngoài chúng chỉ tìm thêm 1 trong 13 vị trí bị bỏ sót
+    ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 22).
+23. CWE-78 JavaScript/TypeScript trên mã chưa thấy (Chương 3 mục 3.3.31; 26/11; tập kiểm H3-JS, đo một lần).
+    21 ca ở 21 kho, giao thức chốt băm trước khi tải, nhãn do trợ lý AI gán. Theo quy tắc chốt trước, hồ sơ mới đủ
+    điều kiện đưa vào hai chế độ. Nó tìm 18 ca, so với 13 của hồ sơ hiện hành và 11, 9, 8 của Semgrep, ESLint,
+    CodeQL chạy riêng, không mất ca nào; 5 ca chỉ có nhờ luật `promisify(exec)` của dự án. Yêu cầu phát hiện vì vậy
+    đạt với cả ba công cụ trên tập này. Yêu cầu giảm cảnh báo sai không đạt: danh sách rà có 28 mục sai có nhãn so
+    với 6–7 của một công cụ. Ba trong bốn luật mới không báo gì trên tập này. Chủ đề án quyết định đưa cấu hình này
+    vào hai chế độ của form ngày 26/11 (`multi-cwe-v0.26`, `multi-cwe-v0.27`)
+    ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 22.7 và 22.8).
+24. Bước gạn của CWE-78 không chuyển được sang JavaScript/TypeScript bằng chứng minh hằng (Chương 3 mục 3.3.32;
+    26/11; dữ liệu đã lưu, cổng chốt trước, kết luận "dừng"). Trên 57 mục sai có nhãn của ba tập, chứng minh lệnh
+    có nguồn gốc hằng gạn được 6 (10,5 %), không gạn nhầm mục có lỗi nào; ở Python con số là 51 % và 60 %. Mục sai
+    của JavaScript/TypeScript phần lớn không phải lệnh viết sẵn mà là lệnh dựng từ giá trị nội bộ, lời gọi không
+    qua shell, hay giá trị đã kiểm. Không có gì được xây; yêu cầu giảm cảnh báo sai cho CWE-78 JavaScript/TypeScript
+    vẫn chưa đạt ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 22.9).
+25. Chứng minh liên hàm bằng Joern cũng không đưa CWE-78 JavaScript/TypeScript tới mức của Python (Chương 3 mục
+    3.3.33; 26/11; dữ liệu đã lưu, cổng chốt trước, kết luận "dừng, tiêu chí an toàn không đạt"). Tiêu chí an toàn
+    không đạt vì một quy tắc đi kèm, bỏ thông điệp "Found require" của ESLint, đưa ra 3 mục có lỗi; quy tắc đó bị
+    loại. Bộ chứng minh trên Joern không chứng minh nhầm ứng viên nào trong 173 ứng viên có lỗi hay chưa xác định,
+    và gạn 14/57 mục sai (24,6 %; 4 trong số đó nhờ lần ngược qua hàm), gấp đôi bộ đọc văn bản nhưng vẫn xa mức 51 %
+    và 60 % của Python. Không có gì được xây ([plans/pipeline-v2.md](../plans/pipeline-v2.md), mục 22.10).
+26. Đổi nguyên tắc từ gạn sang xác nhận cũng chưa đưa CWE-78 JavaScript/TypeScript qua được yêu cầu giảm cảnh báo
+    sai (Chương 3 mục 3.3.34; 27/11; đo một lần trên tập mới H4-JS, 30 ca trong bảng chính). Luồng JS/TS riêng chỉ
+    đưa mục có bằng chứng luồng vào danh sách rà. Danh sách đó tìm 18 ca so với 6, 16 và 16 của Semgrep, ESLint và
+    CodeQL, nhưng có 3 mục sai, bằng Semgrep và ESLint và nhiều hơn CodeQL (0), nên không đạt tiêu chí chốt trước.
+    So với danh sách rà hiện hành nó bớt 7 trong 10 mục sai, đổi lại 5 ca chuyển sang danh sách tham khảo. Kết luận
+    nguyên văn của bộ chấm là "không đọc được" vì một tệp nén bị từ chối; "không đạt" là cách đọc ghi trước khi
+    chấm. Luồng này không được đưa vào ứng dụng ([plans/pipeline-js.md](../plans/pipeline-js.md), mục 10).
 
 **Hạn chế.**
 
