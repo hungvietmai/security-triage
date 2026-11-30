@@ -1,0 +1,91 @@
+rules:
+  - id: st-js-promisified-exec
+    message: >-
+      A function made with promisify() from child_process.exec is called with a command that is
+      not a string literal. The command runs in a shell.
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      category: security
+      subcategory: [audit]
+      rule_pack: command-injection-js-v0.1
+    patterns:
+      - pattern-either:
+          # exec keeps its name when it is destructured or imported
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      const { ..., exec, ... } = require("$MOD");
+                      ...
+                  - pattern-inside: |
+                      var { ..., exec, ... } = require("$MOD");
+                      ...
+                  - pattern-inside: |
+                      let { ..., exec, ... } = require("$MOD");
+                      ...
+                  - pattern-inside: |
+                      import { exec } from "$MOD";
+                      ...
+              - pattern-either:
+                  - pattern-inside: |
+                      $FN = $U.promisify(exec);
+                      ...
+                  - pattern-inside: |
+                      $FN = promisify(exec);
+                      ...
+          # exec is renamed when it is destructured or imported
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      const { ..., exec: $B, ... } = require("$MOD");
+                      ...
+                  - pattern-inside: |
+                      var { ..., exec: $B, ... } = require("$MOD");
+                      ...
+                  - pattern-inside: |
+                      let { ..., exec: $B, ... } = require("$MOD");
+                      ...
+                  - pattern-inside: |
+                      import { exec as $B } from "$MOD";
+                      ...
+              - pattern-either:
+                  - pattern-inside: |
+                      $FN = $U.promisify($B);
+                      ...
+                  - pattern-inside: |
+                      $FN = promisify($B);
+                      ...
+          # promisify() of a member of the module or of its namespace
+          - pattern-either:
+              - pattern-inside: |
+                  $FN = $U.promisify(require("$MOD").exec);
+                  ...
+              - pattern-inside: |
+                  $FN = promisify(require("$MOD").exec);
+                  ...
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      $CP = require("$MOD");
+                      ...
+                  - pattern-inside: |
+                      import * as $CP from "$MOD";
+                      ...
+                  - pattern-inside: |
+                      import $CP from "$MOD";
+                      ...
+              - pattern-either:
+                  - pattern-inside: |
+                      $FN = $U.promisify($CP.exec);
+                      ...
+                  - pattern-inside: |
+                      $FN = promisify($CP.exec);
+                      ...
+      - metavariable-regex:
+          metavariable: $MOD
+          regex: ^(node:)?child_process$
+      - pattern: $FN($CMD, ...)
+      - pattern-not: $FN("...", ...)
+      - focus-metavariable: $CMD

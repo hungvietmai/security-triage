@@ -1,0 +1,30 @@
+rules:
+  - id: st-js-execfile-shell
+    message: >-
+      '$EXEC' starts a command interpreter with a command line that is not made of string
+      literals only. The interpreter parses that command line.
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      category: security
+      subcategory: [audit]
+      rule_pack: command-injection-js-v0.1
+    patterns:
+      - pattern-either:
+          - pattern: $EXEC("=~/^([cC][mM][dD](\.[eE][xX][eE])?|sh|bash|ksh|csh|tcsh|zsh)$/", [$FLAG, $ARG, ...], ...)
+          - pattern: $CP.$EXEC("=~/^([cC][mM][dD](\.[eE][xX][eE])?|sh|bash|ksh|csh|tcsh|zsh)$/", [$FLAG, $ARG, ...], ...)
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: ^(execFile|execFileSync)$
+      - metavariable-regex:
+          metavariable: $FLAG
+          regex: ^['"`](/[cCkK]|-c)['"`]$
+      - pattern-not: $EXEC($SHELL, [$FLAG, "..."], ...)
+      - pattern-not: $EXEC($SHELL, [$FLAG, "...", "..."], ...)
+      - pattern-not: $EXEC($SHELL, [$FLAG, "...", "...", "..."], ...)
+      - pattern-not: $CP.$EXEC($SHELL, [$FLAG, "..."], ...)
+      - pattern-not: $CP.$EXEC($SHELL, [$FLAG, "...", "..."], ...)
+      - pattern-not: $CP.$EXEC($SHELL, [$FLAG, "...", "...", "..."], ...)
+      - focus-metavariable: $ARG

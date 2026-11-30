@@ -1,0 +1,1047 @@
+# Synthetic-only gate candidate; not registered in a profile.
+# Repeated blocks are explicit; interprocedural switches live in options.
+rules:
+  - id: st-og-js-exported-param-cmd
+    message: Untrusted exported-param input reaches a shell command. Quote or escape the input, or use a process
+      API without a shell.
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    metadata:
+      cwe:
+        - 'CWE-78: Improper Neutralization of Special Elements used in an OS Command (''OS Command Injection'')'
+      category: security
+      subcategory:
+        - vuln
+      rule_pack: command-injection-js-gate-v0.1
+      source_class: exported-param
+      gate_candidate: true
+    mode: taint
+    options:
+      taint_intrafile: true
+      interfile: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: module.exports = function (..., $PARAM, ...) { ... };
+              - pattern: module.exports = function $F(..., $PARAM, ...) { ... };
+              - pattern: module.exports = (..., $PARAM, ...) => { ... };
+              - pattern: module.exports = (..., $PARAM, ...) => $BODY;
+              - pattern: module.exports = async function (..., $PARAM, ...) { ... };
+              - pattern: module.exports = async (..., $PARAM, ...) => { ... };
+              - pattern: module.exports.$NAME = function (..., $PARAM, ...) { ... };
+              - pattern: module.exports.$NAME = function $F(..., $PARAM, ...) { ... };
+              - pattern: module.exports.$NAME = (..., $PARAM, ...) => { ... };
+              - pattern: module.exports.$NAME = (..., $PARAM, ...) => $BODY;
+              - pattern: module.exports.$NAME = async function (..., $PARAM, ...) { ... };
+              - pattern: module.exports.$NAME = async (..., $PARAM, ...) => { ... };
+              - pattern: exports.$NAME = function (..., $PARAM, ...) { ... };
+              - pattern: exports.$NAME = function $F(..., $PARAM, ...) { ... };
+              - pattern: exports.$NAME = (..., $PARAM, ...) => { ... };
+              - pattern: exports.$NAME = (..., $PARAM, ...) => $BODY;
+              - pattern: exports.$NAME = async function (..., $PARAM, ...) { ... };
+              - pattern: exports.$NAME = async (..., $PARAM, ...) => { ... };
+              - pattern: export function $F(..., $PARAM, ...) { ... }
+              - pattern: export const $F = (..., $PARAM, ...) => { ... };
+              - pattern: export const $F = (..., $PARAM, ...) => $BODY;
+              - pattern: export async function $F(..., $PARAM, ...) { ... }
+              - pattern: export const $F = async (..., $PARAM, ...) => { ... };
+              - pattern: export const $F = function (..., $PARAM, ...) { ... };
+              - pattern: export const $F = async function (..., $PARAM, ...) { ... };
+              - patterns:
+                  - pattern-either:
+                      - pattern: function $F(..., $PARAM, ...) { ... }
+                      - pattern: $F = (..., $PARAM, ...) => { ... };
+                      - pattern: $F = (..., $PARAM, ...) => $BODY;
+                      - pattern: async function $F(..., $PARAM, ...) { ... }
+                      - pattern: $F = async (..., $PARAM, ...) => { ... };
+                  - pattern-either:
+                      - pattern-inside: |-
+                          ...
+                          module.exports = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $NAME: $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          exports.$NAME = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports.$NAME = $F;
+                          ...
+              - pattern: module.exports = { ..., $METHOD(..., $PARAM, ...) { ... }, ... };
+              - pattern: exports.$NAME = { ..., $METHOD(..., $PARAM, ...) { ... }, ... };
+              - pattern: module.exports.$NAME = { ..., $METHOD(..., $PARAM, ...) { ... }, ... };
+              - pattern: export class $CLASS { ... $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports = class $CLASS { ... $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports = class { ... $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: exports.$NAME = class $CLASS { ... $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports.$NAME = class $CLASS { ... $METHOD(..., $PARAM, ...) { ... } ... }
+              - patterns:
+                  - pattern: class $F { ... $METHOD(..., $PARAM, ...) { ... } ... }
+                  - pattern-either:
+                      - pattern-inside: |-
+                          ...
+                          module.exports = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $NAME: $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          exports.$NAME = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports.$NAME = $F;
+                          ...
+              - pattern: export class $CLASS { ... static $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports = class $CLASS { ... static $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports = class { ... static $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: exports.$NAME = class $CLASS { ... static $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports.$NAME = class $CLASS { ... static $METHOD(..., $PARAM, ...) { ... } ...
+                  }
+              - patterns:
+                  - pattern: class $F { ... static $METHOD(..., $PARAM, ...) { ... } ... }
+                  - pattern-either:
+                      - pattern-inside: |-
+                          ...
+                          module.exports = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $NAME: $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          exports.$NAME = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports.$NAME = $F;
+                          ...
+              - pattern: export class $CLASS { ... async $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports = class $CLASS { ... async $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports = class { ... async $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: exports.$NAME = class $CLASS { ... async $METHOD(..., $PARAM, ...) { ... } ... }
+              - pattern: module.exports.$NAME = class $CLASS { ... async $METHOD(..., $PARAM, ...) { ... } ... }
+              - patterns:
+                  - pattern: class $F { ... async $METHOD(..., $PARAM, ...) { ... } ... }
+                  - pattern-either:
+                      - pattern-inside: |-
+                          ...
+                          module.exports = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports = { ..., $NAME: $F, ... };
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          exports.$NAME = $F;
+                          ...
+                      - pattern-inside: |-
+                          ...
+                          module.exports.$NAME = $F;
+                          ...
+          - focus-metavariable: $PARAM
+        exact: true
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $Q.quote(...)
+          - pattern-either:
+              - pattern-inside: |-
+                  $Q = require("shell-quote");
+                  ...
+              - pattern-inside: |-
+                  import * as $Q from "shell-quote";
+                  ...
+              - pattern-inside: |-
+                  import $Q from "shell-quote";
+                  ...
+        exact: true
+      - patterns:
+          - pattern: $QUOTE(...)
+          - pattern-either:
+              - pattern-inside: |-
+                  $QUOTE = require("shell-quote").quote;
+                  ...
+              - pattern-inside: |-
+                  const { ..., quote: $QUOTE, ... } = require("shell-quote");
+                  ...
+              - pattern-inside: |-
+                  let { ..., quote: $QUOTE, ... } = require("shell-quote");
+                  ...
+              - pattern-inside: |-
+                  var { ..., quote: $QUOTE, ... } = require("shell-quote");
+                  ...
+              - pattern-inside: |-
+                  import { quote as $QUOTE } from "shell-quote";
+                  ...
+        exact: true
+      - patterns:
+          - pattern: quote(...)
+          - pattern-either:
+              - pattern-inside: |-
+                  const { ..., quote, ... } = require("shell-quote");
+                  ...
+              - pattern-inside: |-
+                  let { ..., quote, ... } = require("shell-quote");
+                  ...
+              - pattern-inside: |-
+                  var { ..., quote, ... } = require("shell-quote");
+                  ...
+              - pattern-inside: |-
+                  import { quote } from "shell-quote";
+                  ...
+        exact: true
+      - pattern: require("shell-quote").quote(...)
+        exact: true
+      - patterns:
+          - pattern: $ESCAPE(...)
+          - pattern-either:
+              - pattern-inside: |-
+                  $ESCAPE = require("shell-escape");
+                  ...
+              - pattern-inside: |-
+                  import $ESCAPE from "shell-escape";
+                  ...
+              - pattern-inside: |-
+                  import { default as $ESCAPE } from "shell-escape";
+                  ...
+        exact: true
+      - pattern: require("shell-escape")(...)
+        exact: true
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $CP.$MEMBER($CMD, ...)
+          - pattern-either:
+              - pattern-inside: |-
+                  $CP = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import * as $CP from "$MOD";
+                  ...
+              - pattern-inside: |-
+                  import $CP from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(exec|execSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: '$CP.$MEMBER($CMD, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: '$CP.$MEMBER($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $CP.$MEMBER($CMD, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $CP.$MEMBER($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - pattern-either:
+              - pattern-inside: |-
+                  $CP = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import * as $CP from "$MOD";
+                  ...
+              - pattern-inside: |-
+                  import $CP from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: '$CP.$MEMBER($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $CP.$MEMBER($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - pattern-either:
+              - pattern-inside: |-
+                  $CP = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import * as $CP from "$MOD";
+                  ...
+              - pattern-inside: |-
+                  import $CP from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $ARGS
+      - patterns:
+          - pattern-either:
+              - pattern: require("$MOD").$MEMBER($CMD, ...)
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(exec|execSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: 'require("$MOD").$MEMBER($CMD, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: 'require("$MOD").$MEMBER($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: require("$MOD").$MEMBER($CMD, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: require("$MOD").$MEMBER($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: 'require("$MOD").$MEMBER($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: require("$MOD").$MEMBER($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $ARGS
+      - patterns:
+          - pattern-either:
+              - pattern: $MEMBER($CMD, ...)
+          - pattern-either:
+              - pattern-inside: |-
+                  const { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER } from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(exec|execSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: '$MEMBER($CMD, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: '$MEMBER($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $MEMBER($CMD, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $MEMBER($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - pattern-either:
+              - pattern-inside: |-
+                  const { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER } from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: '$MEMBER($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $MEMBER($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - pattern-either:
+              - pattern-inside: |-
+                  const { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER } from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $ARGS
+      - patterns:
+          - pattern-either:
+              - pattern: $FN($CMD, ...)
+          - pattern-either:
+              - pattern-inside: |-
+                  $FN = require("$MOD").$MEMBER;
+                  ...
+              - pattern-inside: |-
+                  const { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER as $FN } from "$MOD";
+                  ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $CP = require("$MOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $CP from "$MOD";
+                          ...
+                      - pattern-inside: |-
+                          import $CP from "$MOD";
+                          ...
+                  - pattern-inside: |-
+                      $FN = $CP.$MEMBER;
+                      ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(exec|execSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: '$FN($CMD, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: '$FN($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $FN($CMD, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $FN($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - pattern-either:
+              - pattern-inside: |-
+                  $FN = require("$MOD").$MEMBER;
+                  ...
+              - pattern-inside: |-
+                  const { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER as $FN } from "$MOD";
+                  ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $CP = require("$MOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $CP from "$MOD";
+                          ...
+                      - pattern-inside: |-
+                          import $CP from "$MOD";
+                          ...
+                  - pattern-inside: |-
+                      $FN = $CP.$MEMBER;
+                      ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: '$FN($CMD, $ARGS, { ..., shell: $SHELL, ... }, ...)'
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+              - patterns:
+                  - pattern: $FN($CMD, $ARGS, $OPTS, ...)
+                  - pattern-inside: |-
+                      $OPTS = { ..., shell: $SHELL, ... };
+                      ...
+                  - metavariable-regex:
+                      metavariable: $SHELL
+                      regex: ^(?!(?:false|null|undefined|NaN|0|0\.0|0n|""|''|``)\s*$)
+          - pattern-either:
+              - pattern-inside: |-
+                  $FN = require("$MOD").$MEMBER;
+                  ...
+              - pattern-inside: |-
+                  const { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER as $FN } from "$MOD";
+                  ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $CP = require("$MOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $CP from "$MOD";
+                          ...
+                      - pattern-inside: |-
+                          import $CP from "$MOD";
+                          ...
+                  - pattern-inside: |-
+                      $FN = $CP.$MEMBER;
+                      ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^(spawn|spawnSync|execFile|execFileSync)$
+          - focus-metavariable: $ARGS
+      - patterns:
+          - pattern: $ASYNC($CMD, ...)
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $UTIL = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $UTIL from "$UMOD";
+                          ...
+                      - pattern-inside: |-
+                          import $UTIL from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $UTIL.promisify($CP.$MEMBER);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          $PROMISIFY = require("$UMOD").promisify;
+                          ...
+                      - pattern-inside: |-
+                          import { promisify as $PROMISIFY } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $PROMISIFY($CP.$MEMBER);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import { promisify } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = promisify($CP.$MEMBER);
+                      ...
+          - pattern-either:
+              - pattern-inside: |-
+                  $CP = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import * as $CP from "$MOD";
+                  ...
+              - pattern-inside: |-
+                  import $CP from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^exec$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern: $ASYNC($CMD, ...)
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $UTIL = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $UTIL from "$UMOD";
+                          ...
+                      - pattern-inside: |-
+                          import $UTIL from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $UTIL.promisify(require("$MOD").$MEMBER);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          $PROMISIFY = require("$UMOD").promisify;
+                          ...
+                      - pattern-inside: |-
+                          import { promisify as $PROMISIFY } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $PROMISIFY(require("$MOD").$MEMBER);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import { promisify } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = promisify(require("$MOD").$MEMBER);
+                      ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^exec$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern: $ASYNC($CMD, ...)
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $UTIL = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $UTIL from "$UMOD";
+                          ...
+                      - pattern-inside: |-
+                          import $UTIL from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $UTIL.promisify($MEMBER);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          $PROMISIFY = require("$UMOD").promisify;
+                          ...
+                      - pattern-inside: |-
+                          import { promisify as $PROMISIFY } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $PROMISIFY($MEMBER);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import { promisify } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = promisify($MEMBER);
+                      ...
+          - pattern-either:
+              - pattern-inside: |-
+                  const { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER } from "$MOD";
+                  ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^exec$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern: $ASYNC($CMD, ...)
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $UTIL = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $UTIL from "$UMOD";
+                          ...
+                      - pattern-inside: |-
+                          import $UTIL from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $UTIL.promisify($FN);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify: $PROMISIFY, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          $PROMISIFY = require("$UMOD").promisify;
+                          ...
+                      - pattern-inside: |-
+                          import { promisify as $PROMISIFY } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = $PROMISIFY($FN);
+                      ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          const { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          let { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          var { ..., promisify, ... } = require("$UMOD");
+                          ...
+                      - pattern-inside: |-
+                          import { promisify } from "$UMOD";
+                          ...
+                  - metavariable-regex:
+                      metavariable: $UMOD
+                      regex: ^(node:)?util$
+                  - pattern-inside: |-
+                      $ASYNC = promisify($FN);
+                      ...
+          - pattern-either:
+              - pattern-inside: |-
+                  $FN = require("$MOD").$MEMBER;
+                  ...
+              - pattern-inside: |-
+                  const { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  let { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  var { ..., $MEMBER: $FN, ... } = require("$MOD");
+                  ...
+              - pattern-inside: |-
+                  import { $MEMBER as $FN } from "$MOD";
+                  ...
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |-
+                          $CP = require("$MOD");
+                          ...
+                      - pattern-inside: |-
+                          import * as $CP from "$MOD";
+                          ...
+                      - pattern-inside: |-
+                          import $CP from "$MOD";
+                          ...
+                  - pattern-inside: |-
+                      $FN = $CP.$MEMBER;
+                      ...
+          - metavariable-regex:
+              metavariable: $MOD
+              regex: ^(node:)?child_process$
+          - metavariable-regex:
+              metavariable: $MEMBER
+              regex: ^exec$
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern: $SH.exec($CMD, ...)
+          - pattern-either:
+              - pattern-inside: |-
+                  $SH = require("shelljs");
+                  ...
+              - pattern-inside: |-
+                  import * as $SH from "shelljs";
+                  ...
+              - pattern-inside: |-
+                  import $SH from "shelljs";
+                  ...
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern: require("shelljs").exec($CMD, ...)
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern: $SH_EXEC($CMD, ...)
+          - pattern-either:
+              - pattern-inside: |-
+                  const { ..., exec: $SH_EXEC, ... } = require("shelljs");
+                  ...
+              - pattern-inside: |-
+                  let { ..., exec: $SH_EXEC, ... } = require("shelljs");
+                  ...
+              - pattern-inside: |-
+                  var { ..., exec: $SH_EXEC, ... } = require("shelljs");
+                  ...
+              - pattern-inside: |-
+                  $SH_EXEC = require("shelljs").exec;
+                  ...
+              - pattern-inside: |-
+                  import { exec as $SH_EXEC } from "shelljs";
+                  ...
+          - focus-metavariable: $CMD
+      - patterns:
+          - pattern: exec($CMD, ...)
+          - pattern-either:
+              - pattern-inside: |-
+                  const { ..., exec, ... } = require("shelljs");
+                  ...
+              - pattern-inside: |-
+                  let { ..., exec, ... } = require("shelljs");
+                  ...
+              - pattern-inside: |-
+                  var { ..., exec, ... } = require("shelljs");
+                  ...
+              - pattern-inside: |-
+                  import { exec } from "shelljs";
+                  ...
+          - focus-metavariable: $CMD

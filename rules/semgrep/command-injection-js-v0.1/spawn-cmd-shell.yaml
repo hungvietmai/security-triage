@@ -1,0 +1,30 @@
+rules:
+  - id: st-js-spawn-cmd-shell
+    message: >-
+      '$SPAWN' starts the Windows command interpreter with '/c' and a command line that is not
+      made of string literals only. cmd.exe parses that command line again.
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      category: security
+      subcategory: [audit]
+      rule_pack: command-injection-js-v0.1
+    patterns:
+      - pattern-either:
+          - pattern: $SPAWN("=~/^[cC][mM][dD](\.[eE][xX][eE])?$/", [$FLAG, $ARG, ...], ...)
+          - pattern: $CP.$SPAWN("=~/^[cC][mM][dD](\.[eE][xX][eE])?$/", [$FLAG, $ARG, ...], ...)
+      - metavariable-regex:
+          metavariable: $SPAWN
+          regex: ^(spawn|spawnSync)$
+      - metavariable-regex:
+          metavariable: $FLAG
+          regex: ^['"`]/[cCkK]['"`]$
+      - pattern-not: $SPAWN($SHELL, [$FLAG, "..."], ...)
+      - pattern-not: $SPAWN($SHELL, [$FLAG, "...", "..."], ...)
+      - pattern-not: $SPAWN($SHELL, [$FLAG, "...", "...", "..."], ...)
+      - pattern-not: $CP.$SPAWN($SHELL, [$FLAG, "..."], ...)
+      - pattern-not: $CP.$SPAWN($SHELL, [$FLAG, "...", "..."], ...)
+      - pattern-not: $CP.$SPAWN($SHELL, [$FLAG, "...", "...", "..."], ...)
+      - focus-metavariable: $ARG

@@ -1,0 +1,34 @@
+rules:
+  - id: st-js-spawn-shell-variable
+    message: >-
+      '$SPAWN' is called with a command that is not a string literal and with options held in
+      '$OPTS', an object that sets 'shell'. The command runs in a shell.
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      category: security
+      subcategory: [audit]
+      rule_pack: command-injection-js-v0.1
+    patterns:
+      - pattern-either:
+          - pattern: $SPAWN($CMD, $OPTS)
+          - pattern: $SPAWN($CMD, $ARGS, $OPTS)
+          - pattern: $CP.$SPAWN($CMD, $OPTS)
+          - pattern: $CP.$SPAWN($CMD, $ARGS, $OPTS)
+      - metavariable-regex:
+          metavariable: $SPAWN
+          regex: ^(spawn|spawnSync|execFile|execFileSync)$
+      - metavariable-regex:
+          metavariable: $OPTS
+          regex: ^[A-Za-z_$][\w$]*$
+      - pattern-inside: |
+          $OPTS = {..., shell: $SHELL, ...};
+          ...
+      - pattern-not-inside: |
+          $OPTS = {..., shell: false, ...};
+          ...
+      - pattern-not: $SPAWN("...", ...)
+      - pattern-not: $CP.$SPAWN("...", ...)
+      - focus-metavariable: $CMD

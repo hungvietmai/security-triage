@@ -1,0 +1,58 @@
+rules:
+  - id: st-py-anyio-process
+    message: >-
+      anyio.run_process() or anyio.open_process() receives a command containing a
+      non-literal expression. Review command construction and whether the invoked
+      program interprets command syntax.
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: "CWE-78"
+      confidence: LOW
+      category: security
+      subcategory: [audit]
+      technology: [python]
+    options:
+      constant_propagation: false
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: anyio.run_process($VALUE, ...)
+                  - pattern: anyio.run_process(..., command=$VALUE, ...)
+              - pattern-not: anyio.run_process([], ...)
+              - pattern-not: anyio.run_process([..., $ITEM, ...], ...)
+              - pattern-not: anyio.run_process(..., command=[], ...)
+              - pattern-not: anyio.run_process(..., command=[..., $ITEM, ...], ...)
+          - patterns:
+              - pattern-either:
+                  - pattern: anyio.open_process($VALUE, ...)
+                  - pattern: anyio.open_process(..., command=$VALUE, ...)
+              - pattern-not: anyio.open_process([], ...)
+              - pattern-not: anyio.open_process([..., $ITEM, ...], ...)
+              - pattern-not: anyio.open_process(..., command=[], ...)
+              - pattern-not: anyio.open_process(..., command=[..., $ITEM, ...], ...)
+          - patterns:
+              - pattern-either:
+                  - pattern: anyio.run_process([..., $VALUE, ...], ...)
+                  - pattern: anyio.run_process(..., command=[..., $VALUE, ...], ...)
+          - patterns:
+              - pattern-either:
+                  - pattern: anyio.open_process([..., $VALUE, ...], ...)
+                  - pattern: anyio.open_process(..., command=[..., $VALUE, ...], ...)
+      - metavariable-pattern:
+          metavariable: $VALUE
+          patterns:
+            - pattern-not: '"..."'
+      # The first alternative excludes adjacent plain string literals (one literal).
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: >-
+            (?ix)\A(?![+-]?\s*(?:
+              (?:[ru]?(?:"[^"\n]*"|'[^'\n]*')\s*){2,} |
+              0x_?[0-9a-f](?:_?[0-9a-f])* |
+              0o_?[0-7](?:_?[0-7])* |
+              0b_?[01](?:_?[01])* |
+              (?:[0-9](?:_?[0-9])*(?:\.[0-9_]*)?|\.[0-9](?:_?[0-9])*)
+              (?:e[+-]?[0-9](?:_?[0-9])*)?j?
+            )\s*\Z)
