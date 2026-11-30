@@ -28,6 +28,8 @@ import {
   FILTER_RULES,
   G6_CONDITIONS,
   KEPT_REASONS,
+  REVIEW_LIST_REASONS,
+  REVIEW_LISTS,
   REASON_STATUSES,
   type Finding,
   type SarifPosition,
@@ -325,8 +327,18 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
             ? "Đã gạn khỏi danh sách rà chính. Cảnh báo gốc vẫn được giữ ở bên dưới."
             : outside
               ? "Ngoài phạm vi rà của nhóm (mã kiểm thử): không vào danh sách rà chính, và không phải là đã gạn theo bằng chứng. Cảnh báo gốc vẫn được giữ ở bên dưới và trong SARIF."
-              : "Nằm trong danh sách rà chính."}
+              : unit.review_list?.list === "reference"
+                ? "Nằm trong danh sách tham khảo."
+                : "Nằm trong danh sách rà chính."}
         </Detail>
+        {unit.review_list && (
+          <Detail label="Danh sách">
+            {REVIEW_LISTS[unit.review_list.list]}
+            {unit.review_list.reason
+              ? `: ${REVIEW_LIST_REASONS[unit.review_list.reason] ?? unit.review_list.reason}`
+              : ""}
+          </Detail>
+        )}
         <Detail label="Trạng thái bằng chứng">
           {EVIDENCE_STATES[unit.evidence_state]}
         </Detail>

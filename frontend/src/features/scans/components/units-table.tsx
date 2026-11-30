@@ -16,10 +16,12 @@ import {
   EVIDENCE_STATES,
   FAMILIES,
   FILTER_RULES,
+  REVIEW_LISTS,
   SCREENING_TOOLS,
   UNITS_PAGE_SIZE,
   type Disposition,
   type Family,
+  type ReviewList,
   type ReviewOrder,
   type Tier,
   type Tool,
@@ -40,6 +42,7 @@ export function UnitsTable({
   tier,
   tool,
   list,
+  reviewList,
   family,
   order,
   onPageChange,
@@ -50,6 +53,7 @@ export function UnitsTable({
   tier?: Tier;
   tool?: Tool;
   list?: Disposition;
+  reviewList?: ReviewList;
   family?: Family;
   order?: ReviewOrder;
   onPageChange: (page: number) => void;
@@ -62,7 +66,9 @@ export function UnitsTable({
       offset: (page - 1) * UNITS_PAGE_SIZE,
       tier,
       tool,
-      disposition: list,
+      // The main list is the units on the review list, so it excludes the reference units.
+      disposition: list === "review" ? undefined : list,
+      review_list: list === "review" ? "review" : reviewList,
       family,
       order,
     },
@@ -188,7 +194,9 @@ export function UnitsTable({
                 <TableCell className="max-w-56 whitespace-normal">
                   {unit.disposition === "filtered"
                     ? `${DISPOSITIONS.filtered}: ${FILTER_RULES[unit.filter_rule ?? ""] ?? unit.filter_rule ?? "có bằng chứng"}`
-                    : DISPOSITIONS[unit.disposition]}
+                    : unit.review_list?.list === "reference"
+                      ? REVIEW_LISTS.reference
+                      : DISPOSITIONS[unit.disposition]}
                 </TableCell>
                 <TableCell className="max-w-56 whitespace-normal">
                   {EVIDENCE_STATES[unit.evidence_state]}

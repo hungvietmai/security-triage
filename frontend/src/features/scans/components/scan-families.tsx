@@ -54,6 +54,8 @@ export function ScanFamilies({
   onSelect: (family: Family | undefined) => void;
 }) {
   if (families.length === 0) return null;
+  // The reference column appears only for a scan that has a reference list.
+  const hasReference = families.some((family) => family.reference > 0);
   return (
     <section className="space-y-3" aria-label="Nhóm phân tích">
       <h2 className="text-lg font-semibold">Nhóm phân tích (CWE)</h2>
@@ -86,6 +88,7 @@ export function ScanFamilies({
               "Bước bằng chứng",
               "Đơn vị",
               "Rà chính",
+              ...(hasReference ? ["Tham khảo"] : []),
               "Đã gạn",
               "Ngoài phạm vi rà",
               "Giữ lại chưa xếp hạng",
@@ -107,7 +110,7 @@ export function ScanFamilies({
                 {perLanguage(family)
                   ? family.runs.map((run) => (
                       <p key={run.language}>
-                        {`${run.language}: ${run.status} · ${run.units} đơn vị, ${run.review} rà chính, ${run.filtered} đã gạn${run.out_of_scope ? `, ${run.out_of_scope} ngoài phạm vi rà` : ""}`}
+                        {`${run.language}: ${run.status} · ${run.units} đơn vị, ${run.review} rà chính${run.reference ? `, ${run.reference} tham khảo` : ""}, ${run.filtered} đã gạn${run.out_of_scope ? `, ${run.out_of_scope} ngoài phạm vi rà` : ""}`}
                       </p>
                     ))
                   : runStates(family)}
@@ -127,6 +130,7 @@ export function ScanFamilies({
               </TableCell>
               <TableCell>{family.units}</TableCell>
               <TableCell>{family.review}</TableCell>
+              {hasReference && <TableCell>{family.reference}</TableCell>}
               <TableCell>{family.filtered}</TableCell>
               <TableCell>{family.out_of_scope ?? 0}</TableCell>
               <TableCell>{family.held}</TableCell>

@@ -23,6 +23,7 @@ import { UnitsTable } from "@/features/scans/components/units-table";
 import {
   DISPOSITIONS,
   isScanActive,
+  REVIEW_LISTS,
   REVIEW_ORDERS,
   TIERS,
   TOOLS,
@@ -153,6 +154,7 @@ export function ScanRoute() {
                 onClick={() =>
                   updateSearch({
                     list: search.list === list ? undefined : list,
+                    reviewList: undefined,
                     page: 1,
                   })
                 }
@@ -160,6 +162,30 @@ export function ScanRoute() {
                 {DISPOSITIONS[list]}: {scan.disposition_counts[list] ?? 0}
               </Button>
             ))}
+            {/* The reference list is a part of the units under review that the main list leaves
+                out (the count of "Danh sách rà chính" excludes it); shown when the scan has one. */}
+            {((scan.disposition_counts.reference ?? 0) > 0 ||
+              search.reviewList === "reference") && (
+              <Button
+                variant={
+                  search.reviewList === "reference" ? "default" : "outline"
+                }
+                aria-pressed={search.reviewList === "reference"}
+                onClick={() =>
+                  updateSearch({
+                    list: undefined,
+                    reviewList:
+                      search.reviewList === "reference"
+                        ? undefined
+                        : "reference",
+                    page: 1,
+                  })
+                }
+              >
+                {REVIEW_LISTS.reference}:{" "}
+                {scan.disposition_counts.reference ?? 0}
+              </Button>
+            )}
           </div>
           <div className="flex flex-wrap gap-4">
             <Field className="w-48">

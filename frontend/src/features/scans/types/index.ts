@@ -64,6 +64,18 @@ export const DISPOSITIONS = {
   filtered: "Đã gạn",
   out_of_scope: "Ngoài phạm vi rà",
 } as const satisfies Record<Disposition, string>;
+// A review unit sits on the review list or the reference list (bandit-base-list-v1, multi-cwe-v0.31).
+// Nothing on the reference list is filtered: it is kept, with the reason it is not read first.
+export type ReviewList = NonNullable<UnitsQuery["review_list"]>;
+export const REVIEW_LISTS = {
+  review: "Danh sách rà",
+  reference: "Tham khảo",
+} as const satisfies Record<ReviewList, string>;
+export const REVIEW_LIST_REASONS: Record<string, string> = {
+  semgrep_only: "Chỉ Semgrep báo",
+  values_not_data_proven:
+    "Mọi giá trị ghép vào câu SQL đã được chứng minh không phải dữ liệu (quy tắc D)",
+};
 export const FILTER_RULES: Record<string, string> = {
   G3_SEMGREP_DEAD_BRANCH:
     "Semgrep chứng minh luồng chỉ đi qua nhánh không bao giờ chạy",

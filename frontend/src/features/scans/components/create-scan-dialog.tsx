@@ -37,28 +37,29 @@ import {
 import { paths } from "@/config/paths";
 import {
   createScanInputSchema,
+  type FormProfile,
+  type FormScanCreate,
   SCAN_PROFILES,
   useCreateScan,
 } from "@/features/scans/api/create-scan";
-import type { ScanCreate } from "@/features/scans/types";
 import { isApiError } from "@/lib/api-client";
 
-const EMPTY: ScanCreate = {
+const EMPTY: FormScanCreate = {
   source: { kind: "npm", package: "", version: "" },
-  profile: "multi-cwe-v0.21",
+  profile: "multi-cwe-v0.26",
 };
 
 export function CreateScanDialog({ projectId }: { projectId: string }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const form = useForm<ScanCreate>({
+  const form = useForm<FormScanCreate>({
     resolver: zodResolver(createScanInputSchema),
     defaultValues: EMPTY,
   });
   const kind = useWatch({ control: form.control, name: "source.kind" });
   const profile = useWatch({ control: form.control, name: "profile" });
   const fields: {
-    name: FieldPathByValue<ScanCreate, string>;
+    name: FieldPathByValue<FormScanCreate, string>;
     label: string;
     maxLength: number;
   }[] =
@@ -148,7 +149,7 @@ export function CreateScanDialog({ projectId }: { projectId: string }) {
                 value={profile}
                 disabled={mutation.isPending}
                 onValueChange={(value) =>
-                  form.setValue("profile", value as ScanCreate["profile"])
+                  form.setValue("profile", value as FormProfile)
                 }
               >
                 <SelectTrigger id="scan-profile">

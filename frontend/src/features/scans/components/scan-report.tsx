@@ -39,6 +39,12 @@ const STAGES: {
   { key: "units", label: "Đơn vị sau khi gộp theo lời gọi và vai trò đối số" },
   { key: "candidates", label: "Ứng viên rà soát (mỗi lời gọi một mục)" },
   { key: "main_list", label: "Danh sách rà chính sau khi gạn" },
+  {
+    key: "reference",
+    label:
+      "Danh sách tham khảo: còn thuộc diện rà nhưng không nằm trong danh sách rà chính",
+    whenPresent: true,
+  },
   { key: "filtered", label: "Đã gạn vì thỏa điều kiện gạn của nhóm" },
   {
     key: "out_of_scope",
@@ -220,7 +226,7 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
           family.languages
             .map(
               (row) =>
-                `${row.language} (${row.profile_id ?? "—"}${row.status ? `, ${row.status}` : ""}): ${row.candidates} ứng viên, ${row.main_list} rà chính, ${row.filtered} đã gạn${row.out_of_scope ? `, ${row.out_of_scope} ngoài phạm vi rà` : ""}${ranSteps(row.steps)}`,
+                `${row.language} (${row.profile_id ?? "—"}${row.status ? `, ${row.status}` : ""}): ${row.candidates} ứng viên, ${row.main_list} rà chính${row.reference ? `, ${row.reference} tham khảo` : ""}, ${row.filtered} đã gạn${row.out_of_scope ? `, ${row.out_of_scope} ngoài phạm vi rà` : ""}${ranSteps(row.steps)}`,
             )
             .join("; ") || "—",
         ])}

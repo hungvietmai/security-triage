@@ -107,6 +107,7 @@ export function makeUnit(overrides: Partial<Unit> = {}): Unit {
     cwe: "CWE-78",
     evidence_state: "insufficient",
     kept_because: [],
+    review_list: null,
     candidate: null,
     adjudication: null,
     matched_conditions: ["strong_flow"],

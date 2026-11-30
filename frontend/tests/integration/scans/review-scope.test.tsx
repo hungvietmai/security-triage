@@ -38,6 +38,7 @@ function seed() {
         review: 1,
         filtered: 0,
         out_of_scope: 1,
+        reference: 0,
         held: 0,
       },
     ],

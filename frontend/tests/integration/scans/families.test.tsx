@@ -33,6 +33,7 @@ const COMMAND: Family = {
       review: 1,
       filtered: 0,
       out_of_scope: 0,
+      reference: 0,
       held: 0,
     },
   ],
@@ -40,6 +41,7 @@ const COMMAND: Family = {
   review: 1,
   filtered: 0,
   out_of_scope: 0,
+  reference: 0,
   held: 0,
 };
 const PATH: Family = {
@@ -61,6 +63,7 @@ const PATH: Family = {
       review: 1,
       filtered: 1,
       out_of_scope: 0,
+      reference: 0,
       held: 0,
     },
   ],
@@ -68,6 +71,7 @@ const PATH: Family = {
   review: 1,
   filtered: 1,
   out_of_scope: 0,
+  reference: 0,
   held: 0,
 };
 
@@ -194,6 +198,7 @@ describe("A scan with several analysis families", () => {
       review: 3,
       filtered: 0,
       out_of_scope: 0,
+      reference: 0,
       held: 0,
     };
     const { scan } = seed({
@@ -412,6 +417,7 @@ describe("A scan with several analysis families", () => {
         review: 2,
         filtered: 0,
         out_of_scope: 0,
+        reference: 0,
         held: 2,
         runs: [
           {
@@ -424,6 +430,7 @@ describe("A scan with several analysis families", () => {
             review: 0,
             filtered: 0,
             out_of_scope: 0,
+            reference: 0,
             held: 0,
           },
         ],
@@ -635,6 +642,7 @@ describe("A scan with several analysis families", () => {
           review: 0,
           filtered: 0,
           out_of_scope: 0,
+          reference: 0,
           held: 0,
         },
       ],
@@ -642,6 +650,7 @@ describe("A scan with several analysis families", () => {
       review: 1,
       filtered: 0,
       out_of_scope: 0,
+      reference: 0,
       held: 0,
     };
     const scan = makeScan({
@@ -779,6 +788,7 @@ describe("A scan with several analysis families", () => {
           review: 0,
           filtered: 0,
           out_of_scope: 0,
+          reference: 0,
           held: 0,
         },
         {
@@ -791,6 +801,7 @@ describe("A scan with several analysis families", () => {
           review: 0,
           filtered: 0,
           out_of_scope: 0,
+          reference: 0,
           held: 0,
         },
       ],
@@ -798,6 +809,7 @@ describe("A scan with several analysis families", () => {
       review: 1,
       filtered: 0,
       out_of_scope: 0,
+      reference: 0,
       held: 0,
     };
     const scan = makeScan({
@@ -887,6 +899,7 @@ describe("A scan with several analysis families", () => {
           review: 0,
           filtered: 0,
           out_of_scope: 0,
+          reference: 0,
           held: 0,
         },
       ],
@@ -894,6 +907,7 @@ describe("A scan with several analysis families", () => {
       review: 1,
       filtered: 0,
       out_of_scope: 0,
+      reference: 0,
       held: 0,
     };
     const scan = makeScan({

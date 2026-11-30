@@ -45,6 +45,7 @@ export const scansHandlers = [
     const tool = search.get("tool");
     const disposition = search.get("disposition");
     const family = search.get("family");
+    const reviewList = search.get("review_list");
     const limit = Number(search.get("limit") ?? 20);
     const offset = Number(search.get("offset") ?? 0);
     const selected = (db.units[String(params.scanId)] ?? []).filter(
@@ -52,7 +53,13 @@ export const scansHandlers = [
         (!tier || unit.priority === tier) &&
         (!tool || unit.tools.includes(tool)) &&
         (!disposition || unit.disposition === disposition) &&
-        (!family || unit.analysis_family === family),
+        (!family || unit.analysis_family === family) &&
+        // A review unit of a scan written without lists stays on the review list.
+        (!reviewList ||
+          (reviewList === "reference"
+            ? unit.review_list?.list === "reference"
+            : unit.disposition === "review" &&
+              unit.review_list?.list !== "reference")),
     );
     // Seeded units are in evidence order when they carry review_order; the queue order is
     // their queue_position, without the record (as the server answers).
@@ -81,6 +88,7 @@ export const scansHandlers = [
     const units = db.units[scan.id] ?? [];
     const filtered = units.filter((unit) => unit.disposition === "filtered");
     const outside = units.filter((unit) => unit.disposition === "out_of_scope");
+    const refs = units.filter((unit) => unit.review_list?.list === "reference");
     const tools = [...new Set(units.flatMap((unit) => unit.tools))].sort();
     const evidence = db.results[scan.id]?.evidence_results ?? 0;
     const unranked = db.results[scan.id]?.unranked_alerts ?? 0;
@@ -106,9 +114,11 @@ export const scansHandlers = [
         unranked_alerts: unranked,
         units: units.length,
         candidates: units.length,
-        main_list: units.length - filtered.length - outside.length,
+        main_list:
+          units.length - filtered.length - outside.length - refs.length,
         filtered: filtered.length,
         out_of_scope: outside.length,
+        reference: refs.length,
         demoted: 0,
       },
       sources: Object.fromEntries(
@@ -133,6 +143,9 @@ export const scansHandlers = [
         );
         const gone = mine.filter((unit) => unit.disposition === "filtered");
         const away = mine.filter((unit) => unit.disposition === "out_of_scope");
+        const refs = mine.filter(
+          (unit) => unit.review_list?.list === "reference",
+        );
         return {
           family: family.family,
           cwe: family.cwe,
@@ -142,9 +155,10 @@ export const scansHandlers = [
           detection_alerts: mine.length,
           units: mine.length,
           candidates: mine.length,
-          main_list: mine.length - gone.length - away.length,
+          main_list: mine.length - gone.length - away.length - refs.length,
           filtered: gone.length,
           out_of_scope: away.length,
+          reference: refs.length,
           // One mock unit per file outside the scope; mock units carry no language.
           out_of_scope_files: away.map((unit) => ({
             path: unit.path ?? "",
@@ -168,6 +182,7 @@ export const scansHandlers = [
             main_list: run.review,
             filtered: run.filtered,
             out_of_scope: run.out_of_scope,
+            reference: run.reference,
           })),
         };
       }),

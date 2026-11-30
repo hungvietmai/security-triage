@@ -259,6 +259,7 @@ export function ScanComparison({
                 {row.new_out_of_scope
                   ? ` (${row.new_out_of_scope} ngoài phạm vi rà)`
                   : ""}
+                {row.new_reference ? ` (${row.new_reference} tham khảo)` : ""}
               </TableCell>
               <TableCell>{row.regrouped.length}</TableCell>
               <TableCell>{row.removed.length}</TableCell>

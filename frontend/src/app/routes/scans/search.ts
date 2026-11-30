@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   DISPOSITIONS,
   FAMILIES,
+  REVIEW_LISTS,
   REVIEW_ORDERS,
   TIERS,
   TOOLS,
@@ -13,6 +14,10 @@ export const scanSearchSchema = z.object({
   tool: z.enum(TOOLS).optional().catch(undefined),
   list: z
     .enum(Object.keys(DISPOSITIONS) as [keyof typeof DISPOSITIONS])
+    .optional()
+    .catch(undefined),
+  reviewList: z
+    .enum(Object.keys(REVIEW_LISTS) as [keyof typeof REVIEW_LISTS])
     .optional()
     .catch(undefined),
   family: z

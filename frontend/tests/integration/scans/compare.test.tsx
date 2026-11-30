@@ -56,6 +56,7 @@ function family(overrides: Partial<Family> = {}): Family {
     new_alerts_in_new_units: 1,
     extra_review_items: 1,
     new_out_of_scope: 0,
+    new_reference: 0,
     invariant_holds: true,
     ...overrides,
   };
@@ -212,6 +213,19 @@ describe("Scan comparison", () => {
     expect(
       missing.getByText(/Lượt này, bước semgrep: partial \(1 tệp/),
     ).toBeInTheDocument();
+  });
+
+  it("notes the new units that are only on the reference list", async () => {
+    const scan = seed();
+    const comparison = db.comparisons[`${scan.id}/${BASELINE}`];
+    comparison.families[0].new_reference = 1;
+    await renderApp(`/scans/${scan.id}/compare/${BASELINE}`);
+    const table = within(
+      await main().findByRole("table", { name: "So sánh theo nhóm" }),
+    );
+    expect(table.getByRole("row", { name: /CWE-89/ })).toHaveTextContent(
+      "1 (1 tham khảo)",
+    );
   });
 
   it("traces an alert of a changed item to its result in the scan's SARIF", async () => {

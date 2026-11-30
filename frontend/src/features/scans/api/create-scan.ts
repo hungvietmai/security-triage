@@ -9,6 +9,17 @@ const npmName = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
 const semver =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$/;
 
+// multi-cwe-v0.31 (the CWE-89 review/reference list) and multi-cwe-v0.32 (the CWE-78
+// JavaScript/TypeScript review list that needs a second tool) are registered in the API only:
+// they are experimental, so the form neither lists them nor builds a request for them.
+export type FormProfile = Exclude<
+  ScanCreate["profile"],
+  "multi-cwe-v0.31" | "multi-cwe-v0.32"
+>;
+export type FormScanCreate = Omit<ScanCreate, "profile"> & {
+  profile: FormProfile;
+};
+
 export const createScanInputSchema = z.object({
   source: z.discriminatedUnion("kind", [
     z.object({
@@ -58,6 +69,8 @@ export const createScanInputSchema = z.object({
     "command-injection-v0.8",
     "command-injection-v0.9",
     "command-injection-v0.10",
+    "command-injection-v0.11",
+    "command-injection-v0.12",
     "path-traversal-v0.2",
     "path-traversal-v0.4",
     "path-traversal-v0.5",
@@ -86,11 +99,18 @@ export const createScanInputSchema = z.object({
     "multi-cwe-v0.23",
     "multi-cwe-v0.24",
     "multi-cwe-v0.25",
+    "multi-cwe-v0.26",
+    "multi-cwe-v0.27",
   ]),
-}) satisfies z.ZodType<ScanCreate>;
+}) satisfies z.ZodType<FormScanCreate>;
 
-// The form lists profiles in this order. The two scan modes come first (since 2026-11-25,
-// docs/plans/pipeline-v2.md §14 and §15): multi-cwe-v0.21, the standard mode and the form's default
+// The form lists profiles in this order. The two scan modes come first (since 2026-11-26,
+// docs/plans/pipeline-v2.md §22.7 and §22.8): multi-cwe-v0.26, the standard mode and the form's default
+// (multi-cwe-v0.21 whose CWE-78 member is command-injection-v0.11: project Semgrep rules, sink locator v2 and
+// a review scope for JavaScript/TypeScript), then multi-cwe-v0.27, the deep-review mode (multi-cwe-v0.22 whose
+// CWE-78 member is command-injection-v0.12). The modes they replace, multi-cwe-v0.21 and multi-cwe-v0.22, are
+// listed with the previous modes, newest first. What follows describes those two as they were introduced
+// (2026-11-25, §14 and §15): multi-cwe-v0.21, then the standard mode and the form's default
 // (multi-cwe-v0.19 whose CWE-78 member is command-injection-v0.9: reason ledger, rule G8, and a review
 // scope for Python, so a unit of test code still under review leaves the review list), then
 // multi-cwe-v0.22, the deep-review mode (multi-cwe-v0.20 whose CWE-78 member is command-injection-v0.10:
@@ -105,6 +125,8 @@ export const createScanInputSchema = z.object({
 // member also has the review scope, so both pattern-tool families leave Python test code out of the review list.
 // multi-cwe-v0.25 (experimental, docs/plans/pipeline-v2.md §19) follows: v0.24 whose CWE-89 member filters by
 // rule G10 (a Bandit-only unit whose SQL text the system proves holds no data, confirmed by a CodeQL query).
+// multi-cwe-v0.26 (experimental, docs/plans/pipeline-v2.md §22) follows: v0.21 whose CWE-78 member is
+// command-injection-v0.11 (JavaScript/TypeScript: four project Semgrep rules, sink locator v2, review scope).
 // The previous modes follow, newest first: multi-cwe-v0.19 and multi-cwe-v0.20 (2026-11-24 to 2026-11-25,
 // the same members without the review scope), multi-cwe-v0.18 (standard, 2026-11-23 to 2026-11-24) and
 // multi-cwe-v0.13 (deep review until 2026-11-24), both with command-injection-v0.3, then multi-cwe-v0.12,
@@ -112,20 +134,20 @@ export const createScanInputSchema = z.object({
 // follows, then multi-cwe-v0.10, the CWE-1471 pilot (§30), and multi-cwe-v0.11, the measured MCP SSRF
 // experiment, not integrated (§31).
 export const SCAN_PROFILES: Record<
-  ScanCreate["profile"],
+  FormProfile,
   { label: string; description: string }
 > = {
-  "multi-cwe-v0.21": {
+  "multi-cwe-v0.26": {
     label:
-      "Quét thường · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-78 Python: sổ lý do, quy tắc G8, mã kiểm thử ngoài phạm vi rà; CWE-89 Python: CodeQL + Semgrep; CWE-22 có sổ lý do",
+      "Quét thường · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-78 JS/TS: thêm luật của dự án, thư mục kiểm thử ngoài phạm vi rà; CWE-78 Python: sổ lý do, quy tắc G8, mã kiểm thử ngoài phạm vi rà; CWE-89 Python: CodeQL + Semgrep; CWE-22 có sổ lý do",
     description:
-      "Chế độ quét thường, mặc định từ 25/11. Như multi-cwe-v0.19 (bản trước 25/11), cùng mục, cùng cảnh báo, cùng quyết định gạn: nhóm CWE-78 của Python (command-injection-v0.9) đọc Bandit từ báo cáo JSON, ghi mỗi cảnh báo một dòng trong sổ lý do, và quy tắc G8 gạn lời gọi subprocess có danh sách đối số được chứng minh là hằng và được Semgrep xác nhận từng phần tử. Khác ở một điểm: sau thẩm định, mục CWE-78 Python còn ở danh sách rà mà nằm ở mã kiểm thử (tests/, test/, testing/, test_*.py, *_test.py, conftest.py) ra khỏi danh sách rà. Mục đó vẫn được lưu, giữ sổ lý do, có trong SARIF và được đếm riêng là ngoài phạm vi rà, không tính là đã gạn. Mục đã bị gạn theo bằng chứng giữ nguyên. Đây là quyết định về phạm vi, không phải bằng chứng rằng cảnh báo sai. Đo một lần trên tập kiểm thứ ba (7 kho, 1 ca): danh sách rà của nhóm CWE-78 từ 147 còn 66 mục; trong 81 mục ra khỏi danh sách rà, 14 mục có nhãn: 13 sai, 1 chưa xác định, 0 đúng; ca duy nhất không công cụ hay hồ sơ nào tìm được, nên về phát hiện thì chưa đủ dữ liệu. JavaScript/TypeScript và mọi nhóm khác giống hệt multi-cwe-v0.19.",
+      "Chế độ quét thường, mặc định từ 26/11. Như multi-cwe-v0.21 (bản trước 26/11), với thành viên CWE-78 command-injection-v0.11. Khác bản trước ở nhóm CWE-78 của JavaScript/TypeScript: thêm bốn luật Semgrep của dự án cho lệnh shell ghép từ phần không phải hằng (promisify(exec), shell qua biến tùy chọn, cmd /c, execFile gọi một shell) và bộ định vị lời gọi v2; mục nằm trong thư mục test/, tests/, testing/ ra khỏi danh sách rà (vẫn được lưu, đếm riêng). Phần này thêm mục rà chứ không bớt cảnh báo sai; mục chỉ có cảnh báo của luật dự án xếp bậc P3, hoặc bậc U khi cảnh báo không nằm trong lời gọi nào được định vị. Đo một lần trên tập kiểm mới (26/11, 21 ca, nhãn do trợ lý AI gán): tìm 18 ca so với 13 của bản trước, không mất ca nào, 5 ca chỉ có nhờ luật promisify(exec); danh sách rà dài hơn khoảng 40 % và có nhiều mục sai hơn từng công cụ chạy riêng. Python và các nhóm khác không đổi: Như multi-cwe-v0.19 (bản trước 25/11), cùng mục, cùng cảnh báo, cùng quyết định gạn: nhóm CWE-78 của Python (command-injection-v0.9) đọc Bandit từ báo cáo JSON, ghi mỗi cảnh báo một dòng trong sổ lý do, và quy tắc G8 gạn lời gọi subprocess có danh sách đối số được chứng minh là hằng và được Semgrep xác nhận từng phần tử. Khác ở một điểm: sau thẩm định, mục CWE-78 Python còn ở danh sách rà mà nằm ở mã kiểm thử (tests/, test/, testing/, test_*.py, *_test.py, conftest.py) ra khỏi danh sách rà. Mục đó vẫn được lưu, giữ sổ lý do, có trong SARIF và được đếm riêng là ngoài phạm vi rà, không tính là đã gạn. Mục đã bị gạn theo bằng chứng giữ nguyên. Đây là quyết định về phạm vi, không phải bằng chứng rằng cảnh báo sai. Đo một lần trên tập kiểm thứ ba (7 kho, 1 ca): danh sách rà của nhóm CWE-78 từ 147 còn 66 mục; trong 81 mục ra khỏi danh sách rà, 14 mục có nhãn: 13 sai, 1 chưa xác định, 0 đúng; ca duy nhất không công cụ hay hồ sơ nào tìm được, nên về phát hiện thì chưa đủ dữ liệu. JavaScript/TypeScript và mọi nhóm khác giống hệt multi-cwe-v0.19.",
   },
-  "multi-cwe-v0.22": {
+  "multi-cwe-v0.27": {
     label:
-      "Rà sâu · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-78 Python thêm quy tắc G9 (Joern xác nhận), mã kiểm thử ngoài phạm vi rà; CWE-89 Python thêm Bandit và bước gộp",
+      "Rà sâu · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-78 JS/TS: thêm luật của dự án, thư mục kiểm thử ngoài phạm vi rà; CWE-78 Python thêm quy tắc G9 (Joern xác nhận), mã kiểm thử ngoài phạm vi rà; CWE-89 Python thêm Bandit và bước gộp",
     description:
-      "Chế độ rà sâu từ 25/11. Như multi-cwe-v0.20 (bản trước 25/11), cùng mục, cùng cảnh báo, cùng quyết định gạn: Bandit của nhóm CWE-89 Python xuất báo cáo JSON rồi được chuyển sang SARIF, có bước gộp B608; nhóm CWE-78 của Python (command-injection-v0.10) dùng sổ lý do và quy tắc G8 của quét thường, thêm quy tắc G9: lệnh mà hệ thống chứng minh chỉ dựng từ hằng, và Joern xác nhận trên cùng lời gọi, rời danh sách rà. Cần worker dựng kèm Joern (JOERN_IMAGE); worker không có Joern vẫn quét xong, G9 không gạn mục nào và các mục đó ghi “Bước chạy bằng chứng không hoàn tất”. Khác ở một điểm: mục CWE-78 Python còn ở danh sách rà mà nằm ở mã kiểm thử ra khỏi danh sách rà, như chế độ quét thường; mục đó được đếm riêng là ngoài phạm vi rà, không tính là đã gạn, và mục đã bị gạn theo bằng chứng, kể cả bởi G9, giữ nguyên. Đo một lần trên tập kiểm thứ ba (7 kho, 1 ca): danh sách rà của nhóm CWE-78 từ 121 còn 64 mục, chỉ ít hơn chế độ quét thường 2 mục vì 24 trong 26 mục G9 gạn nằm ở mã kiểm thử; về phát hiện thì chưa đủ dữ liệu. Nhóm CWE-22 vẫn là của multi-cwe-v0.13, chưa có sổ lý do.",
+      "Chế độ rà sâu từ 26/11. Như multi-cwe-v0.22 (bản trước 26/11), với thành viên CWE-78 command-injection-v0.12 (Python của v0.10, JavaScript/TypeScript của v0.11). Khác bản trước ở nhóm CWE-78 của JavaScript/TypeScript: thêm bốn luật Semgrep của dự án cho lệnh shell ghép từ phần không phải hằng (promisify(exec), shell qua biến tùy chọn, cmd /c, execFile gọi một shell) và bộ định vị lời gọi v2; mục nằm trong thư mục test/, tests/, testing/ ra khỏi danh sách rà (vẫn được lưu, đếm riêng). Phần này thêm mục rà chứ không bớt cảnh báo sai; mục chỉ có cảnh báo của luật dự án xếp bậc P3, hoặc bậc U khi cảnh báo không nằm trong lời gọi nào được định vị. Đo một lần trên tập kiểm mới (26/11, 21 ca, nhãn do trợ lý AI gán): tìm 18 ca so với 13 của bản trước, không mất ca nào, 5 ca chỉ có nhờ luật promisify(exec); danh sách rà dài hơn khoảng 40 % và có nhiều mục sai hơn từng công cụ chạy riêng. Python và các nhóm khác không đổi: Như multi-cwe-v0.20 (bản trước 25/11), cùng mục, cùng cảnh báo, cùng quyết định gạn: Bandit của nhóm CWE-89 Python xuất báo cáo JSON rồi được chuyển sang SARIF, có bước gộp B608; nhóm CWE-78 của Python (command-injection-v0.10) dùng sổ lý do và quy tắc G8 của quét thường, thêm quy tắc G9: lệnh mà hệ thống chứng minh chỉ dựng từ hằng, và Joern xác nhận trên cùng lời gọi, rời danh sách rà. Cần worker dựng kèm Joern (JOERN_IMAGE); worker không có Joern vẫn quét xong, G9 không gạn mục nào và các mục đó ghi “Bước chạy bằng chứng không hoàn tất”. Khác ở một điểm: mục CWE-78 Python còn ở danh sách rà mà nằm ở mã kiểm thử ra khỏi danh sách rà, như chế độ quét thường; mục đó được đếm riêng là ngoài phạm vi rà, không tính là đã gạn, và mục đã bị gạn theo bằng chứng, kể cả bởi G9, giữ nguyên. Đo một lần trên tập kiểm thứ ba (7 kho, 1 ca): danh sách rà của nhóm CWE-78 từ 121 còn 64 mục, chỉ ít hơn chế độ quét thường 2 mục vì 24 trong 26 mục G9 gạn nằm ở mã kiểm thử; về phát hiện thì chưa đủ dữ liệu. Nhóm CWE-22 vẫn là của multi-cwe-v0.13, chưa có sổ lý do.",
   },
   "multi-cwe-v0.9": {
     label:
@@ -174,6 +196,18 @@ export const SCAN_PROFILES: Record<
       "Rà sâu, thử nghiệm: gạn CWE-89 theo bằng chứng (G10) · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918",
     description:
       "Như multi-cwe-v0.24 (rà sâu, phạm vi rà ở CWE-78 và CWE-89), cùng mục và cùng cảnh báo. Khác ở nhóm CWE-89 của Python (sql-injection-v0.9): quy tắc G10 gạn một mục chỉ có cảnh báo Bandit B608 khi hệ thống chứng minh mọi giá trị đưa vào văn bản SQL được báo là hằng, số hoặc placeholder và văn bản chỉ đi tới lời gọi, đồng thời truy vấn bằng chứng của CodeQL xác nhận đúng biểu thức đó. Mục có cảnh báo CodeQL hay Semgrep không bao giờ bị G10 gạn; mục bị gạn vẫn được lưu kèm cảnh báo gốc. Đã qua cổng trên dữ liệu phát triển; phần gạn được nhỏ (5,3 % danh sách rà sâu CWE-89 ở khối phát triển, tối đa 2,4 % ở khối 7 kho đã lưu). Chưa đo trên dữ liệu mới.",
+  },
+  "multi-cwe-v0.21": {
+    label:
+      "Quét thường, bản trước 26/11: CWE-78 JS/TS chưa có luật của dự án · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-78 Python: sổ lý do, quy tắc G8, mã kiểm thử ngoài phạm vi rà; CWE-89 Python: CodeQL + Semgrep; CWE-22 có sổ lý do",
+    description:
+      "Chế độ quét thường từ 25/11 tới 26/11; từ 26/11 là multi-cwe-v0.26, thêm luật của dự án và phạm vi rà cho CWE-78 JavaScript/TypeScript. Như multi-cwe-v0.19 (bản trước 25/11), cùng mục, cùng cảnh báo, cùng quyết định gạn: nhóm CWE-78 của Python (command-injection-v0.9) đọc Bandit từ báo cáo JSON, ghi mỗi cảnh báo một dòng trong sổ lý do, và quy tắc G8 gạn lời gọi subprocess có danh sách đối số được chứng minh là hằng và được Semgrep xác nhận từng phần tử. Khác ở một điểm: sau thẩm định, mục CWE-78 Python còn ở danh sách rà mà nằm ở mã kiểm thử (tests/, test/, testing/, test_*.py, *_test.py, conftest.py) ra khỏi danh sách rà. Mục đó vẫn được lưu, giữ sổ lý do, có trong SARIF và được đếm riêng là ngoài phạm vi rà, không tính là đã gạn. Mục đã bị gạn theo bằng chứng giữ nguyên. Đây là quyết định về phạm vi, không phải bằng chứng rằng cảnh báo sai. Đo một lần trên tập kiểm thứ ba (7 kho, 1 ca): danh sách rà của nhóm CWE-78 từ 147 còn 66 mục; trong 81 mục ra khỏi danh sách rà, 14 mục có nhãn: 13 sai, 1 chưa xác định, 0 đúng; ca duy nhất không công cụ hay hồ sơ nào tìm được, nên về phát hiện thì chưa đủ dữ liệu. JavaScript/TypeScript và mọi nhóm khác giống hệt multi-cwe-v0.19.",
+  },
+  "multi-cwe-v0.22": {
+    label:
+      "Rà sâu, bản trước 26/11: CWE-78 JS/TS chưa có luật của dự án · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-78 Python thêm quy tắc G9 (Joern xác nhận), mã kiểm thử ngoài phạm vi rà; CWE-89 Python thêm Bandit và bước gộp",
+    description:
+      "Chế độ rà sâu từ 25/11 tới 26/11; từ 26/11 là multi-cwe-v0.27, thêm luật của dự án và phạm vi rà cho CWE-78 JavaScript/TypeScript. Như multi-cwe-v0.20 (bản trước 25/11), cùng mục, cùng cảnh báo, cùng quyết định gạn: Bandit của nhóm CWE-89 Python xuất báo cáo JSON rồi được chuyển sang SARIF, có bước gộp B608; nhóm CWE-78 của Python (command-injection-v0.10) dùng sổ lý do và quy tắc G8 của quét thường, thêm quy tắc G9: lệnh mà hệ thống chứng minh chỉ dựng từ hằng, và Joern xác nhận trên cùng lời gọi, rời danh sách rà. Cần worker dựng kèm Joern (JOERN_IMAGE); worker không có Joern vẫn quét xong, G9 không gạn mục nào và các mục đó ghi “Bước chạy bằng chứng không hoàn tất”. Khác ở một điểm: mục CWE-78 Python còn ở danh sách rà mà nằm ở mã kiểm thử ra khỏi danh sách rà, như chế độ quét thường; mục đó được đếm riêng là ngoài phạm vi rà, không tính là đã gạn, và mục đã bị gạn theo bằng chứng, kể cả bởi G9, giữ nguyên. Đo một lần trên tập kiểm thứ ba (7 kho, 1 ca): danh sách rà của nhóm CWE-78 từ 121 còn 64 mục, chỉ ít hơn chế độ quét thường 2 mục vì 24 trong 26 mục G9 gạn nằm ở mã kiểm thử; về phát hiện thì chưa đủ dữ liệu. Nhóm CWE-22 vẫn là của multi-cwe-v0.13, chưa có sổ lý do.",
   },
   "multi-cwe-v0.19": {
     label:
@@ -279,6 +313,18 @@ export const SCAN_PROFILES: Record<
       "CWE-78 · Command injection (v0.10, thử nghiệm: v0.8 thêm phạm vi rà cho mã kiểm thử)",
     description:
       "Như v0.8 (sổ lý do, G8, G9 do Joern xác nhận). Với Python, mục còn ở danh sách rà mà nằm ở mã kiểm thử ra khỏi danh sách rà, như v0.9; mục đã bị gạn theo bằng chứng giữ nguyên. Đo một lần trên tập kiểm thứ ba, trong hồ sơ ghép multi-cwe-v0.22.",
+  },
+  "command-injection-v0.11": {
+    label:
+      "CWE-78 · Command injection (v0.11, thử nghiệm: JS/TS thêm bốn luật, bộ định vị v2 và phạm vi rà)",
+    description:
+      "Python như v0.9. Với JavaScript/TypeScript: cấu hình của v0.3 thêm bốn luật Semgrep của dự án cho lệnh shell ghép từ phần không phải hằng, bộ định vị lời gọi v2 (nhận promisify của exec lấy bằng destructuring hay import) và phạm vi rà cho thư mục kiểm thử. Không thêm quy tắc gạn nào. Đã đo một lần trên tập kiểm mới (26/11, 21 ca, nhãn do trợ lý AI gán): tìm 18 ca so với 13 của v0.9, không mất ca nào; danh sách rà dài hơn và có nhiều mục sai hơn từng công cụ chạy riêng.",
+  },
+  "command-injection-v0.12": {
+    label:
+      "CWE-78 · Command injection (v0.12: Python của v0.10, JS/TS của v0.11; thành viên của chế độ rà sâu)",
+    description:
+      "Python như v0.10 (sổ lý do, G8, G9 do Joern xác nhận, phạm vi rà cho mã kiểm thử). JavaScript/TypeScript như v0.11 (bốn luật Semgrep của dự án, bộ định vị lời gọi v2, phạm vi rà cho thư mục kiểm thử). Chỉ ghép hai cấu hình đã có; thành viên CWE-78 của chế độ rà sâu multi-cwe-v0.27.",
   },
   "path-traversal-v0.2": {
     label: "CWE-22 · Path traversal (bằng chứng an toàn)",

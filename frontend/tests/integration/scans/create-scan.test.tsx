@@ -93,8 +93,8 @@ describe("Create scan dialog", () => {
         package: "@scope/package",
         version: "1.2.3-beta.1+build.2",
       },
-      // The form's default: the standard scan mode (since 2026-11-25, CWE-78 member command-injection-v0.9).
-      profile: "multi-cwe-v0.21",
+      // The form's default: the standard scan mode (since 2026-11-26, CWE-78 member command-injection-v0.11).
+      profile: "multi-cwe-v0.26",
     });
   });
 
@@ -168,7 +168,8 @@ describe("Create scan dialog", () => {
     const { user, dialog } = await openForm();
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     const options = screen.getAllByRole("option").map((o) => o.textContent);
-    // The two modes since 2026-11-25: the CWE-78 Python member has a review scope for test code.
+    // The two modes since 2026-11-26: the CWE-78 member adds project rules and a review scope for
+    // JavaScript/TypeScript; the Python side is that of the modes of 2026-11-25.
     expect(options[0]).toMatch(
       /^Quét thường · .*CWE-78 Python: sổ lý do, quy tắc G8, mã kiểm thử ngoài phạm vi rà; CWE-89 Python: CodeQL \+ Semgrep; CWE-22 có sổ lý do/,
     );
@@ -207,25 +208,32 @@ describe("Create scan dialog", () => {
     expect(options[9]).toMatch(
       /^Rà sâu, thử nghiệm: gạn CWE-89 theo bằng chứng \(G10\)/,
     );
+    // The modes of 2026-11-25 to 2026-11-26 (CWE-78 JavaScript/TypeScript without the project rules).
+    expect(options[10]).toMatch(
+      /^Quét thường, bản trước 26\/11: CWE-78 JS\/TS chưa có luật của dự án · /,
+    );
+    expect(options[11]).toMatch(
+      /^Rà sâu, bản trước 26\/11: CWE-78 JS\/TS chưa có luật của dự án · /,
+    );
     // The previous modes follow, newest first: those of 2026-11-24 to 2026-11-25 (the same CWE-78
     // members without the review scope), those before 2026-11-24 (CWE-78 member
     // command-injection-v0.3), then the standard mode before 2026-11-23, without CWE-22 reason ledgers.
-    expect(options[10]).toMatch(
+    expect(options[12]).toMatch(
       /^Quét thường, bản trước 25\/11: CWE-78 chưa có phạm vi rà · .*CWE-78 Python: sổ lý do và quy tắc G8/,
     );
-    expect(options[11]).toMatch(
+    expect(options[13]).toMatch(
       /^Rà sâu, bản trước 25\/11: CWE-78 chưa có phạm vi rà · .*CWE-78 Python thêm quy tắc G9/,
     );
-    expect(options[12]).toMatch(
+    expect(options[14]).toMatch(
       /^Quét thường, bản trước 24\/11: CWE-78 chưa có sổ lý do/,
     );
-    expect(options[13]).toMatch(
+    expect(options[15]).toMatch(
       /^Rà sâu, bản trước 24\/11: CWE-78 chưa có G8 và G9/,
     );
-    expect(options[14]).toMatch(/^Quét thường, bản trước 23\/11/);
-    expect(options[15]).toMatch(/CWE-22 một nhóm cho Python và JavaScript/);
+    expect(options[16]).toMatch(/^Quét thường, bản trước 23\/11/);
+    expect(options[17]).toMatch(/CWE-22 một nhóm cho Python và JavaScript/);
     // The CWE-1471 pilot is listed after them, never the default.
-    expect(options[16]).toMatch(/CWE-1471 · Thí điểm/);
+    expect(options[18]).toMatch(/CWE-1471 · Thí điểm/);
     // The standard mode, selected by default, says what its CWE-78 member does, and that a unit
     // out of scope is not a filtered one.
     expect(
@@ -244,6 +252,16 @@ describe("Create scan dialog", () => {
     expect(
       dialog.getByText(
         /Chế độ quét thường từ 24\/11 tới 25\/11; từ 25\/11 là multi-cwe-v0\.21/,
+      ),
+    ).toBeInTheDocument();
+    await user.click(dialog.getByRole("combobox", { name: "Profile" }));
+    // The standard mode of 2026-11-25 names the mode that replaced it.
+    await user.click(
+      screen.getByRole("option", { name: /^Quét thường, bản trước 26\/11/ }),
+    );
+    expect(
+      dialog.getByText(
+        /Chế độ quét thường từ 25\/11 tới 26\/11; từ 26\/11 là multi-cwe-v0\.26/,
       ),
     ).toBeInTheDocument();
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
