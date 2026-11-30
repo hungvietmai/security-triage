@@ -1,0 +1,81 @@
+{
+  "config_id": "path-traversal-v0.7-python",
+  "purpose": "CWE-22 for Python, stage 2a: the Semgrep rule files and Bandit test of path-traversal-v0.6; CodeQL runs the profile's own pack rules/codeql/path-traversal-py-v0.3 (byte copies of the baseline query st/cwe-22/none, the evidence query st/cwe-22/all and the standard TarSlip.ql). Alerts merged at located file-access calls (path-call-site-v1); the family's barrier evidence of path-traversal-v0.5 decides on merged units (barrier_evidence in the manifest); test code left out of the review list afterwards.",
+  "scanners": [
+    "semgrep",
+    "bandit",
+    "codeql"
+  ],
+  "semgrep_version": "1.178.0",
+  "codeql_version": "2.27.1",
+  "jobs": 1,
+  "timeout_seconds": 1200,
+  "pass_timeout_seconds": {
+    "semgrep": 240,
+    "bandit": 120
+  },
+  "semgrep_target_selection": "worker-controlled-v1",
+  "review_scope": "review-scope-v1",
+  "semgrep_rules": [
+    {
+      "path": "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-file-name.yaml",
+      "sha256": "493bc2593442867c3e7fead54f55d2a66bd9e7cb4d7a2307bb71021942c23cdc",
+      "rule_id": "path-traversal-file-name",
+      "canonical_rule_id": "python.django.security.injection.path-traversal.path-traversal-file-name.path-traversal-file-name"
+    },
+    {
+      "path": "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-join.yaml",
+      "sha256": "d7be8e97db324d5b1614ae087c4bf530d74d8b698bdb2ebd10c7836443d83aa4",
+      "rule_id": "path-traversal-join",
+      "canonical_rule_id": "python.django.security.injection.path-traversal.path-traversal-join.path-traversal-join"
+    },
+    {
+      "path": "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-open.yaml",
+      "sha256": "31601c492e870d65642111f2336aa04d138ef2fe9281f3eb3a38884b9cf889b7",
+      "rule_id": "path-traversal-open",
+      "canonical_rule_id": "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open"
+    },
+    {
+      "path": "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/request-data-fileresponse.yaml",
+      "sha256": "930ab3468f045b2d73ac113dd9b89c4613ae17620d95b5f5c51fc1c20aad6371",
+      "rule_id": "request-data-fileresponse",
+      "canonical_rule_id": "python.django.security.injection.request-data-fileresponse.request-data-fileresponse"
+    },
+    {
+      "path": "rules/semgrep/path-traversal-py-v0.1/upstream/python/flask/security/injection/path-traversal-open.yaml",
+      "sha256": "6334bed72d7dc051b208c0d0a44c7f492110f31e89b48afe43e486d0dc49ebe1",
+      "rule_id": "path-traversal-open",
+      "canonical_rule_id": "python.flask.security.injection.path-traversal-open.path-traversal-open"
+    }
+  ],
+  "codeql_query_pack": "rules/codeql/path-traversal-py-v0.3",
+  "codeql_queries": [
+    "queries/cwe22_none.ql",
+    "queries/cwe22_all.ql",
+    "queries/TarSlip.ql"
+  ],
+  "codeql_query_sha256": {
+    "queries/cwe22_none.ql": "f78591a1a1b201e689fd70dc60c4e0ff9bfc2a6761089eb4a1fc2481d61044a8",
+    "queries/cwe22_all.ql": "28ca7100da0f962056e9bee44c8e49d7445d2ac70799d4cacbb615b7f0a0e870",
+    "queries/TarSlip.ql": "7746314431d0c5f3b97cd6dfedfba6a2bf79bcc884ba6d7e7836c9f0aa1540ec"
+  },
+  "codeql_bundle": {
+    "release": "codeql-bundle-v2.27.1",
+    "asset": "codeql-bundle-python-linux64.tar.zst",
+    "sha256": "ea86393c6c812542ae5a3a7122bcc760873707a50b25cc47d2fd7cfd514b0cb0",
+    "python_query_pack": "1.8.11",
+    "python_all_pack": "7.2.6"
+  },
+  "language": "python",
+  "bandit": {
+    "version": "1.9.4",
+    "config": {
+      "path": "tools/bandit/bandit.ini",
+      "sha256": "1b314515b674e550d1e66986e654f32010f5d56171a114b5f98fd79068e9e6d1"
+    },
+    "rules": [
+      "B202"
+    ],
+    "report": "json-to-sarif-v1"
+  }
+}

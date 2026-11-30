@@ -172,7 +172,7 @@ def test_path_traversal_scan_ranks_baseline_alerts_by_safety_evidence(
     assert scan["policy_version"] == "0.2"
     assert [(r["tool"], r["status"]) for r in scan["tool_runs"]] == [("codeql", "completed")]
     assert {tier: n for tier, n in scan["unit_counts"].items() if n} == {"P1": 1, "P4": 1}
-    assert scan["disposition_counts"] == {"review": 1, "filtered": 1}
+    assert scan["disposition_counts"] == {"review": 1, "filtered": 1, "reference": 0}
 
     # Nothing is deleted: the alert the evidence removed is still listed, last.
     items = client.get(f"/api/v1/scans/{scan_id}/units").json()["items"]
@@ -359,7 +359,7 @@ def test_a_refuted_flow_leaves_the_main_list_but_stays_readable_with_its_reason(
     scan_id = _scan_v02(client, engine, project_id, **REFUTED)
 
     scan = client.get(f"/api/v1/scans/{scan_id}").json()
-    assert scan["disposition_counts"] == {"review": 0, "filtered": 1}
+    assert scan["disposition_counts"] == {"review": 0, "filtered": 1, "reference": 0}
     assert ("codeql-evidence", "completed") in [(r["tool"], r["status"]) for r in scan["tool_runs"]]
 
     units = f"/api/v1/scans/{scan_id}/units"
@@ -394,6 +394,7 @@ def test_report_counts_detection_merging_and_filtering(client, engine, project_i
         "main_list": 0,
         "filtered": 1,
         "out_of_scope": 0,
+        "reference": 0,
         "demoted": 0,
     }
     assert report["filtered_by_rule"] == {"G1_CODEQL_SAFETY_EVIDENCE": 1}

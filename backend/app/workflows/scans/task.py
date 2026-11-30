@@ -28,12 +28,14 @@ from app.scanners.passes import run_member_pass
 from app.scanners.pipeline import PipelineStatus, run_pipeline
 from app.scanners.process import InvokeCallable, invoke
 from app.scanners.profile import (
+    PRIMARY_PER_LANGUAGE,
     CompositeProfile,
     DetectionProfile,
     EvidenceProfile,
     LoadedProfile,
     ScanProfile,
     load_any_profile,
+    pass_timeout_seconds,
 )
 from app.scanners.provenance import digest
 from app.scanners.sources import Fetch, fetch_allowlisted
@@ -67,14 +69,15 @@ logger = logging.getLogger(__name__)
 
 MAX_RETRIES = 3
 # The soft limit must cover every step of the largest profile running to its timeout
-# (`worst_case_seconds`): multi-cwe-v0.20 needs 15540 s (multi-cwe-v0.13 plus Joern's two steps of
+# (`worst_case_seconds`): multi-cwe-v0.31 needs 16020 s (multi-cwe-v0.27 plus SQL evidence at
+# 180 s and Pyright at 300 s). multi-cwe-v0.20 needs 15540 s (plus Joern's two steps of
 # command-injection-v0.8, 600 s each), multi-cwe-v0.10 14520 s, multi-cwe-v0.9 14340 s,
 # multi-cwe-v0.7 14160 s, multi-cwe-v0.6 13560 s, multi-cwe-v0.5
 # 12360 s, multi-cwe-v0.3 and v0.4 11760 s, multi-cwe-v0.2 9960 s, multi-cwe-v0.1 8760 s,
 # command-injection-v0.3 7560 s.
 # A test keeps this above every profile, and TIME_LIMIT below the broker's visibility timeout
 # (app.workers.celery_app, 18000 s).
-SOFT_TIME_LIMIT = 15720
+SOFT_TIME_LIMIT = 16200
 # The soft limit interrupts only the main thread, which then waits for a scanner thread still
 # running, bounded by that step's timeout, before it can mark the scan failed. The hard limit
 # must leave that time, or the scan would be killed and stay "running". The longest step is
@@ -102,30 +105,53 @@ def _language_seconds(config: dict[str, Any], *, locator: bool) -> int:
 def worst_case_seconds(profile: LoadedProfile) -> int:
     """How long a scan with `profile` can spend in scanner processes, all languages present."""
     primary = profile.members[0][1] if isinstance(profile, CompositeProfile) else profile
+    # The configs of the scanner runs, one per language. Under family-composition-v0.3 each
+    # language has its own member that runs the scanners, and every other member adds passes.
+    per_language = (
+        isinstance(profile, CompositeProfile) and profile.composition == PRIMARY_PER_LANGUAGE
+    )
+    configs = profile.configs if per_language else primary.configs
     total = sum(
         # The JavaScript sink locator is a Semgrep run of its own; Python's runs in process.
         _language_seconds(
-            config, locator=isinstance(primary, ScanProfile) and language == "javascript"
+            config,
+            locator=(per_language or isinstance(primary, ScanProfile)) and language == "javascript",
         )
-        for language, config in primary.configs.items()
+        for language, config in configs.items()
     )
     if isinstance(profile, CompositeProfile):
+        others = (
+            [member for _, member in profile.members if not isinstance(member, ScanProfile)]
+            if per_language
+            else [member for _, member in profile.members[1:]]
+        )
         # Every other member adds its own passes per language: one CodeQL analysis on the
         # shared database and, for a detection member, its own Semgrep and Bandit passes.
         total += sum(
-            int(config["timeout_seconds"])
-            * sum(tool in MEMBER_PASS_TOOLS for tool in config["scanners"])
-            for _, member in profile.members[1:]
+            # A config may give its Semgrep and Bandit passes a time limit of their own.
+            sum(
+                pass_timeout_seconds(config, tool)
+                for tool in config["scanners"]
+                if tool in MEMBER_PASS_TOOLS
+            )
+            for member in others
             for language, config in member.configs.items()
-            if language in primary.configs
+            if language in configs
         )
         # A detection member with an evidence pack runs one more analysis per language it names.
         total += sum(
             member.evidence.timeout_seconds
-            for _, member in profile.members[1:]
+            for member in others
             if isinstance(member, DetectionProfile) and member.evidence is not None
             for language in member.evidence.languages
-            if language in primary.configs
+            if language in configs
+        )
+        total += sum(
+            member.value_evidence.timeout_seconds + member.value_evidence.pyright_timeout_seconds
+            for member in others
+            if isinstance(member, DetectionProfile) and member.value_evidence is not None
+            for language in member.value_evidence.languages
+            if language in configs
         )
     return total
 

@@ -268,7 +268,7 @@ def test_a_composite_scan_is_read_by_family_through_the_api(client, engine):
 
     scan = client.get(f"/api/v1/scans/{scan_id}").json()
     assert (scan["status"], scan["profile"]) == ("completed", PROFILE)
-    assert scan["disposition_counts"] == {"review": 5, "filtered": 1}
+    assert scan["disposition_counts"] == {"review": 5, "filtered": 1, "reference": 0}
     command, path = scan["families"]
     assert command == {
         "family": "command-injection",
@@ -293,6 +293,7 @@ def test_a_composite_scan_is_read_by_family_through_the_api(client, engine):
                 "review": 2,
                 "filtered": 0,
                 "out_of_scope": 0,
+                "reference": 0,
                 "held": 0,
             }
         ],
@@ -300,6 +301,7 @@ def test_a_composite_scan_is_read_by_family_through_the_api(client, engine):
         "review": 2,
         "filtered": 0,
         "out_of_scope": 0,
+        "reference": 0,
         "held": 0,
     }
     assert (path["family"], path["cwe"], path["profile_id"]) == ("path-traversal", "CWE-22", PATH)
@@ -385,6 +387,7 @@ def test_the_report_and_the_sarif_export_keep_every_alert_of_both_families(clien
         "main_list": 5,
         "filtered": 1,
         "out_of_scope": 0,
+        "reference": 0,
         "demoted": 0,
     }
     assert report["raw_alerts"] == {"semgrep": 2, "bandit": 2, "codeql": 2, PASS: 7}
@@ -469,7 +472,7 @@ def test_an_incomplete_single_profile_run_holds_its_alerts_for_review(client, en
     scan = client.get(f"/api/v1/scans/{scan_id}").json()
     assert scan["status"] == "partial"
     assert scan["unit_counts"] == {"P1": 0, "P2": 0, "U": 2, "P3": 0, "P4": 0}
-    assert scan["disposition_counts"] == {"review": 2, "filtered": 0}
+    assert scan["disposition_counts"] == {"review": 2, "filtered": 0, "reference": 0}
     (family,) = scan["families"]
     assert (family["family"], family["units"], family["held"]) == ("path-traversal", 2, 2)
 

@@ -31,9 +31,11 @@ what `app/triage/sql_text_proof.py` proves about a Bandit B608 alert).
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
-from collections.abc import Sequence
+import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -50,9 +52,28 @@ class ProfileError(ValueError):
 REVIEW_ORDERS = frozenset({"evidence-order-v1"})
 # Review scopes a detection member may declare for its units (app/triage/review_scope.py names the
 # same ones; scanners may not import triage, tests/triage/test_review_scope.py keeps the two in
-# step). A priority profile's Python config may name one too (command-injection-v0.9): it is then
-# applied after adjudication (app/triage/scoped_review.py).
+# step). A priority profile's language config may name one too (Python since
+# command-injection-v0.9, JavaScript since command-injection-v0.11): it is then applied after
+# adjudication (app/triage/scoped_review.py).
 REVIEW_SCOPES = frozenset({"review-scope-v1"})
+# Languages whose priority config may name a review scope. The scope's file-name patterns are
+# Python's; a JavaScript config gets its folder pattern only.
+REVIEW_SCOPE_LANGUAGES = frozenset({"python", "javascript"})
+# Opt-in Python sink locator versions for priority configs (triage keeps v1 unchanged).
+PYTHON_LOCATORS = frozenset({"python-sinks-v2", "python-sinks-v3"})
+# Evidence-backed review lists a priority profile's language config may name
+# (app/triage/evidence_list.py names the same ones; tests/triage/test_evidence_list*.py keep the
+# two in step). The split runs after adjudication and after the review scope.
+REVIEW_LISTS = frozenset(
+    {"evidence-list-v1", "evidence-list-v2", "evidence-list-py-v1", "evidence-list-py-v2"}
+)
+# The one language each list is defined for: v1/v2 stay JavaScript-only, py-v1/py-v2 Python-only.
+REVIEW_LIST_LANGUAGE_OF = {
+    "evidence-list-v1": "javascript",
+    "evidence-list-v2": "javascript",
+    "evidence-list-py-v1": "python",
+    "evidence-list-py-v2": "python",
+}
 # Filter rules a schema-2 detection profile may name with an evidence pack, for Python only
 # (app.triage.sql_text_evidence: the unit's alerts are Bandit's, the pack is the second source).
 SCHEMA_2_EVIDENCE_RULES = frozenset({"G10_SQL_TEXT_NOT_DATA"})
@@ -120,6 +141,37 @@ class DetectionEvidence:
 
 
 @dataclass(frozen=True, slots=True)
+class ValueEvidence:
+    """Measured SQL value evidence and the Python review list it supplies."""
+
+    rule: str
+    version: str
+    languages: tuple[str, ...]
+    query_pack: Path
+    queries: dict[str, str]
+    text_rule: str
+    call_rule: str
+    timeout_seconds: int
+    pyright_version: str
+    pyright_timeout_seconds: int
+    review_list: str
+
+
+@dataclass(frozen=True, slots=True)
+class DetectionBarriers:
+    """A schema-2 detection profile whose own pack holds a baseline query and the same query
+    with proven barriers: the family's safety evidence, read on merged units."""
+
+    # The filter rule as recorded in decisions (G1_CODEQL_SAFETY_EVIDENCE, as path-traversal-v0.5).
+    rule: str
+    languages: tuple[str, ...]
+    # The baseline query's alerts are the member's CodeQL alerts; the evidence query's results
+    # stay in the unit of the alert they belong to and are never reasons by themselves.
+    baseline_rule: str
+    evidence_rule: str
+
+
+@dataclass(frozen=True, slots=True)
 class DetectionCrosscheck:
     """A detection profile whose own query describes pairs of steps, and the rule checking them."""
 
@@ -154,6 +206,9 @@ class DetectionProfile:
     evidence: DetectionEvidence | None = None
     # A cross-check of the steps the profile's own query describes; None: no such rule.
     crosscheck: DetectionCrosscheck | None = None
+    # Safety evidence of the profile's own pack on merged units; None: no such rule.
+    barriers: DetectionBarriers | None = None
+    value_evidence: ValueEvidence | None = None
 
 
 AnyProfile = ScanProfile | EvidenceProfile | DetectionProfile
@@ -175,8 +230,20 @@ class CompositeProfile:
 
     @property
     def configs(self) -> dict[str, dict[str, Any]]:
-        """Language configs of the member that runs the scanners: the languages a scan covers."""
-        return self.members[0][1].configs
+        """Language configs of the member that runs the scanners: the languages a scan covers.
+
+        Under PRIMARY_PER_LANGUAGE each language has its own such member; the languages are then
+        given in name order, whatever the order of the members.
+        """
+        if self.composition != PRIMARY_PER_LANGUAGE:
+            return self.members[0][1].configs
+        configs = {
+            language: config
+            for _, member in self.members
+            if isinstance(member, ScanProfile)
+            for language, config in member.configs.items()
+        }
+        return dict(sorted(configs.items()))
 
 
 LoadedProfile = AnyProfile | CompositeProfile
@@ -185,6 +252,12 @@ LoadedProfile = AnyProfile | CompositeProfile
 # one member per language, so one family (CWE-22) can have a Python and a JavaScript member.
 ONE_MEMBER_PER_FAMILY = "family-composition-v0.1"
 ONE_MEMBER_PER_FAMILY_AND_LANGUAGE = "family-composition-v0.2"
+# family-composition-v0.3 (multi-cwe-v0.28): a member entry of the composite manifest may name the
+# languages it serves, and each language has its own member that runs the scanners. One family
+# (CWE-78) can then have a Python and a JavaScript priority member.
+PRIMARY_PER_LANGUAGE = "family-composition-v0.3"
+# Compositions under which a family has one member per language.
+PER_LANGUAGE_COMPOSITIONS = frozenset({ONE_MEMBER_PER_FAMILY_AND_LANGUAGE, PRIMARY_PER_LANGUAGE})
 
 
 def check_member_scopes(members: Sequence[tuple[str, AnyProfile]], composition: str) -> None:
@@ -193,7 +266,7 @@ def check_member_scopes(members: Sequence[tuple[str, AnyProfile]], composition: 
     A member's languages are those its manifest configures. Under a composition that allows a
     member per language, the error names the family, the language and both profiles.
     """
-    if composition != ONE_MEMBER_PER_FAMILY_AND_LANGUAGE:
+    if composition not in PER_LANGUAGE_COMPOSITIONS:
         families = [family for family, _ in members]
         if len(set(families)) != len(families):
             raise ProfileError("A composite profile takes one member per analysis family")
@@ -210,7 +283,51 @@ def check_member_scopes(members: Sequence[tuple[str, AnyProfile]], composition: 
             taken[(family, language)] = member.profile_id
 
 
-def check_member_target_selections(members: Sequence[tuple[str, AnyProfile]]) -> None:
+def language_primary(
+    members: Sequence[tuple[str, AnyProfile]], language: str
+) -> ScanProfile | None:
+    """The member that runs the scanners for `language`, or None."""
+    for _, member in members:
+        if isinstance(member, ScanProfile) and language in member.configs:
+            return member
+    return None
+
+
+def check_language_primaries(members: Sequence[tuple[str, AnyProfile]]) -> None:
+    """Under PRIMARY_PER_LANGUAGE: a member runs the scanners, and no language has two of them."""
+    taken: dict[str, str] = {}
+    for _, member in members:
+        if not isinstance(member, ScanProfile):
+            continue
+        for language in member.configs:
+            if language in taken:
+                raise ProfileError(
+                    f"Two members run the scanners for {language}: "
+                    f"{taken[language]} and {member.profile_id}"
+                )
+            taken[language] = member.profile_id
+    if not taken:
+        raise ProfileError("A composite profile needs a member that runs the scanners")
+
+
+def language_view(member: AnyProfile, languages: object) -> AnyProfile:
+    """`member` serving only `languages`: the same manifest, fewer language configs."""
+    if (
+        not isinstance(languages, list)
+        or not languages
+        or len(set(languages)) != len(languages)
+        or any(language not in member.configs for language in languages)
+    ):
+        raise ProfileError(
+            f"Member {member.profile_id} is given languages it does not configure: {languages!r}"
+        )
+    kept = {name: config for name, config in member.configs.items() if name in languages}
+    return dataclasses.replace(member, configs=kept)
+
+
+def check_member_target_selections(
+    members: Sequence[tuple[str, AnyProfile]], *, per_language: bool = False
+) -> None:
     """Refuse a member whose declared Semgrep target selection differs from the first member's.
 
     The first member's pipeline writes its selection into the shared source before any tool runs,
@@ -221,9 +338,12 @@ def check_member_target_selections(members: Sequence[tuple[str, AnyProfile]]) ->
     """
     if not members:
         return
-    primary = members[0][1]
+    first = members[0][1]
     for _, member in members[1:]:
         for language, config in member.configs.items():
+            primary = language_primary(members, language) if per_language else first
+            if primary is None or member is primary:
+                continue
             selection = config.get("semgrep_target_selection")
             if selection is None or language not in primary.configs:
                 continue
@@ -245,7 +365,15 @@ DETECTION_PRIORITIES = ("P1", "P2", "U", "P3", "P4")
 # Tools a schema-2 detection profile may run; CodeQL is required and runs on the shared database.
 DETECTION_TOOLS = ("semgrep", "bandit", "codeql")
 # Ways a schema-2 detection profile may merge alerts (see app.workflows.scans.sql_sites).
-DETECTION_UNIT_MERGES = ("sql-call-site-v1", "sql-call-site-v2", "sql-call-site-v3")
+DETECTION_UNIT_MERGES = (
+    "sql-call-site-v1",
+    "sql-call-site-v2",
+    "sql-call-site-v3",
+    # Python members of other families (app.workflows.scans.call_sites): alerts merged at a located
+    # file-access call (CWE-22) or HTML-output call (CWE-79). Opt-in; the SQL modes are unchanged.
+    "path-call-site-v1",
+    "html-call-site-v1",
+)
 
 
 def _detection_tools(
@@ -278,6 +406,78 @@ def _detection_tools(
         _pinned(files, bandit["config"]["path"])
         if manifest_files[bandit["config"]["path"]] != bandit["config"]["sha256"]:
             raise ProfileError(f"Config and profile pin {bandit['config']['path']} differently")
+
+
+# Tools whose member pass may get a time limit of its own (`pass_timeout_seconds`); the CodeQL
+# pass keeps `timeout_seconds`.
+PASS_TIMEOUT_TOOLS = ("semgrep", "bandit")
+# The filter rules a schema-2 detection profile may name for the safety evidence of its own pack.
+BARRIER_RULES = frozenset({"G1_CODEQL_SAFETY_EVIDENCE"})
+
+
+def pass_timeout_seconds(config: Mapping[str, Any], tool: str) -> int:
+    """The time limit of a member's pass of `tool`: its own when the config names one."""
+    return int((config.get("pass_timeout_seconds") or {}).get(tool, config["timeout_seconds"]))
+
+
+def _detection_pass_timeouts(config: dict[str, Any]) -> None:
+    """Check the optional per-tool time limits of a schema-2 detection config."""
+    limits = config.get("pass_timeout_seconds")
+    if limits is None:
+        return
+    if not isinstance(limits, dict) or not limits:
+        raise ProfileError("pass_timeout_seconds names no tool")
+    for tool, seconds in limits.items():
+        if tool not in PASS_TIMEOUT_TOOLS or tool not in config["scanners"]:
+            raise ProfileError(f"No member pass of {tool!r} to give a time limit")
+        if not isinstance(seconds, int) or isinstance(seconds, bool) or seconds <= 0:
+            raise ProfileError(f"Time limit of the {tool} pass is not a positive number")
+
+
+_QUERY_ID = re.compile(rb"^\s*\*\s*@id\s+(\S+)\s*$", re.MULTILINE)
+
+
+def _detection_barriers(
+    raw: dict[str, Any],
+    configs: dict[str, dict[str, Any]],
+    rules: dict[str, dict[str, list[str]]],
+    unit_merge: str | None,
+    files: dict[str, bytes],
+    root: Path,
+) -> DetectionBarriers | None:
+    """The safety evidence a schema-2 detection profile reads from its own pack; or None."""
+    spec = raw.get("barrier_evidence")
+    if spec is None:
+        return None
+    if raw.get("schema", 1) != 2 or raw.get("evidence") is not None:
+        raise ProfileError("Only a schema-2 detection profile without evidence pack reads barriers")
+    if spec["rule"] not in BARRIER_RULES or list(spec["languages"]) != ["python"]:
+        raise ProfileError("Barrier evidence is G1_CODEQL_SAFETY_EVIDENCE, for Python")
+    if unit_merge != "path-call-site-v1":
+        raise ProfileError("Barrier evidence is read on units merged at file-access calls")
+    baseline, evidence = spec["baseline_rule"], spec["evidence_rule"]
+    mapped = rules.get("python", {})
+    if baseline == evidence or baseline not in mapped or evidence not in mapped:
+        raise ProfileError("Barrier evidence names two different pinned rules")
+    pack = configs["python"].get("codeql_query_pack")
+    if not isinstance(pack, str):
+        raise ProfileError("Barrier evidence comes from the profile's own query pack")
+    # Both queries must be among those the pass runs: an evidence query that never ran reports
+    # nothing, and silence would then be read as the refutation of every flow.
+    ran: set[str] = set()
+    for query in configs["python"]["codeql_queries"]:
+        declared = _QUERY_ID.search(_pinned(files, f"{pack}/{query}"))
+        if declared is not None:
+            ran.add(declared.group(1).decode("utf-8", errors="replace"))
+    if baseline not in ran or evidence not in ran:
+        raise ProfileError("Barrier evidence needs both of its queries in codeql_queries")
+    # The queries import the pack's libraries: a library that is not pinned could change what
+    # the evidence query proves without changing any checked hash.
+    for library in sorted((root / pack).rglob("*.qll")):
+        _pinned(files, library.relative_to(root).as_posix())
+    return DetectionBarriers(
+        rule=spec["rule"], languages=("python",), baseline_rule=baseline, evidence_rule=evidence
+    )
 
 
 def _detection_rule_ids(config: dict[str, Any]) -> set[str]:
@@ -369,12 +569,19 @@ def load_composite_profile(root: Path, manifest: str) -> CompositeProfile:
             member = load_member_profile(root, path)
             if entry["profile_id"] != member.profile_id:
                 raise ProfileError(f"Member {path} is not profile {entry['profile_id']}")
+            if "languages" in entry:
+                # A member restricted to some of its languages (family-composition-v0.3).
+                if raw.get("composition") != PRIMARY_PER_LANGUAGE:
+                    raise ProfileError("Only family-composition-v0.3 gives a member its languages")
+                member = language_view(member, entry["languages"])
             members.append((family, member))
         composition = raw["composition"]
         if not isinstance(composition, str) or not composition:
             raise ProfileError("A composite profile names its composition version")
         check_member_scopes(members, composition)
-        check_member_target_selections(members)
+        if composition == PRIMARY_PER_LANGUAGE:
+            check_language_primaries(members)
+        check_member_target_selections(members, per_language=composition == PRIMARY_PER_LANGUAGE)
         review_order = raw.get("review_order")
         if review_order is not None and review_order not in REVIEW_ORDERS:
             raise ProfileError(f"Unknown review order: {review_order!r}")
@@ -437,12 +644,63 @@ def _detection_evidence(
     )
 
 
+def _value_evidence(
+    raw: dict[str, Any], files: dict[str, bytes], root: Path, rules: dict[str, dict[str, list[str]]]
+) -> ValueEvidence | None:
+    spec = raw.get("value_evidence")
+    if spec is None:
+        return None
+    if raw.get("evidence") is not None:
+        raise ProfileError("A profile cannot have both evidence and value_evidence")
+    if (
+        raw.get("schema") != 2
+        or spec["rule"] != "L1_SQL_VALUES_NOT_DATA"
+        or spec["languages"] != ["python"]
+        or "python" not in rules
+        or raw.get("units") != "sql-call-site-v2"
+        or spec["review_list"] != "bandit-base-list-v1"
+        or spec["text_rule"] != "st/cwe-89-py/sql-text-not-data"
+        or spec["call_rule"] != "st/cwe-89-py/sql-call-not-data"
+    ):
+        raise ProfileError("Value evidence requires L1, Python SQL units and bandit-base-list-v1")
+    pack = spec["query_pack"]
+    for name in ("qlpack.yml", "codeql-pack.lock.yml", "SqlText.qll"):
+        _pinned(files, f"{pack}/{name}")
+    queries = dict(spec["queries"])
+    if set(queries) != {
+        f"queries/{name}.ql"
+        for name in ("SqlTextExamined", "SqlTextNotData", "SqlCallExamined", "SqlCallNotData")
+    }:
+        raise ProfileError("Value evidence needs all four SQL evidence queries")
+    for query, sha256 in queries.items():
+        if _sha256(_pinned(files, f"{pack}/{query}")) != sha256:
+            raise ProfileError(f"Evidence query {query} differs from its pin")
+    for key in ("timeout_seconds", "pyright_timeout_seconds"):
+        if type(spec[key]) is not int or spec[key] <= 0:
+            raise ProfileError(f"Value evidence needs a positive {key}")
+    if spec["pyright_version"] != "1.1.414":
+        raise ProfileError("Value evidence requires Pyright 1.1.414")
+    return ValueEvidence(
+        rule=spec["rule"],
+        version=spec["version"],
+        languages=("python",),
+        query_pack=root / pack,
+        queries=queries,
+        text_rule=spec["text_rule"],
+        call_rule=spec["call_rule"],
+        timeout_seconds=spec["timeout_seconds"],
+        pyright_version=spec["pyright_version"],
+        pyright_timeout_seconds=spec["pyright_timeout_seconds"],
+        review_list=spec["review_list"],
+    )
+
+
 def _detection_query_pack(config: dict[str, Any], files: dict[str, bytes]) -> None:
     """Check the repository query pack a schema-1 detection config may use instead of the standard
     pack: its manifest, its lock and every configured query are pinned files of the profile."""
-    pack = config.get("codeql_query_pack")
-    if pack is None:
+    if "codeql_query_pack" not in config:
         return
+    pack = config["codeql_query_pack"]
     if not isinstance(pack, str) or not pack.startswith("rules/codeql/"):
         raise ProfileError("A detection query pack lives under rules/codeql/")
     for name in ("qlpack.yml", "codeql-pack.lock.yml"):
@@ -500,6 +758,10 @@ def load_detection_profile(root: Path, manifest: str) -> DetectionProfile:
         for language, config in configs.items():
             if schema == 2:
                 _detection_tools(config, files, raw["files"])
+                # Opt-in: the profile's own pinned pack instead of the standard pack, and a
+                # time limit of its own for the Semgrep and Bandit passes.
+                _detection_query_pack(config, files)
+                _detection_pass_timeouts(config)
             elif config["semgrep_rules"] or config["scanners"] != ["codeql"]:
                 raise ProfileError("A detection profile runs CodeQL only")
             else:
@@ -542,6 +804,7 @@ def load_detection_profile(root: Path, manifest: str) -> DetectionProfile:
         if priority not in DETECTION_PRIORITIES:
             raise ProfileError(f"Unknown priority tier: {priority!r}")
         policy = raw["policy"]
+        value_evidence = _value_evidence(raw, files, root, rules)
         return DetectionProfile(
             profile_id=raw["profile_id"],
             manifest_sha256=_sha256(manifest_bytes),
@@ -556,6 +819,8 @@ def load_detection_profile(root: Path, manifest: str) -> DetectionProfile:
             unit_merge=unit_merge,
             evidence=_detection_evidence(raw, files, root, rules),
             crosscheck=_detection_crosscheck(raw, configs, rules),
+            barriers=_detection_barriers(raw, configs, rules, unit_merge, files, root),
+            value_evidence=value_evidence,
         )
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         raise ProfileError(f"Malformed scan profile: {exc!r}") from exc
@@ -596,6 +861,51 @@ def load_evidence_profile(root: Path, manifest: str) -> EvidenceProfile:
         )
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         raise ProfileError(f"Malformed scan profile: {exc!r}") from exc
+
+
+def _priority_query_pack(config: dict[str, Any], files: dict[str, bytes]) -> None:
+    """Check the repository query pack a priority config may run instead of the standard pack.
+
+    `codeql_query_pack` (command-injection-js-v0.1) names a pack under rules/codeql/. Its manifest,
+    its lock, every file `codeql_pack_files` lists and every configured query are pinned files of
+    the profile, and `codeql_query_rules` gives each query the rule ID it reports. The pack's own
+    name and version (`codeql_query_pack_id`) must be those its manifest states: rule claims are
+    matched on them.
+    """
+    pack = config.get("codeql_query_pack")
+    if pack is None:
+        if "codeql_query_rules" in config or "codeql_query_pack_id" in config:
+            raise ProfileError("Query rules are given only with the profile's own query pack")
+        return
+    if not isinstance(pack, str) or not pack.startswith("rules/codeql/"):
+        raise ProfileError("A priority query pack lives under rules/codeql/")
+    for name in ("qlpack.yml", "codeql-pack.lock.yml", *config.get("codeql_pack_files", [])):
+        _pinned(files, f"{pack}/{name}")
+    for query, sha256 in config["codeql_query_sha256"].items():
+        if _sha256(_pinned(files, f"{pack}/{query}")) != sha256:
+            raise ProfileError(f"Query {query} differs from its pin")
+    rules = config.get("codeql_query_rules")
+    if not isinstance(rules, dict) or set(rules) != set(config["codeql_queries"]):
+        raise ProfileError("Every query of the profile's own pack needs a rule ID")
+    if any(not isinstance(rule, str) or not rule for rule in rules.values()):
+        raise ProfileError("A query of the profile's own pack names no rule ID")
+    stated = {
+        key.strip(): value.strip()
+        for key, _, value in (
+            line.partition(":")
+            for line in files[f"{pack}/qlpack.yml"].decode("utf-8").splitlines()
+            if not line.startswith((" ", "#"))
+        )
+    }
+    if config.get("codeql_query_pack_id") != f"{stated.get('name')}@{stated.get('version')}":
+        raise ProfileError("The query pack's name and version differ from its manifest")
+
+
+def check_review_list_language(listing: str, language: object) -> None:
+    """Refuse a review list on a config of a language it is not defined for."""
+    expected = REVIEW_LIST_LANGUAGE_OF.get(listing)
+    if expected is None or language != expected:
+        raise ProfileError(f"Review list {listing!r} is defined for {expected} configs only")
 
 
 def load_profile(root: Path, manifest: str) -> ScanProfile:
@@ -698,14 +1008,31 @@ def load_profile(root: Path, manifest: str) -> ScanProfile:
             selection = config.get("semgrep_target_selection")
             if selection is not None and selection not in TARGET_SELECTIONS:
                 raise ProfileError(f"Unknown Semgrep target selection: {selection}")
+            _priority_query_pack(config, files)
+            listing = config.get("review_list")
+            if listing is not None:
+                # The evidence-backed review list (command-injection-js-v0.1).
+                if listing not in REVIEW_LISTS:
+                    raise ProfileError(f"Unknown review list: {listing!r}")
+                check_review_list_language(listing, config.get("language"))
             scope = config.get("review_scope")
             if scope is not None:
                 # Units of test code leave the review list after adjudication
-                # (command-injection-v0.9). The scopes' file patterns are Python's.
+                # (command-injection-v0.9). The scopes' file-name patterns are Python's; their
+                # folder pattern (`test`, `tests`, `testing`) is all a JavaScript config gets
+                # (command-injection-v0.11).
                 if scope not in REVIEW_SCOPES:
                     raise ProfileError(f"Unknown review scope: {scope!r}")
+                if config.get("language") not in REVIEW_SCOPE_LANGUAGES:
+                    raise ProfileError(
+                        "A review scope is defined for Python and JavaScript configs only"
+                    )
+            if "python_locator" in config:
+                locator = config["python_locator"]
+                if not isinstance(locator, str) or locator not in PYTHON_LOCATORS:
+                    raise ProfileError(f"Unknown Python locator: {locator!r}")
                 if config.get("language") != "python":
-                    raise ProfileError("A review scope is defined for Python configs only")
+                    raise ProfileError("A Python locator is defined for Python configs only")
             semgrep_evidence = config.get("adjudication", {}).get("semgrep_evidence")
             if semgrep_evidence is not None:
                 rules = semgrep_evidence["rules"]

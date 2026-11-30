@@ -313,3 +313,54 @@ def test_a_call_reported_by_two_locator_rules_is_one_sink():
     merged = json.dumps({"results": json.loads(first)["results"] + json.loads(second)["results"]})
     (sink,) = parse_javascript_sink_output(merged, sources)
     assert (sink["callee"], sink["sink_kind"]) == ("run", "child_process.execSync")
+
+
+@pytest.mark.parametrize(
+    ("source", "call", "callee", "kind"),
+    [
+        (
+            "const { exec } = require('child_process');\n"
+            "const { promisify } = require('util');\n"
+            "const execAsync = promisify(exec);\n"
+            "execAsync(`npm view ${name} versions --json`);\n",
+            "execAsync(`npm view ${name} versions --json`)",
+            "execAsync",
+            "child_process.exec",
+        ),
+        (
+            "import { execFile as run } from 'node:child_process';\n"
+            "import * as util from 'util';\n"
+            "const runAsync = util.promisify(run);\n"
+            "runAsync('ls', [file]);\n",
+            "runAsync('ls', [file])",
+            "runAsync",
+            "child_process.execFile",
+        ),
+        (
+            "const { execFile: picked } = require('child_process');\n"
+            "const pickedAsync = promisify(picked);\n"
+            "pickedAsync('ls', [file]);\n",
+            "pickedAsync('ls', [file])",
+            "pickedAsync",
+            "child_process.execFile",
+        ),
+    ],
+)
+def test_javascript_reader_resolves_the_form_the_v2_locator_adds(source, call, callee, kind):
+    rule = "rules.sink-locator-v2-child-process-promisified-binding"
+    payload, sources = _one_result(source, call, rule)
+    (sink,) = parse_javascript_sink_output(payload, sources)
+    assert (sink["callee"], sink["sink_kind"]) == (callee, kind)
+
+
+def test_a_result_of_an_earlier_locator_is_read_as_before():
+    # promisify() of a destructured member is a v2 form: a v1 result keeps v1's reading.
+    source = (
+        "const { exec } = require('child_process');\n"
+        "const execAsync = promisify(exec);\n"
+        "execAsync(cmd);\n"
+    )
+    rule = "rules.sink-locator-v1-child-process-x"
+    payload, sources = _one_result(source, "execAsync(cmd)", rule)
+    (sink,) = parse_javascript_sink_output(payload, sources)
+    assert sink["sink_kind"] == "child_process.unresolved"

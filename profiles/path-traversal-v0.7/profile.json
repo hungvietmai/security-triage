@@ -1,0 +1,74 @@
+{
+  "schema": 2,
+  "kind": "detection",
+  "profile_id": "path-traversal-v0.7",
+  "languages": {
+    "python": {
+      "config": "profiles/path-traversal-v0.7/python.json"
+    }
+  },
+  "rules": {
+    "python": {
+      "python.django.security.injection.path-traversal.path-traversal-file-name.path-traversal-file-name": [
+        "CWE-22"
+      ],
+      "python.django.security.injection.path-traversal.path-traversal-join.path-traversal-join": [
+        "CWE-22"
+      ],
+      "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open": [
+        "CWE-22"
+      ],
+      "python.django.security.injection.request-data-fileresponse.request-data-fileresponse": [
+        "CWE-22"
+      ],
+      "python.flask.security.injection.path-traversal-open.path-traversal-open": [
+        "CWE-22"
+      ],
+      "B202": [
+        "CWE-22"
+      ],
+      "st/cwe-22/none": [
+        "CWE-22"
+      ],
+      "st/cwe-22/all": [
+        "CWE-22"
+      ],
+      "py/tarslip": [
+        "CWE-22"
+      ]
+    }
+  },
+  "units": "path-call-site-v1",
+  "priority": "U",
+  "barrier_evidence": {
+    "rule": "G1_CODEQL_SAFETY_EVIDENCE",
+    "languages": [
+      "python"
+    ],
+    "baseline_rule": "st/cwe-22/none",
+    "evidence_rule": "st/cwe-22/all"
+  },
+  "policy": {
+    "id": "path-traversal-barriers-on-units",
+    "version": "0.7",
+    "source": "profiles/path-traversal-v0.7/DETECTION.md"
+  },
+  "specification": "profiles/path-traversal-v0.7/DETECTION.md",
+  "files": {
+    "profiles/path-traversal-v0.7/DETECTION.md": "c622f8d54f0e4e3829abf9e55d5b8a4c5709fb6d532b76d79522f3b3d27b447b",
+    "profiles/path-traversal-v0.7/python.json": "9f88ec77ca57477ee5d85b687a1eecfc3cbb1a32ef7f7d0daf06cb9fc6005035",
+    "rules/codeql/path-traversal-py-v0.3/README.md": "f35764a1db6e4c46179ab5544dead55b9852628bbaa375da210c1eb3d2c544a4",
+    "rules/codeql/path-traversal-py-v0.3/SafetyEvidence.qll": "8c7a6f77e1de96ac60775ff9628683e15c5b48ee9c6340b0669398fd7817ce2c",
+    "rules/codeql/path-traversal-py-v0.3/codeql-pack.lock.yml": "b4e2a719729f32ab25998458b1a3685fabf1957c48ce6b3c6ff074b17e658a27",
+    "rules/codeql/path-traversal-py-v0.3/qlpack.yml": "c719d9d72c528f34166c1c818bcd07ef94a83bed8dd3a831464e1e91228b65f6",
+    "rules/codeql/path-traversal-py-v0.3/queries/TarSlip.ql": "7746314431d0c5f3b97cd6dfedfba6a2bf79bcc884ba6d7e7836c9f0aa1540ec",
+    "rules/codeql/path-traversal-py-v0.3/queries/cwe22_all.ql": "28ca7100da0f962056e9bee44c8e49d7445d2ac70799d4cacbb615b7f0a0e870",
+    "rules/codeql/path-traversal-py-v0.3/queries/cwe22_none.ql": "f78591a1a1b201e689fd70dc60c4e0ff9bfc2a6761089eb4a1fc2481d61044a8",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-file-name.yaml": "493bc2593442867c3e7fead54f55d2a66bd9e7cb4d7a2307bb71021942c23cdc",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-join.yaml": "d7be8e97db324d5b1614ae087c4bf530d74d8b698bdb2ebd10c7836443d83aa4",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-open.yaml": "31601c492e870d65642111f2336aa04d138ef2fe9281f3eb3a38884b9cf889b7",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/request-data-fileresponse.yaml": "930ab3468f045b2d73ac113dd9b89c4613ae17620d95b5f5c51fc1c20aad6371",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/flask/security/injection/path-traversal-open.yaml": "6334bed72d7dc051b208c0d0a44c7f492110f31e89b48afe43e486d0dc49ebe1",
+    "tools/bandit/bandit.ini": "1b314515b674e550d1e66986e654f32010f5d56171a114b5f98fd79068e9e6d1"
+  }
+}

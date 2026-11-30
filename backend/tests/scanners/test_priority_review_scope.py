@@ -1,4 +1,4 @@
-"""A priority profile's language config may name a review scope, for Python and by a known name."""
+"""A priority config may name a review scope, by a known name, for Python or JavaScript."""
 
 import json
 from pathlib import Path
@@ -33,8 +33,16 @@ def test_an_unknown_scope_is_refused(tmp_path):
         load_profile(tmp_path, "profile.json")
 
 
-def test_a_scope_on_another_language_is_refused(tmp_path):
+def test_a_javascript_config_may_name_a_known_scope(tmp_path):
+    # command-injection-v0.11: the folder part of the scope's pattern applies to any language.
     (scope,) = REVIEW_SCOPES
     _write(tmp_path, language="javascript", review_scope=scope)
-    with pytest.raises(ProfileError, match="defined for Python configs only"):
+    profile = load_profile(tmp_path, "profile.json")
+    assert profile.configs["javascript"]["review_scope"] == scope
+
+
+def test_a_scope_on_another_language_is_refused(tmp_path):
+    (scope,) = REVIEW_SCOPES
+    _write(tmp_path, language="go", review_scope=scope)
+    with pytest.raises(ProfileError, match="defined for Python and JavaScript configs only"):
         load_profile(tmp_path, "profile.json")

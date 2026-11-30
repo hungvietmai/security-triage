@@ -19,6 +19,11 @@ that string, when the site already holds a CodeQL or Semgrep alert and the strin
 bound once and read only there (`sql_sites.locate_sql_strings`). Its units are versioned
 `detection-units-v3`; the linked alert keeps its own location and is mapped `explicit_link`.
 
+A schema-2 profile whose units are `path-call-site-v1` or `html-call-site-v1`
+(`path-traversal-v0.6`, `cross-site-scripting-py-v0.1`) merges the same way at the calls
+`call_sites` locates for its family: file-access calls or HTML-output calls. Only the locator,
+the unit's sink kind and the wording of the reason differ (`SiteWording`); nothing is linked.
+
 A schema-1 profile with an evidence pack (`path-traversal-js-v0.3`) runs the pack's queries on the
 same database after detection, in a pass of its own (`families.evidence_pass_name`), and rule G6
 (`app.triage.path_evidence`) filters the units whose whole path the pack proves chosen by the
@@ -27,10 +32,15 @@ server; the units themselves are those of `keep_detected`, unchanged.
 
 from __future__ import annotations
 
+import dataclasses
 import json
+import os
+import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal
+
+from celery.exceptions import SoftTimeLimitExceeded
 
 from app.core.config import Settings
 from app.scanners.acquisition import load_source_texts
@@ -39,6 +49,7 @@ from app.scanners.process import InvokeCallable
 from app.scanners.profile import DetectionProfile
 from app.triage.adjudicate import ADJUDICATION_VERSION, REVIEW, RUN_INCOMPLETE
 from app.triage.parser_differential import adjudicate_interpretation_pairs
+from app.triage.path_barrier_units import adjudicate_barrier_units
 from app.triage.path_evidence import adjudicate_server_chosen_paths
 from app.triage.reconcile import (
     MappingStatus,
@@ -50,6 +61,8 @@ from app.triage.reconcile import (
 from app.triage.review_scope import apply_review_scope
 from app.triage.scoped_review import scope_review_list
 from app.triage.sql_text_evidence import adjudicate_sql_texts
+from app.triage.sql_value_lists import split_bandit_base, values_step
+from app.workflows.scans import call_sites
 from app.workflows.scans.analysis import RunPipeline
 from app.workflows.scans.classification import Claim, RuleClaim
 from app.workflows.scans.results import LanguageResult
@@ -138,6 +151,38 @@ _REASON_LINKED = (
     " Cảnh báo Bandit ở dòng {lines} (câu SQL gán cho `{variable}`) được nối vào mục này: biến đó "
     "chỉ được gán một lần trong phạm vi của nó và chỉ được đọc ở lời gọi này."
 )
+
+
+@dataclasses.dataclass(frozen=True)
+class SiteWording:
+    """How a merge mode names its located call: sink kind, both reasons, the predicate."""
+
+    sink_kind: str
+    reason_site: str
+    reason_location: str
+    located: str
+
+
+SQL_WORDING = SiteWording(SITE_SINK_KIND, _REASON_SITE, _REASON_LOCATION, "located_sql_call")
+# The merge modes of app.workflows.scans.call_sites, by locator version.
+CALL_SITE_WORDING = {
+    call_sites.PATH_LOCATOR_VERSION: SiteWording(
+        call_sites.SINK_KINDS[call_sites.PATH_LOCATOR_VERSION],
+        "{tools} báo path traversal tại lời gọi truy cập tệp này; các cảnh báo nằm trong cùng một "
+        "lời gọi được gộp thành một mục.",
+        "{tools} báo path traversal tại vị trí này. Không xác định được một lời gọi truy cập tệp "
+        "chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác.",
+        "located_file_call",
+    ),
+    call_sites.HTML_LOCATOR_VERSION: SiteWording(
+        call_sites.SINK_KINDS[call_sites.HTML_LOCATOR_VERSION],
+        "{tools} báo cross-site scripting tại lời gọi xuất HTML này; các cảnh báo nằm trong cùng "
+        "một lời gọi được gộp thành một mục.",
+        "{tools} báo cross-site scripting tại vị trí này. Không xác định được một lời gọi xuất "
+        "HTML chứa trọn vùng được báo, nên cảnh báo không được gộp với cảnh báo khác.",
+        "located_html_call",
+    ),
+}
 
 Finding = Mapping[str, Any]
 Location = tuple[str | None, tuple[int, int, int, int] | None]
@@ -365,6 +410,7 @@ def keep_detected_v2(
     locator: str = SQL_SITE_LOCATOR,
     same_point: bool = False,
     sources: Mapping[str, str] | None = None,
+    wording: SiteWording = SQL_WORDING,
 ) -> tuple[list[ReconciledUnit], list[dict[str, Any]]]:
     """Units of several tools' alerts, every one kept for review at `priority`.
 
@@ -382,6 +428,9 @@ def keep_detected_v2(
     With `same_point` (units `sql-call-site-v3`), an alert of those rules that stays alone after
     that joins the one unit of CodeQL or Semgrep alerts at the same point (`same_point_links`,
     reading `sources`). The unit keeps that unit's identity; every other unit is the v2 unit.
+
+    `sites` may be the located calls of another family (`call_sites`); `wording` then names the
+    unit's sink kind, the reasons and the predicate. The default is the SQL wording.
     """
     groups: dict[tuple[Any, ...], list[Finding]] = {}
     places: dict[tuple[Any, ...], tuple[SqlSite | None, Any]] = {}
@@ -475,7 +524,7 @@ def keep_detected_v2(
             }
             status, basis = "mapped", "same_call_site"
             method: Literal["containment", "exact_span"] | None = "containment"
-            reason = _REASON_SITE.format(tools=named)
+            reason = wording.reason_site.format(tools=named)
             for finding in reported:
                 string = linked.get(finding["raw_id"])
                 if string is not None:
@@ -497,7 +546,7 @@ def keep_detected_v2(
             reason = (
                 _REASON_LOCATION_JOINED
                 if any(f["raw_id"] in joined for f in reported)
-                else _REASON_LOCATION
+                else wording.reason_location
             ).format(tools=named)
         for finding in reported:
             joint = joined.get(finding["raw_id"])
@@ -530,7 +579,7 @@ def keep_detected_v2(
                 "sink_span": span,
                 "reported_region": dict(reported[0]["reported_region"].items()),
                 "argument_role": None,
-                "sink_kind": SITE_SINK_KIND if site is not None else LOCATION_SINK_KIND,
+                "sink_kind": wording.sink_kind if site is not None else LOCATION_SINK_KIND,
                 "callee": site["callee"] if site is not None else None,
                 "mapping_status": status,
                 "raw_finding_ids": [finding["raw_id"] for finding in reported],
@@ -549,7 +598,7 @@ def keep_detected_v2(
                 "predicate_values": {
                     "detected": True,
                     "run_complete": complete,
-                    "located_sql_call": site is not None,
+                    wording.located: site is not None,
                     **(
                         {"linked_sql_string": any(f["raw_id"] in linked for f in reported)}
                         if link_rules
@@ -722,10 +771,16 @@ def scan_language_detection(
     """Run the profile's pinned rules and queries and keep every alert.
 
     `files` are the snapshot's files; a schema-2 profile reads its Python sources to locate
-    SQL execution calls.
+    SQL execution calls or, for a call-site merge of another family, that family's calls.
     """
     config = profile.configs[language]
-    merging = profile.unit_merge in (SQL_SITE_LOCATOR, SQL_LINK_LOCATOR, SQL_SAME_POINT_MERGE)
+    # A merge at the calls of another family (call_sites): the v2 merge with that family's locator.
+    call_site_merge = profile.unit_merge if profile.unit_merge in call_sites.SINK_KINDS else None
+    merging = call_site_merge is not None or profile.unit_merge in (
+        SQL_SITE_LOCATOR,
+        SQL_LINK_LOCATOR,
+        SQL_SAME_POINT_MERGE,
+    )
     linking = profile.unit_merge in (SQL_LINK_LOCATOR, SQL_SAME_POINT_MERGE)
     same_point = profile.unit_merge == SQL_SAME_POINT_MERGE
     pack_version = config["codeql_bundle"][f"{language}_query_pack"]
@@ -771,9 +826,14 @@ def scan_language_detection(
     sites: list[SqlSite] = []
     strings: list[SqlString] = []
     texts: dict[str, str] = {}
+    unparsed: list[str] = []
     if merging and language == "python":
         texts = load_source_texts(source, files, language)
-        sites, unparsed = locate_all(texts)
+        sites, unparsed = (
+            call_sites.locate_all(texts, locator=call_site_merge)
+            if call_site_merge is not None
+            else locate_all(texts)
+        )
         locator: dict[str, Any] = {
             "status": "partial" if unparsed else "completed",
             "raw_findings": len(sites),
@@ -796,8 +856,7 @@ def scan_language_detection(
         if merging
         else DETECTION_UNIT_VERSION
     )
-    # A failed run that still wrote results is left to the caller, which holds its alerts
-    # as not ranked: what a failed analysis reported is not this profile's to describe.
+    # Failed-run alerts go to the caller's existing not-ranked fallback for every profile.
     if merging and result.status != "failed":
         units, assessments = keep_detected_v2(
             result.findings,
@@ -812,9 +871,10 @@ def scan_language_detection(
             strings=strings,
             link_rules=LINKED_RULES if linking else frozenset(),
             # sql-call-site-v3 keeps the identities of v2: its units are v2's plus same-point links.
-            locator=SQL_LINK_LOCATOR if linking else SQL_SITE_LOCATOR,
+            locator=call_site_merge or (SQL_LINK_LOCATOR if linking else SQL_SITE_LOCATOR),
             same_point=same_point,
             sources=texts if same_point else None,
+            wording=CALL_SITE_WORDING[call_site_merge] if call_site_merge else SQL_WORDING,
         )
         text_evidence = profile.evidence
         if text_evidence is not None and language in text_evidence.languages:
@@ -837,6 +897,76 @@ def scan_language_detection(
                 query_sha256=text_evidence.queries,
                 evidence_pass=f"{EVIDENCE_PASS_PREFIX}{family}",
                 replaced_reason=_REASON_COMMON,
+            )
+            assessments = scope_review_list(units, assessments, scope=config.get("review_scope"))
+        elif profile.value_evidence is not None and language == "python":
+            spec = profile.value_evidence
+            step = result.steps.get(EVIDENCE_STEP)
+            ignored = {
+                "PYTHONPATH",
+                "PYTHONHOME",
+                "VIRTUAL_ENV",
+                "CONDA_PREFIX",
+                "CONDA_DEFAULT_ENV",
+            }
+            environment = {
+                key: value for key, value in os.environ.items() if key.upper() not in ignored
+            }
+            elapsed = 0.0
+            calls = 0
+
+            def run_pyright(argv: list[str], cwd: Path, timeout: int) -> tuple[int, str]:
+                nonlocal calls, elapsed
+                remaining = min(timeout, spec.pyright_timeout_seconds - elapsed)
+                if remaining <= 0:
+                    raise TimeoutError("Pyright time budget exhausted")
+                name = f"pyright-values-{calls}"
+                calls += 1
+                # Only Pyright process time counts, excluding classification and mirror setup.
+                started = time.monotonic()
+                try:
+                    record = invoke_fn(argv, cwd, output, name, remaining, environment)
+                finally:
+                    elapsed += time.monotonic() - started
+                if record["status"] == "timeout":
+                    raise TimeoutError("Pyright timed out")
+                code = record.get("exit_code")
+                if code not in (0, 1) or record["status"] not in {"completed", "failed"}:
+                    raise RuntimeError("Pyright failed")
+                return code, (output / f"{name}.stdout.log").read_text(encoding="utf-8")
+
+            values = values_step(
+                units,
+                result.findings,
+                result.evidence_findings,
+                evidence_status=step["status"] if step else None,
+                complete=result.status == "completed",
+                source=source,
+                work_dir=output,
+                spec=spec,
+                run=run_pyright,
+                reraise=(SoftTimeLimitExceeded,),
+            )
+            result.steps["sql-values"] = {"status": values.status}
+            if values.reason:
+                result.steps["sql-values"]["error"] = values.reason
+            assessments = scope_review_list(units, assessments, scope=config.get("review_scope"))
+            assessments = split_bandit_base(units, assessments, values, version=spec.review_list)
+        elif profile.barriers is not None and language in profile.barriers.languages:
+            # The family's safety evidence on merged units (path_barrier_units.py): the pinned
+            # location ledger decides each baseline location, a unit is filtered only when
+            # every alert in it is refuted, and the review scope comes after, as above.
+            assessments = adjudicate_barrier_units(
+                units,
+                assessments,
+                findings=result.findings,
+                snapshot_sha256=snapshot_sha256,
+                baseline_rule=profile.barriers.baseline_rule,
+                evidence_rule=profile.barriers.evidence_rule,
+                complete=result.status == "completed",
+                provenance={**provenance, "reconciler_version": unit_version},
+                # A file that did not parse has no located call: its units are never filtered.
+                unlocated_files=unparsed,
             )
             assessments = scope_review_list(units, assessments, scope=config.get("review_scope"))
         else:
@@ -917,11 +1047,14 @@ def scan_language_detection(
             DETECTION_LOCATOR_VERSION
             if not merging
             else (
-                SQL_SAME_POINT_MERGE
-                if same_point
-                else SQL_LINK_LOCATOR
-                if linking
-                else SQL_SITE_LOCATOR
+                call_site_merge
+                or (
+                    SQL_SAME_POINT_MERGE
+                    if same_point
+                    else SQL_LINK_LOCATOR
+                    if linking
+                    else SQL_SITE_LOCATOR
+                )
             )
             if language == "python"
             else LOCATION_SINK_KIND

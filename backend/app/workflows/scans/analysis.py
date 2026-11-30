@@ -40,12 +40,18 @@ from app.triage.safety_evidence import (
 )
 from app.triage.sinks_javascript import read_javascript_sink_output
 from app.triage.sinks_python import locate_python_sinks
+from app.triage.sinks_python_v2 import PYTHON_LOCATOR_V2, locate_python_sinks_v2
+from app.triage.sinks_python_v3 import PYTHON_LOCATOR_V3, locate_python_sinks_v3
 from app.triage.types import SinkRecord
 from app.workflows.scans.results import LanguageResult
 
 RunPipeline = Callable[..., PipelineResult]
 # Screening tools a language config may add, with the name of their staged configuration.
 SCREENING_CONFIGS = {"bandit": bandit.STAGED_CONFIG, "eslint": eslint.STAGED_CONFIG}
+
+
+class _PythonLocatorV3Record(ProcessRecord):
+    unparsed_files: list[str]
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -63,28 +69,37 @@ def _locate_sinks(
 ) -> tuple[list[SinkRecord], ProcessRecord, list[str] | None]:
     """Located calls, the locator's step record, and the files it could not read (None: unknown)."""
     if language == "python":
+        use_v3 = config.get("python_locator") == PYTHON_LOCATOR_V3
+        locator = (
+            locate_python_sinks_v2
+            if config.get("python_locator") == PYTHON_LOCATOR_V2
+            else locate_python_sinks
+        )
+        if use_v3:
+            locator = locate_python_sinks_v3
         sinks: list[SinkRecord] = []
         unparsed: list[str] = []
         for path in sorted(sources):
             try:
-                sinks.extend(locate_python_sinks(path, sources[path]))
+                sinks.extend(locator(path, sources[path]))
             except (SyntaxError, ValueError, RecursionError):
                 # Python 2 code or a deliberately broken file: the standard-library parser
                 # rejects it, so no call is located there. Its alerts stay unmatched, and the
                 # run counts as partial so that nothing is filtered on an incomplete picture.
                 unparsed.append(path)
         if unparsed:
-            return (
-                sinks,
-                {
-                    "status": "partial",
-                    "raw_findings": len(sinks),
-                    "error": f"{len(unparsed)} Python file(s) could not be parsed; no call located "
-                    "there",
-                },
-                unparsed,
-            )
-        return sinks, {"status": "completed", "raw_findings": len(sinks)}, []
+            step: ProcessRecord = {
+                "status": "partial",
+                "raw_findings": len(sinks),
+                "error": f"{len(unparsed)} Python file(s) could not be parsed; no call located "
+                "there",
+            }
+        else:
+            step = {"status": "completed", "raw_findings": len(sinks)}
+        if use_v3:
+            v3_step: _PythonLocatorV3Record = {**step, "unparsed_files": sorted(unparsed)}
+            return sinks, v3_step, unparsed
+        return sinks, step, unparsed
     record, text = run_sink_locator(
         binary="semgrep",
         source=source,
@@ -189,6 +204,33 @@ def _construction_evidence(config: dict[str, Any], result: PipelineResult) -> di
             evidence_rule=spec["evidence_rule"],
         ),
     }
+
+
+def _own_pack_definitions(
+    config: dict[str, Any], language: str, observed: dict[str, str] | None
+) -> list[dict[str, str]]:
+    """Rule definitions of the queries a config runs from the profile's own pack.
+
+    `codeql_query_pack` (command-injection-js-v0.1): the queries are files of the repository, so
+    their rule IDs come from the config (`codeql_query_rules`) and their pack is the profile's
+    (`codeql_query_pack_id`), not the installed standard pack. As for the standard pack, nothing
+    is verified unless the bytes that ran are exactly the pinned ones.
+    """
+    expected = config["codeql_query_sha256"]
+    if (observed or {}) != expected:
+        return []
+    return [
+        {
+            "tool": "codeql",
+            "language": language,
+            "rule_id": config["codeql_query_rules"][query],
+            "tool_version": config["codeql_version"],
+            "definition_sha256": sha256,
+            "query_path": query,
+            "query_pack": config["codeql_query_pack_id"],
+        }
+        for query, sha256 in expected.items()
+    ]
 
 
 def codeql_evidence_spec(config: dict[str, Any]) -> dict[str, Any] | None:
@@ -346,17 +388,21 @@ def _assess_pipeline(
         for tool, name in SCREENING_CONFIGS.items()
         if tool in config
     ]
+    own_pack = "codeql_query_pack" in config
     definitions = verified_definitions(
         language=language,
         semgrep_version=config["semgrep_version"],
         codeql_version=config["codeql_version"],
         semgrep_rules=config["semgrep_rules"],
         staged_rules=staged,
-        expected_query_sha256=config["codeql_query_sha256"],
-        observed_query_sha256=result.codeql_query_files,
+        # Queries of the profile's own pack are defined below, not by the standard pack's paths.
+        expected_query_sha256={} if own_pack else config["codeql_query_sha256"],
+        observed_query_sha256={} if own_pack else result.codeql_query_files,
         query_pack_version=pack_version,
         screening=screening,
     )
+    if own_pack:
+        definitions += _own_pack_definitions(config, language, result.codeql_query_files)
     assessments = assess_units(
         units,
         result.findings,
@@ -436,6 +482,9 @@ def scan_language(
     config = profile.configs[language]
     pack_version = config["codeql_bundle"][f"{language}_query_pack"]
     pack = settings.codeql_home / f"qlpacks/codeql/{language}-queries/{pack_version}"
+    if "codeql_query_pack" in config:
+        # The profile's own pinned pack (load_profile checked its bytes).
+        pack = profile.root / config["codeql_query_pack"]
     evidence = codeql_evidence_spec(config)
     result = run_pipeline_fn(
         scanners=config["scanners"],

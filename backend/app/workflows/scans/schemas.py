@@ -18,6 +18,12 @@ Tool = Literal["semgrep", "bandit", "eslint", "codeql"]
 # "out_of_scope": the unit lies in a file its family's declared review scope leaves out (test code
 # for review-scope-v1). It is stored and traceable to SARIF, but neither reviewed nor filtered.
 Disposition = Literal["review", "filtered", "out_of_scope"]
+# The list a unit of review disposition sits on (bandit-base-list-v1): the "review" list or the
+# "reference" list. A unit of a scan written without lists is on the review list.
+ReviewListName = Literal["review", "reference"]
+# Known reason codes: "semgrep_only" and "values_not_data_proven" (bandit-base-list-v1).
+# evidence-list-v1 writes a free-text reason, so the field is a string.
+DispositionCount = Literal["review", "filtered", "out_of_scope", "reference"]
 # The order of a scan's unit list: the queue (tier, then unit key) or the evidence order.
 ReviewOrder = Literal["queue", "evidence"]
 # An analysis family of a scan; "unassigned" holds findings whose family could not be named.
@@ -80,6 +86,8 @@ class ScanCreate(InputSchema):
         "command-injection-v0.8",
         "command-injection-v0.9",
         "command-injection-v0.10",
+        "command-injection-v0.11",
+        "command-injection-v0.12",
         "path-traversal-v0.2",
         "path-traversal-v0.4",
         "path-traversal-v0.5",
@@ -108,6 +116,10 @@ class ScanCreate(InputSchema):
         "multi-cwe-v0.23",
         "multi-cwe-v0.24",
         "multi-cwe-v0.25",
+        "multi-cwe-v0.31",
+        "multi-cwe-v0.32",
+        "multi-cwe-v0.26",
+        "multi-cwe-v0.27",
     ] = Field(
         default="command-injection-v0.1",
         description="command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and "
@@ -224,7 +236,7 @@ class ScanCreate(InputSchema):
         "member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker "
         "without Joern keeps every such candidate). "
         "multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode "
-        "since 2026-11-25): multi-cwe-v0.19 and multi-cwe-v0.20 "
+        "from 2026-11-25 to 2026-11-26): multi-cwe-v0.19 and multi-cwe-v0.20 "
         "whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 "
         "Python units of test code that are still under review leave the review list "
         "(out_of_scope, a decision about files, not evidence); every other family is unchanged. "
@@ -236,7 +248,26 @@ class ScanCreate(InputSchema):
         "sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that "
         "holds only Bandit B608 alerts when the system proves that no value put into the "
         "reported SQL text is data and a CodeQL evidence query confirms the same expression; "
-        "accepted on development data, not measured on new data.",
+        "accepted on development data, not measured on new data. "
+        "multi-cwe-v0.31 (experimental): multi-cwe-v0.27 with sql-injection-v0.10, "
+        "Python SQL value evidence L1 and bandit-base-list-v1; review units with only "
+        "Semgrep alerts or proven non-data SQL values enter the reference list. "
+        "multi-cwe-v0.32 (experimental): multi-cwe-v0.28 with command-injection-js-v0.2 as "
+        "the CWE-78 JavaScript/TypeScript member (evidence-list-v2): a review unit at P1 or "
+        "P2 stays on the review list only when two tools or a non-audit flow query report it; "
+        "otherwise it enters the reference list. Measured once on the held-out set H5-JS. "
+        "command-injection-v0.11 and multi-cwe-v0.26 (experimental): command-injection-v0.9, "
+        "and multi-cwe-v0.21 with it as the CWE-78 member, whose JavaScript/TypeScript config "
+        "adds four project Semgrep rules for shell commands built from non-literal parts "
+        "(audit claims), sink locator v2 and the review scope for test folders; Python and "
+        "every other family are unchanged. The member was measured once on a held-out set of 21 "
+        "cases (2026-11-26): eligible by the pre-registered rule, 18 cases found against 13 for "
+        "command-injection-v0.9, with a longer review list that holds more false positives "
+        "than a single tool's. "
+        "multi-cwe-v0.26 and multi-cwe-v0.27 are the standard scan mode and the deep-review mode "
+        "since 2026-11-26: multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-78 members are "
+        "command-injection-v0.11 and command-injection-v0.12 (the Python config of "
+        "command-injection-v0.10 with the JavaScript/TypeScript config of v0.11).",
     )
 
 
@@ -283,6 +314,9 @@ class FamilyRun(BaseModel):
     review: int = 0
     filtered: int = 0
     out_of_scope: int = Field(default=0, description="Units outside the declared review scope")
+    reference: int = Field(
+        default=0, description="Review units on the reference list (not counted in review)"
+    )
     held: int = 0
 
 
@@ -304,6 +338,9 @@ class FamilyRead(BaseModel):
     out_of_scope: int = Field(
         default=0, description="Units outside the family's declared review scope"
     )
+    reference: int = Field(
+        default=0, description="Review units on the reference list (not counted in review)"
+    )
     held: int = Field(
         description="Units kept for review because no family could be named or the family "
         "ranked nothing"
@@ -324,9 +361,10 @@ class ScanRead(BaseModel):
     snapshot: SnapshotRead
     tool_runs: list[ToolRunRead]
     unit_counts: dict[Tier, int]
-    disposition_counts: dict[Disposition, int] = Field(
+    disposition_counts: dict[DispositionCount, int] = Field(
         description="Units in the main review list and units filtered on evidence; units "
-        "outside a declared review scope, when the scan has any"
+        "outside a declared review scope, when the scan has any; review units on the "
+        "reference list are counted as reference, not as review"
     )
     families: list[FamilyRead] = Field(
         description="Analysis families of the scan; one for a single-profile scan"
@@ -348,6 +386,17 @@ class ReviewOrderRead(BaseModel):
     call_site: bool = Field(description="The alert lies on an execution call the locator found")
     tools: int = Field(description="Number of tools that reported the unit")
     reason: str
+
+
+class ReviewListRead(BaseModel):
+    """Which list a review unit sits on, by which rule, and why it is a reference."""
+
+    version: str = Field(description="The list rule, e.g. bandit-base-list-v1")
+    list: ReviewListName
+    reason: str | None = Field(
+        description="Why the unit is a reference; none on review. bandit-base-list-v1 uses the "
+        "codes semgrep_only and values_not_data_proven; evidence-list-v1 writes a sentence"
+    )
 
 
 class UnitSummary(BaseModel):
@@ -375,6 +424,9 @@ class UnitSummary(BaseModel):
     cwe: str | None = Field(description="The family's CWE")
     evidence_state: EvidenceState
     kept_because: list[str] = Field(description="Why the unit stays in the review list")
+    review_list: ReviewListRead | None = Field(
+        default=None, description="The list of a review unit; none when the scan has no lists"
+    )
 
 
 class UnitListItem(UnitSummary):
@@ -453,6 +505,9 @@ class ReportCandidate(BaseModel):
     tools: list[str]
     priority: Tier
     disposition: Disposition
+    review_list: ReviewListName | None = Field(
+        default=None, description="reference when every unit of it is on the reference list"
+    )
     filter_rule: str | None
     filter_rules: list[str] = Field(description="Every rule whose evidence filtered it")
     reason: str
@@ -490,6 +545,7 @@ class ReportFamilyLanguage(BaseModel):
     main_list: int
     filtered: int
     out_of_scope: int = Field(default=0, description="Candidates outside the review scope")
+    reference: int = Field(default=0, description="Candidates on the reference list")
     steps: list[ReportStep] = Field(
         default_factory=list,
         description="What ran for this family and language: every data step that served it, "
@@ -524,6 +580,9 @@ class ReportFamily(BaseModel):
     candidates: int
     main_list: int
     filtered: int
+    reference: int = Field(
+        default=0, description="Review candidates on the reference list (not in main_list)"
+    )
     out_of_scope: int = Field(
         default=0,
         description="Candidates in files the family's declared review scope leaves out: stored "
@@ -563,6 +622,9 @@ class ReportStages(BaseModel):
         default=0,
         description="Candidates outside their family's declared review scope; kept on file, "
         "not in the review list and not filtered",
+    )
+    reference: int = Field(
+        default=0, description="Review candidates on the reference list (not in main_list)"
     )
     demoted: int = Field(description="Main-list candidates ranked P3 or P4, not filtered")
 
@@ -632,6 +694,9 @@ class ComparedUnit(BaseModel):
     disposition: Disposition = Field(
         default="review", description="review, filtered or out_of_scope in its own scan"
     )
+    review_list: ReviewListName | None = Field(
+        default=None, description="The list of a review unit in its own scan"
+    )
     alerts: list[ComparedAlert]
 
 
@@ -676,6 +741,9 @@ class ComparisonFamily(BaseModel):
     )
     new_out_of_scope: int = Field(
         default=0, description="New units outside the scan's declared review scope"
+    )
+    new_reference: int = Field(
+        default=0, description="New review units on the reference list, not items to review"
     )
     invariant_holds: bool = Field(
         description="scan units = baseline units + new - removed, with nothing regrouped"

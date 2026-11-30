@@ -115,6 +115,10 @@ class UnitAssessment(Identity, Base):
             "disposition IN ('review', 'filtered', 'out_of_scope')",
             name="ck_unit_assessment_disposition",
         ),
+        CheckConstraint(
+            "review_list IS NULL OR review_list IN ('review', 'reference')",
+            name="ck_unit_assessment_review_list",
+        ),
     )
 
     unit_id: Mapped[uuid.UUID] = mapped_column(
@@ -128,6 +132,10 @@ class UnitAssessment(Identity, Base):
     # 'out_of_scope': the unit lies in a file its family's declared review scope leaves out
     # (app/triage/review_scope.py); it is stored and traceable, but neither reviewed nor filtered.
     disposition: Mapped[str] = mapped_column(String(16), default="review", server_default="review")
+    # The list a review-disposition unit sits on ('review' or 'reference', from
+    # `evidence["review_list"]`); NULL for a scan written without lists, whose units stay on the
+    # review list.
+    review_list: Mapped[str | None] = mapped_column(String(16), default=None)
     decision_id: Mapped[str] = mapped_column(String(48))
     matched_conditions: Mapped[list[str]] = mapped_column(JSON_VALUE, default=list)
     reason: Mapped[str] = mapped_column(Text)

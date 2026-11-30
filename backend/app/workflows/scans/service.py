@@ -32,6 +32,7 @@ from app.workflows.scans.schemas import (
     Disposition,
     FamilyName,
     NpmSource,
+    ReviewListName,
     ReviewOrder,
     ScanCreate,
     Tier,
@@ -214,12 +215,22 @@ def family_members(scan: Scan) -> dict[tuple[str, str], dict[str, Any]]:
     }
 
 
+def _empty_counts() -> dict[str, int]:
+    return {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "reference": 0, "held": 0}
+
+
+def _count_bucket(disposition: str, review_list: str | None) -> str:
+    """The count a unit adds to: a review unit on the reference list counts as `reference`."""
+    return "reference" if disposition == "review" and review_list == "reference" else disposition
+
+
 def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
     """The scan's analysis families with their unit counts."""
     counted = session.execute(
         select(
             LocationUnit.analysis_family,
             UnitAssessment.disposition,
+            UnitAssessment.review_list,
             UnitAssessment.decision_id,
             func.count(),
         )
@@ -230,31 +241,31 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
         .group_by(
             LocationUnit.analysis_family,
             UnitAssessment.disposition,
+            UnitAssessment.review_list,
             UnitAssessment.decision_id,
         )
     ).all()
     single = scan_family(scan)
     counts: dict[str, dict[str, int]] = {}
-    for stored, disposition, decision_id, count in counted:
+    for stored, disposition, review_list, decision_id, count in counted:
         held = decision_id in _HELD_DECISIONS
         family = stored or single
         if family is None:
             continue
-        entry = counts.setdefault(
-            family, {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0}
-        )
+        entry = counts.setdefault(family, _empty_counts())
         entry["units"] += count
-        entry[disposition] += count
+        entry[_count_bucket(disposition, review_list)] += count
         entry["held"] += count if held else 0
 
     by_language: dict[tuple[str, str], dict[str, int]] = {}
     if scan.config.get("families"):
         languages = unit_languages(session, scan)
-        for unit_id, stored, disposition, decision_id in session.execute(
+        for unit_id, stored, disposition, review_list, decision_id in session.execute(
             select(
                 LocationUnit.id,
                 LocationUnit.analysis_family,
                 UnitAssessment.disposition,
+                UnitAssessment.review_list,
                 UnitAssessment.decision_id,
             )
             .join(UnitAssessment, UnitAssessment.unit_id == LocationUnit.id)
@@ -262,12 +273,9 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
         ):
             if stored is None or unit_id not in languages:
                 continue
-            entry = by_language.setdefault(
-                (stored, languages[unit_id]),
-                {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0},
-            )
+            entry = by_language.setdefault((stored, languages[unit_id]), _empty_counts())
             entry["units"] += 1
-            entry[disposition] += 1
+            entry[_count_bucket(disposition, review_list)] += 1
             entry["held"] += 1 if decision_id in _HELD_DECISIONS else 0
 
     recorded: dict[str, dict[str, Any]] = {}
@@ -288,10 +296,7 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
                     "evidence_steps": summary["evidence_steps"],
                     "profile_id": summary["profile_id"],
                     "profile_sha256": summary["profile_sha256"],
-                    **by_language.get(
-                        (family, language),
-                        {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0},
-                    ),
+                    **by_language.get((family, language), _empty_counts()),
                 }
             )
     if not is_composite(scan) and single is not None and counts:
@@ -308,9 +313,7 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
             "profile_id": recorded.get(name, {}).get("profile_id"),
             "profile_sha256": recorded.get(name, {}).get("profile_sha256"),
             "runs": runs.get(name, []),
-            **counts.get(
-                name, {"units": 0, "review": 0, "filtered": 0, "out_of_scope": 0, "held": 0}
-            ),
+            **counts.get(name, _empty_counts()),
         }
         for name in names
     ]
@@ -328,12 +331,16 @@ def describe_scan(session: Session, scan: Scan) -> dict[str, Any]:
         .group_by(UnitAssessment.priority)
     ).all()
     counts = dict.fromkeys(TIERS, 0) | {priority: count for priority, count in counted}
-    dispositions = session.execute(
-        select(UnitAssessment.disposition, func.count())
+    # A review unit on the reference list counts as "reference", as in the family counts.
+    dispositions: dict[str, int] = {}
+    for disposition, review_list, count in session.execute(
+        select(UnitAssessment.disposition, UnitAssessment.review_list, func.count())
         .join(LocationUnit, LocationUnit.id == UnitAssessment.unit_id)
         .where(*result_filters(scan))
-        .group_by(UnitAssessment.disposition)
-    ).all()
+        .group_by(UnitAssessment.disposition, UnitAssessment.review_list)
+    ):
+        bucket = _count_bucket(disposition, review_list)
+        dispositions[bucket] = dispositions.get(bucket, 0) + count
     return {
         "id": scan.id,
         "project_id": snapshot.project_id,
@@ -348,7 +355,7 @@ def describe_scan(session: Session, scan: Scan) -> dict[str, Any]:
         "snapshot": snapshot,
         "tool_runs": runs,
         "unit_counts": counts,
-        "disposition_counts": {"review": 0, "filtered": 0} | dict(dispositions),
+        "disposition_counts": {"review": 0, "filtered": 0, "reference": 0} | dispositions,
         "families": _families(session, scan),
         "review_order": default_order(scan),
     }
@@ -364,6 +371,7 @@ def _summary(
     tools: list[str],
     disposition: str,
     adjudication: dict[str, Any] | None,
+    review_list: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     family = unit.analysis_family or scan_family(scan)
     filter_rule = (adjudication or {}).get("rule")
@@ -389,6 +397,7 @@ def _summary(
         "disposition": disposition,
         "candidate_key": unit.candidate_key,
         "filter_rule": filter_rule,
+        "review_list": review_list,
     }
 
 
@@ -400,6 +409,7 @@ def list_units(
     tier: Tier | None,
     tool: Tool | None,
     disposition: Disposition | None = None,
+    review_list: ReviewListName | None = None,
     family: FamilyName | None = None,
     order: ReviewOrder | None = None,
 ) -> PageResult[dict[str, Any]]:
@@ -425,6 +435,14 @@ def list_units(
         statement = statement.where(UnitAssessment.priority == tier)
     if disposition is not None:
         statement = statement.where(UnitAssessment.disposition == disposition)
+    if review_list == "reference":
+        statement = statement.where(UnitAssessment.review_list == "reference")
+    elif review_list == "review":
+        # A unit of a scan written without lists (NULL) stays on the review list.
+        statement = statement.where(
+            UnitAssessment.disposition == "review",
+            or_(UnitAssessment.review_list.is_(None), UnitAssessment.review_list == "review"),
+        )
     if tool is not None:
         statement = statement.where(
             exists()
@@ -463,6 +481,8 @@ def list_units(
                     UnitAssessment.evidence["tools"].label("tools"),
                     UnitAssessment.disposition,
                     UnitAssessment.evidence["adjudication"].label("adjudication"),
+                    UnitAssessment.review_list,
+                    UnitAssessment.evidence["review_list"].label("review_list_evidence"),
                 ).where(UnitAssessment.unit_id.in_([unit.id for unit in result.items]))
             )
         }
@@ -477,6 +497,9 @@ def list_units(
                 tools=assessments[unit.id].tools or [],
                 disposition=assessments[unit.id].disposition,
                 adjudication=assessments[unit.id].adjudication,
+                review_list=review_list_record(
+                    assessments[unit.id].review_list, assessments[unit.id].review_list_evidence
+                ),
             )
             | ({"review_order": _order_record(ranked[unit.id])} if unit.id in ranked else {})
             for unit in result.items
@@ -485,6 +508,16 @@ def list_units(
         limit=result.limit,
         offset=result.offset,
     )
+
+
+def review_list_record(
+    stored: str | None, evidence: dict[str, Any] | None
+) -> dict[str, Any] | None:
+    """Read list membership from the column and its provenance from evidence."""
+    if stored is None:
+        return None
+    record = evidence or {}
+    return {"list": stored, "version": record.get("version"), "reason": record.get("reason")}
 
 
 def _order_record(ranked: Ranked) -> dict[str, Any]:
@@ -528,6 +561,7 @@ def get_unit(session: Session, scan: Scan, unit_id: uuid.UUID) -> dict[str, Any]
             tools=evidence.get("tools", []),
             disposition=assessment.disposition,
             adjudication=evidence.get("adjudication"),
+            review_list=review_list_record(assessment.review_list, evidence.get("review_list")),
         ),
         "candidate": evidence.get("candidate"),
         "adjudication": evidence.get("adjudication"),

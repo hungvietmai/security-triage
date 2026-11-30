@@ -15,6 +15,7 @@ from app.workflows.scans.exceptions import ScanNotFound
 from app.workflows.scans.schemas import (
     Disposition,
     FamilyName,
+    ReviewListName,
     ReviewOrder,
     SarifLog,
     ScanAccepted,
@@ -62,12 +63,15 @@ def list_units(
     tier: Tier | None = None,
     tool: Tool | None = None,
     disposition: Disposition | None = None,
+    review_list: ReviewListName | None = None,
     family: FamilyName | None = None,
     order: ReviewOrder | None = None,
 ) -> UnitPage:
     """Location units in queue order (P1, P2, U, P3, P4, then unit_key) or in evidence order.
 
     `disposition=review` is the main review list; `filtered` lists what evidence removed.
+    `review_list=reference` selects the review units on the reference list, `review` the
+    others (a unit of a scan written without lists included).
     `family` selects one analysis family (one CWE) of the scan. `order` defaults to the scan's
     `review_order`: `evidence` for multi-cwe-v0.14 (experimental), else `queue`. In evidence
     order each unit carries `review_order`, why it has its place; ties keep the queue order.
@@ -79,6 +83,7 @@ def list_units(
         tier=tier,
         tool=tool,
         disposition=disposition,
+        review_list=review_list,
         family=family,
         order=order,
     )

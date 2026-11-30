@@ -209,6 +209,7 @@ def _write_units(
                 evidence=assessment,
                 priority=assessment["priority"],
                 disposition=assessment.get("disposition", "review"),
+                review_list=(assessment.get("review_list") or {}).get("list"),
                 decision_id=assessment["decision_id"],
                 matched_conditions=assessment["matched_conditions"],
                 reason=assessment["reason"],

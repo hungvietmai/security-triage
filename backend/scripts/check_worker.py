@@ -15,6 +15,7 @@ from pathlib import Path
 from app.core.config import get_settings
 from app.scanners.joern import installed_version
 from app.scanners.process import (
+    InvokeCallable,
     ProcessRecord,
     ToolName,
     ToolVersionCallable,
@@ -24,6 +25,7 @@ from app.scanners.process import (
 from app.scanners.profile import (
     AnyProfile,
     CompositeProfile,
+    DetectionProfile,
     LoadedProfile,
     ProfileError,
     load_any_profile,
@@ -34,6 +36,7 @@ from app.workflows.scans.families import members_of
 SCREENING_PINS: dict[ToolName, str] = {"bandit": "BANDIT_VERSION", "eslint": "ESLINT_VERSION"}
 JOERN_PINS = "tools/joern/pins.env"
 JOERN_MISSING = "joern not installed (rule G9 keeps every candidate)"
+PYRIGHT_PINS = "tools/pyright/pins.env"
 
 
 def read_pins(path: Path) -> dict[str, str]:
@@ -113,6 +116,7 @@ def check(
     *,
     tool_version_fn: ToolVersionCallable = tool_version,
     which_fn: Callable[[str], str | None] = shutil.which,
+    invoke_fn: InvokeCallable = invoke,
 ) -> str:
     pins = read_pins(root / "tools/pins.env")
     profiles = [
@@ -136,12 +140,31 @@ def check(
             tool_version_fn(
                 tool, version, logs, tool, steps, working_directory=logs, invoke_fn=invoke
             )
+        value_specs = [
+            member.value_evidence
+            for member in members
+            if isinstance(member, DetectionProfile) and member.value_evidence is not None
+        ]
+        pyright = None
+        if value_specs:
+            version = read_pins(root / PYRIGHT_PINS)["PYRIGHT_VERSION"]
+            if any(spec.pyright_version != version for spec in value_specs):
+                raise ProfileError(f"Profile pyright differs from {PYRIGHT_PINS}")
+            record = invoke_fn(["pyright", "--version"], logs, logs, "pyright-version", 60)
+            if record["status"] != "completed":
+                raise ProfileError("pyright unavailable; see version logs")
+            actual = (logs / "pyright-version.stdout.log").read_text(encoding="utf-8").strip()
+            if actual != f"pyright {version}":
+                raise ProfileError(f"pyright version mismatch: {actual} != pyright {version}")
+            pyright = actual
     joern = check_joern(
         members, lambda: read_pins(root / JOERN_PINS)["JOERN_VERSION"], which_fn=which_fn
     )
     loaded = ", ".join(f"{p.profile_id} sha256={p.manifest_sha256}" for p in profiles)
     versions = ", ".join(
-        [f"{tool} {version}" for tool, version in tools.items()] + ([joern] if joern else [])
+        [f"{tool} {version}" for tool, version in tools.items()]
+        + ([joern] if joern else [])
+        + ([pyright] if pyright else [])
     )
     return f"Worker ready: profiles {loaded}, {versions}"
 

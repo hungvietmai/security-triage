@@ -305,7 +305,7 @@ def test_the_scan_read_the_report_and_the_export_count_them_apart(
     (new, _old), *_ = SINGLE.items()
     scan_id = _scan(engine, new)
     read = client.get(f"/api/v1/scans/{scan_id}").json()
-    assert read["disposition_counts"] == {"review": 3, "filtered": 2, OUTSIDE: 3}
+    assert read["disposition_counts"] == {"review": 3, "filtered": 2, OUTSIDE: 3, "reference": 0}
     report = client.get(f"/api/v1/scans/{scan_id}/report").json()
     family = next(f for f in report["families"] if f["family"] == FAMILY)
     assert (family["main_list"], family["filtered"], family["out_of_scope"]) == (3, 2, 3)

@@ -86,6 +86,7 @@ def _units(session: Session, scan: Scan) -> dict[tuple[str, str], list[dict[str,
             Finding.end_column,
             Finding.evidence["raw_id"].as_string().label("raw_id"),
             UnitAssessment.disposition,
+            UnitAssessment.review_list,
             ToolRun,
         )
         .select_from(LocationUnit)
@@ -113,6 +114,7 @@ def _units(session: Session, scan: Scan) -> dict[tuple[str, str], list[dict[str,
                 "path": unit.path,
                 "start_line": unit.start_line,
                 "disposition": row.disposition,
+                "review_list": row.review_list,
                 "alerts": [],
             },
         )
@@ -247,6 +249,7 @@ def _public(unit: dict[str, Any]) -> dict[str, Any]:
         "start_line": unit["start_line"],
         "tools": sorted({a["tool"] for a in unit["alerts"]}),
         "disposition": unit["disposition"],
+        "review_list": unit["review_list"],
         "alerts": [{k: v for k, v in a.items() if k != "key"} for a in unit["alerts"]],
     }
 
@@ -315,10 +318,13 @@ def compare_scans(
                 ),
                 "new_alerts_in_new_units": sum(len(u["alerts"]) for u in buckets["new"]),
                 # A new unit outside the scan's declared review scope is stored, not reviewed.
+                # A new reference unit is on the reference list: not an item to review either.
                 "extra_review_items": sum(
-                    u["disposition"] != "out_of_scope" for u in buckets["new"]
+                    u["disposition"] != "out_of_scope" and u["review_list"] != "reference"
+                    for u in buckets["new"]
                 ),
                 "new_out_of_scope": sum(u["disposition"] == "out_of_scope" for u in buckets["new"]),
+                "new_reference": sum(u["review_list"] == "reference" for u in buckets["new"]),
                 "invariant_holds": len(ours)
                 == len(base) + len(buckets["new"]) - len(buckets["removed"])
                 and not buckets["regrouped"],

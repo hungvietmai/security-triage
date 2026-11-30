@@ -195,6 +195,13 @@ def apply_target_selection(source: Path, selection: str) -> None:
     control_semgrep_targets(source, selection)
 
 
+def _pass_timeout(config: Mapping[str, Any], tool: str) -> float:
+    """The pass's own time limit when the config names one (`pass_timeout_seconds`), else the
+    config's `timeout_seconds`, as for every profile without the key."""
+    limits = config.get("pass_timeout_seconds") or {}
+    return cast(float, limits.get(tool, config["timeout_seconds"]))
+
+
 def run_member_pass(
     tool: str,
     *,
@@ -226,7 +233,7 @@ def run_member_pass(
             repository_root=repository_root,
             rules=config["semgrep_rules"],
             jobs=config["jobs"],
-            timeout_seconds=config["timeout_seconds"],
+            timeout_seconds=_pass_timeout(config, tool),
             invoke_fn=invoke_fn,
         )
         if selection is not None:
@@ -243,7 +250,7 @@ def run_member_pass(
             repository_root=repository_root,
             config=bandit["config"],
             tests=bandit["rules"],
-            timeout_seconds=config["timeout_seconds"],
+            timeout_seconds=_pass_timeout(config, tool),
             invoke_fn=invoke_fn,
             report=bandit.get("report", bandit_report.SARIF),
             version=bandit.get("version"),

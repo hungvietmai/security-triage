@@ -10,7 +10,9 @@ from typing import cast
 from app.triage.types import SinkArgument, SinkRecord, Span
 
 # Rule IDs of every locator version this reader understands.
-_LOCATOR_RULE = re.compile(r"sink-locator-v[01]-")
+_LOCATOR_RULE = re.compile(r"sink-locator-v[012]-")
+# Rules of the locator version that adds promisify() of a destructured or imported member.
+_V2_RULE = re.compile(r"sink-locator-v2-")
 _MODULE = r"(?:node:)?child_process"
 _NAME = r"[A-Za-z_$][\w$]*"
 _CHILD_METHODS = {
@@ -221,6 +223,21 @@ def _direct_child_aliases(source: str) -> dict[str, str]:
     return aliases
 
 
+def _promisified_bindings(source: str, aliases: Mapping[str, str]) -> dict[str, str]:
+    """`run = promisify(exec)` where `exec` is a destructured or imported child_process member.
+
+    Locator v2 reports calls of such a name; v0 and v1 never do, so only a v2 result is
+    resolved this way and the reading of earlier results stays what it was.
+    """
+    if not aliases:
+        return {}
+    members = "|".join(re.escape(name) for name in sorted(aliases, key=len, reverse=True))
+    binding = re.compile(
+        rf"(?<![\w$.])({_NAME})\s*=\s*(?:{_NAME}\.)?promisify\(\s*({members})\s*\)"
+    )
+    return {match.group(1): aliases[match.group(2)] for match in binding.finditer(source)}
+
+
 def _canonical_kind(check_id: str, callee: str, source: str) -> str:
     if check_id.endswith("-shelljs-namespace"):
         return "shelljs.exec"
@@ -230,7 +247,10 @@ def _canonical_kind(check_id: str, callee: str, source: str) -> str:
         callee = wrapped.group(1).strip()
     # A binding can rename the function (`exec = require('child_process').execSync`), so a
     # bare name is resolved through its declaration before its spelling is trusted.
-    resolved = _direct_child_aliases(source).get(callee)
+    aliases = _direct_child_aliases(source)
+    if _V2_RULE.search(check_id):
+        aliases = {**_promisified_bindings(source, aliases), **aliases}
+    resolved = aliases.get(callee)
     if resolved is not None:
         return f"child_process.{resolved}"
     method = callee.rsplit(".", 1)[-1]

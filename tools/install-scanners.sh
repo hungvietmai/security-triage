@@ -3,7 +3,7 @@
 # mismatch. Semgrep goes into the system Python and CodeQL into /opt/codeql. Bandit gets its
 # own virtual environment so its dependencies cannot disturb Semgrep's. ESLint is installed
 # next to its pinned configuration in tools/eslint, on a pinned Node.js in /opt/node that is
-# also put on PATH for CodeQL.
+# also put on PATH for CodeQL. Pyright is installed the same way from tools/pyright.
 set -eu
 here=$(dirname "$0")
 . "$here/pins.env"
@@ -46,3 +46,13 @@ printf '#!/bin/sh\nexec /opt/node/bin/node %s/node_modules/eslint/bin/eslint.js 
 chmod 755 /usr/local/bin/eslint
 test "$(eslint --version)" = "v$ESLINT_VERSION"
 test -f "$eslint_root/node_modules/@microsoft/eslint-formatter-sarif/sarif.js"
+# Pyright, the type source of the CWE-89 value evidence (rule L1), on the same pinned Node.js; its
+# pin is tools/pyright/pins.env and its exact package is tools/pyright/package-lock.json.
+. "$here/pyright/pins.env"
+(cd "$here/pyright" && PATH="/opt/node/bin:$PATH" npm ci --ignore-scripts --no-audit --no-fund)
+rm -rf /root/.npm
+pyright_root=$(cd "$here/pyright" && pwd)
+printf '#!/bin/sh\nexec /opt/node/bin/node %s/node_modules/pyright/index.js "$@"\n' "$pyright_root" \
+  > /usr/local/bin/pyright
+chmod 755 /usr/local/bin/pyright
+test "$(pyright --version)" = "pyright $PYRIGHT_VERSION"

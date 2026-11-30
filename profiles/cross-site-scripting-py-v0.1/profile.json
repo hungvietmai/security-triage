@@ -1,0 +1,140 @@
+{
+  "schema": 2,
+  "kind": "detection",
+  "profile_id": "cross-site-scripting-py-v0.1",
+  "languages": {
+    "python": {
+      "config": "profiles/cross-site-scripting-py-v0.1/python.json"
+    }
+  },
+  "rules": {
+    "python": {
+      "python.aws-lambda.security.tainted-html-response.tainted-html-response": [
+        "CWE-79"
+      ],
+      "python.aws-lambda.security.tainted-html-string.tainted-html-string": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.avoid-mark-safe.avoid-mark-safe": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.class-extends-safestring.class-extends-safestring": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.context-autoescape-off.context-autoescape-off": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.direct-use-of-httpresponse.direct-use-of-httpresponse": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.filter-with-is-safe.filter-with-is-safe": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.formathtml-fstring-parameter.formathtml-fstring-parameter": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.global-autoescape-off.global-autoescape-off": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.html-magic-method.html-magic-method": [
+        "CWE-79"
+      ],
+      "python.django.security.audit.xss.html-safe.html-safe": [
+        "CWE-79"
+      ],
+      "python.django.security.injection.raw-html-format.raw-html-format": [
+        "CWE-79"
+      ],
+      "python.django.security.injection.reflected-data-httpresponse.reflected-data-httpresponse": [
+        "CWE-79"
+      ],
+      "python.django.security.injection.reflected-data-httpresponsebadrequest.reflected-data-httpresponsebadrequest": [
+        "CWE-79"
+      ],
+      "python.flask.security.audit.directly-returned-format-string.directly-returned-format-string": [
+        "CWE-79"
+      ],
+      "python.flask.security.audit.xss.make-response-with-unknown-content.make-response-with-unknown-content": [
+        "CWE-79"
+      ],
+      "python.flask.security.injection.raw-html-concat.raw-html-format": [
+        "CWE-79"
+      ],
+      "python.flask.security.unescaped-template-extension.unescaped-template-extension": [
+        "CWE-79"
+      ],
+      "python.flask.security.unsanitized-input.response-contains-unsanitized-input": [
+        "CWE-79"
+      ],
+      "python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2": [
+        "CWE-79"
+      ],
+      "python.flask.security.xss.audit.explicit-unescape-with-markup.explicit-unescape-with-markup": [
+        "CWE-79"
+      ],
+      "python.lang.security.audit.mako-templates-detected.mako-templates-detected": [
+        "CWE-79"
+      ],
+      "python.pyramid.security.direct-use-of-response.pyramid-direct-use-of-response": [
+        "CWE-79"
+      ],
+      "B308": [
+        "CWE-79"
+      ],
+      "B701": [
+        "CWE-79"
+      ],
+      "B702": [
+        "CWE-79"
+      ],
+      "B703": [
+        "CWE-79"
+      ],
+      "B704": [
+        "CWE-79"
+      ],
+      "py/jinja2/autoescape-false": [
+        "CWE-79"
+      ],
+      "py/reflective-xss": [
+        "CWE-79"
+      ]
+    }
+  },
+  "units": "html-call-site-v1",
+  "priority": "U",
+  "policy": {
+    "id": "cross-site-scripting-py-detect-and-keep",
+    "version": "0.1",
+    "source": "profiles/cross-site-scripting-py-v0.1/DETECTION.md"
+  },
+  "specification": "profiles/cross-site-scripting-py-v0.1/DETECTION.md",
+  "files": {
+    "profiles/cross-site-scripting-py-v0.1/DETECTION.md": "750874f06c298ab9a82facb69d3aea3edf8907848c0affdf46f102d8b766fa03",
+    "profiles/cross-site-scripting-py-v0.1/python.json": "84cd37cf0a6015294a8fee8e3a5a7b24c41b72d927c230049094027e77172afb",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/aws-lambda/security/tainted-html-response.yaml": "0b3ee41786fa5294598cf06559a36b49d364bae1a7f738fb23b44ba13a8e56d9",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/aws-lambda/security/tainted-html-string.yaml": "ad1ac363e8408001cd17c7794d19a8a8f4428908ac9c4e22ddc3b41f29bea334",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/avoid-mark-safe.yaml": "a24af26efb6274b33a07f4dce36200a1c8373971f04588ceac2e6536551a774a",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/class-extends-safestring.yaml": "046fe8cddbb50d72bd37bd33ba68e36f89853c6b2a806c0c6f37c87b0bfca6c1",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/context-autoescape-off.yaml": "5382a7dbe2c19595bd4752a008fd71a913f241db60fadd2faa3909682f5c6a71",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/direct-use-of-httpresponse.yaml": "1460e96307c4a9c910de6aa40c039b991c2fbf72497ac0f137afd428f063df06",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/filter-with-is-safe.yaml": "8e684ca36ce8f39588536946170947c3f03dd5a0661c2c4fd871d978bc72b6fa",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/formathtml-fstring-parameter.yaml": "bb3fe6bd344ff9311213641dfa44f02e6c86183b5ee2cc07ffeb5c0ec4345390",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/global-autoescape-off.yaml": "e7c265529d1b80a610c1fc864f6010b03b510823e62d1e41fba041612992b1a2",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/html-magic-method.yaml": "abc639e9560b5d2c687b9599ca44edb3c687b62dbae07d3fc61610e870c607c7",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/audit/xss/html-safe.yaml": "7073f9aa524874503eee7a9394a156e066bc588a6caba16535d8cc9c61c13158",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/injection/raw-html-format.yaml": "59465ba48caec7dc076d9e0a8db66e9654758bf9fdb6bdd03047cce052721628",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/injection/reflected-data-httpresponse.yaml": "c9c8f2f34556b4f5c68e0e1685c5d6471fd73a6364318e0b244e0cb55b30ae56",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/django/security/injection/reflected-data-httpresponsebadrequest.yaml": "d800c6d0ebb750dcd4448d48a6177a3320f0f575c04a303d99baa1d6bf71e09d",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/flask/security/audit/directly-returned-format-string.yaml": "f355c84b3611f96724110b484fd818bbb65237f8b99772031aef516fdd648496",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/flask/security/audit/xss/make-response-with-unknown-content.yaml": "5679618b627b0356c09ee93ac60471abfc9b6f771136665af81c55a02efec477",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/flask/security/injection/raw-html-concat.yaml": "51617bcbaa7e85c2e7754a3acbe2306d2e45abb9a3cb873a5481913e9c3b1252",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/flask/security/unescaped-template-extension.yaml": "77c34356cb37fedae15aedb4ea7091298b179a665ea197e7595cdd0a1c197148",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/flask/security/unsanitized-input.yaml": "7931f883ecffdb50052d4ae1aaf311d936727ddbc5278b45ddab2b3ddb16536c",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/flask/security/xss/audit/direct-use-of-jinja2.yaml": "c0d8f1c486b3f53578957396f267e9b60fd64fd3d2c8283ed254f44bde94bc4f",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/flask/security/xss/audit/explicit-unescape-with-markup.yaml": "9f9ad4dd5ee90df6814b1aca6765079c0969e683160c03dd6bce6c2033b7aa5f",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/lang/security/audit/mako-templates-detected.yaml": "0208e1d18cef98c22617ae21e0e1e0230b6ba35a344b6e9d43b3a3f204e21d05",
+    "rules/semgrep/cross-site-scripting-py-v0.1/upstream/python/pyramid/security/direct-use-of-response.yaml": "0a083e1ac206c3cdff93d4cfe5857a51f7150877bdafb003455c3191583a01ec",
+    "tools/bandit/bandit.ini": "1b314515b674e550d1e66986e654f32010f5d56171a114b5f98fd79068e9e6d1"
+  }
+}

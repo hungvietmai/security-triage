@@ -1,0 +1,319 @@
+{
+  "version": "rule-claims-js-v1",
+  "status": "experimental_profile_command_injection_js_v0.1",
+  "supersedes": "rule-claims-v4 (JavaScript entries)",
+  "prediction_policy": "Preserve all candidates. Claim family, audit metadata and source model are separate facts; none establishes exploitability or permits suppression.",
+  "identity_fields": [
+    "tool",
+    "language",
+    "rule_id",
+    "tool_version",
+    "definition_sha256"
+  ],
+  "codeql_additional_identity_fields": [
+    "query_pack",
+    "query_path"
+  ],
+  "definition_hash_algorithm": "sha256_exact_file_bytes",
+  "semgrep_id_match": "exact_or_dot_delimited_suffix; require one unique hash-qualified match",
+  "unmatched": {
+    "candidate_status": "classification_unresolved",
+    "claim_kind": "classification_unresolved",
+    "claim_family": "classification_unresolved",
+    "source_type": "unknown",
+    "audit_oriented": false
+  },
+  "builtin_rule_definition": "Bandit and ESLint rules ship inside the pinned tool. Their definition_sha256 is the SHA-256 of the pinned tool configuration the scan staged; the tool version is checked at run time and ESLint's plugin version is fixed by the pinned package-lock.json.",
+  "rules": [
+    {
+      "tool": "semgrep",
+      "rule_id": "detect-child-process",
+      "tool_version": "1.178.0",
+      "definition_sha256": "baee696b05b3c38fa5a82435ae458026ec81ce9a6e6a73116d68dc963496296c",
+      "claim_kind": "conditional_argument_flow",
+      "upstream_subcategory": "audit",
+      "focus_role_hint": "command_or_executable",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/javascript/lang/security/detect-child-process.yaml",
+      "language": "javascript",
+      "engine_mode": "taint",
+      "claim_family": "flow",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "upstream",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "dangerous-spawn-shell",
+      "tool_version": "1.178.0",
+      "definition_sha256": "1a81f91e9ad9ea4c62a9b0bda4dcf3cf2fc1bb6f2d9e2580ea3effa6bfe9ba74",
+      "claim_kind": "conditional_interpreter_argument",
+      "upstream_subcategory": "vuln",
+      "focus_role_hint": "interpreter_argument",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/javascript/lang/security/audit/dangerous-spawn-shell.yaml",
+      "language": "javascript",
+      "engine_mode": "taint",
+      "claim_family": "flow",
+      "source_type": "unknown",
+      "audit_oriented": false,
+      "variant_id": "upstream",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "spawn-shell-true",
+      "tool_version": "1.178.0",
+      "definition_sha256": "452fb593301edca721a151ed3c051f428ca1df1fc1af613380d58b076601b5ba",
+      "claim_kind": "shell_usage_audit",
+      "upstream_subcategory": "audit",
+      "focus_role_hint": "shell_option",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/javascript/lang/security/audit/spawn-shell-true.yaml",
+      "language": "javascript",
+      "engine_mode": "search",
+      "claim_family": "audit",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "upstream",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "shelljs-exec-injection",
+      "tool_version": "1.178.0",
+      "definition_sha256": "adfff907f257d82341c060dca56d2361bc2e750c89243b89b781d0d9678000bb",
+      "claim_kind": "conditional_wrapper_call",
+      "upstream_subcategory": "audit",
+      "focus_role_hint": "wrapper_command",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/javascript/shelljs/security/shelljs-exec-injection.yaml",
+      "language": "javascript",
+      "engine_mode": "search",
+      "claim_family": "audit",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "upstream",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "codeql",
+      "rule_id": "js/command-line-injection",
+      "tool_version": "2.27.1",
+      "query_path": "queries/CommandInjection.ql",
+      "definition_sha256": "bb85242cf730c85b04826ce914862872c0f83d58540750ae69b1f6a0951bd45c",
+      "claim_kind": "modeled_command_line_flow",
+      "upstream_subcategory": null,
+      "focus_role_hint": "query_highlight_requires_sink_mapping",
+      "mapped_cwes": [
+        "CWE-78",
+        "CWE-88"
+      ],
+      "source": "rules/codeql/command-injection-mcp-js-v0.1/queries/CommandInjection.ql (byte copy of codeql/javascript-queries@2.4.6/Security/CWE-078/CommandInjection.ql)",
+      "language": "javascript",
+      "engine_mode": "path-problem",
+      "claim_family": "flow",
+      "query_pack": "security-triage/javascript-command-injection-mcp@0.1.0",
+      "source_type": "remote",
+      "audit_oriented": false,
+      "variant_id": "upstream",
+      "definition_source": "https://github.com/github/codeql/blob/6e9f9e38390175c41b99070a423c875f450759ca/javascript/ql/src/Security/CWE-078/CommandInjection.ql",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "codeql",
+      "rule_id": "js/shell-command-constructed-from-input",
+      "tool_version": "2.27.1",
+      "query_path": "queries/UnsafeShellCommandConstruction.ql",
+      "definition_sha256": "77c3cfa9bcf11440035c6c469fc940f2c8bf418b62e60951a9423c0ff16499c4",
+      "claim_kind": "modeled_library_command_construction",
+      "upstream_subcategory": null,
+      "focus_role_hint": "query_highlight_requires_sink_mapping",
+      "mapped_cwes": [
+        "CWE-78",
+        "CWE-88"
+      ],
+      "source": "rules/codeql/command-injection-mcp-js-v0.1/queries/UnsafeShellCommandConstruction.ql (byte copy of codeql/javascript-queries@2.4.6/Security/CWE-078/UnsafeShellCommandConstruction.ql)",
+      "language": "javascript",
+      "engine_mode": "path-problem",
+      "claim_family": "flow",
+      "query_pack": "security-triage/javascript-command-injection-mcp@0.1.0",
+      "source_type": "library_input",
+      "audit_oriented": false,
+      "variant_id": "upstream",
+      "definition_source": "https://github.com/github/codeql/blob/6e9f9e38390175c41b99070a423c875f450759ca/javascript/ql/src/Security/CWE-078/UnsafeShellCommandConstruction.ql",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "detect-child-process",
+      "tool_version": "1.178.0",
+      "definition_sha256": "a4742d1077e46d15f8a47883061c8f1aeccc84cf05cba3a889bc9698a3fb8483",
+      "claim_kind": "conditional_argument_flow",
+      "upstream_subcategory": "audit",
+      "focus_role_hint": "command_or_executable",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "experiments/rules/detect-child-process-direct-alias.yaml",
+      "language": "javascript",
+      "engine_mode": "taint",
+      "claim_family": "flow",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "direct-alias-development",
+      "definition_path": "experiments/rules/detect-child-process-direct-alias.yaml",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "eslint",
+      "rule_id": "security/detect-child-process",
+      "tool_version": "10.15.0",
+      "definition_sha256": "1081d255fe8fa6e06fff141ce3bf8649cdbadf77393ac474428096ccb348de7e",
+      "claim_kind": "non_literal_exec_argument",
+      "focus_role_hint": "whole_call",
+      "source": "https://www.npmjs.com/package/eslint-plugin-security/v/4.2.1 (rule detect-child-process)",
+      "language": "javascript",
+      "engine_mode": "ast_pattern",
+      "claim_family": "audit",
+      "audit_oriented": true,
+      "source_type": "unknown",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false,
+      "upstream_subcategory": null,
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "variant_id": "upstream"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "st-js-promisified-exec",
+      "tool_version": "1.178.0",
+      "definition_sha256": "4aaa414428680d77f14ca1e8fb22a336705fbde6e8cacc419dcfb60eb13c2720",
+      "claim_kind": "non_literal_shell_command",
+      "upstream_subcategory": null,
+      "focus_role_hint": "command_or_executable",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "rules/semgrep/command-injection-js-v0.1/promisified-exec.yaml",
+      "language": "javascript",
+      "engine_mode": "search",
+      "claim_family": "audit",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "project-command-injection-js-v0.1",
+      "definition_path": "rules/semgrep/command-injection-js-v0.1/promisified-exec.yaml",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "st-js-spawn-shell-variable",
+      "tool_version": "1.178.0",
+      "definition_sha256": "3e908ac9bbae75b26397e5b4b74855223df9d39b819c06642fd53ff9131b4432",
+      "claim_kind": "non_literal_command_with_shell_option",
+      "upstream_subcategory": null,
+      "focus_role_hint": "command_or_executable",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "rules/semgrep/command-injection-js-v0.1/spawn-shell-variable.yaml",
+      "language": "javascript",
+      "engine_mode": "search",
+      "claim_family": "audit",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "project-command-injection-js-v0.1",
+      "definition_path": "rules/semgrep/command-injection-js-v0.1/spawn-shell-variable.yaml",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "st-js-spawn-cmd-shell",
+      "tool_version": "1.178.0",
+      "definition_sha256": "fea77dcac2c51d44643a92e63024b19cbd79c8337d218232b18078cb2ad78c3a",
+      "claim_kind": "non_literal_interpreter_argument",
+      "upstream_subcategory": null,
+      "focus_role_hint": "interpreter_argument",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "rules/semgrep/command-injection-js-v0.1/spawn-cmd-shell.yaml",
+      "language": "javascript",
+      "engine_mode": "search",
+      "claim_family": "audit",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "project-command-injection-js-v0.1",
+      "definition_path": "rules/semgrep/command-injection-js-v0.1/spawn-cmd-shell.yaml",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "st-js-execfile-shell",
+      "tool_version": "1.178.0",
+      "definition_sha256": "640dc739836f0bbaa5dc70207d251f057541fca7a27cff9f32081e2873331218",
+      "claim_kind": "non_literal_interpreter_argument",
+      "upstream_subcategory": null,
+      "focus_role_hint": "interpreter_argument",
+      "mapped_cwes": [
+        "CWE-78"
+      ],
+      "source": "rules/semgrep/command-injection-js-v0.1/execfile-shell.yaml",
+      "language": "javascript",
+      "engine_mode": "search",
+      "claim_family": "audit",
+      "source_type": "unknown",
+      "audit_oriented": true,
+      "variant_id": "project-command-injection-js-v0.1",
+      "definition_path": "rules/semgrep/command-injection-js-v0.1/execfile-shell.yaml",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    },
+    {
+      "tool": "codeql",
+      "rule_id": "st/cwe-78-js/mcp-command-injection",
+      "tool_version": "2.27.1",
+      "query_path": "queries/McpCommandInjection.ql",
+      "definition_sha256": "c89d37f2cdad0793668a9265d271f3b62ca009f9ffdc835b29c2a53d6e205c6f",
+      "claim_kind": "modeled_mcp_tool_input_flow",
+      "upstream_subcategory": null,
+      "focus_role_hint": "query_highlight_requires_sink_mapping",
+      "mapped_cwes": [
+        "CWE-78",
+        "CWE-88"
+      ],
+      "source": "rules/codeql/command-injection-mcp-js-v0.1/queries/McpCommandInjection.ql",
+      "language": "javascript",
+      "engine_mode": "path-problem",
+      "claim_family": "flow",
+      "query_pack": "security-triage/javascript-command-injection-mcp@0.1.0",
+      "source_type": "mcp_tool_input",
+      "audit_oriented": false,
+      "variant_id": "project",
+      "definition_source": "rules/codeql/command-injection-mcp-js-v0.1/queries/McpCommandInjection.ql",
+      "source_type_basis": "pinned_rule_definition",
+      "source_type_is_observed_trust_boundary": false
+    }
+  ]
+}

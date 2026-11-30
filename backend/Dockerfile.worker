@@ -46,11 +46,19 @@ COPY rules/codeql/command-injection-evidence-v0.2 /srv/triage/rules/codeql/comma
 COPY rules/codeql/command-injection-evidence-js-v0.1 /srv/triage/rules/codeql/command-injection-evidence-js-v0.1
 COPY rules/codeql/path-traversal-evidence-js-v0.1 /srv/triage/rules/codeql/path-traversal-evidence-js-v0.1
 COPY rules/codeql/parser-differential-js-v0.1 /srv/triage/rules/codeql/parser-differential-js-v0.1
+# CWE-78 JavaScript/TypeScript pack of command-injection-js-v0.1 and v0.2 (multi-cwe-v0.32): the two
+# standard queries (byte copies) and the MCP tool-input query.
+COPY rules/codeql/command-injection-mcp-js-v0.1 /srv/triage/rules/codeql/command-injection-mcp-js-v0.1
+# CWE-78 Python pack of command-injection-py-v0.1.
+COPY rules/codeql/command-injection-wrapper-py-v0.1 /srv/triage/rules/codeql/command-injection-wrapper-py-v0.1
 # CWE-918 packs of ssrf-v0.2 (multi-cwe-v0.11): standard SSRF queries (byte copies) and the MCP tool-input query.
 COPY rules/codeql/ssrf-mcp-js-v0.1 /srv/triage/rules/codeql/ssrf-mcp-js-v0.1
 COPY rules/codeql/ssrf-mcp-py-v0.1 /srv/triage/rules/codeql/ssrf-mcp-py-v0.1
 # The CWE-89 evidence pack of sql-injection-v0.9 (rule G10), on the scan's own Python database.
 COPY rules/codeql/sql-text-evidence-py-v0.1 /srv/triage/rules/codeql/sql-text-evidence-py-v0.1
+# The CWE-89 evidence pack of sql-injection-v0.10 (rule L1, source C), byte for byte as measured in
+# gates 4 and 5.
+COPY rules/codeql/sql-text-evidence-py-v0.2 /srv/triage/rules/codeql/sql-text-evidence-py-v0.2
 # Pinned Semgrep safety-evidence rules (dead branches) with their synthetic check cases.
 COPY rules/semgrep /srv/triage/rules/semgrep
 # Joern's confirmation script of rule G9 (pinned by command-injection-v0.8), and Joern itself with

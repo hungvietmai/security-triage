@@ -43,11 +43,15 @@ from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.profile import (
     ONE_MEMBER_PER_FAMILY,
     ONE_MEMBER_PER_FAMILY_AND_LANGUAGE,
+    PRIMARY_PER_LANGUAGE,
     AnyProfile,
     CompositeProfile,
+    DetectionEvidence,
     DetectionProfile,
     EvidenceProfile,
     ScanProfile,
+    ValueEvidence,
+    check_language_primaries,
     check_member_scopes,
 )
 from app.scanners.sarif import Finding
@@ -70,11 +74,20 @@ from app.workflows.scans.reason_ledger import apply_path_evidence_reasons, apply
 from app.workflows.scans.results import LanguageResult
 from app.workflows.scans.scope_step import scope_and_store
 
+EvidencePassSpec = DetectionEvidence | ValueEvidence
+
+
+def evidence_pass_spec(profile: DetectionProfile) -> EvidencePassSpec | None:
+    """The single auxiliary evidence pass of a detection member."""
+    return profile.evidence or profile.value_evidence
+
+
 # The version of what the composition makes itself (held units, run records). Composite
 # manifests name how members may share a family: one of COMPOSITIONS. v0.2 changes only that;
-# units, records and their versions are v0.1's.
+# units, records and their versions are v0.1's. v0.3 (multi-cwe-v0.28) also lets each language
+# have its own member that runs the scanners, so CWE-78 has a Python and a JavaScript member.
 COMPOSITION_VERSION = "family-composition-v0.1"
-COMPOSITIONS = (ONE_MEMBER_PER_FAMILY, ONE_MEMBER_PER_FAMILY_AND_LANGUAGE)
+COMPOSITIONS = (ONE_MEMBER_PER_FAMILY, ONE_MEMBER_PER_FAMILY_AND_LANGUAGE, PRIMARY_PER_LANGUAGE)
 UNASSIGNED = "unassigned"
 UNRESOLVED_DECISION = "F00_FAMILY_UNRESOLVED"
 NOT_RANKED_DECISION = "F10_FAMILY_NOT_RANKED"
@@ -106,7 +119,8 @@ FAMILIES = {
     ),
     # Detected and kept only: no ranking policy and no filter condition has been evaluated.
     "sql-injection": Family("sql-injection", "CWE-89", "SQL injection", (DetectionProfile,)),
-    # JavaScript/TypeScript only, detected and kept like sql-injection.
+    # Detected and kept like sql-injection. JavaScript/TypeScript: cross-site-scripting-v0.1;
+    # Python (experimental multi-cwe-v0.29): cross-site-scripting-py-v0.1.
     "cross-site-scripting": Family(
         "cross-site-scripting", "CWE-79", "Cross-site scripting", (DetectionProfile,)
     ),
@@ -142,9 +156,22 @@ FAMILY_OF_PROFILE = {
     "command-injection-v0.8": "command-injection",
     "command-injection-v0.9": "command-injection",
     "command-injection-v0.10": "command-injection",
+    "command-injection-v0.11": "command-injection",
+    "command-injection-v0.12": "command-injection",
+    # JavaScript/TypeScript only (multi-cwe-v0.28): the evidence-backed review list.
+    "command-injection-js-v0.1": "command-injection",
+    "command-injection-js-v0.2": "command-injection",
+    "command-injection-py-v0.1": "command-injection",
+    "command-injection-py-v0.2": "command-injection",
+    "command-injection-py-v0.3": "command-injection",
     "path-traversal-v0.2": "path-traversal",
     "path-traversal-v0.4": "path-traversal",
     "path-traversal-v0.5": "path-traversal",
+    # Python, stage 1 of docs/plans/pipeline-py.md (multi-cwe-v0.29): CodeQL, Semgrep and Bandit
+    # merged at located file-access calls; detects and keeps, so it does not replace v0.5.
+    "path-traversal-v0.6": "path-traversal",
+    # v0.6 plus the family's barrier evidence on merged units (stage 2a, multi-cwe-v0.30).
+    "path-traversal-v0.7": "path-traversal",
     "path-traversal-js-v0.4": "path-traversal",
     "sql-injection-v0.1": "sql-injection",
     "sql-injection-v0.2": "sql-injection",
@@ -155,7 +182,10 @@ FAMILY_OF_PROFILE = {
     "sql-injection-v0.7": "sql-injection",
     "sql-injection-v0.8": "sql-injection",
     "sql-injection-v0.9": "sql-injection",
+    "sql-injection-v0.10": "sql-injection",
     "cross-site-scripting-v0.1": "cross-site-scripting",
+    # Python (multi-cwe-v0.29): the family's first Python member, detected and kept.
+    "cross-site-scripting-py-v0.1": "cross-site-scripting",
     "ssrf-v0.1": "ssrf",
     "ssrf-v0.2": "ssrf",
     "path-traversal-js-v0.1": "path-traversal-js",
@@ -275,7 +305,9 @@ def _ordered(members: Sequence[Member], composition: str = ONE_MEMBER_PER_FAMILY
     """Members whose scopes do not overlap, the member that runs the scanners first.
 
     Under ONE_MEMBER_PER_FAMILY a family has one member; under
-    ONE_MEMBER_PER_FAMILY_AND_LANGUAGE one per language the member's manifest configures.
+    ONE_MEMBER_PER_FAMILY_AND_LANGUAGE one per language the member's manifest configures. Under
+    PRIMARY_PER_LANGUAGE each language also has its own member that runs the scanners; those
+    members come first, in the order given.
     """
     for member in members:
         family = FAMILIES.get(member.family)
@@ -287,6 +319,9 @@ def _ordered(members: Sequence[Member], composition: str = ONE_MEMBER_PER_FAMILY
             raise ValueError(f"Family {member.family} cannot assess {member.profile.profile_id}")
     check_member_scopes([(member.family, member.profile) for member in members], composition)
     primary = [member for member in members if isinstance(member.profile, ScanProfile)]
+    if composition == PRIMARY_PER_LANGUAGE:
+        check_language_primaries([(member.family, member.profile) for member in members])
+        return primary + [member for member in members if member not in primary]
     if len(primary) != 1:
         raise ValueError("A composite scan needs exactly one member that runs the scanners")
     return primary + [member for member in members if member is not primary[0]]
@@ -363,10 +398,21 @@ def _overall(statuses: Sequence[str]) -> PipelineStatus:
 
 def _participating(members: Sequence[Member], language: str) -> list[Member]:
     """Members with a configuration for the language, checked to fit one tool run."""
-    primary = members[0]
-    if not isinstance(primary.profile, ScanProfile) or language not in primary.profile.configs:
+    # The member that runs the scanners for this language: the first member, or under
+    # family-composition-v0.3 the one priority member that configures the language.
+    primary = next(
+        (
+            member
+            for member in members
+            if isinstance(member.profile, ScanProfile) and language in member.profile.configs
+        ),
+        None,
+    )
+    if primary is None:
         raise ValueError(f"The primary member has no {language} configuration")
-    taking_part = [member for member in members if language in member.profile.configs]
+    taking_part = [primary] + [
+        member for member in members if member is not primary and language in member.profile.configs
+    ]
     config = primary.profile.configs[language]
     for member in taking_part[1:]:
         if "codeql" not in config["scanners"]:
@@ -707,7 +753,11 @@ def scan_language_families(
             classify(found, {finding["raw_id"]: name for finding in found})
             member_steps["codeql"] = record
             evidence_found: list[Finding] = []
-            spec = member.profile.evidence if isinstance(member.profile, DetectionProfile) else None
+            spec = (
+                evidence_pass_spec(member.profile)
+                if isinstance(member.profile, DetectionProfile)
+                else None
+            )
             if spec is not None and language in spec.languages and record["status"] == "completed":
                 # Evidence about a complete detection run only; its results are never classified.
                 evidence_name = evidence_pass_name(member)
@@ -954,6 +1004,16 @@ def family_summaries(result: CompositeResult, members: Sequence[Member]) -> list
     for family in result.families:
         assert family.profile_id is not None
         profile = profiles[family.profile_id]
+        evidence_steps = {
+            name: step["status"]
+            for name, step in result.steps.items()
+            if family.family in step["serves"] and "evidence" in step["kind"]
+        }
+        if family.result and (step := family.result.pipeline.steps.get("sql-values")):
+            status = step["status"]
+            if status != "completed" and step.get("error"):
+                status += f": {step['error']}"
+            evidence_steps["sql-values"] = status
         summaries.append(
             {
                 "family": family.family,
@@ -968,11 +1028,7 @@ def family_summaries(result: CompositeResult, members: Sequence[Member]) -> list
                 "units": len(family.units),
                 "held_units": held.get(family.family, 0),
                 # The steps whose results are this family's evidence, with their state.
-                "evidence_steps": {
-                    name: step["status"]
-                    for name, step in result.steps.items()
-                    if family.family in step["serves"] and "evidence" in step["kind"]
-                },
+                "evidence_steps": evidence_steps,
             }
         )
     if UNASSIGNED in held:

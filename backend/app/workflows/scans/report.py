@@ -106,6 +106,10 @@ def _candidates(
         dispositions = {a.disposition for _, a in members_of_key}
         disposition = next(iter(dispositions)) if len(dispositions) == 1 else "review"
         scope = first.evidence.get("review_scope") if disposition == "out_of_scope" else None
+        # A review candidate is a reference only when every unit of it is (bandit-base-list-v1).
+        on_reference = disposition == "review" and all(
+            a.review_list == "reference" for _, a in members_of_key
+        )
         candidates.append(
             {
                 "candidate_key": key,
@@ -120,6 +124,7 @@ def _candidates(
                     (a.priority for _, a in members_of_key), key=_TIER_ORDER.__getitem__
                 ),
                 "disposition": disposition,
+                "review_list": "reference" if on_reference else None,
                 "filter_rule": (adjudication or {}).get("rule"),
                 # Every rule whose evidence was complete, not only the first.
                 "filter_rules": (adjudication or {}).get("rules")
@@ -149,6 +154,14 @@ def _candidates(
         )
     )
     return candidates
+
+
+def _on_review_list(candidate: dict[str, Any]) -> bool:
+    return bool(candidate["disposition"] == "review" and candidate["review_list"] != "reference")
+
+
+def _on_reference_list(candidate: dict[str, Any]) -> bool:
+    return bool(candidate["disposition"] == "review" and candidate["review_list"] == "reference")
 
 
 # The review list first, then what evidence filtered, then what lies outside the review scope.
@@ -209,7 +222,8 @@ def _family_reports(
         # nothing (or did not complete) is part of what the scan says.
         if not mine and not any(family == name for family, _ in runs):
             continue
-        main = [c for c in mine if c["disposition"] == "review"]
+        main = [c for c in mine if _on_review_list(c)]
+        reference = [c for c in mine if _on_reference_list(c)]
         filtered = [c for c in mine if c["disposition"] == "filtered"]
         outside = [c for c in mine if c["disposition"] == "out_of_scope"]
         reports.append(
@@ -224,6 +238,7 @@ def _family_reports(
                 "candidates": len(mine),
                 "main_list": len(main),
                 "filtered": len(filtered),
+                "reference": len(reference),
                 "out_of_scope": len(outside),
                 "out_of_scope_files": _scope_files(outside),
                 "main_list_by_priority": {
@@ -301,7 +316,8 @@ def _language_rows(
                 "status": run["status"] if run else None,
                 "detection_alerts": sum(c["raw_alerts"] for c in theirs),
                 "candidates": len(theirs),
-                "main_list": sum(c["disposition"] == "review" for c in theirs),
+                "main_list": sum(_on_review_list(c) for c in theirs),
+                "reference": sum(_on_reference_list(c) for c in theirs),
                 "filtered": sum(c["disposition"] == "filtered" for c in theirs),
                 "out_of_scope": sum(c["disposition"] == "out_of_scope" for c in theirs),
                 "steps": family_steps(steps, family, language),
@@ -334,7 +350,7 @@ def build_report(session: Session, scan: Scan) -> dict[str, Any]:
     }
     candidates = _candidates(scan, rows, alerts, service.unit_languages(session, scan))
     evidence_results = sum(len(_evidence_results(assessment)) for _, assessment in rows)
-    main = [c for c in candidates if c["disposition"] == "review"]
+    main = [c for c in candidates if _on_review_list(c)]
     filtered = [c for c in candidates if c["disposition"] == "filtered"]
     tools = sorted({tool for c in candidates for tool in c["tools"]})
     return {
@@ -361,6 +377,7 @@ def build_report(session: Session, scan: Scan) -> dict[str, Any]:
             "candidates": len(candidates),
             "main_list": len(main),
             "filtered": len(filtered),
+            "reference": sum(_on_reference_list(c) for c in candidates),
             "out_of_scope": sum(c["disposition"] == "out_of_scope" for c in candidates),
             "demoted": sum(c["priority"] in _DEMOTED for c in main),
         },
@@ -514,6 +531,10 @@ def build_sarif(
             }
             if assessment.disposition == "out_of_scope":
                 triage["reviewScope"] = assessment.evidence.get("review_scope")
+            if assessment.review_list is not None:
+                triage["reviewList"] = service.review_list_record(
+                    assessment.review_list, assessment.evidence.get("review_list")
+                )
             # Per-reason adjudication (command-injection-v0.7): this alert's own entry of the
             # candidate's ledger, so the exported result says whether its reason was refuted.
             ledger = (adjudication or {}).get("reasons") or []

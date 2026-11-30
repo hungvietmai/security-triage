@@ -128,6 +128,8 @@ export interface paths {
      * @description Location units in queue order (P1, P2, U, P3, P4, then unit_key) or in evidence order.
      *
      *     `disposition=review` is the main review list; `filtered` lists what evidence removed.
+     *     `review_list=reference` selects the review units on the reference list, `review` the
+     *     others (a unit of a scan written without lists included).
      *     `family` selects one analysis family (one CWE) of the scan. `order` defaults to the scan's
      *     `review_order`: `evidence` for multi-cwe-v0.14 (experimental), else `queue`. In evidence
      *     order each unit carries `review_order`, why it has its place; ties keep the queue order.
@@ -298,6 +300,11 @@ export interface components {
        * @enum {string}
        */
       disposition: "review" | "filtered" | "out_of_scope";
+      /**
+       * Review List
+       * @description The list of a review unit in its own scan
+       */
+      review_list?: ("review" | "reference") | null;
       /** Alerts */
       alerts: components["schemas"]["ComparedAlert"][];
     };
@@ -369,6 +376,12 @@ export interface components {
        */
       new_out_of_scope: number;
       /**
+       * New Reference
+       * @description New review units on the reference list, not items to review
+       * @default 0
+       */
+      new_reference: number;
+      /**
        * Invariant Holds
        * @description scan units = baseline units + new - removed, with nothing regrouped
        */
@@ -432,6 +445,12 @@ export interface components {
        */
       out_of_scope: number;
       /**
+       * Reference
+       * @description Review units on the reference list (not counted in review)
+       * @default 0
+       */
+      reference: number;
+      /**
        * Held
        * @description Units kept for review because no family could be named or the family ranked nothing
        */
@@ -489,6 +508,12 @@ export interface components {
        * @default 0
        */
       out_of_scope: number;
+      /**
+       * Reference
+       * @description Review units on the reference list (not counted in review)
+       * @default 0
+       */
+      reference: number;
       /**
        * Held
        * @default 0
@@ -733,6 +758,11 @@ export interface components {
        * @enum {string}
        */
       disposition: "review" | "filtered" | "out_of_scope";
+      /**
+       * Review List
+       * @description reference when every unit of it is on the reference list
+       */
+      review_list?: ("review" | "reference") | null;
       /** Filter Rule */
       filter_rule: string | null;
       /**
@@ -829,6 +859,12 @@ export interface components {
       /** Filtered */
       filtered: number;
       /**
+       * Reference
+       * @description Review candidates on the reference list (not in main_list)
+       * @default 0
+       */
+      reference: number;
+      /**
        * Out Of Scope
        * @description Candidates in files the family's declared review scope leaves out: stored and exported in SARIF, not in the review list, not filtered on evidence
        * @default 0
@@ -891,6 +927,12 @@ export interface components {
        * @default 0
        */
       out_of_scope: number;
+      /**
+       * Reference
+       * @description Candidates on the reference list
+       * @default 0
+       */
+      reference: number;
       /**
        * Steps
        * @description What ran for this family and language: every data step that served it, with its state (a failed or partial tool shows here)
@@ -972,6 +1014,12 @@ export interface components {
        */
       out_of_scope: number;
       /**
+       * Reference
+       * @description Review candidates on the reference list (not in main_list)
+       * @default 0
+       */
+      reference: number;
+      /**
        * Demoted
        * @description Main-list candidates ranked P3 or P4, not filtered
        */
@@ -1002,6 +1050,27 @@ export interface components {
        * @description Results the step reported, when it reports any
        */
       raw_findings: number | null;
+    };
+    /**
+     * ReviewListRead
+     * @description Which list a review unit sits on, by which rule, and why it is a reference.
+     */
+    ReviewListRead: {
+      /**
+       * Version
+       * @description The list rule, e.g. bandit-base-list-v1
+       */
+      version: string;
+      /**
+       * List
+       * @enum {string}
+       */
+      list: "review" | "reference";
+      /**
+       * Reason
+       * @description Why the unit is a reference; none on review. bandit-base-list-v1 uses the codes semgrep_only and values_not_data_proven; evidence-list-v1 writes a sentence
+       */
+      reason: string | null;
     };
     /**
      * ReviewOrderRead
@@ -1106,7 +1175,7 @@ export interface components {
         | components["schemas"]["GitHubSource"];
       /**
        * Profile
-       * @description command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). command-injection-v0.5: v0.3 with Bandit writing JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the run; a file Bandit skipped makes the pass partial). command-injection-v0.6 (experimental): v0.5 where a partial Python run is adjudicated per candidate: the local rule G2 (whole command a string literal) may filter a candidate whose file every detection scanner and the sink locator analysed, when every partial step names the files it skipped; anything else on a partial run is kept. command-injection-v0.7 (experimental): v0.6 adjudicated reason by reason on Python: every alert of a candidate is a reason with its own status, and a candidate is filtered only when every reason is refuted (flow claims by G1 or G3, pattern claims by a constant-command proof); rule G8 refutes pattern claims at a subprocess call whose argument list is constant, by the project's parser and Semgrep evidence rules. command-injection-v0.8 (experimental): v0.7 plus rule G9 on Python: a pattern claim is refuted when the project proves the command is built from constants only (literals, formatting of constants, a name bound once to a constant) and Joern, run after the merge on its own graph of the source, confirms the same call; without Joern in the worker image the step fails and G9 filters nothing. command-injection-v0.9 and command-injection-v0.10 (experimental): v0.7 and v0.8 with a review scope for Python (review-scope-v1): after adjudication, a unit still under review that lies in test code gets the disposition out_of_scope; it is stored, exported and counted apart, and a unit filtered by evidence keeps its record. path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. path-traversal-v0.4 (experimental): v0.2 with a reason ledger: each baseline alert and each of its flows (source) records whether the evidence query still reports it; decisions are v0.2's, and a location is kept when the run is incomplete or the comparison is not possible. path-traversal-v0.5 (experimental): v0.4 whose ledger also keeps a location where a flow cannot be named (an alert or evidence result without sources), even when the evidence query reports nothing there. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload). multi-cwe-v0.10 (experimental): multi-cwe-v0.9 plus parser-differential-js-v0.1 (CWE-1471, JavaScript/TypeScript): a query of the project reports each validation or security step that decides on the request Content-Type value together with the body readers of the same package, and filter rule G7 cross-checks the two on probe values of the media-type grammar; a step is kept for review with the value it does not recognise while a reader still accepts it. multi-cwe-v0.11 (experimental): multi-cwe-v0.9 with ssrf-v0.2 as the CWE-918 member: the standard queries of ssrf-v0.1 (byte copies) plus a query of the project that follows the input of an MCP tool call (Python MCP SDK and FastMCP, MCP TypeScript SDK) to the URL of an outbound request; every alert is kept for review. multi-cwe-v0.12: the standard scan mode until 2026-11-22, v0.9 with sql-injection-v0.4 as the CWE-89 member: CodeQL and Semgrep on the same file selection, merged inside one located SQL call, without Bandit. multi-cwe-v0.13: the deep-review mode until 2026-11-24, v0.9 with sql-injection-v0.5 as the CWE-89 member: it also runs Bandit, which writes JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the whole run), and joins a B608 alert to the call that runs its SQL string. multi-cwe-v0.9 is the measured deep-review profile, with Bandit writing SARIF itself. multi-cwe-v0.14 (experimental): multi-cwe-v0.13 whose review list is in evidence order by default (evidence-order-v1: a tool-reported data flow to the location, then an alert on a located execution call, then the number of tools; ties keep the queue order); units, tiers and filter decisions are those of multi-cwe-v0.13. multi-cwe-v0.15 and multi-cwe-v0.16 (experimental): multi-cwe-v0.12 and multi-cwe-v0.13 whose CWE-89 member (sql-injection-v0.6, sql-injection-v0.7) declares its file scope: its Semgrep pass reads the files the first member selects (the whole tree but node_modules), alone or in the composite, and its Python units in test code (review-scope-v1) are out of scope: stored and traceable to SARIF, but not in the review list. multi-cwe-v0.17 (experimental): multi-cwe-v0.16 whose CWE-89 member (sql-injection-v0.8) merges with sql-call-site-v3: a Bandit B608 alert the v2 merge leaves alone joins the one CodeQL or Semgrep unit at the same point of execution (the same expression outside a located call, or the one call its SQL text reaches); nothing leaves the review list. multi-cwe-v0.18 (the standard scan mode from 2026-11-23 to 2026-11-24): multi-cwe-v0.12 whose CWE-22 members carry a reason ledger: path-traversal-v0.5 for Python (a location with a flow that cannot be named is kept) and path-traversal-js-v0.4 for JavaScript/TypeScript (rule G6 with a ledger per alert; a call that still holds an unrefuted alert is kept). multi-cwe-v0.19 (the standard scan mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.18 whose CWE-78 member is command-injection-v0.7 (Python: Bandit read from its JSON report, a reason ledger per alert and rule G8). multi-cwe-v0.20 (the deep-review mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.13 whose CWE-78 member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker without Joern keeps every such candidate). multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode since 2026-11-25): multi-cwe-v0.19 and multi-cwe-v0.20 whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 Python units of test code that are still under review leave the review list (out_of_scope, a decision about files, not evidence); every other family is unchanged. multi-cwe-v0.23 and multi-cwe-v0.24 (experimental): multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-89 members are sql-injection-v0.6 and sql-injection-v0.7, so the review scope for Python test code covers both families that run pattern tools (CWE-78 and CWE-89); every other family is unchanged. multi-cwe-v0.25 (experimental): multi-cwe-v0.24 whose CWE-89 member is sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that holds only Bandit B608 alerts when the system proves that no value put into the reported SQL text is data and a CodeQL evidence query confirms the same expression; accepted on development data, not measured on new data.
+       * @description command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). command-injection-v0.5: v0.3 with Bandit writing JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the run; a file Bandit skipped makes the pass partial). command-injection-v0.6 (experimental): v0.5 where a partial Python run is adjudicated per candidate: the local rule G2 (whole command a string literal) may filter a candidate whose file every detection scanner and the sink locator analysed, when every partial step names the files it skipped; anything else on a partial run is kept. command-injection-v0.7 (experimental): v0.6 adjudicated reason by reason on Python: every alert of a candidate is a reason with its own status, and a candidate is filtered only when every reason is refuted (flow claims by G1 or G3, pattern claims by a constant-command proof); rule G8 refutes pattern claims at a subprocess call whose argument list is constant, by the project's parser and Semgrep evidence rules. command-injection-v0.8 (experimental): v0.7 plus rule G9 on Python: a pattern claim is refuted when the project proves the command is built from constants only (literals, formatting of constants, a name bound once to a constant) and Joern, run after the merge on its own graph of the source, confirms the same call; without Joern in the worker image the step fails and G9 filters nothing. command-injection-v0.9 and command-injection-v0.10 (experimental): v0.7 and v0.8 with a review scope for Python (review-scope-v1): after adjudication, a unit still under review that lies in test code gets the disposition out_of_scope; it is stored, exported and counted apart, and a unit filtered by evidence keeps its record. path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. path-traversal-v0.4 (experimental): v0.2 with a reason ledger: each baseline alert and each of its flows (source) records whether the evidence query still reports it; decisions are v0.2's, and a location is kept when the run is incomplete or the comparison is not possible. path-traversal-v0.5 (experimental): v0.4 whose ledger also keeps a location where a flow cannot be named (an alert or evidence result without sources), even when the evidence query reports nothing there. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload). multi-cwe-v0.10 (experimental): multi-cwe-v0.9 plus parser-differential-js-v0.1 (CWE-1471, JavaScript/TypeScript): a query of the project reports each validation or security step that decides on the request Content-Type value together with the body readers of the same package, and filter rule G7 cross-checks the two on probe values of the media-type grammar; a step is kept for review with the value it does not recognise while a reader still accepts it. multi-cwe-v0.11 (experimental): multi-cwe-v0.9 with ssrf-v0.2 as the CWE-918 member: the standard queries of ssrf-v0.1 (byte copies) plus a query of the project that follows the input of an MCP tool call (Python MCP SDK and FastMCP, MCP TypeScript SDK) to the URL of an outbound request; every alert is kept for review. multi-cwe-v0.12: the standard scan mode until 2026-11-22, v0.9 with sql-injection-v0.4 as the CWE-89 member: CodeQL and Semgrep on the same file selection, merged inside one located SQL call, without Bandit. multi-cwe-v0.13: the deep-review mode until 2026-11-24, v0.9 with sql-injection-v0.5 as the CWE-89 member: it also runs Bandit, which writes JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the whole run), and joins a B608 alert to the call that runs its SQL string. multi-cwe-v0.9 is the measured deep-review profile, with Bandit writing SARIF itself. multi-cwe-v0.14 (experimental): multi-cwe-v0.13 whose review list is in evidence order by default (evidence-order-v1: a tool-reported data flow to the location, then an alert on a located execution call, then the number of tools; ties keep the queue order); units, tiers and filter decisions are those of multi-cwe-v0.13. multi-cwe-v0.15 and multi-cwe-v0.16 (experimental): multi-cwe-v0.12 and multi-cwe-v0.13 whose CWE-89 member (sql-injection-v0.6, sql-injection-v0.7) declares its file scope: its Semgrep pass reads the files the first member selects (the whole tree but node_modules), alone or in the composite, and its Python units in test code (review-scope-v1) are out of scope: stored and traceable to SARIF, but not in the review list. multi-cwe-v0.17 (experimental): multi-cwe-v0.16 whose CWE-89 member (sql-injection-v0.8) merges with sql-call-site-v3: a Bandit B608 alert the v2 merge leaves alone joins the one CodeQL or Semgrep unit at the same point of execution (the same expression outside a located call, or the one call its SQL text reaches); nothing leaves the review list. multi-cwe-v0.18 (the standard scan mode from 2026-11-23 to 2026-11-24): multi-cwe-v0.12 whose CWE-22 members carry a reason ledger: path-traversal-v0.5 for Python (a location with a flow that cannot be named is kept) and path-traversal-js-v0.4 for JavaScript/TypeScript (rule G6 with a ledger per alert; a call that still holds an unrefuted alert is kept). multi-cwe-v0.19 (the standard scan mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.18 whose CWE-78 member is command-injection-v0.7 (Python: Bandit read from its JSON report, a reason ledger per alert and rule G8). multi-cwe-v0.20 (the deep-review mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.13 whose CWE-78 member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker without Joern keeps every such candidate). multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode from 2026-11-25 to 2026-11-26): multi-cwe-v0.19 and multi-cwe-v0.20 whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 Python units of test code that are still under review leave the review list (out_of_scope, a decision about files, not evidence); every other family is unchanged. multi-cwe-v0.23 and multi-cwe-v0.24 (experimental): multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-89 members are sql-injection-v0.6 and sql-injection-v0.7, so the review scope for Python test code covers both families that run pattern tools (CWE-78 and CWE-89); every other family is unchanged. multi-cwe-v0.25 (experimental): multi-cwe-v0.24 whose CWE-89 member is sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that holds only Bandit B608 alerts when the system proves that no value put into the reported SQL text is data and a CodeQL evidence query confirms the same expression; accepted on development data, not measured on new data. multi-cwe-v0.31 (experimental): multi-cwe-v0.27 with sql-injection-v0.10, Python SQL value evidence L1 and bandit-base-list-v1; review units with only Semgrep alerts or proven non-data SQL values enter the reference list. multi-cwe-v0.32 (experimental): multi-cwe-v0.28 with command-injection-js-v0.2 as the CWE-78 JavaScript/TypeScript member (evidence-list-v2): a review unit at P1 or P2 stays on the review list only when two tools or a non-audit flow query report it; otherwise it enters the reference list. Measured once on the held-out set H5-JS. command-injection-v0.11 and multi-cwe-v0.26 (experimental): command-injection-v0.9, and multi-cwe-v0.21 with it as the CWE-78 member, whose JavaScript/TypeScript config adds four project Semgrep rules for shell commands built from non-literal parts (audit claims), sink locator v2 and the review scope for test folders; Python and every other family are unchanged. The member was measured once on a held-out set of 21 cases (2026-11-26): eligible by the pre-registered rule, 18 cases found against 13 for command-injection-v0.9, with a longer review list that holds more false positives than a single tool's. multi-cwe-v0.26 and multi-cwe-v0.27 are the standard scan mode and the deep-review mode since 2026-11-26: multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-78 members are command-injection-v0.11 and command-injection-v0.12 (the Python config of command-injection-v0.10 with the JavaScript/TypeScript config of v0.11).
        * @default command-injection-v0.1
        * @enum {string}
        */
@@ -1121,6 +1190,8 @@ export interface components {
         | "command-injection-v0.8"
         | "command-injection-v0.9"
         | "command-injection-v0.10"
+        | "command-injection-v0.11"
+        | "command-injection-v0.12"
         | "path-traversal-v0.2"
         | "path-traversal-v0.4"
         | "path-traversal-v0.5"
@@ -1148,7 +1219,11 @@ export interface components {
         | "multi-cwe-v0.22"
         | "multi-cwe-v0.23"
         | "multi-cwe-v0.24"
-        | "multi-cwe-v0.25";
+        | "multi-cwe-v0.25"
+        | "multi-cwe-v0.31"
+        | "multi-cwe-v0.32"
+        | "multi-cwe-v0.26"
+        | "multi-cwe-v0.27";
     };
     /** ScanRead */
     ScanRead: {
@@ -1190,7 +1265,7 @@ export interface components {
       };
       /**
        * Disposition Counts
-       * @description Units in the main review list and units filtered on evidence; units outside a declared review scope, when the scan has any
+       * @description Units in the main review list and units filtered on evidence; units outside a declared review scope, when the scan has any; review units on the reference list are counted as reference, not as review
        */
       disposition_counts: {
         [key: string]: number;
@@ -1421,6 +1496,8 @@ export interface components {
        * @description Why the unit stays in the review list
        */
       kept_because: string[];
+      /** @description The list of a review unit; none when the scan has no lists */
+      review_list?: components["schemas"]["ReviewListRead"] | null;
       /** Matched Conditions */
       matched_conditions: string[];
       /** Predicate Values */
@@ -1566,6 +1643,8 @@ export interface components {
        * @description Why the unit stays in the review list
        */
       kept_because: string[];
+      /** @description The list of a review unit; none when the scan has no lists */
+      review_list?: components["schemas"]["ReviewListRead"] | null;
       /** @description Present when the list is in evidence order */
       review_order?: components["schemas"]["ReviewOrderRead"] | null;
     };
@@ -1855,6 +1934,7 @@ export interface operations {
         tier?: ("P1" | "P2" | "U" | "P3" | "P4") | null;
         tool?: ("semgrep" | "bandit" | "eslint" | "codeql") | null;
         disposition?: ("review" | "filtered" | "out_of_scope") | null;
+        review_list?: ("review" | "reference") | null;
         family?:
           | (
               | "command-injection"

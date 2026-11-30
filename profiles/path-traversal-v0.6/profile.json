@@ -1,0 +1,56 @@
+{
+  "schema": 2,
+  "kind": "detection",
+  "profile_id": "path-traversal-v0.6",
+  "languages": {
+    "python": {
+      "config": "profiles/path-traversal-v0.6/python.json"
+    }
+  },
+  "rules": {
+    "python": {
+      "python.django.security.injection.path-traversal.path-traversal-file-name.path-traversal-file-name": [
+        "CWE-22"
+      ],
+      "python.django.security.injection.path-traversal.path-traversal-join.path-traversal-join": [
+        "CWE-22"
+      ],
+      "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open": [
+        "CWE-22"
+      ],
+      "python.django.security.injection.request-data-fileresponse.request-data-fileresponse": [
+        "CWE-22"
+      ],
+      "python.flask.security.injection.path-traversal-open.path-traversal-open": [
+        "CWE-22"
+      ],
+      "B202": [
+        "CWE-22"
+      ],
+      "py/path-injection": [
+        "CWE-22"
+      ],
+      "py/tarslip": [
+        "CWE-22"
+      ]
+    }
+  },
+  "units": "path-call-site-v1",
+  "priority": "U",
+  "policy": {
+    "id": "path-traversal-detect-and-keep",
+    "version": "0.6",
+    "source": "profiles/path-traversal-v0.6/DETECTION.md"
+  },
+  "specification": "profiles/path-traversal-v0.6/DETECTION.md",
+  "files": {
+    "profiles/path-traversal-v0.6/DETECTION.md": "20648f1f00407207578f08864700fe7b0fb9b0690c1e7b530f6e6e3e03704860",
+    "profiles/path-traversal-v0.6/python.json": "1c514eeb5bde5796896c1be0fccd43f89e368760f64ef3fa41ada919863d5111",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-file-name.yaml": "493bc2593442867c3e7fead54f55d2a66bd9e7cb4d7a2307bb71021942c23cdc",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-join.yaml": "d7be8e97db324d5b1614ae087c4bf530d74d8b698bdb2ebd10c7836443d83aa4",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/path-traversal/path-traversal-open.yaml": "31601c492e870d65642111f2336aa04d138ef2fe9281f3eb3a38884b9cf889b7",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/django/security/injection/request-data-fileresponse.yaml": "930ab3468f045b2d73ac113dd9b89c4613ae17620d95b5f5c51fc1c20aad6371",
+    "rules/semgrep/path-traversal-py-v0.1/upstream/python/flask/security/injection/path-traversal-open.yaml": "6334bed72d7dc051b208c0d0a44c7f492110f31e89b48afe43e486d0dc49ebe1",
+    "tools/bandit/bandit.ini": "1b314515b674e550d1e66986e654f32010f5d56171a114b5f98fd79068e9e6d1"
+  }
+}
