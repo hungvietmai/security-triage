@@ -19,6 +19,9 @@ curl -fL --retry 3 "$CODEQL_BUNDLE_URL" -o /tmp/codeql.tar.zst
 echo "$CODEQL_BUNDLE_SHA256  /tmp/codeql.tar.zst" | sha256sum -c -
 tar --no-same-owner --zstd -xf /tmp/codeql.tar.zst -C /opt
 rm /tmp/codeql.tar.zst
+# The bundle ships some precompiled queries (.qlx) with mode 0600; the worker runs as appuser, and
+# CodeQL compiles every query it cannot read again, silently (the first scan took ~3x longer).
+chmod -R a+rX /opt/codeql
 test -x /opt/codeql/codeql
 test -d "/opt/codeql/qlpacks/codeql/javascript-queries/$CODEQL_JAVASCRIPT_QUERY_PACK"
 test -d "/opt/codeql/qlpacks/codeql/python-queries/$CODEQL_PYTHON_QUERY_PACK"

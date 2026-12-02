@@ -71,4 +71,6 @@ ENV PATH="${PATH}:/opt/joern-cli:/opt/java/openjdk/bin"
 WORKDIR /app
 COPY --chown=appuser:appuser backend/ .
 USER appuser
+# Refuse the image when the worker's user cannot read CodeQL's precompiled queries (D2).
+RUN python -m scripts.check_worker --precompiled-only
 CMD ["sh", "-c", "python -m scripts.check_worker && exec celery -A app.workers.celery_app:celery_app worker --loglevel=INFO"]
