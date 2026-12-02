@@ -228,8 +228,14 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
   `sink-locator-v0` không định vị lời gọi, nên cảnh báo đúng dòng lỗi của CodeQL và ESLint
   thành ứng viên `unmatched_location` ở hàng U thay vì được gộp. Trên đợt kiểm tra độc lập
   thứ hai có 4 ca trong 43 lượt quét hoàn tất. Sửa cần phiên bản bộ định vị và profile mới.
-- **Thông báo lỗi khi phiên bản npm không tồn tại** (phát hiện 2026-11-14, chưa sửa): registry
-  trả `"version not found"`, lượt quét thất bại đúng nhưng ghi `Malformed registry metadata`.
+- **Thông báo lỗi khi phiên bản npm không tồn tại** (phát hiện 2026-11-14, sửa 2026-12-01 theo
+  nghiệm thu E, D11): registry trả 404, lượt quét thất bại đúng nhưng ghi `Malformed registry
+  metadata` vì `SourceError` là `ValueError` và lời gọi tải nằm trong khối bắt lỗi phân tích cú
+  pháp. Nay lượt quét ghi `HTTP 404 from https://registry.npmjs.org/…`; có kiểm thử hồi quy.
+
+- **Lượt quét treo khi worker sập, Redis hỏng lúc gửi, trang Hệ thống xanh khi worker chết**
+  (nghiệm thu E, D1/D3/D7, sửa 2026-12-01): xem vòng đời lượt quét trong
+  [architecture.md](architecture.md) mục 5 và `artifacts/audit-2026-12-01/E/FIX-REPORT.md`.
 
 - **Mã bị quét quyết định được phạm vi tệp của Semgrep** (phát hiện 2026-11-15). Một tệp
   `.semgrepignore` trong mã bị quét, kể cả ở thư mục con, làm Semgrep bỏ qua tệp tùy ý; khi
@@ -288,7 +294,10 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
   tra độc lập thứ tư (`semgrep-rules`). Nay tệp đó bị bỏ qua ở bước định vị, bước ghi `partial`
   kèm số tệp, lượt quét của ngôn ngữ thành `partial` và bước gạn không gạn gì
   (`run_incomplete`); cảnh báo trong tệp đó thành ứng viên `unmatched_location`. Có kiểm thử hồi
-  quy. Hệ quả cần biết: một tệp không phân tích được tắt bước gạn của cả lượt quét.
+  quy. Hệ quả cần biết: một tệp không phân tích được tắt bước gạn của cả lượt quét. Từ
+  2026-12-01 (nghiệm thu E, D6) trang lượt quét, `/scans/{id}` và `/report` nêu tên tệp mà mỗi
+  lượt chạy `partial` ghi là không phân tích được (đọc từ SARIF đã lưu); SARIF xuất chưa mang
+  `invocations` của công cụ.
 
 - **Form tạo lượt quét không gửi được khi mô tả hồ sơ dài** (phát hiện 2026-11-20 bằng
   `multi-cwe-v09-full-stack`, sửa cùng ngày).

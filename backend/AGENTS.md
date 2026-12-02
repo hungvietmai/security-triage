@@ -58,8 +58,9 @@ backend/
 │   │   ├── pagination.py  # PageParamsDep, Page[T], PageResult, paginate()
 │   │   ├── sorting.py     # sort_param(), Sort, apply_sort()
 │   │   ├── filtering.py   # SearchQuery (?q=), apply_search(), escape_like()
-│   │   ├── exceptions.py  # AppError / NotFoundError / ConflictError, ErrorResponse
-│   │   └── storage.py     # Shared S3 (SeaweedFS) client
+│   │   ├── exceptions.py  # AppError / NotFoundError / ConflictError, ErrorResponse; JSON 503/500
+│   │   ├── storage.py     # Shared S3 (SeaweedFS) client
+│   │   └── worker_registry.py  # Live scan workers and their tools, through Redis (TTL records)
 │   ├── features/          # One package per domain — see below
 │   ├── scanners/          # Semgrep/CodeQL/Bandit/ESLint/Joern adapters, scan profile, source downloads
 │   ├── triage/            # Pure reconciliation, evidence, priority policy, adjudication (stdlib only)
@@ -89,6 +90,32 @@ Create only the modules a feature needs. Current features: `projects`
 `app/workflows/scans/`, which uses the same router/service/schemas layout.
 
 The scan worker keeps Celery registration, retries and orchestration in `task.py`.
+`lifecycle.py` owns everything around the analysis that decides how a scan ends (audit E, D1/D3):
+the five terminal states are never merged (`completed`, `partial`, `failed`, `interrupted`,
+`cancelled`; migration `0011`). `persist.claim_scan` gives each execution attempt a claim token, and
+every write of that attempt checks it in the same statement (`persist.owns`): the lease renewal
+(`LeaseKeeper`, every `SCAN_HEARTBEAT_SECONDS`), artifact uploads (`FencedStorage` wraps the S3 client
+passed to `scan_snapshot`), the result (`persist_scan_result(claim=...)` locks the row first) and a
+failure (`end_scan`/`mark_scan_failed(claim=...)`). A process that lost its scan (cancelled,
+interrupted, claimed again) therefore writes nothing (`execute_scan` returns `"discarded"`).
+`reconcile` interrupts a running scan whose lease ran out (`SCAN_LEASE_SECONDS`) or that a worker
+node held before it started again (`on_worker_start`, from Celery's `worker_ready` in
+`app.workers.celery_app`, which also removes stale `scan-*` work folders), and fails a queued scan
+when no worker was seen for `SCAN_QUEUE_WORKER_GRACE_SECONDS` or after `SCAN_QUEUE_TIMEOUT_SECONDS`;
+the API runs it every `SCAN_RECONCILE_INTERVAL_SECONDS` (`start_api_reconciler` in `app.main`), so
+the bounds hold when no worker comes back. The processing time limit (`SCAN_TIME_LIMIT_SECONDS`,
+default the computed soft limit) ends a scan `interrupted`; Celery writes the sender's limit into the
+task message, so the setting must be given to the API (the sender) as well as to the worker, or the
+worker keeps enforcing the default. An infrastructure retry extends the
+lease over its countdown. `enqueue` fails a scan whose message cannot reach Redis and answers 503
+(`QueueUnavailable`), after at most `SCAN_ENQUEUE_TIMEOUT_SECONDS` (4 s) of waiting for the broker; `POST /scans/{id}/cancel` and `POST /scans/{id}/retry` (a new scan with
+`retry_of`, at most one per scan, `uq_scan_retry_of`) live in the router. The worker's main process
+uses an unpooled engine (`NullPool`) so no connection is shared with its forked pool. Workers
+publish a record with a TTL of 30 s in Redis, renewed every 10 s (`app.core.worker_registry`, tools from
+`scripts.check_worker`); `/health/ready` reports `worker` and each tool, and answers 503 only for the
+API's own dependencies. Tests: `tests/workflows/scans/test_lifecycle.py`,
+`tests/core/test_worker_registry.py`, `tests/features/health/test_router.py`,
+`tests/test_migration_0011.py`.
 `snapshots.py` acquires and validates source archives; `analysis.py` runs scanners
 and triage for one language. `results.py` defines the data passed to `persist.py`,
 which owns the transaction that replaces a scan's persisted results.
@@ -421,8 +448,8 @@ this profile, Python included, records `rule-claims-v4`; decisions for Python ar
 resolves a name bound to `promisify(exec|execFile)` of a destructured or imported member only for results of the v2
 locator (`_V2_RULE`); a result of v0 or v1 is read as before. A project rule's alert inside a located call makes a P3
 candidate when it stands alone; outside any located call it is an unmapped unit at U. No filter rule is added: for
-JavaScript/TypeScript only G4 filters. `multi-cwe-v0.26` (the standard scan mode and the form's default since
-2026-11-26; its locked `COMPOSITION.md` still calls it experimental) is `multi-cwe-v0.21` with this member; every
+JavaScript/TypeScript only G4 filters. `multi-cwe-v0.26` (the standard scan mode and the form's default from
+2026-11-26 to 2026-12-02, when `minimal-v0.2` became the form's default; its locked `COMPOSITION.md` still calls it experimental) is `multi-cwe-v0.21` with this member; every
 other member keeps its manifest. `profiles/command-injection-v0.12/` is the member of the deep-review mode: the
 Python config file of v0.10 and the JavaScript config file, locator and rule claims of v0.11, all by reference, so
 it adds no code; `multi-cwe-v0.27` (the deep-review mode since 2026-11-26) is `multi-cwe-v0.22` with it. The owner
@@ -560,8 +587,11 @@ Tests: `tests/triage/test_value_proof.py`.
 `multi-cwe-v0.14` (experimental) is `multi-cwe-v0.13` plus `"review_order": "evidence-order-v1"` in the composite
 manifest (`CompositeProfile.review_order`; `profile.REVIEW_ORDERS` is the only accepted value). Units, tiers, filter
 decisions, run status and SARIF are v0.13's; only the default order of `GET /scans/{id}/units` changes
-(`service.EVIDENCE_ORDER_PROFILES`, `service.default_order`, `ScanRead.review_order`). `order=queue|evidence` picks
-the order for any scan. The evidence order is `app/triage/review_order.order_by_evidence` (pure, stdlib only) over
+(`service.EVIDENCE_ORDER_PROFILES`, `service.default_order`, `ScanRead.review_order`). `order=queue|evidence|placement`
+picks the order for any scan (omitted: `review_order`, unchanged). `queue` is the tier, then the unit key; `evidence`
+keeps ties in queue order and `queue_position` is the tier/key position; `placement` (additive, W5) lists the review
+list first, then the reference list, then the units outside both, each by queue order, and never changes membership:
+the scan page requests it for the default table of a `queue` scan. The evidence order is `app/triage/review_order.order_by_evidence` (pure, stdlib only) over
 `app/workflows/scans/ordering.order_items` (findings' tools and `codeFlows`, `mapping_status`); it ranks every unit
 the filters select, then cuts the page, and each unit of such a page carries `review_order` (place, queue place,
 signals, reason). It was measured once on stored scans (`artifacts/ranking-eval/`, plan section 36) with the hash of
@@ -607,6 +637,23 @@ version in the database (a 618-unit scan ran out of memory; each alert was liste
 `result_filters` joins `UnitAssessment`. Alert positions come from `report.sarif_positions` (the order of
 `build_sarif` without building it), a partial step's stored SARIF is read once per comparison, and a scan compared with
 itself is read once. The frontend page `/scans/{id}/compare/{baseline}` shows the comparison.
+
+Any language config (priority, detection or safety-evidence) may name `"sarif_reader": "sarif-reader-v2"`
+(`scanners/sarif_reader.py`, `app/scanners/README.md`; `profile._check_sarif_reader` refuses another name). No stored
+profile names it and nothing is registered: without the key every step is read by `sarif.sarif_findings` alone and every
+output is what it was. With it, each step runner (`semgrep.py`, `bandit.py`, `codeql.py`, `eslint.py`, `passes.py`) lets
+`sarif_reader.step_complete` decide the step's completeness after `sarif_findings` has read the results, and stores the
+reading as `sarif_run` in the step record; `analysis._unanalysed` and `scope_step._py_v2_incomplete_files` take the
+files of a partial step from the same reader. `analysis.scan_language`, `scan_language_evidence`,
+`detection.scan_language_detection` and the CodeQL member passes of `families.py` pass the key on only when a config
+names it (`sarif_reader.reader_kwargs`), so a `run_pipeline_fn` stand-in is called as before. The reader is a reading of
+the file, never a rule: what a partial run keeps, G2, G8 and the review lists are untouched, and `compare.py` still shows
+the files v1 names. The coverage record (`FileCoverage`: `analysed`, `failed`, `unknown`, default `unknown`) also holds
+what Semgrep's `Timeout` messages name: a file with as many rule timeouts as `--timeout-threshold` (default 3,
+`SEMGREP_TIMEOUT_THRESHOLD`) was abandoned by Semgrep and is `failed` there, a file with fewer is partially covered
+(`rules_failed`, `rule_state`); message text never reaches the step's state or the files a partial step names. Tests:
+`tests/scanners/test_sarif_reader.py` (every notification form of the stored logs, on synthetic SARIF),
+`tests/scanners/test_sarif_reader_steps.py`, `tests/workflows/scans/test_sarif_reader_composite.py`.
 
 `profiles/command-injection-v0.4/` (experimental, single profile) is `command-injection-v0.3` plus
 a CodeQL construction-evidence pack for JavaScript/TypeScript, configured as
@@ -661,7 +708,8 @@ adds `reference` to its rows and stages; the comparison has `new_reference`; `/r
 Tests: `tests/workflows/scans/test_review_list_api.py`.
 
 The task's time limits and the broker's visibility timeout cover the largest profile
-(`task.worst_case_seconds`); change them together. `multi-cwe-v0.31` needs 16 020 s (v0.27's
+(`task.worst_case_seconds`); change them together. `SCAN_TIME_LIMIT_SECONDS` may lower the soft
+limit for an operator's test of the processing time limit only. `multi-cwe-v0.31` needs 16 020 s (v0.27's
 15 540 s plus 180 s evidence and 300 s Pyright): the soft limit is 16 200 s, the hard limit
 17 700 s and the visibility timeout 5 h (18 000 s,
 `app/workers/celery_app.py`).
@@ -865,3 +913,76 @@ processing go to Celery tasks in `app/workers/`; the API records state and retur
 4. Include the router in `create_app()` (`app/main.py`).
 5. Tests in `tests/features/<f>/`; all checks pass.
 6. Re-export `frontend/openapi.json` and regenerate frontend types.
+
+## Trial integration of 2026-12-01: evidence states, cells, shared safety policy
+
+Everything in this section is a TRIAL integration in the worktree `-a3`; the candidate worktree `-int2` adds the product-fix lifecycle (claims, leases, cancel, retry) to it (`artifacts/post-h7-improvement/INTEGRATION/CANDIDATE-INT2-2026-12-02.md`). No default changes and no existing profile is
+edited. The interface document is `artifacts/post-h7-improvement/INTEGRATION/OUTPUT-SCHEMA.md` (with its changelog).
+
+- **The candidate `minimal-v0.1` and the safety-policy step (in the scan path, opt-in by profile).** A composite
+  profile manifest may carry `"safety_policy": {"version": "shared-safety-v1", "mode": "cautious"}`
+  (`scanners/profile.py::SafetyPolicySpec`); `minimal-v0.1` is the one registered profile with the key (accepted by
+  `ScanCreate.profile`, never offered by the form; no default names it). For such a scan `workflows/scans/task.py` passes
+  `workflows/scans/policy_step.PolicyStep` to `scan_language_families` as its `MemberHook`: after each member's
+  adjudication every proposal of a rule to filter a unit is reviewed — safe on evidence stays filtered, a conditional
+  state and a state without enough evidence are kept — and a filter is REFUSED when no proof of it names a file and a
+  line or when a step the rule reads has no recorded status. The step never filters a unit a member kept and never
+  changes a member's `adjudication` record. Every unit the scan stores then gets an evidence dossier
+  (`triage/dossier.py`, `evidence-dossier-v1`, eight parts: sources, location, code evidence, conditions, assumptions,
+  coverage, priority, decision), units of a failed member and held units included. Stored: `policy_decision` and
+  `dossier` inside the assessment; `config["safety_policy"]` per language. No table or column was added. Read-only
+  endpoints (`workflows/scans/policy_router.py`): `GET /scans/{scan_id}/policy` and
+  `GET /scans/{scan_id}/units/{unit_id}/dossier`, 404 for a scan whose profile names no policy, and 404 that names the scan's state for a scan that holds no stored result (`queued`, `running`, `failed`, `interrupted`, `cancelled`). Both answers carry `scan_status` and `complete`: only `completed` is complete, a `partial` scan is served and marked not complete. The policy summary and the dossiers are written by `persist_scan_result` in the same claim-fenced transaction as the units, so a scan that lost its lease (cancelled, interrupted, claimed again) stores neither (`tests/workflows/scans/test_policy_lifecycle.py`). Filtered counts are
+  split and never added up. `scripts/dossier_completeness.py` computes the completeness rate of each dossier part per
+  weakness group on any stored `assessments.json`. A scan of any other profile never meets the step. Tests:
+  `tests/workflows/scans/test_policy_step.py`, `test_policy_scan_task.py`, `tests/test_dossier_completeness.py`.
+- **`minimal-v0.1`** (the owner's candidate of 2026-12-01, not an accepted architecture): command injection on
+  `command-injection-py-min-v0.1` (py-v0.3 without rules G1, G3 and the CodeQL evidence step) and
+  `command-injection-js-min-v0.1` (js-v0.2 without rule G4 and its Semgrep evidence step), two lists by the members'
+  own rule; SQL injection in Python on `sql-injection-v0.10` (the list rooted in the base tool), in
+  JavaScript/TypeScript on `sql-injection-v0.4`; path traversal, cross-site scripting and SSRF on the default
+  composite's members, one list each.
+- **The cell layer is NOT on the scan path.** `scanners/cells.py`, `cell_variants.py`, `candidates.py`,
+  `triage/unified_list.py`, `triage/contribution.py`, `workflows/scans/cell_core.py` and `profiles/cells/` stay in the
+  tree so that the trial replays of 2026-12-01 remain reproducible; nothing the worker or the API imports loads them
+  (`test_the_scan_path_does_not_import_the_cell_layer`). `cell_core` takes its coverage and source-reading helpers
+  from `policy_step`.
+- **Facts read from source for the policy** (`triage/source_facts.py`, text only): the three channels (rules G8 and G2) of a constant
+  command (`cwd`, `stdin`, `input`: not passed / unknown / proven with file and line), the kind of path normalisation
+  and whether the root is absolute, upload destinations, SQL values taken from the environment. They are new evidence
+  of the new provider versions and are stored with the decision; no stored member record is changed.
+
+- **Evidence states read from the stored record** (agent C's patch a): `triage/exec_forms.py` (`exec-forms-v1`: what a
+  constant command hands control to), `triage/filter_assumptions.py` (`filter-assumptions-v1`: typed assumptions, gaps and
+  one of three states for a FILTERED unit, derived at read time), `triage/evidence_record.py` (the same state stored with
+  the decision when the config has `adjudication.assumption_record`), and the read-only endpoint
+  `GET /scans/{scan_id}/units/{unit_id}/assumptions` (`workflows/scans/assumption_router.py`, `_service.py`, `_schemas.py`).
+  It is a transparency change: no decision, list or stored byte changes. "Conditional" counts are upper bounds and "not
+  enough evidence" counts are lower bounds. A state is not a verdict on the code.
+- **An evidence gap means not filtered** (patch b): `triage/constant_scope.py` (`constant-scope-v1`), member
+  `profiles/command-injection-py-v0.4/` (py-v0.3 plus the two keys; unregistered).
+- **Cells (trial replays only, not in the scan path)** (`scanners/cells.py`, `profiles/cells/`, specification
+  `CELLS.md` and `CELLS-ADDENDUM-1.md`): one analysis
+  family on one language, pinning one existing member, with a switch for every detection source, evidence step, rule
+  family, the merge, the review scope, the list policy and the threat-model mode. An A2-equivalent cell writes the
+  member's four files byte for byte. `workflows/scans/cell_core.py` is the entry point (`run_cell`, `replay_cell`);
+  `scanners/cell_variants.py` holds the configuration variants prepared for comparison; `scanners/candidates.py` the
+  registry of candidate members; `scripts/make_cell.py` writes a manifest.
+- **Shared safety policy** (`triage/safety_policy.py`, `shared-safety-v1`), applied only by a cell that names it. It
+  reviews the units the member's rules FILTERED and never filters a unit they kept. Safe on evidence stays filtered;
+  conditionally safe is kept in the cautious mode and filtered in the trusted-environment mode only when every blocking
+  assumption is declared with a basis and its condition is established; not enough evidence is kept in both modes. It
+  fails closed on a proof that stores no command, on `cwd` / `stdin` / `input` that are not established, on a program or
+  subcommand in no table, on a form of execution the command does not fix, on an incomplete step and on unknown file
+  coverage. Removing evidence never moves a unit from kept to filtered (`tests/triage/test_policy_monotonicity.py`).
+- **Evidence providers** (`triage/evidence_providers.py`): one interface, one provider per family and language; the
+  closed program table `exec-forms-closed-v1` is opt-in inside `exec_forms.py` and is a safety correction, never a way of
+  reducing false alerts. `scanners/sarif_reader.py` (reader v2, agent K's) is integrated with its opt-in config key
+  `"sarif_reader": "sarif-reader-v2"`: no existing profile has the key, so the old reader stays the default. The cell
+  core always reads the file coverage of a partial step through it (three states; neither `failed` nor `unknown` is
+  ever analysed) and takes Semgrep's file-abandon threshold from the step's own stored command line
+  (`cell_core.semgrep_threshold`, recorded in `cell-run.json`).
+- **Lists** (`triage/unified_list.py`): `unified-list-v0` (L0), `unified-rank-v2` (L1), beside the member's own lists
+  (L2). A list is a reading order and is never counted as a reduction of false alerts.
+- **Counterexample suite** (`tests/counterexamples/`, agent J's, copied unchanged): a DEVELOPMENT suite, never
+  independent evidence. `COUNTEREXAMPLE_ADAPTER=tests.counterexample_policy_adapter:policy` points it at the policy.

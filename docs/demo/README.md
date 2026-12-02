@@ -1,5 +1,9 @@
 > **Defence scenarios (2026-11-17):** the two flows for the thesis defence are the last two sections of
 > this file. The other sections are dated records of earlier demonstrations.
+>
+> **Building the demonstration stack (2026-12-01):** [demo-build.md](demo-build.md) and
+> [build_demo_stack.py](build_demo_stack.py) build it from one identified commit under its own Compose
+> project, record tool versions and image IDs, and describe the live scan and the pre-recorded fallback.
 
 # Real-stack demo: scanning curling@0.2.0 from the UI
 

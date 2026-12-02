@@ -297,6 +297,13 @@ docker compose down
 Các service chạy lâu dài dùng `restart: unless-stopped`, tự khởi động lại khi crash
 hoặc khi Docker khởi động lại (trừ khi bạn đã `stop`/`down`).
 `down` giữ các named volume. Chỉ dùng `down --volumes` khi chủ động muốn xóa dữ liệu local.
+
+Lượt quét kết thúc ở một trong năm trạng thái: hoàn tất, hoàn tất một phần, thất bại, bị gián
+đoạn, đã hủy (từ 2026-12-01). Worker chết hay khởi động lại giữa chừng thì lượt quét thành "bị
+gián đoạn" (ngay khi worker sẵn sàng lại, hoặc sau tối đa `SCAN_LEASE_SECONDS`, mặc định 180
+giây); trang lượt quét có nút hủy và quét lại. Redis không sẵn sàng lúc gửi thì API trả 503 và
+ghi lượt quét là thất bại. Trang Hệ thống báo cả worker quét và công cụ của nó (Joern thiếu thì
+ghi "không có"). Dựng stack trình diễn từ một commit xác định: [docs/demo/demo-build.md](docs/demo/demo-build.md).
 Chạy lại `docker compose up --build -d` sau khi thay đổi dependencies hoặc migration.
 
 ## Quét nhiều CWE trong một lượt

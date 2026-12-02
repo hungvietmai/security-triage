@@ -891,6 +891,35 @@ và mọi giới hạn đã biết, không sửa locator/luật sau khi thấy k
 Chi tiết: [bản thiết kế mục 5.2 và 8.1](plans/cwe78-py-both.md),
 [`V0.2-NOTE.md`](../artifacts/cwe78-py-both/gate/V0.2-NOTE.md).
 
+### Tích hợp thử ngày 01/12/2026 (worktree `-a3`, chưa hợp nhất, chưa đổi mặc định)
+
+- **Đã tích hợp thử:** hiển thị ba trạng thái bằng chứng và trạng thái lưu kèm quyết định (P0 và N2 của phiên C) — thay
+  đổi về *tính minh bạch*, là "trạng thái suy ra lúc đọc từ bản ghi đã lưu", số "có điều kiện" là cận trên, số "không đủ
+  bằng chứng" là cận dưới; N1 (đơn vị có khoảng trống bằng chứng thì không gạn); lớp chính sách an toàn dùng chung
+  `shared-safety-v1` với hai chế độ (thận trọng, môi trường tin cậy) và ba trạng thái; cấu hình theo ô, các biến thể cấu
+  hình và ba biến thể danh sách L0, L1, L2.
+- **Cách đọc:** trạng thái bằng chứng không phải kết luận về mã — "chưa chứng minh được PATH tin cậy" không có nghĩa là
+  đơn vị có lỗ hổng, và một lệnh hằng không vì thế mà an toàn. Bảng chương trình đóng và việc đọc lại `cwd`, `stdin`,
+  `input` là *sửa an toàn* (đóng các khoảng trống thực thi gián tiếp và chương trình ngoài bảng), không phải cách giảm
+  cảnh báo sai. Cấu hình tối giản là đường cơ sở phát triển; ít thành phần, ít thời gian hay ít mục phải đọc không được
+  tính là giảm cảnh báo sai.
+- **Chưa làm / đang chờ:** X1 (lý do xếp hạng cho SQL), kết quả của phiên A và B, bộ đọc SARIF của phiên K trên đường
+  sản phẩm, quy tắc ánh xạ nơi gọi hàm bọc của phiên G. Số liệu phát lại, bảng quyết định và các ghi chú tồn tại:
+  `artifacts/post-h7-improvement/INTEGRATION/` (`OUTPUT-SCHEMA.md`, `INTEGRATION-NOTES.md`, `MERGE-PLAN.md`).
+- **Cấu hình ứng viên `minimal-v0.1` (đêm 01/12, theo quyết định của chủ đề án; là ứng viên thử, chưa phải kiến trúc đã
+  nghiệm thu):** một hồ sơ ghép thông thường có thêm khóa `safety_policy` (chính sách `shared-safety-v1`, chế độ thận
+  trọng). Phát hiện là hợp của các công cụ; gộp theo một quy tắc ánh xạ; phạm vi rà cho mã kiểm thử; bằng chứng lệnh hằng
+  và bằng chứng đường dẫn là **bản ghi có trạng thái và giả định**; không quy tắc nào tự gạn — một đơn vị chỉ bị gạn khi
+  an toàn có bằng chứng, bằng chứng mã truy được tới tệp và dòng, và độ bao phủ được ghi. Danh sách theo từng nhóm lỗi:
+  chèn lệnh — hai danh sách theo cách hiện có; SQL injection Python — danh sách có gốc là công cụ nền
+  (`sql-injection-v0.10`); path traversal, XSS, SSRF — một danh sách. Mỗi đơn vị mang một **hồ sơ bằng chứng** tám phần
+  (`evidence-dossier-v1`). Tắt: G1, G3 và bước bằng chứng CodeQL của chèn lệnh Python; G4 và bước bằng chứng Semgrep của
+  chèn lệnh JavaScript; không có G9 hay Joern; chế độ môi trường tin cậy không thuộc hồ sơ. Lớp cấu hình theo ô **không
+  nằm trên đường quét** (mã còn trong cây để phát lại các lượt thử). Hồ sơ bằng chứng và hỗ trợ rà soát không được coi là
+  lọc tự động; danh sách là thứ tự đọc, không phải giảm cảnh báo sai.
+
+**2026-12-02 - cấu hình mặc định của ứng dụng demo.** Biểu mẫu tạo lượt quét mặc định dùng `minimal-v0.2` (cấu hình tối giản: không quy tắc nào được phép gạn cảnh báo theo bằng chứng; mỗi mục có hồ sơ bằng chứng); các chế độ `multi-cwe-v0.26` và `multi-cwe-v0.27` vẫn chọn được nhưng không còn là mặc định và hiện dòng ghi chú về giới hạn đã biết (không chế độ nào được khẳng định là an toàn). Bảng đơn vị mặc định của giao diện hiển thị danh sách rà chính trước, rồi danh sách tham khảo, rồi các mục còn lại, mỗi nhóm theo mức ưu tiên (W5; chỉ là thứ tự hiển thị, không đổi danh sách, không đổi số liệu đã đóng băng). Giá trị `order` của API: `queue` (mức ưu tiên rồi khóa đơn vị, như trước), `evidence` (như trước, kể cả khi hòa), `placement` (mới, bổ sung); khi bỏ `order`, mặc định không đổi. Hạn chế đã biết: một yêu cầu API không nêu profile vẫn mặc định là `command-injection-v0.1`; chỉ biểu mẫu luôn gửi profile tường minh.
+
 ## 6. Quy tắc bất biến
 
 - Không thực thi source của dự án được quét, không cài dependency của nó, không chạy exploit.

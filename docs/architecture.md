@@ -490,15 +490,46 @@ Xóa theo cascade: project → snapshot → scan → tool_run → finding.
 
 | Phương thức | Đường dẫn (tiền tố `/api/v1`) | Ghi chú |
 |---|---|---|
-| GET | `/health/live`, `/health/ready` | Readiness kiểm PostgreSQL/schema, Redis và S3 |
+| GET | `/health/live`, `/health/ready` | Readiness kiểm PostgreSQL/schema, Redis, S3 và worker quét (`checks.worker`, bản ghi báo sống của từng worker trong Redis, hết hạn sau 30 giây). `workers` liệt kê từng worker đang sống với phiên bản từng công cụ nó có (công cụ thiếu, như Joern trên worker mặc định, là `null`) và các profile cần Joern. Trả 503 chỉ khi PostgreSQL, Redis hay S3 hỏng; thiếu worker thì 200 với `status: degraded` |
 | POST, GET | `/projects` | Tạo; liệt kê có phân trang, sắp xếp, tìm kiếm |
 | GET | `/projects/{id}` | Chi tiết dự án |
-| POST | `/projects/{id}/scans` | Tạo lượt quét npm hoặc GitHub |
-| GET | `/scans/{id}`, `/scans/{id}/units`, `/scans/{id}/units/{unit_id}` | Trạng thái, các nhóm phân tích (`families`), hàng đợi, bằng chứng. `/units` lọc được theo `family`, `tier`, `tool`, `disposition`; mỗi đơn vị có `analysis_family`, `cwe`, `evidence_state`, `kept_because`. `order=queue\|evidence` chọn thứ tự; mặc định là `review_order` của lượt quét (`evidence` với `multi-cwe-v0.14`). Ở thứ tự bằng chứng, mỗi đơn vị có `review_order` (vị trí, vị trí hàng đợi, tín hiệu, lý do). Ở `/units/{unit_id}`, mỗi cảnh báo thô có `sarif_run_index` và `sarif_result_index`: vị trí của nó trong `/report.sarif` (`report.sarif_positions`); khung chi tiết đơn vị mở đúng kết quả đó |
+| POST | `/projects/{id}/scans` | Tạo lượt quét npm hoặc GitHub. Không gửi được vào hàng đợi (Redis hỏng): lượt quét được ghi `failed` kèm lý do, trả 503 `{"detail": …}` sau vài giây |
+| POST | `/scans/{id}/cancel`, `/scans/{id}/retry` | Hủy lượt quét đang chờ hoặc đang chạy (409 nếu đã xong); quét lại lượt `failed`, `interrupted` hay `cancelled` thành một lượt quét mới cùng snapshot và profile (`retry_of`); mỗi lượt quét chỉ được quét lại một lần, gọi lại trả đúng lượt đã tạo |
+| GET | `/scans/{id}`, `/scans/{id}/units`, `/scans/{id}/units/{unit_id}` | Trạng thái, các nhóm phân tích (`families`), hàng đợi, bằng chứng. `/units` lọc được theo `family`, `tier`, `tool`, `disposition`; mỗi đơn vị có `analysis_family`, `cwe`, `evidence_state`, `kept_because`. `order=queue\|evidence\|placement` chọn thứ tự (`placement`, thêm từ 02/12/2026: danh sách rà chính trước, rồi danh sách tham khảo, rồi các mục còn lại, mỗi nhóm theo hàng đợi; bảng mặc định của giao diện dùng nó; chỉ đổi thứ tự hiển thị); mặc định là `review_order` của lượt quét (`evidence` với `multi-cwe-v0.14`). Ở thứ tự bằng chứng, mỗi đơn vị có `review_order` (vị trí, vị trí hàng đợi, tín hiệu, lý do). Ở `/units/{unit_id}`, mỗi cảnh báo thô có `sarif_run_index` và `sarif_result_index`: vị trí của nó trong `/report.sarif` (`report.sarif_positions`); khung chi tiết đơn vị mở đúng kết quả đó |
+| GET | `/scans/{id}/units/{unit_id}/assumptions` | Chỉ đọc. **Trạng thái bằng chứng suy ra lúc đọc từ bản ghi đã lưu** của một đơn vị đã bị gạn (`filter-assumptions-v1`): quy tắc và bằng chứng đã dùng, phạm vi lỗi mà quy tắc đã xét, các giả định có kiểu, các khoảng trống của bằng chứng, phạm vi hiệu lực (`partial_run`, `unanalysed_files`, những đối số mà chứng minh nhận nhưng không lưu) và một trong ba trạng thái: an toàn có bằng chứng, an toàn có điều kiện, không đủ bằng chứng (`null` khi đơn vị không bị gạn hay quy tắc chưa được mô hình hóa). Đây là thay đổi về **tính minh bạch**, không đổi quyết định, danh sách hay byte đã lưu nào, và không phải cải thiện độ chính xác. Số "có điều kiện" là **cận trên** và số "không đủ bằng chứng" là **cận dưới** (bộ phân loại `exec-forms-v1` coi chương trình ngoài bảng là chương trình chạy trực tiếp); quyết định của G9, G4, G5 luôn đọc là "không đủ bằng chứng" vì chứng minh không lưu lệnh. "Không đủ bằng chứng" không có nghĩa là đơn vị có lỗ hổng. Tích hợp thử ở worktree `-a3` (01/12/2026), chưa hợp nhất |
+| GET | `/scans/{id}/policy`, `/scans/{id}/units/{unit_id}/dossier` | Chỉ đọc, chỉ có ở lượt quét dùng hồ sơ có khóa `safety_policy` (hiện `minimal-v0.2`, cấu hình mặc định của biểu mẫu từ 02/12/2026, và `minimal-v0.1`, hồ sơ tùy chọn mà API nhận nhưng biểu mẫu không liệt kê); lượt quét khác trả 404; lượt quét chưa có kết quả (`queued`, `running`, `failed`, `interrupted`, `cancelled`) trả 404 kèm trạng thái của lượt quét. Cả hai điểm cuối trả `scan_status` và `complete` (chỉ `completed` là đủ; lượt `partial` được trả và đánh dấu chưa đủ). `/policy`: chính sách `shared-safety-v1` ở chế độ thận trọng đã làm gì — số đề xuất gạn của các quy tắc, phân theo ba trạng thái bằng chứng, và số đơn vị bị gạn **tách theo căn cứ, không cộng gộp** (an toàn có bằng chứng; có điều kiện; chưa suy ra trạng thái), số đơn vị chính sách giữ lại. `/units/{unit_id}/dossier`: **hồ sơ bằng chứng** của một đơn vị (`evidence-dossier-v1`), tám phần: nguồn phát hiện (công cụ, luật, lớp nguồn gốc), vị trí, bằng chứng mã (mỗi mục có tệp và dòng), điều kiện, giả định, độ bao phủ (từng bước và, với bước chạy dở, trạng thái tệp của đơn vị), lý do ưu tiên (danh sách nào, theo quy tắc nào của nhóm lỗi), và quyết định cuối cùng so với đề xuất của quy tắc. Ở chế độ thận trọng, một quy tắc chỉ được lọc một đơn vị khi bằng chứng đã chứng minh an toàn và mọi điều kiện chặn đều được thỏa; `minimal-v0.2` không bật quy tắc lọc theo bằng chứng nào, còn `minimal-v0.1` vẫn bật G8 (có lối vượt đã biết). Không đơn vị nào bị gạn nếu bằng chứng mã không truy được tới tệp và dòng hoặc độ bao phủ không được ghi. Trạng thái bằng chứng không phải phán quyết về mã. Tích hợp thử ở worktree `-a3` (01/12/2026), chưa hợp nhất, không đổi mặc định |
 | GET | `/scans/{id}/report`, `/scans/{id}/report.sarif` | Báo cáo trước–sau, có số liệu theo từng nhóm; SARIF hợp nhất, mỗi cảnh báo mang nhóm, CWE của nhóm, nhãn CWE công cụ báo và CWE theo rule đã ghim |
 
 Hợp đồng HTTP nằm trong [frontend/openapi.json](../frontend/openapi.json). Kiểu dữ liệu
-TypeScript được sinh từ file này, và CI kiểm tra hai bên khớp nhau.
+TypeScript được sinh từ file này, và CI kiểm tra hai bên khớp nhau. Lỗi cơ sở dữ liệu trả 503,
+lỗi không lường trước trả 500, cả hai theo dạng `{"detail": …}`. `/scans/{id}` và `/report` nêu,
+cho mỗi lượt chạy công cụ `partial`, các tệp mà SARIF đã lưu của nó ghi là không phân tích được
+(`unanalysed_files`; `/report` có `incomplete_tool_runs`).
+
+### Vòng đời lượt quét (từ 2026-12-01, sửa lỗi nghiệm thu E)
+
+Lượt quét ở `queued` hoặc `running`, rồi kết thúc ở đúng một trong năm trạng thái, không gộp ở
+CSDL, API hay giao diện: `completed` (mọi bước hoàn tất), `partial` (một số bước không hoàn tất,
+kết quả các bước còn lại được lưu), `failed` (kết thúc vì lỗi hoặc chưa từng chạy; không có kết
+quả), `interrupted` (bị dừng từ bên ngoài trước khi xong: worker chết hay khởi động lại, hết hạn
+tín hiệu sống, hoặc chạm giới hạn thời gian xử lý; không có kết quả), `cancelled` (người dùng hủy;
+không có kết quả). Mỗi lần worker nhận lượt quét có một mã nhận (`claim_token`); mọi lần ghi của
+lần chạy đó (gia hạn tín hiệu sống mỗi 30 giây, tải SARIF/log lên S3, lưu kết quả, ghi lỗi) kiểm
+mã này trong cùng câu lệnh, nên tiến trình đã mất lượt quét (bị hủy, bị coi là gián đoạn, hay bị
+lần giao lại khác nhận) không ghi được gì nữa. Không lượt quét nào ở `running` hay `queued` vô
+hạn: API kiểm mỗi 30 giây và chuyển sang `interrupted` lượt `running` hết tín hiệu sống quá
+`SCAN_LEASE_SECONDS` (mặc định 180 giây); worker khi khởi động lại chuyển ngay sang `interrupted`
+lượt quét chính nó giữ từ trước; lượt `queued` thành `failed` khi không worker nào báo sống trong
+`SCAN_QUEUE_WORKER_GRACE_SECONDS` (600 giây) lúc nó chờ, và trong mọi trường hợp sau
+`SCAN_QUEUE_TIMEOUT_SECONDS` (một ngày). Khi gửi lượt quét mà hàng đợi (Redis) không trả lời trong
+`SCAN_ENQUEUE_TIMEOUT_SECONDS` (4 giây), lượt quét được ghi `failed` kèm lý do và API trả 503. Mỗi
+worker ghi một bản ghi sống trong Redis, hạn 30 giây, gia hạn mỗi 10 giây; worker chết không kịp
+dọn thì `/health/ready` báo `worker: unavailable` trong vòng 30 giây. Các biến `SCAN_*` không có
+sẵn trong `compose.yaml`; muốn đổi thì đặt qua tệp override cho **cả** `api` và `worker`
+(`SCAN_TIME_LIMIT_SECONDS` đi theo thông điệp tác vụ do API gửi: chỉ đặt ở worker thì không có hiệu
+lực). Hủy một lượt quét đang chạy không dừng ngay các tiến trình
+công cụ: worker chạy nốt bước hiện tại rồi bỏ kết quả. Bản tóm tắt chính sách và hồ sơ bằng chứng (`safety_policy`, `dossier`) được lưu trong cùng giao dịch có mã nhận với các đơn vị, nên lượt quét đã mất mã nhận không lưu cái nào (kiểm bằng `tests/workflows/scans/test_policy_lifecycle.py`). Mã: `backend/app/workflows/scans/lifecycle.py`,
+migration `0011`.
 
 ## 6. Giao diện
 
@@ -511,7 +542,14 @@ Các trang:
   chạy và bước bằng chứng của từng nhóm, lọc theo nhóm/mức/công cụ/danh sách, cột trạng thái bằng
   chứng, hàng đợi theo mức, danh sách rà chính và đã gạn, bảng bằng chứng, khối thẩm định, báo cáo
   trước–sau theo nhóm có nút tải JSON và SARIF);
-- Cảnh báo, Hệ thống, 404.
+- Cảnh báo, Hệ thống (năm ô: API, PostgreSQL, Redis, S3, worker quét, cùng công cụ phân tích của
+  từng worker đang sống), 404.
+
+Trang lượt quét ghi trạng thái bằng tiếng Việt; lượt quét đang chạy có nút hủy, lượt quét không
+có kết quả (thất bại, gián đoạn, đã hủy) ghi lý do, câu "không phải là không có lỗi" và nút quét
+lại. Lượt quét chạy dở nêu từng lượt chạy công cụ không hoàn tất và các tệp nó không phân tích
+được; bước bằng chứng không hoàn tất (ví dụ `joern-confirm` trên worker không có Joern) được nêu ở
+đầu trang, lấy từ chính bản ghi các bước của lượt quét.
 
 Tính năng mà backend chưa hỗ trợ được ghi rõ là "Chưa triển khai"; giao diện không hiển thị
 dữ liệu mẫu hay kết quả giả. Cấu trúc và quy tắc của frontend: [frontend/AGENTS.md](../frontend/AGENTS.md).
