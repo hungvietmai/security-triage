@@ -1,0 +1,66 @@
+{
+  "kind": "cell",
+  "schema": 1,
+  "family": "cross-site-scripting",
+  "cwe": "CWE-79",
+  "language": "javascript",
+  "member": {
+    "profile_id": "cross-site-scripting-v0.1",
+    "profile": "profiles/cross-site-scripting-v0.1/profile.json",
+    "sha256": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439"
+  },
+  "specification": "profiles/cells/CELLS.md",
+  "cell_id": "cell-cwe79-javascript-cautious-p26-v0.1",
+  "arm": "A3",
+  "components": {
+    "detection_sources": [
+      {
+        "id": "codeql",
+        "tool": "codeql",
+        "level": "B1",
+        "rule_set": "codeql/javascript-queries@2.4.6:7",
+        "rules": [
+          "js/xss-through-exception",
+          "js/reflected-xss",
+          "js/stored-xss",
+          "js/html-constructed-from-input",
+          "js/unsafe-jquery-plugin",
+          "js/xss",
+          "js/xss-through-dom"
+        ],
+        "pins": {
+          "Security/CWE-079/ExceptionXss.ql": "c6db7547b03624fd3a5e00cdb306428496d126cc443699b9cae96f5bd4d641dd",
+          "Security/CWE-079/ReflectedXss.ql": "9c4044e96f2af9a8bd8db123628d91d7895be8fe15b56a533c9943be3d440498",
+          "Security/CWE-079/StoredXss.ql": "f58eaff8847ae3c175975a18d1dcafda8b279f845d931a33146b6f66cfae1572",
+          "Security/CWE-079/UnsafeHtmlConstruction.ql": "26c953a6d0c21e421189d0d1be9305cb8b97e96fdca2c864f35f2f450b542643",
+          "Security/CWE-079/UnsafeJQueryPlugin.ql": "98356c79fb419f8bf01a6f59657813158d64c8184de2fbe60ddf1b2b232dc6ef",
+          "Security/CWE-079/Xss.ql": "bfbd13ad80c2740ad8ce1f7a8e73107477422ea3045f0dfe0dd19ef446ed31e9",
+          "Security/CWE-079/XssThroughDom.ql": "60f222e257b88d798fd84ca45319adc2378336e74ddbc137f2aeb78b0a4ea50f"
+        },
+        "enabled": true
+      }
+    ],
+    "evidence_steps": [],
+    "rule_families": [],
+    "merge": {
+      "enabled": true
+    },
+    "review_scope": {
+      "enabled": true,
+      "scope": null
+    },
+    "list_policy": {
+      "policy": "member",
+      "member_list": null
+    },
+    "threat_model": {
+      "mode": "cautious"
+    },
+    "safety_policy": "shared-safety-v1"
+  },
+  "files": {
+    "profiles/cross-site-scripting-v0.1/profile.json": "af7af94a3c2abcdbfdae0900f42e0f0874309b2c8256ab82967b2b9839ca5439",
+    "profiles/cells/CELLS.md": "aafa889f02d8b75cdf5e740d1ea59038caf6384e8b2dbd4bdfd7ecd76a411604",
+    "profiles/cells/CELLS-ADDENDUM-1.md": "3cec732032a8eab291e8af9e8623f98166faa6bdc83a5f6434f55cfcf1916c11"
+  }
+}

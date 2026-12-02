@@ -1,0 +1,105 @@
+{
+  "kind": "cell",
+  "schema": 1,
+  "family": "command-injection",
+  "cwe": "CWE-78",
+  "language": "javascript",
+  "member": {
+    "profile_id": "command-injection-v0.11",
+    "profile": "profiles/command-injection-v0.11/profile.json",
+    "sha256": "73cd24e4ad47c78ccc69cae6d36101def5bc2846078cacd04486ae99a27f3623"
+  },
+  "specification": "profiles/cells/CELLS.md",
+  "cell_id": "cell-cwe78-javascript-a2-p26-v0.1",
+  "arm": "A2",
+  "components": {
+    "detection_sources": [
+      {
+        "id": "semgrep",
+        "tool": "semgrep",
+        "level": "B1",
+        "rule_set": "semgrep-pinned-8",
+        "rules": [
+          "detect-child-process",
+          "dangerous-spawn-shell",
+          "spawn-shell-true",
+          "shelljs-exec-injection",
+          "st-js-promisified-exec",
+          "st-js-spawn-shell-variable",
+          "st-js-spawn-cmd-shell",
+          "st-js-execfile-shell"
+        ],
+        "pins": {
+          "experiments/rules/batch-01/detect-child-process.yaml": "baee696b05b3c38fa5a82435ae458026ec81ce9a6e6a73116d68dc963496296c",
+          "experiments/rules/batch-01/dangerous-spawn-shell.yaml": "1a81f91e9ad9ea4c62a9b0bda4dcf3cf2fc1bb6f2d9e2580ea3effa6bfe9ba74",
+          "experiments/rules/batch-01/spawn-shell-true.yaml": "452fb593301edca721a151ed3c051f428ca1df1fc1af613380d58b076601b5ba",
+          "experiments/rules/batch-01/shelljs-exec-injection.yaml": "adfff907f257d82341c060dca56d2361bc2e750c89243b89b781d0d9678000bb",
+          "rules/semgrep/command-injection-js-v0.1/promisified-exec.yaml": "4aaa414428680d77f14ca1e8fb22a336705fbde6e8cacc419dcfb60eb13c2720",
+          "rules/semgrep/command-injection-js-v0.1/spawn-shell-variable.yaml": "3e908ac9bbae75b26397e5b4b74855223df9d39b819c06642fd53ff9131b4432",
+          "rules/semgrep/command-injection-js-v0.1/spawn-cmd-shell.yaml": "fea77dcac2c51d44643a92e63024b19cbd79c8337d218232b18078cb2ad78c3a",
+          "rules/semgrep/command-injection-js-v0.1/execfile-shell.yaml": "640dc739836f0bbaa5dc70207d251f057541fca7a27cff9f32081e2873331218"
+        },
+        "enabled": true
+      },
+      {
+        "id": "eslint",
+        "tool": "eslint",
+        "level": "B1",
+        "rule_set": "eslint-10.15.0-1",
+        "rules": [
+          "security/detect-child-process"
+        ],
+        "pins": {
+          "tools/eslint/eslint.config.mjs": "1081d255fe8fa6e06fff141ce3bf8649cdbadf77393ac474428096ccb348de7e"
+        },
+        "enabled": true
+      },
+      {
+        "id": "codeql",
+        "tool": "codeql",
+        "level": "B1",
+        "rule_set": "codeql/javascript-queries@2.4.6:2",
+        "rules": [
+          "js/command-line-injection",
+          "js/shell-command-constructed-from-input"
+        ],
+        "pins": {
+          "Security/CWE-078/CommandInjection.ql": "bb85242cf730c85b04826ce914862872c0f83d58540750ae69b1f6a0951bd45c",
+          "Security/CWE-078/UnsafeShellCommandConstruction.ql": "77c3cfa9bcf11440035c6c469fc940f2c8bf418b62e60951a9423c0ff16499c4"
+        },
+        "enabled": true
+      }
+    ],
+    "evidence_steps": [
+      {
+        "id": "semgrep-evidence",
+        "enabled": true
+      }
+    ],
+    "rule_families": [
+      {
+        "id": "G4_JS_CONSTANT_COMMAND",
+        "enabled": true
+      }
+    ],
+    "merge": {
+      "enabled": true
+    },
+    "review_scope": {
+      "enabled": true,
+      "scope": "review-scope-v1"
+    },
+    "list_policy": {
+      "policy": "member",
+      "member_list": null
+    },
+    "threat_model": {
+      "mode": "as-measured"
+    },
+    "safety_policy": null
+  },
+  "files": {
+    "profiles/command-injection-v0.11/profile.json": "73cd24e4ad47c78ccc69cae6d36101def5bc2846078cacd04486ae99a27f3623",
+    "profiles/cells/CELLS.md": "aafa889f02d8b75cdf5e740d1ea59038caf6384e8b2dbd4bdfd7ecd76a411604"
+  }
+}

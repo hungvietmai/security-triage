@@ -1,0 +1,61 @@
+{
+  "kind": "cell",
+  "schema": 1,
+  "family": "path-traversal",
+  "cwe": "CWE-22",
+  "language": "python",
+  "member": {
+    "profile_id": "path-traversal-v0.5",
+    "profile": "profiles/path-traversal-v0.5/profile.json",
+    "sha256": "0f19a65006b3aaec2ff84f62374e523ff1d48d3a5d6551eda1e8f951e7c6f9a9"
+  },
+  "specification": "profiles/cells/CELLS.md",
+  "cell_id": "cell-cwe22-python-cautious-p26-v0.1",
+  "arm": "A3",
+  "components": {
+    "detection_sources": [
+      {
+        "id": "codeql",
+        "tool": "codeql",
+        "level": "B1",
+        "rule_set": "codeql/python-queries@1.8.11:2",
+        "rules": [
+          "st/cwe-22/none",
+          "st/cwe-22/all"
+        ],
+        "pins": {
+          "queries/cwe22_none.ql": "f78591a1a1b201e689fd70dc60c4e0ff9bfc2a6761089eb4a1fc2481d61044a8",
+          "queries/cwe22_all.ql": "28ca7100da0f962056e9bee44c8e49d7445d2ac70799d4cacbb615b7f0a0e870"
+        },
+        "enabled": true
+      }
+    ],
+    "evidence_steps": [],
+    "rule_families": [
+      {
+        "id": "G1_CODEQL_SAFETY_EVIDENCE",
+        "enabled": true
+      }
+    ],
+    "merge": {
+      "enabled": true
+    },
+    "review_scope": {
+      "enabled": true,
+      "scope": null
+    },
+    "list_policy": {
+      "policy": "member",
+      "member_list": null
+    },
+    "threat_model": {
+      "mode": "cautious"
+    },
+    "safety_policy": "shared-safety-v1"
+  },
+  "files": {
+    "profiles/path-traversal-v0.5/profile.json": "0f19a65006b3aaec2ff84f62374e523ff1d48d3a5d6551eda1e8f951e7c6f9a9",
+    "profiles/cells/CELLS.md": "aafa889f02d8b75cdf5e740d1ea59038caf6384e8b2dbd4bdfd7ecd76a411604",
+    "profiles/cells/CELLS-ADDENDUM-1.md": "3cec732032a8eab291e8af9e8623f98166faa6bdc83a5f6434f55cfcf1916c11"
+  }
+}

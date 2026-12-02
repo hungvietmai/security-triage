@@ -1,0 +1,100 @@
+{
+  "kind": "cell",
+  "schema": 1,
+  "family": "ssrf",
+  "cwe": "CWE-918",
+  "language": "javascript",
+  "member": {
+    "profile_id": "ssrf-v0.1",
+    "profile": "profiles/ssrf-v0.1/profile.json",
+    "sha256": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3"
+  },
+  "specification": "profiles/cells/CELLS.md",
+  "cell_id": "cell-cwe918-javascript-trusted-p26-v0.1",
+  "arm": "A3",
+  "components": {
+    "detection_sources": [
+      {
+        "id": "codeql",
+        "tool": "codeql",
+        "level": "B1",
+        "rule_set": "codeql/javascript-queries@2.4.6:1",
+        "rules": [
+          "js/request-forgery"
+        ],
+        "pins": {
+          "Security/CWE-918/RequestForgery.ql": "935b8e54e10997d0792a5c346c9a0da79c9d977c51f3a7096acfb9f6464866b1"
+        },
+        "enabled": true
+      }
+    ],
+    "evidence_steps": [],
+    "rule_families": [],
+    "merge": {
+      "enabled": true
+    },
+    "review_scope": {
+      "enabled": true,
+      "scope": null
+    },
+    "list_policy": {
+      "policy": "member",
+      "member_list": null
+    },
+    "threat_model": {
+      "mode": "trusted-environment",
+      "assumptions": [
+        {
+          "id": "program_search_path",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "shell_runtime",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "interpreter_path",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "module_search_path",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "environment_trusted",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "executed_file_trusted",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "package_source_trusted",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "working_directory_inherited",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "standard_input_inherited",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "filesystem_links_trusted",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        },
+        {
+          "id": "working_directory_trusted",
+          "basis": "EXAMPLE BASIS for a trial run only, to be replaced by the deployment's own statement; it is not a statement about any deployment"
+        }
+      ]
+    },
+    "safety_policy": "shared-safety-v1"
+  },
+  "files": {
+    "profiles/ssrf-v0.1/profile.json": "08c5eff0319a4d0c2a7bf5be50d089eeab7a488ff12afe1d52414b1275786ae3",
+    "profiles/cells/CELLS.md": "aafa889f02d8b75cdf5e740d1ea59038caf6384e8b2dbd4bdfd7ecd76a411604",
+    "profiles/cells/CELLS-ADDENDUM-1.md": "3cec732032a8eab291e8af9e8623f98166faa6bdc83a5f6434f55cfcf1916c11"
+  }
+}

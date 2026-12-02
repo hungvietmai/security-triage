@@ -1,0 +1,66 @@
+{
+  "kind": "cell",
+  "schema": 1,
+  "family": "path-traversal",
+  "cwe": "CWE-22",
+  "language": "javascript",
+  "member": {
+    "profile_id": "path-traversal-js-v0.4",
+    "profile": "profiles/path-traversal-js-v0.4/profile.json",
+    "sha256": "6c738f75e1f1ff6003a214d722ff7b35d409732e33107cb2a338a711679738fc"
+  },
+  "specification": "profiles/cells/CELLS.md",
+  "cell_id": "cell-cwe22-javascript-cautious-p26-v0.1",
+  "arm": "A3",
+  "components": {
+    "detection_sources": [
+      {
+        "id": "codeql",
+        "tool": "codeql",
+        "level": "B1",
+        "rule_set": "codeql/javascript-queries@2.4.6:2",
+        "rules": [
+          "js/path-injection",
+          "js/zipslip"
+        ],
+        "pins": {
+          "Security/CWE-022/TaintedPath.ql": "c6892a8f9b9dd4d0404f26407c4b58a6a5a8c2a5e7191106ccee4c46a3e03964",
+          "Security/CWE-022/ZipSlip.ql": "eb379ba7b0abad54444ca23576de62eac683db6252f922828f6c0197ae9a1ba3"
+        },
+        "enabled": true
+      }
+    ],
+    "evidence_steps": [
+      {
+        "id": "member-evidence",
+        "enabled": true
+      }
+    ],
+    "rule_families": [
+      {
+        "id": "G6_JS_SERVER_CHOSEN_PATH",
+        "enabled": true
+      }
+    ],
+    "merge": {
+      "enabled": true
+    },
+    "review_scope": {
+      "enabled": true,
+      "scope": null
+    },
+    "list_policy": {
+      "policy": "member",
+      "member_list": null
+    },
+    "threat_model": {
+      "mode": "cautious"
+    },
+    "safety_policy": "shared-safety-v1"
+  },
+  "files": {
+    "profiles/path-traversal-js-v0.4/profile.json": "6c738f75e1f1ff6003a214d722ff7b35d409732e33107cb2a338a711679738fc",
+    "profiles/cells/CELLS.md": "aafa889f02d8b75cdf5e740d1ea59038caf6384e8b2dbd4bdfd7ecd76a411604",
+    "profiles/cells/CELLS-ADDENDUM-1.md": "3cec732032a8eab291e8af9e8623f98166faa6bdc83a5f6434f55cfcf1916c11"
+  }
+}

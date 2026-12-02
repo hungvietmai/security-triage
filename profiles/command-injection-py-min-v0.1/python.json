@@ -1,0 +1,110 @@
+{
+  "config_id": "command-injection-py-min-v0.1-python",
+  "purpose": "Minimal candidate, Python CWE-78: command-injection-py-v0.3 without the CodeQL evidence step (rule G1) and without the dead-branch evidence rules (rule G3). Detection, the constant-command evidence (G2, G8), the review scope and the two lists are unchanged.",
+  "language": "python",
+  "review_scope": "review-scope-v1",
+  "scanners": [
+    "semgrep",
+    "bandit",
+    "codeql"
+  ],
+  "semgrep_target_selection": "worker-controlled-v1",
+  "semgrep_version": "1.178.0",
+  "codeql_version": "2.27.1",
+  "jobs": 1,
+  "timeout_seconds": 600,
+  "semgrep_rules": [
+    {
+      "path": "experiments/rules/python-upstream/dangerous-subprocess-use.yaml",
+      "sha256": "9aaf4e9fcb13afed4e60c04def4132f9f7f2baac3414dc1d7bbd5dcb29db0586",
+      "upstream_url": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/python/lang/security/dangerous-subprocess-use.yaml"
+    },
+    {
+      "path": "experiments/rules/python-upstream/dangerous-system-call.yaml",
+      "sha256": "07337088f457e2a1c96ca707bb598ad0676a53290ee5f19d82105fe87e10bf43",
+      "upstream_url": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/python/lang/security/dangerous-system-call.yaml"
+    },
+    {
+      "path": "experiments/rules/python-upstream/subprocess-shell-true.yaml",
+      "sha256": "753ba9d29d592b3d7f5086e671e424ee05138acbf75a39b663d92aa3275f5380",
+      "upstream_url": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/python/lang/security/audit/subprocess-shell-true.yaml"
+    },
+    {
+      "path": "experiments/rules/python-upstream/subprocess-injection.yaml",
+      "sha256": "3999fd54bda682edd0391678e362cd8c70b313d4aeb24252179f374604c73d66",
+      "upstream_url": "https://github.com/semgrep/semgrep-rules/blob/a84ff9cc2453ca91d581380de4b8b3f272f6f4be/python/flask/security/injection/subprocess-injection.yaml"
+    },
+    {
+      "path": "rules/semgrep/command-injection-py-v0.1/st-py-asyncio-shell.yaml",
+      "sha256": "7317e2ccff4d4cf054095160765dc9665efb981625b3b0fb2be87c383e4c16a9",
+      "origin": "project rule pack command-injection-py-v0.1"
+    },
+    {
+      "path": "rules/semgrep/command-injection-py-v0.1/st-py-pexpect.yaml",
+      "sha256": "12d64955bc5fbbd6c4667828f41748ebbdd2e9ccfa7898436939738ee72daa72",
+      "origin": "project rule pack command-injection-py-v0.1"
+    },
+    {
+      "path": "rules/semgrep/command-injection-py-v0.1/st-py-anyio-process.yaml",
+      "sha256": "bff150dbcc6d27ec3ef2fb434cc8601e4a05c6ecc16d0bd9a10c3dfa15e087f6",
+      "origin": "project rule pack command-injection-py-v0.1"
+    }
+  ],
+  "bandit": {
+    "version": "1.9.4",
+    "config": {
+      "path": "tools/bandit/bandit.ini",
+      "sha256": "1b314515b674e550d1e66986e654f32010f5d56171a114b5f98fd79068e9e6d1"
+    },
+    "rules": [
+      "B602",
+      "B603",
+      "B604",
+      "B605",
+      "B606",
+      "B607",
+      "B609"
+    ],
+    "report": "json-to-sarif-v1"
+  },
+  "codeql_queries": [
+    "queries/CommandInjection.ql",
+    "queries/UnsafeShellCommandConstruction.ql",
+    "queries/WrapperCallSite.ql"
+  ],
+  "codeql_query_sha256": {
+    "queries/CommandInjection.ql": "aaa9684ea22778f9bd8e032dc825adb7cf48f01203174c6e0b014b9d9ba1922c",
+    "queries/UnsafeShellCommandConstruction.ql": "d3e2a5c45764fe819fcf051d111f9cc1e6f02e2080b7e3ea98d06afcd0ead7fb",
+    "queries/WrapperCallSite.ql": "7c034c889bed19bafc44e64cf3bb0ebe04759ee96516e798951c79982396c345"
+  },
+  "codeql_bundle": {
+    "release": "codeql-bundle-v2.27.1",
+    "asset": "codeql-bundle-python-linux64.tar.zst",
+    "sha256": "ea86393c6c812542ae5a3a7122bcc760873707a50b25cc47d2fd7cfd514b0cb0",
+    "python_query_pack": "1.8.11",
+    "python_all_pack": "7.2.6"
+  },
+  "adjudication": {
+    "semgrep_evidence": {
+      "version": "0.2",
+      "rules": {
+        "path": "rules/semgrep/command-injection-evidence-v0.2/evidence.yaml",
+        "sha256": "16702adc1a476d7a45698230f660c107bc9cc95df5a096b9fd49d7be2ea9f0d9"
+      },
+      "argv_element_rule": "st-argv-element",
+      "argv_constant_rule": "st-argv-constant-element"
+    },
+    "partial_runs": "per-candidate-v1",
+    "reasons": "per-reason-v1"
+  },
+  "python_locator": "python-sinks-v3",
+  "review_list": "evidence-list-py-v2",
+  "codeql_query_pack": "rules/codeql/command-injection-wrapper-py-v0.1",
+  "codeql_query_pack_id": "security-triage/python-command-injection-wrapper@0.1.0",
+  "codeql_pack_files": [],
+  "codeql_query_rules": {
+    "queries/CommandInjection.ql": "py/command-line-injection",
+    "queries/UnsafeShellCommandConstruction.ql": "py/shell-command-constructed-from-input",
+    "queries/WrapperCallSite.ql": "st/cwe-78-py/wrapper-call-site"
+  }
+}

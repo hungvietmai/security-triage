@@ -1,0 +1,119 @@
+{
+  "kind": "cell",
+  "schema": 1,
+  "family": "command-injection",
+  "cwe": "CWE-78",
+  "language": "python",
+  "member": {
+    "profile_id": "command-injection-v0.11",
+    "profile": "profiles/command-injection-v0.11/profile.json",
+    "sha256": "73cd24e4ad47c78ccc69cae6d36101def5bc2846078cacd04486ae99a27f3623"
+  },
+  "specification": "profiles/cells/CELLS.md",
+  "cell_id": "cell-cwe78-python-a2-p26-v0.1",
+  "arm": "A2",
+  "components": {
+    "detection_sources": [
+      {
+        "id": "semgrep",
+        "tool": "semgrep",
+        "level": "B1",
+        "rule_set": "semgrep-pinned-4",
+        "rules": [
+          "dangerous-subprocess-use",
+          "dangerous-system-call",
+          "subprocess-shell-true",
+          "subprocess-injection"
+        ],
+        "pins": {
+          "experiments/rules/python-upstream/dangerous-subprocess-use.yaml": "9aaf4e9fcb13afed4e60c04def4132f9f7f2baac3414dc1d7bbd5dcb29db0586",
+          "experiments/rules/python-upstream/dangerous-system-call.yaml": "07337088f457e2a1c96ca707bb598ad0676a53290ee5f19d82105fe87e10bf43",
+          "experiments/rules/python-upstream/subprocess-shell-true.yaml": "753ba9d29d592b3d7f5086e671e424ee05138acbf75a39b663d92aa3275f5380",
+          "experiments/rules/python-upstream/subprocess-injection.yaml": "3999fd54bda682edd0391678e362cd8c70b313d4aeb24252179f374604c73d66"
+        },
+        "enabled": true
+      },
+      {
+        "id": "bandit",
+        "tool": "bandit",
+        "level": "B1",
+        "rule_set": "bandit-1.9.4-7",
+        "rules": [
+          "B602",
+          "B603",
+          "B604",
+          "B605",
+          "B606",
+          "B607",
+          "B609"
+        ],
+        "pins": {
+          "tools/bandit/bandit.ini": "1b314515b674e550d1e66986e654f32010f5d56171a114b5f98fd79068e9e6d1"
+        },
+        "enabled": true
+      },
+      {
+        "id": "codeql",
+        "tool": "codeql",
+        "level": "B1",
+        "rule_set": "codeql/python-queries@1.8.11:2",
+        "rules": [
+          "py/command-line-injection",
+          "py/shell-command-constructed-from-input"
+        ],
+        "pins": {
+          "Security/CWE-078/CommandInjection.ql": "aaa9684ea22778f9bd8e032dc825adb7cf48f01203174c6e0b014b9d9ba1922c",
+          "Security/CWE-078/UnsafeShellCommandConstruction.ql": "d3e2a5c45764fe819fcf051d111f9cc1e6f02e2080b7e3ea98d06afcd0ead7fb"
+        },
+        "enabled": true
+      }
+    ],
+    "evidence_steps": [
+      {
+        "id": "semgrep-evidence",
+        "enabled": true
+      },
+      {
+        "id": "codeql-evidence",
+        "enabled": true
+      }
+    ],
+    "rule_families": [
+      {
+        "id": "G1_CODEQL_SAFETY_EVIDENCE",
+        "enabled": true
+      },
+      {
+        "id": "G3_SEMGREP_DEAD_BRANCH",
+        "enabled": true
+      },
+      {
+        "id": "G2_LITERAL_COMMAND",
+        "enabled": true
+      },
+      {
+        "id": "G8_CONSTANT_ARGV",
+        "enabled": true
+      }
+    ],
+    "merge": {
+      "enabled": true
+    },
+    "review_scope": {
+      "enabled": true,
+      "scope": "review-scope-v1"
+    },
+    "list_policy": {
+      "policy": "member",
+      "member_list": null
+    },
+    "threat_model": {
+      "mode": "as-measured"
+    },
+    "safety_policy": null
+  },
+  "files": {
+    "profiles/command-injection-v0.11/profile.json": "73cd24e4ad47c78ccc69cae6d36101def5bc2846078cacd04486ae99a27f3623",
+    "profiles/cells/CELLS.md": "aafa889f02d8b75cdf5e740d1ea59038caf6384e8b2dbd4bdfd7ecd76a411604"
+  }
+}
