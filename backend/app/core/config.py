@@ -79,11 +79,39 @@ class Settings(BaseSettings):
         "multi-cwe-v0.32": "profiles/multi-cwe-v0.32/profile.json",
         "multi-cwe-v0.26": "profiles/multi-cwe-v0.26/profile.json",
         "multi-cwe-v0.27": "profiles/multi-cwe-v0.27/profile.json",
+        # The minimal candidate configuration: a composite with the safety policy in the
+        # cautious mode and an evidence dossier for every unit. Opt-in; no default names it.
+        "minimal-v0.1": "profiles/minimal-v0.1/profile.json",
+        # minimal-v0.1 with rule G8 unable to filter (coordinator's decision, 2026-12-02).
+        "minimal-v0.2": "profiles/minimal-v0.2/profile.json",
     }
     # CodeQL bundle directory; query packs live under qlpacks/ (tools/install-scanners.sh).
     codeql_home: Path = Path("/opt/codeql")
     scanner_workers: int = Field(default=2, ge=1, le=2)
     artifact_upload_workers: int = Field(default=4, ge=1, le=8)
+
+    # Scan lifecycle (app.workflows.scans.lifecycle). A running attempt renews its lease every
+    # scan_heartbeat_seconds; a running scan whose lease has run out (scan_lease_seconds without
+    # a renewal) is interrupted. A queued scan fails when no worker has been seen for
+    # scan_queue_worker_grace_seconds since it was queued, and in any case once it has waited
+    # scan_queue_timeout_seconds. The API checks every scan_reconcile_interval_seconds (0: off).
+    scan_heartbeat_seconds: int = Field(default=30, ge=1)
+    scan_lease_seconds: int = Field(default=180, ge=10)
+    scan_queue_worker_grace_seconds: int = Field(default=600, ge=10)
+    scan_queue_timeout_seconds: int = Field(default=86400, ge=60)
+    scan_reconcile_interval_seconds: int = Field(default=30, ge=0)
+    # How long a request waits for the queue to take a new scan before the scan is recorded as
+    # failed and the answer is 503 (0: wait for the broker client's own timeouts and retries).
+    scan_enqueue_timeout_seconds: float = Field(default=4.0, ge=0)
+    # Processing time limit of one scan (the task's soft limit); None keeps the computed default
+    # that covers the largest profile (app.workflows.scans.task.SOFT_TIME_LIMIT).
+    scan_time_limit_seconds: int | None = Field(default=None, ge=60)
+
+    @model_validator(mode="after")
+    def check_scan_lease(self) -> "Settings":
+        if self.scan_heartbeat_seconds * 2 > self.scan_lease_seconds:
+            raise ValueError("scan_lease_seconds must be at least twice scan_heartbeat_seconds")
+        return self
 
     @model_validator(mode="after")
     def derive_local_urls(self) -> "Settings":

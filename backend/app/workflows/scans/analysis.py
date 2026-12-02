@@ -15,6 +15,8 @@ from app.scanners.process import InvokeCallable, ProcessRecord
 from app.scanners.profile import EvidenceProfile, ScanProfile
 from app.scanners.provenance import digest
 from app.scanners.sarif import unanalysed_files
+from app.scanners.sarif_reader import reader_kwargs
+from app.scanners.sarif_reader import unanalysed_files as read_unanalysed_files
 from app.scanners.semgrep import run_sink_locator
 from app.triage.adjudicate import (
     adjudicate,
@@ -26,6 +28,8 @@ from app.triage.adjudicate import (
 from app.triage.argv_proof import argv_evidence_index, constant_argv_proofs
 from app.triage.assess import assert_finding_conservation, assess_units, verified_definitions
 from app.triage.const_origin import constant_origin_proofs
+from app.triage.constant_scope import rescope
+from app.triage.evidence_record import attach_records
 from app.triage.policy import validate_policy
 from app.triage.reconcile import (
     RECONCILIATION_VERSION,
@@ -138,7 +142,11 @@ PER_REASON = "per-reason-v1"
 
 
 def _unanalysed(
-    result: PipelineResult, scanners: list[str], output: Path, unparsed: list[str] | None
+    result: PipelineResult,
+    scanners: list[str],
+    output: Path,
+    unparsed: list[str] | None,
+    reader: str | None = None,
 ) -> frozenset[str] | None:
     """Every file a detection scanner or the sink locator did not analyse; None when unknown.
 
@@ -154,6 +162,9 @@ def _unanalysed(
             continue
         log = output / f"{name}.sarif"
         named = unanalysed_files(log.read_bytes()) if status == "partial" and log.is_file() else []
+        if reader is not None and status == "partial" and log.is_file():
+            # The config names a reader (`sarif_reader`): the files are that reader's.
+            named = read_unanalysed_files(log.read_bytes(), reader=reader)
         if not named:
             return None
         files.update(named)
@@ -449,7 +460,7 @@ def _assess_pipeline(
         complete=complete,
         per_candidate=per_candidate,
         unanalysed_files=(
-            _unanalysed(result, config["scanners"], output, unparsed)
+            _unanalysed(result, config["scanners"], output, unparsed, config.get("sarif_reader"))
             if per_candidate and not complete
             else None
         ),
@@ -463,6 +474,18 @@ def _assess_pipeline(
         origin_evidence=origin_evidence,
         origin_proofs=origin_proofs,
     )
+    adjudication = config.get("adjudication", {})
+    if "constant_scope" in adjudication:
+        # Opt-in (command-injection-py-v0.4): rules G2/G8 keep a filter only when the proof says
+        # what runs (app.triage.constant_scope). Without the key this step does not run.
+        assessments = rescope(
+            assessments,
+            scope=adjudication["constant_scope"],
+            record=adjudication.get("assumption_record"),
+        )
+    if "assumption_record" in adjudication:
+        # Opt-in: every decision stores its evidence record and state (app.triage.evidence_record).
+        assessments = attach_records(assessments, record=adjudication["assumption_record"])
     return units, assessments
 
 
@@ -520,6 +543,7 @@ def scan_language(
         semgrep_evidence=config.get("adjudication", {}).get("semgrep_evidence"),
         semgrep_target_selection=config.get("semgrep_target_selection"),
         invoke_fn=invoke_fn,
+        **reader_kwargs(config),
     )
     versions = {"semgrep": config["semgrep_version"], "codeql": config["codeql_version"]}
     versions.update({tool: config[tool]["version"] for tool in SCREENING_CONFIGS if tool in config})
@@ -596,6 +620,7 @@ def scan_language_evidence(
         codeql_ram_mb=2048,
         max_workers=settings.scanner_workers,
         invoke_fn=invoke_fn,
+        **reader_kwargs(config),
     )
     units: list[ReconciledUnit] = []
     assessments: list[dict[str, Any]] = []

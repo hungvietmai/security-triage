@@ -10,6 +10,7 @@ from urllib.parse import unquote
 from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.provenance import digest, pinned_file
 from app.scanners.sarif import Finding, sarif_findings
+from app.scanners.sarif_reader import step_complete
 
 STAGED_CONFIG = "eslint.config.mjs"
 # Installed by npm ci next to the pinned configuration (tools/install-scanners.sh).
@@ -36,6 +37,7 @@ def run_eslint(
     rules: Sequence[str],
     timeout_seconds: float,
     invoke_fn: InvokeCallable = invoke,
+    sarif_reader: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
     """Run the configured ESLint rules on the whole source tree and return its SARIF results."""
     if not rules or any(not isinstance(rule, str) or not rule for rule in rules):
@@ -69,6 +71,8 @@ def run_eslint(
     if not sarif.exists():
         raise RuntimeError("Scanner produced no SARIF output")
     findings, complete = sarif_findings(sarif, "eslint", snapshot_sha256)
+    # ESLint's formatter writes absolute file URIs: the reader needs the source root.
+    complete = step_complete(sarif, record, complete, reader=sarif_reader, source_root=source)
     for finding in findings:
         finding["reported_path"] = _relative_path(finding["reported_path"], source)
     record["raw_findings"] = len(findings)

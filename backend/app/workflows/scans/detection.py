@@ -47,6 +47,7 @@ from app.scanners.acquisition import load_source_texts
 from app.scanners.passes import STAGED_RULE_ID
 from app.scanners.process import InvokeCallable
 from app.scanners.profile import DetectionProfile
+from app.scanners.sarif_reader import reader_kwargs
 from app.triage.adjudicate import ADJUDICATION_VERSION, REVIEW, RUN_INCOMPLETE
 from app.triage.parser_differential import adjudicate_interpretation_pairs
 from app.triage.path_barrier_units import adjudicate_barrier_units
@@ -789,6 +790,8 @@ def scan_language_detection(
         # The profile's own pinned pack (load_detection_profile checked its bytes).
         pack = profile.root / config["codeql_query_pack"]
     extra: dict[str, Any] = {"bandit": config.get("bandit")} if merging else {}
+    # A config that names a SARIF reader has its passes read by it (nothing without the key).
+    extra.update(reader_kwargs(config))
     result = run_pipeline_fn(
         scanners=config["scanners"],
         language=language,
@@ -846,6 +849,9 @@ def scan_language_detection(
             locator["error"] = (
                 f"{len(unparsed)} Python file(s) could not be parsed; no call located there"
             )
+            # The policy step reads a unit's file state from this list; without it the state
+            # is `unknown`, which is never taken as analysed (defect 4).
+            locator["unparsed_files"] = sorted(unparsed)
         result.steps["sink-locator"] = locator  # type: ignore[assignment]
     unit_version = (
         DETECTION_UNIT_VERSION_V4

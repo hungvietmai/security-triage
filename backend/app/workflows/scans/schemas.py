@@ -25,7 +25,7 @@ ReviewListName = Literal["review", "reference"]
 # evidence-list-v1 writes a free-text reason, so the field is a string.
 DispositionCount = Literal["review", "filtered", "out_of_scope", "reference"]
 # The order of a scan's unit list: the queue (tier, then unit key) or the evidence order.
-ReviewOrder = Literal["queue", "evidence"]
+ReviewOrder = Literal["queue", "evidence", "placement"]
 # An analysis family of a scan; "unassigned" holds findings whose family could not be named.
 FamilyName = Literal[
     "command-injection",
@@ -47,6 +47,17 @@ FamilyName = Literal[
 #   not_assessed    a scan written before filtering existed.
 EvidenceState = Literal[
     "refuted", "not_refuted", "insufficient", "unavailable", "not_applicable", "not_assessed"
+]
+# A scan's state (app.workflows.scans.lifecycle). "queued" and "running" are the only states a
+# scan leaves; the five terminal ones are never merged:
+#   completed    every step completed;
+#   partial      some steps did not complete; the results of the others are stored;
+#   failed       ended with an error, or never started; no result;
+#   interrupted  stopped from outside before it finished (its worker died or restarted, its lease
+#                ran out, the processing time limit was reached); no result;
+#   cancelled    cancelled by the user; no result.
+ScanStatus = Literal[
+    "queued", "running", "completed", "partial", "failed", "interrupted", "cancelled"
 ]
 
 
@@ -120,6 +131,8 @@ class ScanCreate(InputSchema):
         "multi-cwe-v0.32",
         "multi-cwe-v0.26",
         "multi-cwe-v0.27",
+        "minimal-v0.1",
+        "minimal-v0.2",
     ] = Field(
         default="command-injection-v0.1",
         description="command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and "
@@ -274,7 +287,7 @@ class ScanCreate(InputSchema):
 class ScanAccepted(BaseModel):
     scan_id: uuid.UUID
     snapshot_id: uuid.UUID
-    status: str
+    status: ScanStatus
 
 
 class SnapshotRead(ReadSchema):
@@ -294,6 +307,11 @@ class ToolRunRead(ReadSchema):
     tool_version: str | None
     exit_code: int | None
     error_message: str | None
+    unanalysed_files: list[str] | None = Field(
+        default=None,
+        description="For a partial run: the files its stored SARIF says it did not analyse "
+        "(tool execution notifications); None when the run completed or its log names none",
+    )
 
 
 class FamilyRun(BaseModel):
@@ -350,12 +368,26 @@ class FamilyRead(BaseModel):
 class ScanRead(BaseModel):
     id: uuid.UUID
     project_id: uuid.UUID
-    status: str
+    status: ScanStatus
     profile: str | None
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
     error_message: str | None
+    worker: str | None = Field(
+        default=None, description="Celery node of the attempt that holds or last held the scan"
+    )
+    lease_expires_at: datetime | None = Field(
+        default=None,
+        description="While running: the time by which the worker must renew its lease, or the "
+        "scan is interrupted",
+    )
+    retry_of: uuid.UUID | None = Field(
+        default=None, description="The failed, interrupted or cancelled scan this one repeats"
+    )
+    retried_by: uuid.UUID | None = Field(
+        default=None, description="The scan that repeats this one, when it was started again"
+    )
     reconciler_version: str | None
     policy_version: str | None
     snapshot: SnapshotRead
@@ -662,6 +694,11 @@ class ScanReport(BaseModel):
         description="For a composite scan: composition version and the pinned member profiles"
     )
     candidates: list[ReportCandidate]
+    incomplete_tool_runs: list[ToolRunRead] = Field(
+        default_factory=list,
+        description="Tool runs that did not complete, with their error and, for a partial run, "
+        "the files its stored SARIF says it did not analyse",
+    )
 
 
 class ComparedAlert(BaseModel):

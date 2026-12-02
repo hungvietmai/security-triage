@@ -79,6 +79,7 @@ def run_pipeline(
     codeql_evidence: Mapping[str, Any] | None = None,
     semgrep_evidence: Mapping[str, Any] | None = None,
     semgrep_target_selection: str | None = None,
+    sarif_reader: str | None = None,
     invoke_fn: InvokeCallable = invoke,
     tool_version_fn: ToolVersionCallable = tool_version,
 ) -> PipelineResult:
@@ -94,9 +95,13 @@ def run_pipeline(
     `semgrep_target_selection` names the ignore file the worker writes into the extracted
     source before any tool runs (see `control_semgrep_targets`); None keeps Semgrep's default
     selection. In both cases an ignore file shipped inside the scanned source is removed.
+    `sarif_reader` names the reader of every step's SARIF log
+    (`app.scanners.sarif_reader.READERS`); None keeps `sarif_findings` alone, as before.
     """
     if max_workers < 1:
         raise ValueError("Scanner workers must be positive")
+    # Passed on only when a reader is named, so every adapter is called as before without one.
+    reader: dict[str, Any] = {} if sarif_reader is None else {"sarif_reader": sarif_reader}
     if semgrep_target_selection is not None:
         control_semgrep_targets(source, semgrep_target_selection)
     else:
@@ -150,6 +155,7 @@ def run_pipeline(
                         jobs=jobs,
                         timeout_seconds=timeout_seconds,
                         invoke_fn=invoke_fn,
+                        **reader,
                     )
                 elif tool == "bandit":
                     assert screening is not None
@@ -165,6 +171,7 @@ def run_pipeline(
                         invoke_fn=invoke_fn,
                         report=screening.get("report", bandit_report.SARIF),
                         version=screening.get("version"),
+                        **reader,
                     )
                 else:
                     assert screening is not None
@@ -179,6 +186,7 @@ def run_pipeline(
                         rules=screening["rules"],
                         timeout_seconds=timeout_seconds,
                         invoke_fn=invoke_fn,
+                        **reader,
                     )
                 steps[tool] = record
                 findings.extend(tool_findings)
@@ -194,6 +202,7 @@ def run_pipeline(
                             jobs=jobs,
                             timeout_seconds=timeout_seconds,
                             invoke_fn=invoke_fn,
+                            **reader,
                         )
                         steps["semgrep-evidence"] = evidence_record
                     except (KeyError, OSError, RuntimeError, ValueError) as exc:
@@ -225,6 +234,7 @@ def run_pipeline(
                 ram_mb=codeql_ram_mb,
                 timeout_seconds=timeout_seconds,
                 invoke_fn=invoke_fn,
+                **reader,
             )
             steps["codeql-create"] = result.create_record
             steps[tool] = result.analyze_record
@@ -245,6 +255,7 @@ def run_pipeline(
                         ram_mb=codeql_ram_mb,
                         timeout_seconds=timeout_seconds,
                         invoke_fn=invoke_fn,
+                        **reader,
                     )
                     steps["codeql-evidence"] = record
                 except (KeyError, OSError, RuntimeError, ValueError) as exc:

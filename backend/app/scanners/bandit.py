@@ -18,6 +18,7 @@ from app.scanners.passes import require_report
 from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.provenance import digest, pinned_file
 from app.scanners.sarif import Finding, sarif_findings
+from app.scanners.sarif_reader import step_complete
 
 STAGED_CONFIG = "bandit.ini"
 
@@ -35,6 +36,7 @@ def run_bandit(
     invoke_fn: InvokeCallable = invoke,
     report: str = bandit_report.SARIF,
     version: str | None = None,
+    sarif_reader: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
     """Run the configured Bandit tests on the whole source tree and return its SARIF results."""
     if not tests or any(not isinstance(test, str) or not test for test in tests):
@@ -76,6 +78,7 @@ def run_bandit(
     elif not sarif.exists():
         raise RuntimeError("Scanner produced no SARIF output")
     findings, complete = sarif_findings(sarif, "bandit", snapshot_sha256)
+    complete = step_complete(sarif, record, complete, reader=sarif_reader)
     record["raw_findings"] = len(findings)
     record["sarif_sha256"] = digest(sarif)
     if record["status"] == "completed" and not complete:

@@ -28,7 +28,13 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Readiness */
+    /**
+     * Readiness
+     * @description PostgreSQL, Redis, storage and the scan workers with their tools.
+     *
+     *     503 when the API itself cannot serve; a missing scan worker gives status `degraded` with
+     *     200, since the API still answers (the container healthcheck reads this endpoint).
+     */
     get: operations["readiness_api_v1_health_ready_get"];
     put?: never;
     post?: never;
@@ -88,6 +94,9 @@ export interface paths {
     /**
      * Create Scan
      * @description Queue a scan of a named npm package version or GitHub commit; the server builds the URL.
+     *
+     *     When the queue (Redis) cannot be reached the scan is recorded as failed with the reason and
+     *     the answer is 503: no scan is left queued without a message.
      */
     post: operations["create_scan_api_v1_projects__project_id__scans_post"];
     delete?: never;
@@ -106,10 +115,54 @@ export interface paths {
     /**
      * Get Scan
      * @description Status with timestamps, tool runs and the number of units per priority.
+     *
+     *     A partial tool run names the files its stored SARIF says it did not analyse.
      */
     get: operations["get_scan_api_v1_scans__scan_id__get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/scans/{scan_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel Scan
+     * @description Cancel a queued or running scan. Nothing it computes afterwards is stored.
+     */
+    post: operations["cancel_scan_api_v1_scans__scan_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/scans/{scan_id}/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry Scan
+     * @description Start a failed, interrupted or cancelled scan again, as a new scan of the same snapshot.
+     *
+     *     Repeating the request returns the same new scan: a scan is started again at most once.
+     */
+    post: operations["retry_scan_api_v1_scans__scan_id__retry_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -125,7 +178,8 @@ export interface paths {
     };
     /**
      * List Units
-     * @description Location units in queue order (P1, P2, U, P3, P4, then unit_key) or in evidence order.
+     * @description Location units in queue order (P1, P2, U, P3, P4, then unit_key), in evidence order, or in
+     *     placement order.
      *
      *     `disposition=review` is the main review list; `filtered` lists what evidence removed.
      *     `review_list=reference` selects the review units on the reference list, `review` the
@@ -133,6 +187,8 @@ export interface paths {
      *     `family` selects one analysis family (one CWE) of the scan. `order` defaults to the scan's
      *     `review_order`: `evidence` for multi-cwe-v0.14 (experimental), else `queue`. In evidence
      *     order each unit carries `review_order`, why it has its place; ties keep the queue order.
+     *     `order=placement` (display order, additive) lists the review list first, then the reference
+     *     list, then the units outside both, each by queue order; it never changes membership.
      */
     get: operations["list_units_api_v1_scans__scan_id__units_get"];
     put?: never;
@@ -173,6 +229,9 @@ export interface paths {
     /**
      * Get Report
      * @description Before/after report: alerts per tool, merged candidates, what was filtered and why.
+     *
+     *     `incomplete_tool_runs` names every tool run that did not complete and the files a partial
+     *     run did not analyse.
      */
     get: operations["get_report_api_v1_scans__scan_id__report_get"];
     put?: never;
@@ -228,10 +287,123 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/scans/{scan_id}/units/{unit_id}/assumptions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Unit Assumptions
+     * @description What a unit's filter decision rests on: typed assumptions, gaps and the three-way state.
+     *
+     *     Derived when read from the stored decision (filter-assumptions-v1); nothing is stored and no
+     *     decision changes. `reading=strict` also counts the shell a platform chooses for a command
+     *     string (COMSPEC on Windows).
+     */
+    get: operations["get_unit_assumptions_api_v1_scans__scan_id__units__unit_id__assumptions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/scans/{scan_id}/policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Scan Policy
+     * @description What the safety policy did in a scan, the filtered counts kept apart.
+     *
+     *     404 for a scan of any profile that names no safety policy.
+     */
+    get: operations["get_scan_policy_api_v1_scans__scan_id__policy_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/scans/{scan_id}/units/{unit_id}/dossier": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Unit Dossier
+     * @description The evidence dossier of a unit: who reported it, where, on what code evidence, under
+     *     which conditions and assumptions, with what coverage, why it has its place, and what was
+     *     decided against what the rule proposed.
+     */
+    get: operations["get_unit_dossier_api_v1_scans__scan_id__units__unit_id__dossier_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * AssumptionItem
+     * @description One typed assumption or gap, and the stored field or command word it comes from.
+     */
+    AssumptionItem: {
+      /**
+       * Id
+       * @description Type from the closed vocabulary of filter-assumptions-v1
+       */
+      id: string;
+      /**
+       * Category
+       * @description runtime, model or evidence
+       */
+      category: string;
+      /** Statement */
+      statement: string;
+      /**
+       * Rule
+       * @description The filter rule whose evidence it concerns
+       */
+      rule: string;
+      /**
+       * Applies To
+       * @description The word of the command, field or value it is about
+       */
+      applies_to: string;
+      /**
+       * Derived From
+       * @description The stored field it was read from
+       */
+      derived_from: string;
+    };
+    /**
+     * CheckedCondition
+     * @description A condition the rule's evidence checked on the code (G6: checked_by_query).
+     */
+    CheckedCondition: {
+      /** Source Id */
+      source_id: string;
+      /** Statement */
+      statement: string | null;
+      /** Derived From */
+      derived_from: string;
+    };
     /** ComparedAlert */
     ComparedAlert: {
       /** Tool */
@@ -394,6 +566,15 @@ export interface components {
     ErrorResponse: {
       /** Detail */
       detail: string;
+    };
+    /** EvidenceRef */
+    EvidenceRef: {
+      /** Rule */
+      rule: string | null;
+      /** Tool */
+      tool: string | null;
+      /** Kind */
+      kind: string | null;
     };
     /**
      * FamilyRead
@@ -708,10 +889,13 @@ export interface components {
     Readiness: {
       /**
        * Status
+       * @description degraded when any check is not ok; the response is 503 only when the API's own dependencies (PostgreSQL, Redis, storage) are not, so a missing worker answers 200 with status degraded
        * @enum {string}
        */
       status: "ok" | "degraded";
       checks: components["schemas"]["ReadinessChecks"];
+      /** Workers */
+      workers?: components["schemas"]["WorkerRead"][];
     };
     /** ReadinessChecks */
     ReadinessChecks: {
@@ -730,6 +914,12 @@ export interface components {
        * @enum {string}
        */
       storage: "ok" | "unavailable";
+      /**
+       * Worker
+       * @description ok when at least one scan worker renewed its record in the last minute
+       * @enum {string}
+       */
+      worker: "ok" | "unavailable";
     };
     /** ReportCandidate */
     ReportCandidate: {
@@ -1138,8 +1328,18 @@ export interface components {
        * Format: uuid
        */
       snapshot_id: string;
-      /** Status */
-      status: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "queued"
+        | "running"
+        | "completed"
+        | "partial"
+        | "failed"
+        | "interrupted"
+        | "cancelled";
     };
     /**
      * ScanComparison
@@ -1223,7 +1423,69 @@ export interface components {
         | "multi-cwe-v0.31"
         | "multi-cwe-v0.32"
         | "multi-cwe-v0.26"
-        | "multi-cwe-v0.27";
+        | "multi-cwe-v0.27"
+        | "minimal-v0.1"
+        | "minimal-v0.2";
+    };
+    /**
+     * ScanPolicy
+     * @description What the safety policy did in a scan; a state of evidence is not a verdict on the code.
+     */
+    ScanPolicy: {
+      /**
+       * Scan Id
+       * Format: uuid
+       */
+      scan_id: string;
+      /**
+       * Scan Status
+       * @description The scan's own state. Only `completed` is complete: a `partial` scan's counts come from the steps that completed
+       */
+      scan_status: string;
+      /**
+       * Complete
+       * @description Whether every step of the scan completed
+       */
+      complete: boolean;
+      /** Profile */
+      profile: string | null;
+      /** Policy */
+      policy: string;
+      /** Mode */
+      mode: string;
+      /**
+       * Rule Proposals
+       * @description Units a rule of a member proposed to filter; the policy reviewed each
+       */
+      rule_proposals: number;
+      /**
+       * States
+       * @description Those units by the state the decision rests on: safe_on_evidence, conditional, not_enough_evidence
+       */
+      states: {
+        [key: string]: number;
+      };
+      /**
+       * Filtered Counts
+       * @description Filtered units by what the filter rests on. `on_evidence` alone is 'filtered as safe on evidence'; the other counts are conditional decisions, or filters without a derived state, and are never added to it
+       */
+      filtered_counts: {
+        [key: string]: number;
+      };
+      /**
+       * Kept By Policy
+       * @description Units a rule proposed to filter and the policy kept for review
+       */
+      kept_by_policy: number;
+      /**
+       * Languages
+       * @description Per language the policy summary (policy-summary-v1), with the counts of each weakness group
+       */
+      languages: {
+        [key: string]: {
+          [key: string]: unknown;
+        };
+      };
     };
     /** ScanRead */
     ScanRead: {
@@ -1237,8 +1499,18 @@ export interface components {
        * Format: uuid
        */
       project_id: string;
-      /** Status */
-      status: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "queued"
+        | "running"
+        | "completed"
+        | "partial"
+        | "failed"
+        | "interrupted"
+        | "cancelled";
       /** Profile */
       profile: string | null;
       /**
@@ -1252,6 +1524,26 @@ export interface components {
       finished_at: string | null;
       /** Error Message */
       error_message: string | null;
+      /**
+       * Worker
+       * @description Celery node of the attempt that holds or last held the scan
+       */
+      worker?: string | null;
+      /**
+       * Lease Expires At
+       * @description While running: the time by which the worker must renew its lease, or the scan is interrupted
+       */
+      lease_expires_at?: string | null;
+      /**
+       * Retry Of
+       * @description The failed, interrupted or cancelled scan this one repeats
+       */
+      retry_of?: string | null;
+      /**
+       * Retried By
+       * @description The scan that repeats this one, when it was started again
+       */
+      retried_by?: string | null;
       /** Reconciler Version */
       reconciler_version: string | null;
       /** Policy Version */
@@ -1280,7 +1572,7 @@ export interface components {
        * @description Default order of the unit list: 'evidence' for a profile that names one (multi-cwe-v0.14), else 'queue'
        * @enum {string}
        */
-      review_order: "queue" | "evidence";
+      review_order: "queue" | "evidence" | "placement";
     };
     /**
      * ScanReport
@@ -1359,6 +1651,11 @@ export interface components {
       } | null;
       /** Candidates */
       candidates: components["schemas"]["ReportCandidate"][];
+      /**
+       * Incomplete Tool Runs
+       * @description Tool runs that did not complete, with their error and, for a partial run, the files its stored SARIF says it did not analyse
+       */
+      incomplete_tool_runs?: components["schemas"]["ToolRunRead"][];
     };
     /** SnapshotRead */
     SnapshotRead: {
@@ -1404,6 +1701,83 @@ export interface components {
       exit_code: number | null;
       /** Error Message */
       error_message: string | null;
+      /**
+       * Unanalysed Files
+       * @description For a partial run: the files its stored SARIF says it did not analyse (tool execution notifications); None when the run completed or its log names none
+       */
+      unanalysed_files?: string[] | null;
+    };
+    /**
+     * UnitAssumptions
+     * @description What a unit's filter decision rests on, derived at read time from the stored record.
+     *
+     *     Nothing is stored and no decision changes. `state` is set only for a filtered unit whose
+     *     rules the derivation models: safe_on_evidence (no assumption, no gap), conditional
+     *     (assumptions only) or not_enough_evidence (a gap; this does not mean unsafe).
+     */
+    UnitAssumptions: {
+      /**
+       * Unit Id
+       * Format: uuid
+       */
+      unit_id: string;
+      /**
+       * Disposition
+       * @enum {string}
+       */
+      disposition: "review" | "filtered" | "out_of_scope";
+      /** Version */
+      version: string;
+      /** Forms Version */
+      forms_version: string;
+      /**
+       * Reading
+       * @enum {string}
+       */
+      reading: "posix" | "strict";
+      /**
+       * Applies
+       * @description False when the unit is not filtered
+       */
+      applies: boolean;
+      /**
+       * Modelled
+       * @description False when a filter rule is outside the vocabulary
+       */
+      modelled: boolean;
+      /** State */
+      state:
+        ("safe_on_evidence" | "conditional" | "not_enough_evidence") | null;
+      /** Rules */
+      rules: string[];
+      /** Family */
+      family: string | null;
+      /** Weakness Scope */
+      weakness_scope: components["schemas"]["WeaknessScope"][];
+      validity_scope: components["schemas"]["ValidityScope"] | null;
+      /** Evidence */
+      evidence: components["schemas"]["EvidenceRef"][];
+      /** Assumptions */
+      assumptions: components["schemas"]["AssumptionItem"][];
+      /** Gaps */
+      gaps: components["schemas"]["AssumptionItem"][];
+      /** Checked */
+      checked: components["schemas"]["CheckedCondition"][];
+      /**
+       * Forms
+       * @description Command forms recognised (exec-forms-v1)
+       */
+      forms: string[];
+      /**
+       * Recorded Marker
+       * @description The decision's stored `assumptions` marker, shown as stored and not used
+       */
+      recorded_marker: string[] | null;
+      /**
+       * Kept Because
+       * @description Why a unit that is not filtered was kept
+       */
+      kept_because: string[];
     };
     /** UnitDetail */
     UnitDetail: {
@@ -1550,6 +1924,38 @@ export interface components {
       findings: components["schemas"]["FindingRead"][];
     };
     /**
+     * UnitDossier
+     * @description The evidence dossier of one unit (evidence-dossier-v1) and the policy's own record.
+     */
+    UnitDossier: {
+      /**
+       * Unit Id
+       * Format: uuid
+       */
+      unit_id: string;
+      /**
+       * Scan Status
+       * @description The scan's own state; the dossier of a `partial` scan states its coverage
+       */
+      scan_status: string;
+      /** Disposition */
+      disposition: string;
+      /**
+       * Dossier
+       * @description Eight parts: sources (tool, rule, origin class), location (file, lines, sink), code_evidence (every item with file and line), conditions, assumptions, coverage (every step with its status; for a partial step the state of the unit's file), priority (list, list rule, reason, tier), decision (final, the policy's decision, code and state, and the rule's proposal)
+       */
+      dossier: {
+        [key: string]: unknown;
+      };
+      /**
+       * Policy Decision
+       * @description The safety policy's full record when a rule proposed to filter the unit or the evidence provider had something to show; else null
+       */
+      policy_decision: {
+        [key: string]: unknown;
+      } | null;
+    };
+    /**
      * UnitListItem
      * @description A unit as the list gives it; in evidence order it also says why it has its place.
      */
@@ -1675,6 +2081,74 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
+    /** ValidityScope */
+    ValidityScope: {
+      /**
+       * Extent
+       * @description call, file or analysed_program
+       */
+      extent: string;
+      /**
+       * Run
+       * @description this_run: the evidence holds for the run that produced it
+       */
+      run: string;
+      /** Partial Run */
+      partial_run: boolean;
+      /** Unanalysed Files */
+      unanalysed_files: string[];
+      /**
+       * Not Recorded
+       * @description Keyword arguments a proof accepted without recording their value
+       */
+      not_recorded: string[];
+    };
+    /** WeaknessScope */
+    WeaknessScope: {
+      /** Rule */
+      rule: string;
+      /** Cwe */
+      cwe: string;
+      /**
+       * Extent
+       * @description call, file or analysed_program
+       */
+      extent: string;
+      /**
+       * Assessed
+       * @description What the rule's evidence shows
+       */
+      assessed: string;
+      /**
+       * Not Assessed
+       * @description Related weaknesses the rule does not assess
+       */
+      not_assessed: string[];
+    };
+    /**
+     * WorkerRead
+     * @description A live scan worker and the tools it found when it started (scripts.check_worker).
+     */
+    WorkerRead: {
+      /** Hostname */
+      hostname: string;
+      /** Started At */
+      started_at?: string | null;
+      /** Seen At */
+      seen_at?: string | null;
+      /**
+       * Tools
+       * @description Installed version of each analysis tool; null when the tool is missing (Joern is optional: without it the deep mode's joern-confirm step fails and rule G9 filters nothing)
+       */
+      tools?: {
+        [key: string]: string | null;
+      };
+      /**
+       * Joern Profiles
+       * @description Profiles whose rule G9 asks Joern for its second source
+       */
+      joern_profiles?: string[];
+    };
   };
   responses: never;
   parameters: never;
@@ -1722,7 +2196,7 @@ export interface operations {
           "application/json": components["schemas"]["Readiness"];
         };
       };
-      /** @description A dependency is unavailable */
+      /** @description A dependency of the API is unavailable */
       503: {
         headers: {
           [name: string]: unknown;
@@ -1886,6 +2360,15 @@ export interface operations {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
+      /** @description The scan queue is unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
     };
   };
   get_scan_api_v1_scans__scan_id__get: {
@@ -1928,6 +2411,113 @@ export interface operations {
       };
     };
   };
+  cancel_scan_api_v1_scans__scan_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        scan_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanRead"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The scan has already finished */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  retry_scan_api_v1_scans__scan_id__retry_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        scan_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanAccepted"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The scan cannot be started again */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description The scan queue is unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_units_api_v1_scans__scan_id__units_get: {
     parameters: {
       query?: {
@@ -1947,7 +2537,7 @@ export interface operations {
               | "unassigned"
             )
           | null;
-        order?: ("queue" | "evidence") | null;
+        order?: ("queue" | "evidence" | "placement") | null;
         /** @description Maximum number of items to return */
         limit?: number;
         /** @description Number of items to skip */
@@ -2143,6 +2733,130 @@ export interface operations {
       };
       /** @description Not finished, or not the same snapshot */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_unit_assumptions_api_v1_scans__scan_id__units__unit_id__assumptions_get: {
+    parameters: {
+      query?: {
+        reading?: "posix" | "strict";
+      };
+      header?: never;
+      path: {
+        unit_id: string;
+        scan_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnitAssumptions"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_scan_policy_api_v1_scans__scan_id__policy_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        scan_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanPolicy"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_unit_dossier_api_v1_scans__scan_id__units__unit_id__dossier_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        unit_id: string;
+        scan_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnitDossier"];
+        };
+      };
+      /** @description Not found */
+      404: {
         headers: {
           [name: string]: unknown;
         };

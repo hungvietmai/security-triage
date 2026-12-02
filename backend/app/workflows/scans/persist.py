@@ -5,16 +5,17 @@ triage), which features themselves may not import.
 """
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import delete, update
+from sqlalchemy import ColumnElement, and_, delete, select, update
 from sqlalchemy.orm import Session
 
 from app.features.findings.models import Finding
 from app.features.scans.models import Scan, ToolRun
 from app.features.sources.models import SourceSnapshot
 from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
+from app.workflows.scans.exceptions import ScanClaimLost
 from app.workflows.scans.results import LanguageResult, ScanResult
 
 # Steps stored as tool runs. "semgrep-evidence" and "codeql-evidence" are adjudication steps:
@@ -24,26 +25,78 @@ SCANNERS = ("semgrep", "semgrep-evidence", "bandit", "eslint", "codeql", "codeql
 _TOOL_STATUS = {"completed": "completed", "partial": "partial"}
 
 
-def claim_scan(session: Session, scan_id: uuid.UUID, *, now: datetime) -> bool:
-    """Mark a queued scan running. A redelivered or retried task may resume a running one."""
+def claim_scan(
+    session: Session,
+    scan_id: uuid.UUID,
+    *,
+    now: datetime,
+    worker: str | None = None,
+    lease_seconds: int = 180,
+) -> uuid.UUID | None:
+    """Mark a queued scan running and return this attempt's claim token; None if not claimable.
+
+    A redelivered or retried task may resume a running one: the new claim replaces the old one,
+    so the attempt that held it can no longer write anything (`owns`).
+    """
+    token = uuid.uuid4()
     claimed_id = session.scalar(
         update(Scan)
         .where(Scan.id == scan_id, Scan.status.in_(("queued", "running")))
-        .values(status="running", started_at=now, finished_at=None, error_message=None)
+        .values(
+            status="running",
+            started_at=now,
+            finished_at=None,
+            error_message=None,
+            claim_token=token,
+            worker=worker,
+            lease_expires_at=now + timedelta(seconds=lease_seconds),
+        )
         .returning(Scan.id)
     )
     session.commit()
-    return claimed_id is not None
+    return token if claimed_id is not None else None
 
 
-def mark_scan_failed(session: Session, scan_id: uuid.UUID, reason: str, *, now: datetime) -> None:
+def owns(claim: uuid.UUID) -> ColumnElement[bool]:
+    """The scan is still running under this attempt's claim."""
+    return and_(Scan.status == "running", Scan.claim_token == claim)
+
+
+def end_scan(
+    session: Session,
+    scan_id: uuid.UUID,
+    status: str,
+    reason: str,
+    *,
+    now: datetime,
+    claim: uuid.UUID | None = None,
+) -> bool:
+    """Put a scan that has not finished into a terminal state without a result.
+
+    With `claim`, only while this attempt still holds the scan; without, only while the scan is
+    still queued or running. A finished scan is never rewritten. True when the row changed.
+    """
     session.rollback()
-    session.execute(
+    guard = owns(claim) if claim is not None else Scan.status.in_(("queued", "running"))
+    changed = session.scalar(
         update(Scan)
-        .where(Scan.id == scan_id)
-        .values(status="failed", finished_at=now, error_message=reason[:4000])
+        .where(Scan.id == scan_id, guard)
+        .values(status=status, finished_at=now, error_message=reason[:4000], lease_expires_at=None)
+        .returning(Scan.id)
     )
     session.commit()
+    return changed is not None
+
+
+def mark_scan_failed(
+    session: Session,
+    scan_id: uuid.UUID,
+    reason: str,
+    *,
+    now: datetime,
+    claim: uuid.UUID | None = None,
+) -> bool:
+    return end_scan(session, scan_id, "failed", reason, now=now, claim=claim)
 
 
 def _coordinates(region: dict[str, Any]) -> dict[str, int | None]:
@@ -224,10 +277,25 @@ def _write_units(
 
 
 def persist_scan_result(
-    session: Session, scan_id: uuid.UUID, result: ScanResult, *, now: datetime
+    session: Session,
+    scan_id: uuid.UUID,
+    result: ScanResult,
+    *,
+    now: datetime,
+    claim: uuid.UUID | None = None,
 ) -> None:
-    """Replace everything this scan produced before with `result`, atomically."""
+    """Replace everything this scan produced before with `result`, atomically.
+
+    With `claim`, the row is locked first and nothing is written unless this attempt still holds
+    the scan: a cancelled, interrupted or re-claimed scan raises `ScanClaimLost` untouched.
+    """
     try:
+        if claim is not None:
+            held = session.scalar(
+                select(Scan.id).where(Scan.id == scan_id, owns(claim)).with_for_update()
+            )
+            if held is None:
+                raise ScanClaimLost(f"Scan {scan_id} is no longer held by this attempt")
         scan = session.get_one(Scan, scan_id)
         # Database cascades remove findings, unit links and assessments with these rows.
         session.execute(delete(ToolRun).where(ToolRun.scan_id == scan_id))
@@ -248,6 +316,7 @@ def persist_scan_result(
         scan.config = {**scan.config, **result.provenance}
         scan.reconciler_version = result.provenance["reconciler_version"]
         scan.policy_version = result.provenance["policy_version"]
+        scan.lease_expires_at = None
         session.commit()
     except BaseException:
         session.rollback()

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Security Triage API",
-    "description": "Local development foundation. Scanner execution is not implemented yet.",
+    "description": "Scans a named npm package version or GitHub commit with Semgrep, CodeQL, Bandit and ESLint (and Joern when the worker has it), merges the alerts into location units, filters only on recorded evidence and exports every original alert as SARIF. Scans run in the Celery worker; a scan ends completed, partial, failed, interrupted or cancelled.",
     "version": "0.1.0"
   },
   "paths": {
@@ -33,6 +33,7 @@
           "health"
         ],
         "summary": "Readiness",
+        "description": "PostgreSQL, Redis, storage and the scan workers with their tools.\n\n503 when the API itself cannot serve; a missing scan worker gives status `degraded` with\n200, since the API still answers (the container healthcheck reads this endpoint).",
         "operationId": "readiness_api_v1_health_ready_get",
         "responses": {
           "200": {
@@ -46,7 +47,7 @@
             }
           },
           "503": {
-            "description": "A dependency is unavailable",
+            "description": "A dependency of the API is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -250,7 +251,7 @@
           "scans"
         ],
         "summary": "Create Scan",
-        "description": "Queue a scan of a named npm package version or GitHub commit; the server builds the URL.",
+        "description": "Queue a scan of a named npm package version or GitHub commit; the server builds the URL.\n\nWhen the queue (Redis) cannot be reached the scan is recorded as failed with the reason and\nthe answer is 503: no scan is left queued without a message.",
         "operationId": "create_scan_api_v1_projects__project_id__scans_post",
         "parameters": [
           {
@@ -295,6 +296,16 @@
               }
             }
           },
+          "503": {
+            "description": "The scan queue is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -314,7 +325,7 @@
           "scans"
         ],
         "summary": "Get Scan",
-        "description": "Status with timestamps, tool runs and the number of units per priority.",
+        "description": "Status with timestamps, tool runs and the number of units per priority.\n\nA partial tool run names the files its stored SARIF says it did not analyse.",
         "operationId": "get_scan_api_v1_scans__scan_id__get",
         "parameters": [
           {
@@ -362,13 +373,151 @@
         }
       }
     },
+    "/api/v1/scans/{scan_id}/cancel": {
+      "post": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Cancel Scan",
+        "description": "Cancel a queued or running scan. Nothing it computes afterwards is stored.",
+        "operationId": "cancel_scan_api_v1_scans__scan_id__cancel_post",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The scan has already finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}/retry": {
+      "post": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Retry Scan",
+        "description": "Start a failed, interrupted or cancelled scan again, as a new scan of the same snapshot.\n\nRepeating the request returns the same new scan: a scan is started again at most once.",
+        "operationId": "retry_scan_api_v1_scans__scan_id__retry_post",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAccepted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The scan cannot be started again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The scan queue is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/scans/{scan_id}/units": {
       "get": {
         "tags": [
           "scans"
         ],
         "summary": "List Units",
-        "description": "Location units in queue order (P1, P2, U, P3, P4, then unit_key) or in evidence order.\n\n`disposition=review` is the main review list; `filtered` lists what evidence removed.\n`review_list=reference` selects the review units on the reference list, `review` the\nothers (a unit of a scan written without lists included).\n`family` selects one analysis family (one CWE) of the scan. `order` defaults to the scan's\n`review_order`: `evidence` for multi-cwe-v0.14 (experimental), else `queue`. In evidence\norder each unit carries `review_order`, why it has its place; ties keep the queue order.",
+        "description": "Location units in queue order (P1, P2, U, P3, P4, then unit_key), in evidence order, or in\nplacement order.\n\n`disposition=review` is the main review list; `filtered` lists what evidence removed.\n`review_list=reference` selects the review units on the reference list, `review` the\nothers (a unit of a scan written without lists included).\n`family` selects one analysis family (one CWE) of the scan. `order` defaults to the scan's\n`review_order`: `evidence` for multi-cwe-v0.14 (experimental), else `queue`. In evidence\norder each unit carries `review_order`, why it has its place; ties keep the queue order.\n`order=placement` (display order, additive) lists the review list first, then the reference\nlist, then the units outside both, each by queue order; it never changes membership.",
         "operationId": "list_units_api_v1_scans__scan_id__units_get",
         "parameters": [
           {
@@ -502,7 +651,8 @@
                 {
                   "enum": [
                     "queue",
-                    "evidence"
+                    "evidence",
+                    "placement"
                   ],
                   "type": "string"
                 },
@@ -645,7 +795,7 @@
           "scans"
         ],
         "summary": "Get Report",
-        "description": "Before/after report: alerts per tool, merged candidates, what was filtered and why.",
+        "description": "Before/after report: alerts per tool, merged candidates, what was filtered and why.\n\n`incomplete_tool_runs` names every tool run that did not complete and the files a partial\nrun did not analyse.",
         "operationId": "get_report_api_v1_scans__scan_id__report_get",
         "parameters": [
           {
@@ -820,10 +970,281 @@
           }
         }
       }
+    },
+    "/api/v1/scans/{scan_id}/units/{unit_id}/assumptions": {
+      "get": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Get Unit Assumptions",
+        "description": "What a unit's filter decision rests on: typed assumptions, gaps and the three-way state.\n\nDerived when read from the stored decision (filter-assumptions-v1); nothing is stored and no\ndecision changes. `reading=strict` also counts the shell a platform chooses for a command\nstring (COMSPEC on Windows).",
+        "operationId": "get_unit_assumptions_api_v1_scans__scan_id__units__unit_id__assumptions_get",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Unit Id"
+            }
+          },
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          },
+          {
+            "name": "reading",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "posix",
+                "strict"
+              ],
+              "type": "string",
+              "default": "posix",
+              "title": "Reading"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitAssumptions"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}/policy": {
+      "get": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Get Scan Policy",
+        "description": "What the safety policy did in a scan, the filtered counts kept apart.\n\n404 for a scan of any profile that names no safety policy.",
+        "operationId": "get_scan_policy_api_v1_scans__scan_id__policy_get",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanPolicy"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}/units/{unit_id}/dossier": {
+      "get": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Get Unit Dossier",
+        "description": "The evidence dossier of a unit: who reported it, where, on what code evidence, under\nwhich conditions and assumptions, with what coverage, why it has its place, and what was\ndecided against what the rule proposed.",
+        "operationId": "get_unit_dossier_api_v1_scans__scan_id__units__unit_id__dossier_get",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Unit Id"
+            }
+          },
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitDossier"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AssumptionItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Type from the closed vocabulary of filter-assumptions-v1"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "description": "runtime, model or evidence"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule",
+            "description": "The filter rule whose evidence it concerns"
+          },
+          "applies_to": {
+            "type": "string",
+            "title": "Applies To",
+            "description": "The word of the command, field or value it is about"
+          },
+          "derived_from": {
+            "type": "string",
+            "title": "Derived From",
+            "description": "The stored field it was read from"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "statement",
+          "rule",
+          "applies_to",
+          "derived_from"
+        ],
+        "title": "AssumptionItem",
+        "description": "One typed assumption or gap, and the stored field or command word it comes from."
+      },
+      "CheckedCondition": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "statement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement"
+          },
+          "derived_from": {
+            "type": "string",
+            "title": "Derived From"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "statement",
+          "derived_from"
+        ],
+        "title": "CheckedCondition",
+        "description": "A condition the rule's evidence checked on the code (G6: checked_by_query)."
+      },
       "ComparedAlert": {
         "properties": {
           "tool": {
@@ -1211,6 +1632,50 @@
         ],
         "title": "ErrorResponse",
         "description": "Body of every error response; matches FastAPI's own HTTPException shape."
+      },
+      "EvidenceRef": {
+        "properties": {
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule",
+          "tool",
+          "kind"
+        ],
+        "title": "EvidenceRef"
       },
       "FamilyRead": {
         "properties": {
@@ -1937,10 +2402,18 @@
               "ok",
               "degraded"
             ],
-            "title": "Status"
+            "title": "Status",
+            "description": "degraded when any check is not ok; the response is 503 only when the API's own dependencies (PostgreSQL, Redis, storage) are not, so a missing worker answers 200 with status degraded"
           },
           "checks": {
             "$ref": "#/components/schemas/ReadinessChecks"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerRead"
+            },
+            "type": "array",
+            "title": "Workers"
           }
         },
         "type": "object",
@@ -1975,13 +2448,23 @@
               "unavailable"
             ],
             "title": "Storage"
+          },
+          "worker": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Worker",
+            "description": "ok when at least one scan worker renewed its record in the last minute"
           }
         },
         "type": "object",
         "required": [
           "postgres",
           "redis",
-          "storage"
+          "storage",
+          "worker"
         ],
         "title": "ReadinessChecks"
       },
@@ -2750,6 +3233,15 @@
           },
           "status": {
             "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "partial",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
             "title": "Status"
           }
         },
@@ -2890,7 +3382,9 @@
               "multi-cwe-v0.31",
               "multi-cwe-v0.32",
               "multi-cwe-v0.26",
-              "multi-cwe-v0.27"
+              "multi-cwe-v0.27",
+              "minimal-v0.1",
+              "minimal-v0.2"
             ],
             "title": "Profile",
             "description": "command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). command-injection-v0.5: v0.3 with Bandit writing JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the run; a file Bandit skipped makes the pass partial). command-injection-v0.6 (experimental): v0.5 where a partial Python run is adjudicated per candidate: the local rule G2 (whole command a string literal) may filter a candidate whose file every detection scanner and the sink locator analysed, when every partial step names the files it skipped; anything else on a partial run is kept. command-injection-v0.7 (experimental): v0.6 adjudicated reason by reason on Python: every alert of a candidate is a reason with its own status, and a candidate is filtered only when every reason is refuted (flow claims by G1 or G3, pattern claims by a constant-command proof); rule G8 refutes pattern claims at a subprocess call whose argument list is constant, by the project's parser and Semgrep evidence rules. command-injection-v0.8 (experimental): v0.7 plus rule G9 on Python: a pattern claim is refuted when the project proves the command is built from constants only (literals, formatting of constants, a name bound once to a constant) and Joern, run after the merge on its own graph of the source, confirms the same call; without Joern in the worker image the step fails and G9 filters nothing. command-injection-v0.9 and command-injection-v0.10 (experimental): v0.7 and v0.8 with a review scope for Python (review-scope-v1): after adjudication, a unit still under review that lies in test code gets the disposition out_of_scope; it is stored, exported and counted apart, and a unit filtered by evidence keeps its record. path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. path-traversal-v0.4 (experimental): v0.2 with a reason ledger: each baseline alert and each of its flows (source) records whether the evidence query still reports it; decisions are v0.2's, and a location is kept when the run is incomplete or the comparison is not possible. path-traversal-v0.5 (experimental): v0.4 whose ledger also keeps a location where a flow cannot be named (an alert or evidence result without sources), even when the evidence query reports nothing there. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload). multi-cwe-v0.10 (experimental): multi-cwe-v0.9 plus parser-differential-js-v0.1 (CWE-1471, JavaScript/TypeScript): a query of the project reports each validation or security step that decides on the request Content-Type value together with the body readers of the same package, and filter rule G7 cross-checks the two on probe values of the media-type grammar; a step is kept for review with the value it does not recognise while a reader still accepts it. multi-cwe-v0.11 (experimental): multi-cwe-v0.9 with ssrf-v0.2 as the CWE-918 member: the standard queries of ssrf-v0.1 (byte copies) plus a query of the project that follows the input of an MCP tool call (Python MCP SDK and FastMCP, MCP TypeScript SDK) to the URL of an outbound request; every alert is kept for review. multi-cwe-v0.12: the standard scan mode until 2026-11-22, v0.9 with sql-injection-v0.4 as the CWE-89 member: CodeQL and Semgrep on the same file selection, merged inside one located SQL call, without Bandit. multi-cwe-v0.13: the deep-review mode until 2026-11-24, v0.9 with sql-injection-v0.5 as the CWE-89 member: it also runs Bandit, which writes JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the whole run), and joins a B608 alert to the call that runs its SQL string. multi-cwe-v0.9 is the measured deep-review profile, with Bandit writing SARIF itself. multi-cwe-v0.14 (experimental): multi-cwe-v0.13 whose review list is in evidence order by default (evidence-order-v1: a tool-reported data flow to the location, then an alert on a located execution call, then the number of tools; ties keep the queue order); units, tiers and filter decisions are those of multi-cwe-v0.13. multi-cwe-v0.15 and multi-cwe-v0.16 (experimental): multi-cwe-v0.12 and multi-cwe-v0.13 whose CWE-89 member (sql-injection-v0.6, sql-injection-v0.7) declares its file scope: its Semgrep pass reads the files the first member selects (the whole tree but node_modules), alone or in the composite, and its Python units in test code (review-scope-v1) are out of scope: stored and traceable to SARIF, but not in the review list. multi-cwe-v0.17 (experimental): multi-cwe-v0.16 whose CWE-89 member (sql-injection-v0.8) merges with sql-call-site-v3: a Bandit B608 alert the v2 merge leaves alone joins the one CodeQL or Semgrep unit at the same point of execution (the same expression outside a located call, or the one call its SQL text reaches); nothing leaves the review list. multi-cwe-v0.18 (the standard scan mode from 2026-11-23 to 2026-11-24): multi-cwe-v0.12 whose CWE-22 members carry a reason ledger: path-traversal-v0.5 for Python (a location with a flow that cannot be named is kept) and path-traversal-js-v0.4 for JavaScript/TypeScript (rule G6 with a ledger per alert; a call that still holds an unrefuted alert is kept). multi-cwe-v0.19 (the standard scan mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.18 whose CWE-78 member is command-injection-v0.7 (Python: Bandit read from its JSON report, a reason ledger per alert and rule G8). multi-cwe-v0.20 (the deep-review mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.13 whose CWE-78 member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker without Joern keeps every such candidate). multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode from 2026-11-25 to 2026-11-26): multi-cwe-v0.19 and multi-cwe-v0.20 whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 Python units of test code that are still under review leave the review list (out_of_scope, a decision about files, not evidence); every other family is unchanged. multi-cwe-v0.23 and multi-cwe-v0.24 (experimental): multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-89 members are sql-injection-v0.6 and sql-injection-v0.7, so the review scope for Python test code covers both families that run pattern tools (CWE-78 and CWE-89); every other family is unchanged. multi-cwe-v0.25 (experimental): multi-cwe-v0.24 whose CWE-89 member is sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that holds only Bandit B608 alerts when the system proves that no value put into the reported SQL text is data and a CodeQL evidence query confirms the same expression; accepted on development data, not measured on new data. multi-cwe-v0.31 (experimental): multi-cwe-v0.27 with sql-injection-v0.10, Python SQL value evidence L1 and bandit-base-list-v1; review units with only Semgrep alerts or proven non-data SQL values enter the reference list. multi-cwe-v0.32 (experimental): multi-cwe-v0.28 with command-injection-js-v0.2 as the CWE-78 JavaScript/TypeScript member (evidence-list-v2): a review unit at P1 or P2 stays on the review list only when two tools or a non-audit flow query report it; otherwise it enters the reference list. Measured once on the held-out set H5-JS. command-injection-v0.11 and multi-cwe-v0.26 (experimental): command-injection-v0.9, and multi-cwe-v0.21 with it as the CWE-78 member, whose JavaScript/TypeScript config adds four project Semgrep rules for shell commands built from non-literal parts (audit claims), sink locator v2 and the review scope for test folders; Python and every other family are unchanged. The member was measured once on a held-out set of 21 cases (2026-11-26): eligible by the pre-registered rule, 18 cases found against 13 for command-injection-v0.9, with a longer review list that holds more false positives than a single tool's. multi-cwe-v0.26 and multi-cwe-v0.27 are the standard scan mode and the deep-review mode since 2026-11-26: multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-78 members are command-injection-v0.11 and command-injection-v0.12 (the Python config of command-injection-v0.10 with the JavaScript/TypeScript config of v0.11).",
@@ -2903,6 +3397,95 @@
           "source"
         ],
         "title": "ScanCreate"
+      },
+      "ScanPolicy": {
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "scan_status": {
+            "type": "string",
+            "title": "Scan Status",
+            "description": "The scan's own state. Only `completed` is complete: a `partial` scan's counts come from the steps that completed"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "Whether every step of the scan completed"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "rule_proposals": {
+            "type": "integer",
+            "title": "Rule Proposals",
+            "description": "Units a rule of a member proposed to filter; the policy reviewed each"
+          },
+          "states": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "States",
+            "description": "Those units by the state the decision rests on: safe_on_evidence, conditional, not_enough_evidence"
+          },
+          "filtered_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Filtered Counts",
+            "description": "Filtered units by what the filter rests on. `on_evidence` alone is 'filtered as safe on evidence'; the other counts are conditional decisions, or filters without a derived state, and are never added to it"
+          },
+          "kept_by_policy": {
+            "type": "integer",
+            "title": "Kept By Policy",
+            "description": "Units a rule proposed to filter and the policy kept for review"
+          },
+          "languages": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Languages",
+            "description": "Per language the policy summary (policy-summary-v1), with the counts of each weakness group"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scan_id",
+          "scan_status",
+          "complete",
+          "profile",
+          "policy",
+          "mode",
+          "rule_proposals",
+          "states",
+          "filtered_counts",
+          "kept_by_policy",
+          "languages"
+        ],
+        "title": "ScanPolicy",
+        "description": "What the safety policy did in a scan; a state of evidence is not a verdict on the code."
       },
       "ScanRead": {
         "properties": {
@@ -2918,6 +3501,15 @@
           },
           "status": {
             "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "partial",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
             "title": "Status"
           },
           "profile": {
@@ -2970,6 +3562,57 @@
               }
             ],
             "title": "Error Message"
+          },
+          "worker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker",
+            "description": "Celery node of the attempt that holds or last held the scan"
+          },
+          "lease_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Expires At",
+            "description": "While running: the time by which the worker must renew its lease, or the scan is interrupted"
+          },
+          "retry_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry Of",
+            "description": "The failed, interrupted or cancelled scan this one repeats"
+          },
+          "retried_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retried By",
+            "description": "The scan that repeats this one, when it was started again"
           },
           "reconciler_version": {
             "anyOf": [
@@ -3047,7 +3690,8 @@
             "type": "string",
             "enum": [
               "queue",
-              "evidence"
+              "evidence",
+              "placement"
             ],
             "title": "Review Order",
             "description": "Default order of the unit list: 'evidence' for a profile that names one (multi-cwe-v0.14), else 'queue'"
@@ -3244,6 +3888,14 @@
             },
             "type": "array",
             "title": "Candidates"
+          },
+          "incomplete_tool_runs": {
+            "items": {
+              "$ref": "#/components/schemas/ToolRunRead"
+            },
+            "type": "array",
+            "title": "Incomplete Tool Runs",
+            "description": "Tool runs that did not complete, with their error and, for a partial run, the files its stored SARIF says it did not analyse"
           }
         },
         "type": "object",
@@ -3415,6 +4067,21 @@
               }
             ],
             "title": "Error Message"
+          },
+          "unanalysed_files": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unanalysed Files",
+            "description": "For a partial run: the files its stored SARIF says it did not analyse (tool execution notifications); None when the run completed or its log names none"
           }
         },
         "type": "object",
@@ -3427,6 +4094,184 @@
           "error_message"
         ],
         "title": "ToolRunRead"
+      },
+      "UnitAssumptions": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Unit Id"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "review",
+              "filtered",
+              "out_of_scope"
+            ],
+            "title": "Disposition"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "forms_version": {
+            "type": "string",
+            "title": "Forms Version"
+          },
+          "reading": {
+            "type": "string",
+            "enum": [
+              "posix",
+              "strict"
+            ],
+            "title": "Reading"
+          },
+          "applies": {
+            "type": "boolean",
+            "title": "Applies",
+            "description": "False when the unit is not filtered"
+          },
+          "modelled": {
+            "type": "boolean",
+            "title": "Modelled",
+            "description": "False when a filter rule is outside the vocabulary"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "safe_on_evidence",
+                  "conditional",
+                  "not_enough_evidence"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "weakness_scope": {
+            "items": {
+              "$ref": "#/components/schemas/WeaknessScope"
+            },
+            "type": "array",
+            "title": "Weakness Scope"
+          },
+          "validity_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValidityScope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRef"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/AssumptionItem"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/AssumptionItem"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "checked": {
+            "items": {
+              "$ref": "#/components/schemas/CheckedCondition"
+            },
+            "type": "array",
+            "title": "Checked"
+          },
+          "forms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Forms",
+            "description": "Command forms recognised (exec-forms-v1)"
+          },
+          "recorded_marker": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded Marker",
+            "description": "The decision's stored `assumptions` marker, shown as stored and not used"
+          },
+          "kept_because": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Kept Because",
+            "description": "Why a unit that is not filtered was kept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "disposition",
+          "version",
+          "forms_version",
+          "reading",
+          "applies",
+          "modelled",
+          "state",
+          "rules",
+          "family",
+          "weakness_scope",
+          "validity_scope",
+          "evidence",
+          "assumptions",
+          "gaps",
+          "checked",
+          "forms",
+          "recorded_marker",
+          "kept_because"
+        ],
+        "title": "UnitAssumptions",
+        "description": "What a unit's filter decision rests on, derived at read time from the stored record.\n\nNothing is stored and no decision changes. `state` is set only for a filtered unit whose\nrules the derivation models: safe_on_evidence (no assumption, no gap), conditional\n(assumptions only) or not_enough_evidence (a gap; this does not mean unsafe)."
       },
       "UnitDetail": {
         "properties": {
@@ -3809,6 +4654,53 @@
         ],
         "title": "UnitDetail"
       },
+      "UnitDossier": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Unit Id"
+          },
+          "scan_status": {
+            "type": "string",
+            "title": "Scan Status",
+            "description": "The scan's own state; the dossier of a `partial` scan states its coverage"
+          },
+          "disposition": {
+            "type": "string",
+            "title": "Disposition"
+          },
+          "dossier": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Dossier",
+            "description": "Eight parts: sources (tool, rule, origin class), location (file, lines, sink), code_evidence (every item with file and line), conditions, assumptions, coverage (every step with its status; for a partial step the state of the unit's file), priority (list, list rule, reason, tier), decision (final, the policy's decision, code and state, and the rule's proposal)"
+          },
+          "policy_decision": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Decision",
+            "description": "The safety policy's full record when a rule proposed to filter the unit or the evidence provider had something to show; else null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "scan_status",
+          "disposition",
+          "dossier",
+          "policy_decision"
+        ],
+        "title": "UnitDossier",
+        "description": "The evidence dossier of one unit (evidence-dossier-v1) and the policy's own record."
+      },
       "UnitListItem": {
         "properties": {
           "id": {
@@ -4136,6 +5028,148 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValidityScope": {
+        "properties": {
+          "extent": {
+            "type": "string",
+            "title": "Extent",
+            "description": "call, file or analysed_program"
+          },
+          "run": {
+            "type": "string",
+            "title": "Run",
+            "description": "this_run: the evidence holds for the run that produced it"
+          },
+          "partial_run": {
+            "type": "boolean",
+            "title": "Partial Run"
+          },
+          "unanalysed_files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unanalysed Files"
+          },
+          "not_recorded": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Recorded",
+            "description": "Keyword arguments a proof accepted without recording their value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "extent",
+          "run",
+          "partial_run",
+          "unanalysed_files",
+          "not_recorded"
+        ],
+        "title": "ValidityScope"
+      },
+      "WeaknessScope": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "cwe": {
+            "type": "string",
+            "title": "Cwe"
+          },
+          "extent": {
+            "type": "string",
+            "title": "Extent",
+            "description": "call, file or analysed_program"
+          },
+          "assessed": {
+            "type": "string",
+            "title": "Assessed",
+            "description": "What the rule's evidence shows"
+          },
+          "not_assessed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Assessed",
+            "description": "Related weaknesses the rule does not assess"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule",
+          "cwe",
+          "extent",
+          "assessed",
+          "not_assessed"
+        ],
+        "title": "WeaknessScope"
+      },
+      "WorkerRead": {
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen At"
+          },
+          "tools": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Tools",
+            "description": "Installed version of each analysis tool; null when the tool is missing (Joern is optional: without it the deep mode's joern-confirm step fails and rule G9 filters nothing)"
+          },
+          "joern_profiles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Joern Profiles",
+            "description": "Profiles whose rule G9 asks Joern for its second source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname"
+        ],
+        "title": "WorkerRead",
+        "description": "A live scan worker and the tools it found when it started (scripts.check_worker)."
       }
     }
   }

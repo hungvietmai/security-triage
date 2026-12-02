@@ -390,3 +390,44 @@ def test_a_file_that_does_not_parse_leaves_its_alerts_unmerged_and_says_so(tmp_p
     assert {unit["sink_kind"] for unit in result.units} == {LOCATION_SINK_KIND}
     # One unit per reported location and tool: nothing is merged without a located call.
     assert len(result.units) == 7
+
+
+def test_a_partial_detection_locator_names_the_files_it_could_not_parse(tmp_path):
+    """Defect 4: the detection members' call locator records `unparsed_files` like the others.
+
+    Without the list the policy step reads the file state of every unit of such a member as
+    `unknown`. With it the state is `failed` for the named file and `analysed` for any other;
+    a locator that completed (no unparsed file) is never partial, so no list is needed.
+    """
+    from types import SimpleNamespace
+
+    from app.workflows.scans.policy_step import file_coverage
+
+    profile = _member(XSS_MEMBER)
+    broken = XSS_SOURCE + "def broken(:\n"
+    result, seen = _scan(
+        tmp_path, profile, "cross-site-scripting", {"app.py": broken}, _xss_findings(profile)
+    )
+    locator = seen["steps"]["sink-locator"]
+    assert locator["status"] == "partial"
+    assert locator["unparsed_files"] == ["app.py"]
+    language: Any = SimpleNamespace(pipeline=SimpleNamespace(steps={"sink-locator": locator}))
+    states = {"sink-locator": "partial"}
+    assert file_coverage(states, {"path": "app.py"}, language, tmp_path, None) == (
+        False,
+        {"sink-locator": "failed"},
+    )
+    assert file_coverage(states, {"path": "other.py"}, language, tmp_path, None) == (
+        True,
+        {"sink-locator": "analysed"},
+    )
+    # A record without the list (an older run) stays unknown, never analysed.
+    legacy: Any = SimpleNamespace(
+        pipeline=SimpleNamespace(
+            steps={"sink-locator": {k: v for k, v in locator.items() if k != "unparsed_files"}}
+        )
+    )
+    assert file_coverage(states, {"path": "other.py"}, legacy, tmp_path, None) == (
+        None,
+        {"sink-locator": "unknown"},
+    )

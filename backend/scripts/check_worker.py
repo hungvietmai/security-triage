@@ -4,15 +4,21 @@ Runs before Celery in the worker container: every file of every profile must mat
 and the installed Semgrep, CodeQL, Bandit and ESLint must be the versions in tools/pins.env
 and the profiles. Bandit and ESLint are checked only when a profile uses them. Joern is optional
 (tools/joern/): a profile that names it must name the pinned version, and an installed copy must
-be that version; without Joern the worker starts and rule G9 keeps every candidate.
+be that version; without Joern the worker starts and rule G9 keeps every candidate. The CodeQL
+bundle's precompiled queries must be readable by the worker's user. What was found is written
+for the worker's record in the registry (app.core.worker_registry).
 """
 
+import os
 import shutil
+import sys
 import tempfile
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
+from typing import Any
 
 from app.core.config import get_settings
+from app.core.worker_registry import write_capabilities
 from app.scanners.joern import installed_version
 from app.scanners.process import (
     InvokeCallable,
@@ -64,6 +70,18 @@ def check_pins(profile: AnyProfile, pins: dict[str, str]) -> None:
                 raise ProfileError(f"{language} profile {tool} differs from tools/pins.env")
 
 
+def names_joern(members: Sequence[AnyProfile]) -> bool:
+    """Whether a member's rule G9 asks Joern for its second source."""
+    return any(
+        (config.get("adjudication", {}).get("constant_origin", {}).get("second_source") or {}).get(
+            "tool"
+        )
+        == "joern"
+        for member in members
+        for config in member.configs.values()
+    )
+
+
 def check_joern(
     members: Sequence[AnyProfile],
     pinned: Callable[[], str],
@@ -110,6 +128,30 @@ def member_profiles(profile: LoadedProfile) -> list[AnyProfile]:
         raise ProfileError(str(exc)) from exc
 
 
+def check_precompiled_queries(
+    codeql_home: Path, *, readable: Callable[[Path], bool] = lambda path: os.access(path, os.R_OK)
+) -> int:
+    """Refuse a CodeQL bundle whose precompiled queries this user cannot read; count them.
+
+    CodeQL silently compiles every query again when it cannot read the bundle's `.qlx` files,
+    which made the first scan of a new worker container about three times slower (audit E, D2).
+    """
+    unreadable, count = [], 0
+    for path in (codeql_home / "qlpacks").rglob("*.qlx"):
+        count += 1
+        if not readable(path):
+            unreadable.append(path)
+    if count == 0:
+        # An unreadable or missing qlpacks folder must not pass as "nothing to read".
+        raise ProfileError(f"No precompiled CodeQL queries found under {codeql_home / 'qlpacks'}")
+    if unreadable:
+        raise ProfileError(
+            f"{len(unreadable)} of {count} precompiled CodeQL queries are not readable by this "
+            f"user (first: {unreadable[0]}); fix the bundle's file modes in the image"
+        )
+    return count
+
+
 def check(
     root: Path,
     manifests: str | Iterable[str],
@@ -118,6 +160,20 @@ def check(
     which_fn: Callable[[str], str | None] = shutil.which,
     invoke_fn: InvokeCallable = invoke,
 ) -> str:
+    return check_details(
+        root, manifests, tool_version_fn=tool_version_fn, which_fn=which_fn, invoke_fn=invoke_fn
+    )[0]
+
+
+def check_details(
+    root: Path,
+    manifests: str | Iterable[str],
+    *,
+    tool_version_fn: ToolVersionCallable = tool_version,
+    which_fn: Callable[[str], str | None] = shutil.which,
+    invoke_fn: InvokeCallable = invoke,
+) -> tuple[str, dict[str, Any]]:
+    """The ready line and what the worker can run: tool versions (None: missing), profiles."""
     pins = read_pins(root / "tools/pins.env")
     profiles = [
         load_any_profile(root, manifest)
@@ -166,10 +222,30 @@ def check(
         + ([joern] if joern else [])
         + ([pyright] if pyright else [])
     )
-    return f"Worker ready: profiles {loaded}, {versions}"
+    found: dict[str, str | None] = {str(tool): version for tool, version in tools.items()}
+    if pyright is not None:
+        found["pyright"] = pyright.removeprefix("pyright ")
+    if joern is not None:
+        found["joern"] = None if joern == JOERN_MISSING else joern.removeprefix("joern ")
+    capabilities = {
+        "tools": found,
+        "profiles": sorted(p.profile_id for p in profiles),
+        # Profiles whose rule G9 needs Joern: without it their joern-confirm step fails.
+        "joern_profiles": sorted(p.profile_id for p in profiles if names_joern(member_profiles(p))),
+    }
+    return f"Worker ready: profiles {loaded}, {versions}", capabilities
 
 
 if __name__ == "__main__":
     settings = get_settings()
+    if sys.argv[1:] == ["--precompiled-only"]:
+        # Run at image build as the worker's user: such an image is refused before it ships.
+        count = check_precompiled_queries(settings.codeql_home)
+        print(f"{count} precompiled CodeQL queries readable")
+        raise SystemExit(0)
     manifests = {settings.scan_profile, *settings.scan_profiles.values()}
-    print(check(settings.triage_root, sorted(manifests)))
+    check_precompiled_queries(settings.codeql_home)
+    line, capabilities = check_details(settings.triage_root, sorted(manifests))
+    # The worker publishes what it can run (app.core.worker_registry); the system page shows it.
+    write_capabilities(capabilities)
+    print(line)

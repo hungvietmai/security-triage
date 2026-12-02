@@ -26,6 +26,7 @@ from app.scanners import bandit_report
 from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.provenance import digest, pinned_file
 from app.scanners.sarif import Finding, sarif_findings
+from app.scanners.sarif_reader import reader_kwargs, step_complete
 from app.scanners.semgrep import TARGET_SELECTIONS, control_semgrep_targets, stage_rule
 
 # The staged folder of a rule file, as it appears in Semgrep's rule ID: `...r<index>.<rule id>`.
@@ -48,6 +49,7 @@ def run_semgrep_pass(
     jobs: int,
     timeout_seconds: float,
     invoke_fn: InvokeCallable = invoke,
+    sarif_reader: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
     """Run a member's pinned Semgrep rules as the pass `name`; raw IDs start with `name`."""
     if not rules:
@@ -78,6 +80,7 @@ def run_semgrep_pass(
     record = invoke_fn(argv, source, output, name, timeout_seconds)
     require_report(sarif, record, output, name, "semgrep")
     findings, complete = sarif_findings(sarif, name, snapshot_sha256)
+    complete = step_complete(sarif, record, complete, reader=sarif_reader)
     for finding in findings:
         # The pass name stays in the raw ID; the tool is Semgrep, as when run alone.
         finding["tool"] = "semgrep"
@@ -125,6 +128,7 @@ def run_bandit_pass(
     invoke_fn: InvokeCallable = invoke,
     report: str = bandit_report.SARIF,
     version: str | None = None,
+    sarif_reader: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
     """Run a member's pinned Bandit tests as the pass `name`; raw IDs start with `name`.
 
@@ -170,6 +174,7 @@ def run_bandit_pass(
         # of the record: `ProcessRecord` in app.scanners.process is pinned by a study's manifest.)
         record = cast(ProcessRecord, {**record, "report": report, "report_sha256": digest(written)})
     findings, complete = sarif_findings(sarif, name, snapshot_sha256)
+    complete = step_complete(sarif, record, complete, reader=sarif_reader)
     for finding in findings:
         finding["tool"] = "bandit"
     record["raw_findings"] = len(findings)
@@ -235,6 +240,7 @@ def run_member_pass(
             jobs=config["jobs"],
             timeout_seconds=_pass_timeout(config, tool),
             invoke_fn=invoke_fn,
+            **reader_kwargs(config),
         )
         if selection is not None:
             record = cast(ProcessRecord, {**record, "target_selection": selection})
@@ -254,5 +260,6 @@ def run_member_pass(
             invoke_fn=invoke_fn,
             report=bandit.get("report", bandit_report.SARIF),
             version=bandit.get("version"),
+            **reader_kwargs(config),
         )
     raise ValueError(f"No member pass for {tool}")

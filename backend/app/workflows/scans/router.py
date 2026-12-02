@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, status
@@ -12,6 +13,7 @@ from app.features.scans.models import Scan
 from app.workflows.scans import compare, report, service
 from app.workflows.scans.dependencies import ScanDep
 from app.workflows.scans.exceptions import ScanNotFound
+from app.workflows.scans.lifecycle import enqueue
 from app.workflows.scans.schemas import (
     Disposition,
     FamilyName,
@@ -36,23 +38,82 @@ NOT_FOUND: dict[int | str, dict[str, Any]] = {
 }
 
 
+def _accepted(scan: Scan) -> ScanAccepted:
+    return ScanAccepted.model_validate(
+        {"scan_id": scan.id, "snapshot_id": scan.snapshot_id, "status": scan.status}
+    )
+
+
 @router.post(
     "/projects/{project_id}/scans",
     response_model=ScanAccepted,
     status_code=status.HTTP_202_ACCEPTED,
-    responses=NOT_FOUND,
+    responses={
+        **NOT_FOUND,
+        503: {"model": ErrorResponse, "description": "The scan queue is unavailable"},
+    },
 )
 def create_scan(project: ProjectDep, payload: ScanCreate, session: SessionDep) -> ScanAccepted:
-    """Queue a scan of a named npm package version or GitHub commit; the server builds the URL."""
-    scan = service.create_scan(session, project, payload, bucket=get_settings().s3_bucket)
-    run_scan.delay(str(scan.id))
-    return ScanAccepted(scan_id=scan.id, snapshot_id=scan.snapshot_id, status=scan.status)
+    """Queue a scan of a named npm package version or GitHub commit; the server builds the URL.
+
+    When the queue (Redis) cannot be reached the scan is recorded as failed with the reason and
+    the answer is 503: no scan is left queued without a message.
+    """
+    settings = get_settings()
+    scan = service.create_scan(session, project, payload, bucket=settings.s3_bucket)
+    enqueue(session, scan, run_scan.delay, timeout=settings.scan_enqueue_timeout_seconds)
+    return _accepted(scan)
 
 
 @router.get("/scans/{scan_id}", response_model=ScanRead, responses=NOT_FOUND)
 def get_scan(scan: ScanDep, session: SessionDep) -> ScanRead:
-    """Status with timestamps, tool runs and the number of units per priority."""
+    """Status with timestamps, tool runs and the number of units per priority.
+
+    A partial tool run names the files its stored SARIF says it did not analyse.
+    """
+    return ScanRead.model_validate(
+        service.describe_scan(session, scan, read_object=_stored_object), from_attributes=True
+    )
+
+
+def _stored_object(key: str) -> bytes:
+    """A stored artifact; the store is reached only for a partial run's SARIF."""
+    return compare.object_reader(get_settings().s3_bucket)(key)
+
+
+@router.post(
+    "/scans/{scan_id}/cancel",
+    response_model=ScanRead,
+    responses={
+        **NOT_FOUND,
+        409: {"model": ErrorResponse, "description": "The scan has already finished"},
+    },
+)
+def cancel_scan(scan: ScanDep, session: SessionDep) -> ScanRead:
+    """Cancel a queued or running scan. Nothing it computes afterwards is stored."""
+    service.cancel_scan(session, scan, now=datetime.now(UTC))
     return ScanRead.model_validate(service.describe_scan(session, scan), from_attributes=True)
+
+
+@router.post(
+    "/scans/{scan_id}/retry",
+    response_model=ScanAccepted,
+    status_code=status.HTTP_202_ACCEPTED,
+    responses={
+        **NOT_FOUND,
+        409: {"model": ErrorResponse, "description": "The scan cannot be started again"},
+        503: {"model": ErrorResponse, "description": "The scan queue is unavailable"},
+    },
+)
+def retry_scan(scan: ScanDep, session: SessionDep) -> ScanAccepted:
+    """Start a failed, interrupted or cancelled scan again, as a new scan of the same snapshot.
+
+    Repeating the request returns the same new scan: a scan is started again at most once.
+    """
+    retry, created = service.retry_scan(session, scan)
+    if created:
+        enqueue(session, retry, run_scan.delay, timeout=get_settings().scan_enqueue_timeout_seconds)
+    return _accepted(retry)
 
 
 @router.get("/scans/{scan_id}/units", response_model=UnitPage, responses=NOT_FOUND)
@@ -67,7 +128,8 @@ def list_units(
     family: FamilyName | None = None,
     order: ReviewOrder | None = None,
 ) -> UnitPage:
-    """Location units in queue order (P1, P2, U, P3, P4, then unit_key) or in evidence order.
+    """Location units in queue order (P1, P2, U, P3, P4, then unit_key), in evidence order, or in
+    placement order.
 
     `disposition=review` is the main review list; `filtered` lists what evidence removed.
     `review_list=reference` selects the review units on the reference list, `review` the
@@ -75,6 +137,8 @@ def list_units(
     `family` selects one analysis family (one CWE) of the scan. `order` defaults to the scan's
     `review_order`: `evidence` for multi-cwe-v0.14 (experimental), else `queue`. In evidence
     order each unit carries `review_order`, why it has its place; ties keep the queue order.
+    `order=placement` (display order, additive) lists the review list first, then the reference
+    list, then the units outside both, each by queue order; it never changes membership.
     """
     units = service.list_units(
         session,
@@ -106,8 +170,15 @@ def get_unit(scan: ScanDep, unit_id: uuid.UUID, session: SessionDep) -> UnitDeta
 
 @router.get("/scans/{scan_id}/report", response_model=ScanReport, responses=NOT_FOUND)
 def get_report(scan: ScanDep, session: SessionDep) -> ScanReport:
-    """Before/after report: alerts per tool, merged candidates, what was filtered and why."""
-    return ScanReport.model_validate(report.build_report(session, scan), from_attributes=True)
+    """Before/after report: alerts per tool, merged candidates, what was filtered and why.
+
+    `incomplete_tool_runs` names every tool run that did not complete and the files a partial
+    run did not analyse.
+    """
+    built = report.build_report(session, scan)
+    runs = service.scan_tool_runs(session, scan, read_object=_stored_object)
+    built["incomplete_tool_runs"] = [run for run in runs if run["status"] != "completed"]
+    return ScanReport.model_validate(built, from_attributes=True)
 
 
 @router.get(

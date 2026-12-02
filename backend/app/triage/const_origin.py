@@ -24,6 +24,8 @@ import hashlib
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
+from app.triage.keyword_values import REASON as _KEYWORD_VALUE_REASON
+from app.triage.keyword_values import inert_value
 from app.triage.types import SinkRecord, Span
 
 ORIGIN_PROOF_VERSION = "const-origin-v1"
@@ -331,6 +333,8 @@ def _commands(call: ast.Call, sink_kind: str) -> tuple[list[ast.expr] | None, st
             shell = value.value
         elif name not in _INERT_KEYWORDS and name not in {"args", "command", "cmd"}:
             return None, "keyword_can_change_the_command", None
+        elif name in _INERT_KEYWORDS and not inert_value(value):
+            return None, _KEYWORD_VALUE_REASON, None
     named = [keywords[name] for name in ("args", "command", "cmd") if name in keywords]
     if len(call.args) > 1:
         return None, "extra_positional_argument", None

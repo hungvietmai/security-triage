@@ -30,6 +30,7 @@ from typing import Any
 
 from app.scanners.profile import ScanProfile
 from app.scanners.sarif import unanalysed_files
+from app.scanners.sarif_reader import unanalysed_files as read_unanalysed_files
 from app.triage.evidence_list import PY_V2_VERSION, split_review_list
 from app.triage.reconcile import normalized_path
 from app.triage.scoped_review import scope_review_list
@@ -171,6 +172,11 @@ def _py_v2_incomplete_files(
                 # Like analysis._unanalysed, read SARIF URIs without percent-decoding or
                 # resolving absolute URIs to relative paths.
                 named = unanalysed_files((folder / f"{name}.sarif").read_bytes())
+                if config.get("sarif_reader") is not None:
+                    # The config names a reader: the files are that reader's.
+                    named = read_unanalysed_files(
+                        (folder / f"{name}.sarif").read_bytes(), reader=config["sarif_reader"]
+                    )
             except (AttributeError, OSError, TypeError):
                 # Missing/unreadable logs and malformed SARIF shapes cannot establish coverage.
                 return None

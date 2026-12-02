@@ -28,3 +28,5 @@ class SinkRecord(TypedDict):
     callee: str
     sink_kind: str
     args: list[SinkArgument]
+    # True when the argument list could not be split with certainty (S6b): `args` is empty.
+    arguments_unknown: NotRequired[bool]

@@ -1,8 +1,13 @@
 """Domain errors, rendered as FastAPI-style {"detail": ...} responses."""
 
+import logging
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import InterfaceError, OperationalError
+
+logger = logging.getLogger(__name__)
 
 
 class ErrorResponse(BaseModel):
@@ -41,5 +46,26 @@ async def _app_error_handler(_: Request, error: Exception) -> JSONResponse:
     return JSONResponse(status_code=error.status_code, content={"detail": error.detail})
 
 
+async def _database_unavailable(_: Request, error: Exception) -> JSONResponse:
+    # The database cannot be reached (or dropped the connection): say so in the usual shape
+    # instead of a plain-text 500, so the interface can show the real cause.
+    logger.error("Database unavailable: %s", error)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "The database (PostgreSQL) is unavailable; try again shortly"},
+    )
+
+
+async def _unexpected_error(_: Request, error: Exception) -> JSONResponse:
+    # Starlette logs the exception itself after this response is sent.
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": "Internal server error; see the API log"},
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _app_error_handler)
+    app.add_exception_handler(OperationalError, _database_unavailable)
+    app.add_exception_handler(InterfaceError, _database_unavailable)
+    app.add_exception_handler(Exception, _unexpected_error)

@@ -9,6 +9,7 @@ from pathlib import Path
 from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.provenance import digest
 from app.scanners.sarif import Finding, sarif_findings
+from app.scanners.sarif_reader import step_complete
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +54,7 @@ def run_codeql(
     ram_mb: int,
     timeout_seconds: float,
     invoke_fn: InvokeCallable = invoke,
+    sarif_reader: str | None = None,
 ) -> CodeQLRun:
     """Create and analyze a CodeQL database with pinned query bytes."""
     query_paths = [query_pack / query for query in queries]
@@ -110,6 +112,7 @@ def run_codeql(
     if not sarif.exists():
         raise RuntimeError("Scanner produced no SARIF output")
     findings, complete = sarif_findings(sarif, "codeql", snapshot_sha256)
+    complete = step_complete(sarif, analyze_record, complete, reader=sarif_reader)
     analyze_record["raw_findings"] = len(findings)
     analyze_record["sarif_sha256"] = digest(sarif)
     if analyze_record["status"] == "completed" and not complete:
@@ -139,6 +142,7 @@ def run_codeql_evidence(
     timeout_seconds: float,
     invoke_fn: InvokeCallable = invoke,
     name: str = "codeql-evidence",
+    sarif_reader: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
     """Run pinned safety-evidence queries on the database `run_codeql` already created.
 
@@ -184,6 +188,7 @@ def run_codeql_evidence(
     if not sarif.exists():
         raise RuntimeError("Evidence queries produced no SARIF output")
     findings, complete = sarif_findings(sarif, name, snapshot_sha256)
+    complete = step_complete(sarif, record, complete, reader=sarif_reader)
     record["raw_findings"] = len(findings)
     record["sarif_sha256"] = digest(sarif)
     if record["status"] == "completed" and not complete:

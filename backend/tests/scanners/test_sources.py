@@ -215,6 +215,17 @@ def test_fetch_npm_rejects_a_tampered_tarball():
         fetch_npm("curling", "0.2.0", fetch=tampered)
 
 
+def test_fetch_npm_reports_a_version_the_registry_does_not_have():
+    # Audit E, D11: the HTTP 404 of the metadata was renamed "Malformed registry metadata".
+    def missing(url: str, max_bytes: int) -> bytes:
+        raise SourceError(f"HTTP 404 from {url}")
+
+    with pytest.raises(
+        SourceError, match="^HTTP 404 from https://registry.npmjs.org/curling/9.9.9$"
+    ):
+        fetch_npm("curling", "9.9.9", fetch=missing)
+
+
 def test_fetch_github_builds_the_codeload_url_and_records_tofu():
     fetched: list[str] = []
 

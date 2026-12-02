@@ -12,9 +12,10 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from celery import Task, shared_task
+from celery.exceptions import SoftTimeLimitExceeded
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -43,7 +44,7 @@ from app.triage.reconcile import RECONCILIATION_VERSION
 from app.triage.safety_evidence import EVIDENCE_UNIT_VERSION
 from app.workflows.scans.analysis import RunPipeline, scan_language, scan_language_evidence
 from app.workflows.scans.detection import DETECTION_UNIT_VERSION
-from app.workflows.scans.exceptions import INFRA_ERRORS
+from app.workflows.scans.exceptions import INFRA_ERRORS, ScanClaimLost
 from app.workflows.scans.families import (
     COMPOSITION_VERSION,
     FAMILY_OF_PROFILE,
@@ -56,7 +57,16 @@ from app.workflows.scans.families import (
     scan_language_families,
     to_language_result,
 )
-from app.workflows.scans.persist import claim_scan, mark_scan_failed, persist_scan_result
+from app.workflows.scans.lifecycle import TIME_LIMIT as TIME_LIMIT_REASON
+from app.workflows.scans.lifecycle import FencedStorage, LeaseKeeper
+from app.workflows.scans.persist import (
+    claim_scan,
+    end_scan,
+    mark_scan_failed,
+    persist_scan_result,
+)
+from app.workflows.scans.policy_step import PolicyStep
+from app.workflows.scans.policy_step import summary as policy_summary
 from app.workflows.scans.reason_ledger import apply_reason_ledger
 from app.workflows.scans.results import LanguageResult, ScanResult
 from app.workflows.scans.scope_step import scope_and_store
@@ -76,8 +86,9 @@ MAX_RETRIES = 3
 # 12360 s, multi-cwe-v0.3 and v0.4 11760 s, multi-cwe-v0.2 9960 s, multi-cwe-v0.1 8760 s,
 # command-injection-v0.3 7560 s.
 # A test keeps this above every profile, and TIME_LIMIT below the broker's visibility timeout
-# (app.workers.celery_app, 18000 s).
-SOFT_TIME_LIMIT = 16200
+# (app.workers.celery_app, 18000 s). SCAN_TIME_LIMIT_SECONDS may lower it for an operator's test
+# of the processing time limit; a scan stopped by it ends `interrupted`.
+SOFT_TIME_LIMIT = get_settings().scan_time_limit_seconds or 16200
 # The soft limit interrupts only the main thread, which then waits for a scanner thread still
 # running, bounded by that step's timeout, before it can mark the scan failed. The hard limit
 # must leave that time, or the scan would be killed and stay "running". The longest step is
@@ -232,6 +243,11 @@ def scan_snapshot(
 ) -> ScanResult:
     """Scan, triage and upload artifacts in a work directory that never outlives the call."""
     profile = load_scan_profile(settings, profile_id)
+    # A composite profile that names a safety policy has every rule's proposal to filter a
+    # unit reviewed by it, and every unit gets its evidence dossier. Any other profile
+    # takes the path it always took.
+    policy = profile.safety_policy if isinstance(profile, CompositeProfile) else None
+    policy_records: dict[str, dict[str, Any]] = {}
     # A composite profile is refused here if it names a family this worker cannot handle.
     members = members_of(profile) if isinstance(profile, CompositeProfile) else None
     families: dict[str, list[dict[str, Any]]] = {}
@@ -254,6 +270,21 @@ def scan_snapshot(
             output.mkdir()
             if isinstance(profile, CompositeProfile):
                 assert members is not None
+                hook = (
+                    PolicyStep(
+                        policy,
+                        members={
+                            member.family: member.profile
+                            for member in members
+                            if language in member.profile.configs
+                        },
+                        language=language,
+                        source=source,
+                        files=files,
+                    )
+                    if policy is not None
+                    else None
+                )
                 composite = scan_language_families(
                     language,
                     members=members,
@@ -266,8 +297,15 @@ def scan_snapshot(
                     invoke_fn=invoke_fn,
                     analyze_fn=analyze_fn,
                     pass_fn=pass_fn,
+                    member_hook=hook,
                 )
+                if hook is not None:
+                    # Every unit the scan stores gets its dossier: those of a failed member
+                    # and those no member ranked included.
+                    composite = hook.with_dossiers(composite)
                 language_result = to_language_result(composite)
+                if policy is not None:
+                    policy_records[language] = policy_summary(policy, language_result.assessments)
                 families[language] = family_summaries(composite, members)
                 # The members wrote their own files per family; these are the scan's.
                 for name, rows in (
@@ -347,6 +385,16 @@ def scan_snapshot(
                 )
             )
     status = _overall([result.pipeline.status for result in results])
+    if policy is not None and status == "completed":
+        # A scan that names a safety policy rests its filters on evidence steps. One that
+        # failed or ran into its time limit leaves the scan partial and says which step
+        # (acceptance M1); a scan of any other profile keeps the status it always had.
+        if any(
+            step.get("status") != "completed"
+            for result in results
+            for step in result.pipeline.steps.values()
+        ):
+            status = "partial"
     failed = [
         f"{result.language}/{tool}: {step.get('error') or step['status']}"
         for result in results
@@ -368,6 +416,7 @@ def scan_snapshot(
             "profile_sha256": profile.manifest_sha256,
             "languages": languages,
             **_versions(profile, families),
+            **({"safety_policy": policy_records} if policy is not None else {}),
             "scanner_workers": settings.scanner_workers,
             "artifact_upload_workers": settings.artifact_upload_workers,
             # Status, seconds and alert count of every step, for the before/after report.
@@ -446,34 +495,84 @@ def execute_scan(
     analyze_fn: AnalyzePass = run_codeql_evidence,
     pass_fn: MemberPass = run_member_pass,
     fetch: Fetch = fetch_allowlisted,
+    worker: str | None = None,
+    retry_countdown: int | None = None,
 ) -> str:
-    """Run one scan to a final state. Infrastructure errors propagate for the task to retry."""
-    with (session_factory or SessionLocal)() as session:
-        if not claim_scan(session, scan_id, now=_now()):
+    """Run one scan to a final state. Infrastructure errors propagate for the task to retry.
+
+    The attempt claims the scan and keeps a lease on it while it runs (`lifecycle`); every write
+    it makes checks it still holds the scan, so a scan cancelled or interrupted meanwhile keeps
+    its state and gets no late result ("discarded"). `retry_countdown` is the wait before the
+    task's next try after an infrastructure error, or None when no try is left: then the error
+    fails the scan here.
+    """
+    settings = get_settings()
+    factory = session_factory or SessionLocal
+    with factory() as session:
+        claim = claim_scan(
+            session, scan_id, now=_now(), worker=worker, lease_seconds=settings.scan_lease_seconds
+        )
+        if claim is None:
             return "skipped"
         scan = session.get_one(Scan, scan_id)
         snapshot_id, profile_id = scan.snapshot_id, scan.config.get("profile")
-        try:
-            storage = storage or get_s3_client()
-            acquire_snapshot(session, snapshot_id, storage=storage, fetch=fetch, now=_now())
-            result = scan_snapshot(
-                scan_id,
-                session.get_one(SourceSnapshot, snapshot_id),
-                settings=get_settings(),
-                storage=storage,
-                profile_id=profile_id,
-                run_pipeline_fn=run_pipeline_fn,
-                invoke_fn=invoke_fn,
-                analyze_fn=analyze_fn,
-                pass_fn=pass_fn,
-            )
-            persist_scan_result(session, scan_id, result, now=_now())
-        except INFRA_ERRORS:
-            raise
-        except Exception as exc:
-            # Includes Celery's SoftTimeLimitExceeded: final, and never left half-written.
-            mark_scan_failed(session, scan_id, f"{type(exc).__name__}: {exc}", now=_now())
-            return "failed"
+        lease = LeaseKeeper(
+            factory,
+            scan_id,
+            claim,
+            heartbeat_seconds=settings.scan_heartbeat_seconds,
+            lease_seconds=settings.scan_lease_seconds,
+        )
+        with lease:
+            try:
+                storage = storage or get_s3_client()
+                acquire_snapshot(session, snapshot_id, storage=storage, fetch=fetch, now=_now())
+                result = scan_snapshot(
+                    scan_id,
+                    session.get_one(SourceSnapshot, snapshot_id),
+                    settings=settings,
+                    # Artifacts are written only while this attempt holds the scan.
+                    storage=cast("S3Client", FencedStorage(storage, factory, scan_id, claim)),
+                    profile_id=profile_id,
+                    run_pipeline_fn=run_pipeline_fn,
+                    invoke_fn=invoke_fn,
+                    analyze_fn=analyze_fn,
+                    pass_fn=pass_fn,
+                )
+                persist_scan_result(session, scan_id, result, now=_now(), claim=claim)
+            except ScanClaimLost:
+                logger.warning(
+                    "Scan %s was cancelled or ended meanwhile; result discarded", scan_id
+                )
+                return "discarded"
+            except INFRA_ERRORS as exc:
+                if retry_countdown is None:
+                    _fail_quietly(
+                        scan_id,
+                        f"Infrastructure error after retries: {exc}",
+                        claim=claim,
+                        session_factory=factory,
+                    )
+                else:
+                    # The task waits before its next try: no process renews the lease then.
+                    _extend_quietly(lease, retry_countdown + settings.scan_lease_seconds)
+                raise
+            except SoftTimeLimitExceeded:
+                end_scan(
+                    session,
+                    scan_id,
+                    "interrupted",
+                    TIME_LIMIT_REASON.format(seconds=SOFT_TIME_LIMIT),
+                    now=_now(),
+                    claim=claim,
+                )
+                return "interrupted"
+            except Exception as exc:
+                # Final, and never left half-written.
+                mark_scan_failed(
+                    session, scan_id, f"{type(exc).__name__}: {exc}", now=_now(), claim=claim
+                )
+                return "failed"
         return result.status
 
 
@@ -487,19 +586,37 @@ def execute_scan(
     max_retries=MAX_RETRIES,
 )
 def run_scan(self: "Task[[str], str]", scan_id: str) -> str:
+    final = self.request.retries >= MAX_RETRIES
+    countdown = 30 * 2**self.request.retries
     try:
-        return execute_scan(uuid.UUID(scan_id))
+        return execute_scan(
+            uuid.UUID(scan_id),
+            worker=self.request.hostname,
+            retry_countdown=None if final else countdown,
+        )
     except INFRA_ERRORS as exc:
-        if self.request.retries >= MAX_RETRIES:
-            _fail_quietly(uuid.UUID(scan_id), f"Infrastructure error after retries: {exc}")
+        if final:
             raise
-        raise self.retry(exc=exc, countdown=30 * 2**self.request.retries) from exc
+        raise self.retry(exc=exc, countdown=countdown) from exc
 
 
-def _fail_quietly(scan_id: uuid.UUID, reason: str) -> None:
+def _fail_quietly(
+    scan_id: uuid.UUID,
+    reason: str,
+    *,
+    claim: uuid.UUID | None = None,
+    session_factory: Callable[[], Session] | None = None,
+) -> None:
     """Best effort: the database may be the infrastructure that is down."""
     try:
-        with SessionLocal() as session:
-            mark_scan_failed(session, scan_id, reason, now=_now())
+        with (session_factory or SessionLocal)() as session:
+            mark_scan_failed(session, scan_id, reason, now=_now(), claim=claim)
     except INFRA_ERRORS:
         logger.exception("Could not mark scan %s failed after infrastructure retries", scan_id)
+
+
+def _extend_quietly(lease: LeaseKeeper, seconds: int) -> None:
+    try:
+        lease.renew(seconds)
+    except INFRA_ERRORS:
+        logger.exception("Could not extend the lease of scan %s for its retry", lease.scan_id)

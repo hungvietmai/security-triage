@@ -1,9 +1,12 @@
 """Scan creation and result queries. Functions take a Session and never touch HTTP concerns."""
 
+import logging
 import uuid
+from collections.abc import Callable, Sequence
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, case, exists, false, func, or_, select
+from sqlalchemy import ColumnElement, and_, case, exists, false, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -13,10 +16,11 @@ from app.features.projects.models import Project
 from app.features.scans.models import Scan, ToolRun
 from app.features.sources.models import SourceSnapshot
 from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
+from app.scanners.sarif import unanalysed_files
 from app.scanners.sources import github_coordinate, npm_coordinate
 from app.triage.review_order import EVIDENCE_ORDER, Ranked, order_by_evidence
 from app.workflows.scans.detection import NO_FILTER_CONDITION
-from app.workflows.scans.exceptions import UnitNotFound
+from app.workflows.scans.exceptions import ScanNotCancellable, ScanNotRetryable, UnitNotFound
 from app.workflows.scans.families import (
     COMPOSITION_VERSION,
     FAMILIES,
@@ -26,6 +30,7 @@ from app.workflows.scans.families import (
     UNASSIGNED,
     UNRESOLVED_DECISION,
 )
+from app.workflows.scans.lifecycle import CANCELLED
 from app.workflows.scans.ordering import order_items
 from app.workflows.scans.schemas import (
     TIERS,
@@ -39,9 +44,29 @@ from app.workflows.scans.schemas import (
     Tool,
 )
 
+logger = logging.getLogger(__name__)
+
 # Queue order for display only (policy: ranking evaluation uses uniform order within a tier).
 _QUEUE_ORDER = case(
     {tier: index for index, tier in enumerate(TIERS)}, value=UnitAssessment.priority
+)
+# Placement order of the unit list (`order=placement`, W5): the review list first, then the
+# reference list, then the units outside both (filtered, out of scope). A unit of a scan written
+# without lists (NULL) stays on the review list. Display only: membership, dispositions,
+# priorities and the queue and evidence orders are not touched.
+_PLACEMENT_ORDER = case(
+    (
+        and_(
+            UnitAssessment.disposition == "review",
+            or_(UnitAssessment.review_list.is_(None), UnitAssessment.review_list == "review"),
+        ),
+        0,
+    ),
+    (
+        and_(UnitAssessment.disposition == "review", UnitAssessment.review_list == "reference"),
+        1,
+    ),
+    else_=2,
 )
 # Profiles whose manifest names the evidence order as the default order of the unit list
 # (`"review_order": "evidence-order-v1"`); the test of the profile checks the two agree.
@@ -106,6 +131,64 @@ def create_scan(session: Session, project: Project, data: ScanCreate, *, bucket:
     return scan
 
 
+# States a user may cancel, and states a scan may be started again from.
+CANCELLABLE = ("queued", "running")
+RETRYABLE = ("failed", "interrupted", "cancelled")
+
+
+def cancel_scan(session: Session, scan: Scan, *, now: datetime) -> Scan:
+    """Cancel a queued or running scan; its worker's later writes are refused (lifecycle)."""
+    changed = session.scalar(
+        update(Scan)
+        .where(Scan.id == scan.id, Scan.status.in_(CANCELLABLE))
+        .values(status="cancelled", finished_at=now, error_message=CANCELLED, lease_expires_at=None)
+        .returning(Scan.id)
+    )
+    session.commit()
+    session.refresh(scan)
+    if changed is None:
+        raise ScanNotCancellable(
+            f"Only a queued or running scan can be cancelled; this one is {scan.status}"
+        )
+    return scan
+
+
+def retry_scan(session: Session, scan: Scan) -> tuple[Scan, bool]:
+    """A new scan of the same snapshot and profile; the existing one if it was already made.
+
+    Returns the retry and whether it was created now (and must be queued). One retry per scan
+    (`uq_scan_retry_of`), so a repeated request never makes a second one.
+    """
+    lookup = select(Scan).where(Scan.retry_of == scan.id)
+    existing = session.scalar(lookup)
+    if existing is not None:
+        return existing, False
+    if scan.status not in RETRYABLE:
+        raise ScanNotRetryable(
+            f"Only a failed, interrupted or cancelled scan can be started again; "
+            f"this one is {scan.status}"
+        )
+    snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
+    if snapshot.status == "failed":
+        snapshot.status, snapshot.error_message = "validating", None  # try the download again
+    retry = Scan(
+        snapshot_id=scan.snapshot_id,
+        config={"profile": scan.config.get("profile")},
+        retry_of=scan.id,
+    )
+    session.add(retry)
+    try:
+        session.commit()
+    except IntegrityError:
+        # A concurrent request made it first; the unique column makes that one win.
+        session.rollback()
+        existing = session.scalar(lookup)
+        if existing is None:
+            raise
+        return existing, False
+    return retry, True
+
+
 # Reasons a unit is kept that say the evidence could not be examined at all.
 _EVIDENCE_UNAVAILABLE = {"run_incomplete", "evidence_step_failed", NOT_RANKED}
 # Reasons that say there was nothing, or not enough, to examine. That includes a flow alert
@@ -127,6 +210,7 @@ _EVIDENCE_INSUFFICIENT = {
     # Per-reason adjudication (command-injection-v0.7): a reason with no second source, one a
     # constant command does not answer, and one whose rule's claim is not known.
     "argv_proof_not_confirmed_by_semgrep",
+    "alert_not_at_the_proven_call",
     # Rule G9 (command-injection-v0.8): the proof holds but the second engine did not confirm.
     "constant_origin_not_confirmed_by_second_source",
     "wildcard_reason_not_refuted_by_a_constant_command",
@@ -139,6 +223,9 @@ _EVIDENCE_INSUFFICIENT = {
     "sql_text_proven_for_a_reason_that_does_not_filter",
     "sql_text_query_did_not_examine_this_text",
     "sql_text_not_confirmed_by_second_source",
+    # constant-scope-v1 (command-injection-py-v0.4): a constant command whose target the proof
+    # does not contain.
+    "constant_command_target_not_in_evidence",
 }
 _HELD_DECISIONS = (UNRESOLVED_DECISION, NOT_RANKED_DECISION)
 
@@ -319,11 +406,51 @@ def _families(session: Session, scan: Scan) -> list[dict[str, Any]]:
     ]
 
 
-def describe_scan(session: Session, scan: Scan) -> dict[str, Any]:
+def _tool_runs(
+    runs: Sequence[ToolRun], read_object: Callable[[str], bytes] | None
+) -> list[dict[str, Any]]:
+    """Each tool run as read, with the files a partial run's stored SARIF says it skipped."""
+    rows = []
+    for run in runs:
+        files = None
+        if run.status == "partial" and run.result_key and read_object is not None:
+            try:
+                files = unanalysed_files(read_object(run.result_key))
+            except Exception:  # the list helps the reader; it is never a reason to fail
+                logger.warning("Could not read the stored SARIF of %s", run.result_key)
+        rows.append(
+            {
+                "tool": run.tool,
+                "language": run.language,
+                "status": run.status,
+                "tool_version": run.tool_version,
+                "exit_code": run.exit_code,
+                "error_message": run.error_message,
+                "unanalysed_files": files,
+            }
+        )
+    return rows
+
+
+def scan_tool_runs(
+    session: Session, scan: Scan, *, read_object: Callable[[str], bytes] | None = None
+) -> list[dict[str, Any]]:
+    """The scan's tool runs by language and tool, a partial run with the files it skipped."""
+    return _tool_runs(
+        session.scalars(
+            select(ToolRun)
+            .where(ToolRun.scan_id == scan.id)
+            .order_by(ToolRun.language, ToolRun.tool)
+        ).all(),
+        read_object,
+    )
+
+
+def describe_scan(
+    session: Session, scan: Scan, *, read_object: Callable[[str], bytes] | None = None
+) -> dict[str, Any]:
     snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
-    runs = session.scalars(
-        select(ToolRun).where(ToolRun.scan_id == scan.id).order_by(ToolRun.language, ToolRun.tool)
-    ).all()
+    runs = scan_tool_runs(session, scan, read_object=read_object)
     counted = session.execute(
         select(UnitAssessment.priority, func.count())
         .join(LocationUnit, LocationUnit.id == UnitAssessment.unit_id)
@@ -350,6 +477,10 @@ def describe_scan(session: Session, scan: Scan) -> dict[str, Any]:
         "started_at": scan.started_at,
         "finished_at": scan.finished_at,
         "error_message": scan.error_message,
+        "worker": scan.worker,
+        "lease_expires_at": scan.lease_expires_at,
+        "retry_of": scan.retry_of,
+        "retried_by": session.scalar(select(Scan.id).where(Scan.retry_of == scan.id)),
         "reconciler_version": scan.reconciler_version,
         "policy_version": scan.policy_version,
         "snapshot": snapshot,
@@ -425,6 +556,11 @@ def list_units(
         .where(*result_filters(scan))
         .order_by(_QUEUE_ORDER, LocationUnit.unit_key)
     )
+    if order == "placement":
+        # Display order only: the same units, review list first (W5), each group by queue order.
+        statement = statement.order_by(None).order_by(
+            _PLACEMENT_ORDER, _QUEUE_ORDER, LocationUnit.unit_key
+        )
     if family is not None:
         if is_composite(scan):
             statement = statement.where(LocationUnit.analysis_family == family)

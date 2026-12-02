@@ -8,16 +8,27 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 from app.core.models import JSON_VALUE, Identity
 
+SCAN_STATUSES = ("queued", "running", "completed", "partial", "failed", "interrupted", "cancelled")
+
 
 class Scan(Identity, Base):
-    """One analysis request over a snapshot, executed by the run_scan worker task."""
+    """One analysis request over a snapshot, executed by the run_scan worker task.
+
+    Terminal states are kept apart: `completed` (every step completed), `partial` (some steps did
+    not complete, the others' results are stored), `failed` (the scan ended with an error and no
+    result), `interrupted` (stopped from outside before it finished: its worker died or restarted,
+    its lease expired or the processing time limit was reached; no result) and `cancelled` (by
+    the user; no result). See app.workflows.scans.lifecycle.
+    """
 
     __tablename__ = "scans"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('queued', 'running', 'completed', 'partial', 'failed', 'cancelled')",
+            "status IN ('queued', 'running', 'completed', 'partial', 'failed', 'interrupted', "
+            "'cancelled')",
             name="ck_scan_status",
         ),
+        UniqueConstraint("retry_of", name="uq_scan_retry_of"),
     )
 
     snapshot_id: Mapped[uuid.UUID] = mapped_column(
@@ -33,6 +44,17 @@ class Scan(Identity, Base):
     # Versions this scan's units and assessments were written with; reads select by them.
     reconciler_version: Mapped[str | None] = mapped_column(String(80))
     policy_version: Mapped[str | None] = mapped_column(String(80))
+    # The execution attempt allowed to write this scan's results: set when a worker claims the
+    # scan; every later write of that attempt (lease, artifacts, results, failure) checks it, so
+    # a process that lost the scan (cancelled, interrupted, claimed again) cannot write late.
+    claim_token: Mapped[uuid.UUID | None]
+    # Celery node of the claiming worker: when that node starts again it runs nothing yet, so a
+    # scan it still holds as running was interrupted by its restart.
+    worker: Mapped[str | None] = mapped_column(String(255))
+    # Renewed by the running attempt; a running scan whose lease has expired is interrupted.
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The failed, interrupted or cancelled scan this one starts again; one retry per scan.
+    retry_of: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("scans.id", ondelete="SET NULL"))
 
 
 class ToolRun(Identity, Base):

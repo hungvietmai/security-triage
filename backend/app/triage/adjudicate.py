@@ -86,6 +86,10 @@ FILE_NOT_ANALYSED = "candidate_file_not_analysed_by_every_tool"
 # Per-reason mode (command-injection-v0.7).
 CONSTANT_PROOF_CONTRADICTED = "constant_proof_contradicted_by_flow_claim"
 ARGV_NOT_CONFIRMED = "argv_proof_not_confirmed_by_semgrep"
+# Rule G8 refutes an alert only when it is reported exactly at the call the proof is
+# about: an alert inside the call but elsewhere (a nested call, a keyword) is not
+# the proven command's (candidate int2, S8).
+ALERT_NOT_AT_PROVEN_CALL = "alert_not_at_the_proven_call"
 ORIGIN_NOT_CONFIRMED = "constant_origin_not_confirmed_by_second_source"
 WILDCARD_NOT_REFUTED = "wildcard_reason_not_refuted_by_a_constant_command"
 CLAIM_NOT_CLASSIFIED = "reason_of_unknown_claim"
@@ -179,6 +183,9 @@ _KEPT = {
     "luồng dữ liệu tới lời gọi này và luồng đó chưa bị bác bỏ; hai kết quả mâu thuẫn nên giữ lại.",
     ARGV_NOT_CONFIRMED: "Hệ thống chứng minh danh sách đối số là hằng, nhưng luật bằng chứng của "
     "Semgrep không xác nhận đủ từng phần tử, nên chưa có nguồn thứ hai.",
+    ALERT_NOT_AT_PROVEN_CALL: "Hệ thống chứng minh danh sách đối số của một lời gọi là hằng, nhưng "
+    "cảnh báo này không được báo đúng ở lời gọi đó (nó nằm trong một đối số hay một lời gọi lồng "
+    "nhau), nên chứng minh không được dùng để gạn nó.",
     ORIGIN_NOT_CONFIRMED: "Hệ thống chứng minh lệnh chỉ gồm hằng, nhưng nguồn thứ hai (Joern) "
     "không xác nhận lời gọi này, nên chưa đủ hai nguồn để gạn.",
     WILDCARD_NOT_REFUTED: "Một lý do báo là ký tự đại diện trong lệnh shell (Bandit B609); lệnh "
@@ -426,6 +433,9 @@ def _constant_rule(
         return None, []
     if any(unit.get("sink_kind") not in _SHELL_STRING_SINKS for unit in units):
         return None, []
+    # The call's arguments could not be split with certainty: no proof about its command.
+    if any(unit.get("arguments_unknown") for unit in units):
+        return None, []
     if evidence["status"] != "completed":
         return None, [EVIDENCE_STEP_FAILED]
     constant: set[Location] = evidence["locations"]
@@ -483,6 +493,8 @@ def _construction_rule(
     if evidence is None or not calls:
         return None, []
     if any(unit.get("sink_kind") not in _SHELL_STRING_SINKS for unit in units):
+        return None, []
+    if any(unit.get("arguments_unknown") for unit in units):
         return None, []
     if evidence["status"] != "completed":
         return None, [EVIDENCE_STEP_FAILED]
@@ -682,6 +694,20 @@ def _g3_reason(claim: Finding, dead: set[DeadLines]) -> tuple[str, str | None]:
     return REASON_REFUTED, None
 
 
+def _alert_at_the_call(finding: Mapping[str, Any], keys: set[Any]) -> bool:
+    """Whether the alert's own region is exactly the corners of the one proven call."""
+    region = finding.get("reported_region")
+    if not isinstance(region, Mapping) or len(keys) != 1:
+        return False
+    corners = next(iter(keys))[2]
+    return (
+        region.get("startLine"),
+        region.get("startColumn"),
+        region.get("endLine"),
+        region.get("endColumn"),
+    ) == tuple(corners)
+
+
 def _decide_per_reason(
     units: Sequence[Mapping[str, Any]],
     members: Sequence[Mapping[str, Any]],
@@ -800,6 +826,8 @@ def _decide_per_reason(
         elif family == "audit":
             if constant and rule_id == _WILDCARD_TEST:
                 status, code = REASON_OPEN, WILDCARD_NOT_REFUTED
+            elif argv_ok and not _alert_at_the_call(finding, keys):
+                status, code = REASON_OPEN, ALERT_NOT_AT_PROVEN_CALL
             elif argv_ok:
                 by, code = CONSTANT_ARGV, None
                 status = REASON_REFUTED

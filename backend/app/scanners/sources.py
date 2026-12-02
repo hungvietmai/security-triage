@@ -140,8 +140,11 @@ def fetch_allowlisted(url: str, max_bytes: int) -> bytes:
 def fetch_npm(name: str, version: str, *, fetch: Fetch = fetch_allowlisted) -> FetchedArchive:
     """Download one exact npm version and verify it against the registry's integrity hash."""
     metadata_url, tarball_url = npm_urls(name, version)
+    # Outside the parsing guard: a SourceError of the download (HTTP 404 for a version that does
+    # not exist) is a ValueError too, and must keep its own message.
+    raw = fetch(metadata_url, MAX_METADATA)
     try:
-        document: Any = json.loads(fetch(metadata_url, MAX_METADATA))
+        document: Any = json.loads(raw)
         dist = document["dist"]
         identity = (document["name"], document["version"])
         tarball, integrity = dist["tarball"], dist["integrity"]

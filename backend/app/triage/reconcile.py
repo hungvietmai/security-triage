@@ -8,7 +8,7 @@ import re
 from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from typing import Literal, TypedDict, cast
+from typing import Literal, NotRequired, TypedDict, cast
 
 from app.triage.source import SourceLines
 from app.triage.types import SinkRecord, Span
@@ -45,6 +45,8 @@ class ReconciledUnit(TypedDict):
     raw_finding_ids: list[str]
     tools: list[str]
     mappings: list[UnitMapping]
+    # The call's arguments could not be split with certainty: no argument-based proof applies.
+    arguments_unknown: NotRequired[bool]
 
 
 SHELL_COMMAND_KINDS = {
@@ -352,7 +354,7 @@ def _mapped_unit(
         "sink_span": sink["span"],
         "argument_role": role,
     }
-    return {
+    unit: ReconciledUnit = {
         "unit_id": _canonical_id(identity),
         "snapshot_sha256": snapshot,
         "path": path,
@@ -373,6 +375,9 @@ def _mapped_unit(
             }
         ],
     }
+    if sink.get("arguments_unknown"):
+        unit["arguments_unknown"] = True
+    return unit
 
 
 def _fallback_unit(

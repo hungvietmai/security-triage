@@ -33,7 +33,7 @@ from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from app.core.config import Settings
 from app.scanners.codeql import query_pack_for_language, run_codeql_evidence
@@ -55,6 +55,7 @@ from app.scanners.profile import (
     check_member_scopes,
 )
 from app.scanners.sarif import Finding
+from app.scanners.sarif_reader import reader_kwargs
 from app.triage.reconcile import ReconciledUnit, reconcile_findings
 from app.workflows.scans.analysis import RunPipeline, scan_language, scan_language_evidence
 from app.workflows.scans.classification import (
@@ -164,6 +165,14 @@ FAMILY_OF_PROFILE = {
     "command-injection-py-v0.1": "command-injection",
     "command-injection-py-v0.2": "command-injection",
     "command-injection-py-v0.3": "command-injection",
+    # py-v0.3 with the opt-in keys of app.triage.constant_scope (unregistered).
+    "command-injection-py-v0.4": "command-injection",
+    # Members of the minimal candidate `minimal-v0.1`: py-v0.3 without rules G1 and G3 and the
+    # CodeQL evidence step; js-v0.2 without rule G4 and its Semgrep evidence step.
+    "command-injection-py-min-v0.1": "command-injection",
+    # The Python member of `minimal-v0.2`: min-v0.1 without the evidence rule G8 needs.
+    "command-injection-py-min-v0.2": "command-injection",
+    "command-injection-js-min-v0.1": "command-injection",
     "path-traversal-v0.2": "path-traversal",
     "path-traversal-v0.4": "path-traversal",
     "path-traversal-v0.5": "path-traversal",
@@ -226,6 +235,24 @@ SHARED_STEPS = ("codeql-version", "codeql-create")
 FamilyStatus = Literal["completed", "partial", "failed"]
 # A member's failure is final for that family only; scanner and profile errors are these.
 MEMBER_ERRORS = (KeyError, OSError, RuntimeError, ValueError)
+
+
+class MemberHook(Protocol):
+    """Steps a caller adds around each member's own assessment (`policy_step.PolicyStep`).
+
+    `after_adjudication` runs before the member's review scope and lists, `after_lists`
+    after them. Without a hook `scan_language_families` does what it always did.
+    """
+
+    def after_adjudication(
+        self, family: str, result: LanguageResult, folder: Path
+    ) -> LanguageResult: ...
+
+    def after_lists(
+        self, family: str, result: LanguageResult, folder: Path, sidecar: Path
+    ) -> LanguageResult: ...
+
+
 AnalyzePass = Callable[..., tuple[ProcessRecord, list[Finding], bool]]
 # A member's Semgrep or Bandit pass (`app.scanners.passes.run_member_pass`).
 MemberPass = Callable[..., tuple[ProcessRecord, list[Finding], bool]]
@@ -639,6 +666,7 @@ def scan_language_families(
     analyze_fn: AnalyzePass = run_codeql_evidence,
     pass_members: Mapping[str, Sequence[str]] | None = None,
     pass_fn: MemberPass = run_member_pass,
+    member_hook: MemberHook | None = None,
 ) -> CompositeResult:
     """Run the scanners once for `language` and let every member assess its family's findings.
 
@@ -741,6 +769,7 @@ def scan_language_families(
                     timeout_seconds=kwargs["timeout_seconds"],
                     invoke_fn=kwargs["invoke_fn"],
                     name=name,
+                    **reader_kwargs(kwargs),
                 )
                 manifest = (pack / "qlpack.yml").read_text(encoding="utf-8")
             except MEMBER_ERRORS as exc:
@@ -775,6 +804,7 @@ def scan_language_families(
                         timeout_seconds=spec.timeout_seconds,
                         invoke_fn=kwargs["invoke_fn"],
                         name=evidence_name,
+                        **reader_kwargs(kwargs),
                     )
                 except MEMBER_ERRORS as exc:
                     evidence_record, evidence_found = {"status": "failed", "error": str(exc)}, []
@@ -844,7 +874,11 @@ def scan_language_families(
             )
             # A member whose config declares a review scope (command-injection-v0.9): units of
             # test code still under review leave the list, as when the profile is scanned alone.
-            return scope_and_store(ranked, primary.profile, language=language, folder=output)
+            if member_hook is None:
+                return scope_and_store(ranked, primary.profile, language=language, folder=output)
+            decided = member_hook.after_adjudication(primary.family, ranked, output)
+            scoped = scope_and_store(decided, primary.profile, language=language, folder=output)
+            return member_hook.after_lists(primary.family, scoped, output, folder)
         finally:
             # The member wrote its files next to the tools' output; keep them with its family.
             for name in MEMBER_FILES:
@@ -857,6 +891,12 @@ def scan_language_families(
         kind = STEP_KINDS.get(step, "version" if step.endswith("-version") else "other")
         users = everyone if step in SHARED_STEPS else [primary.family]
         steps[step] = {**record, "kind": kind, "serves": users}
+
+    def hooked(member: Member, result: LanguageResult, folder: Path) -> LanguageResult:
+        if member_hook is None:
+            return result
+        decided = member_hook.after_adjudication(member.family, result, folder)
+        return member_hook.after_lists(member.family, decided, folder, folder)
 
     for member in others:
 
@@ -876,10 +916,14 @@ def scan_language_families(
                     files=files,
                 )
                 # A member whose manifest declares a ledger for its evidence rule (G6) adds it.
-                return _with_ledger(
+                return hooked(
+                    member,
+                    _with_ledger(
+                        folder,
+                        detected,
+                        apply_path_evidence_reasons(detected, profile, language=language),
+                    ),
                     folder,
-                    detected,
-                    apply_path_evidence_reasons(detected, profile, language=language),
                 )
             assert isinstance(profile, EvidenceProfile)
             assessed = scan_language_evidence(
@@ -893,10 +937,14 @@ def scan_language_families(
                 invoke_fn=invoke_fn,
             )
             # The CWE-22 Python member's reason ledger (path-traversal-v0.4, v0.5), as when alone.
-            return _with_ledger(
+            return hooked(
+                member,
+                _with_ledger(
+                    folder,
+                    assessed,
+                    apply_reason_ledger(assessed, profile, snapshot_sha256=snapshot_sha256),
+                ),
                 folder,
-                assessed,
-                apply_reason_ledger(assessed, profile, snapshot_sha256=snapshot_sha256),
             )
 
         run_member(member, run_on_shared_database)

@@ -1,7 +1,9 @@
 """Command-line entry points: OpenAPI export, worker preflight and the Celery smoke task."""
 
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -26,11 +28,16 @@ def test_openapi_export_is_deterministic_json_with_every_route():
         "/api/v1/projects/{project_id}",
         "/api/v1/projects/{project_id}/scans",
         "/api/v1/scans/{scan_id}",
+        "/api/v1/scans/{scan_id}/cancel",
+        "/api/v1/scans/{scan_id}/retry",
         "/api/v1/scans/{scan_id}/compare/{baseline_id}",
+        "/api/v1/scans/{scan_id}/policy",
         "/api/v1/scans/{scan_id}/report",
         "/api/v1/scans/{scan_id}/report.sarif",
         "/api/v1/scans/{scan_id}/units",
         "/api/v1/scans/{scan_id}/units/{unit_id}",
+        "/api/v1/scans/{scan_id}/units/{unit_id}/assumptions",
+        "/api/v1/scans/{scan_id}/units/{unit_id}/dossier",
     }
     assert "ErrorResponse" in spec["components"]["schemas"]
 
@@ -98,6 +105,10 @@ def _joern_distribution(folder: Path, version: str) -> str:
     return str(folder / "joern")
 
 
+def _which(binary: str | None) -> Callable[[str], str | None]:
+    return lambda name: binary
+
+
 def test_check_worker_checks_joern_only_for_a_profile_that_names_it(tmp_path):
     manifest = "profiles/command-injection-v0.8/profile.json"
     pinned = check_worker.read_pins(ROOT / check_worker.JOERN_PINS)["JOERN_VERSION"]
@@ -112,6 +123,17 @@ def test_check_worker_checks_joern_only_for_a_profile_that_names_it(tmp_path):
     # The worker starts without Joern: rule G9 then keeps every candidate.
     assert check(manifest, None).endswith(check_worker.JOERN_MISSING)
     assert check(manifest, installed).endswith(f"joern {pinned}")
+    # What the worker publishes says the same: a missing Joern is None, never a version.
+    for binary, joern in ((None, None), (installed, pinned)):
+        _, found = check_worker.check_details(
+            ROOT, manifest, tool_version_fn=_fake_tool_version([]), which_fn=_which(binary)
+        )
+        assert found["tools"]["joern"] == joern
+        assert found["profiles"] == found["joern_profiles"] == ["command-injection-v0.8"]
+    _, without = check_worker.check_details(
+        ROOT, "profiles/command-injection-v0.7/profile.json", tool_version_fn=_fake_tool_version([])
+    )
+    assert without["joern_profiles"] == [] and "joern" not in without["tools"]
     with pytest.raises(ProfileError, match=f"joern version mismatch: v0.0.1 != {pinned}"):
         check(manifest, other)
     # A profile without the second source says nothing about Joern, installed or not.
@@ -131,3 +153,66 @@ def test_check_worker_rejects_profile_that_differs_from_pins(profile):
     pins = check_worker.read_pins(ROOT / "tools/pins.env")
     with pytest.raises(ProfileError, match="differs from tools/pins.env"):
         check_worker.check_pins(profile(), {**pins, "CODEQL_PYTHON_QUERY_PACK": "0.0.0"})
+
+
+def test_check_worker_refuses_precompiled_queries_the_worker_cannot_read(tmp_path):
+    # D2: CodeQL compiles again, silently, every bundled query it cannot read.
+    pack = tmp_path / "qlpacks" / "codeql" / "python-queries" / "1.0.0"
+    pack.mkdir(parents=True)
+    for name in ("A.qlx", "B.qlx"):
+        (pack / name).write_bytes(b"")
+    (pack / "A.ql").write_text("select 1", encoding="utf-8")
+    assert check_worker.check_precompiled_queries(tmp_path, readable=lambda path: True) == 2
+    with pytest.raises(ProfileError, match="1 of 2 precompiled CodeQL queries are not readable"):
+        check_worker.check_precompiled_queries(tmp_path, readable=lambda path: path.name != "B.qlx")
+    # A bundle where nothing can be found (missing or unreadable folder) is refused too.
+    with pytest.raises(ProfileError, match="No precompiled CodeQL queries found"):
+        check_worker.check_precompiled_queries(tmp_path / "missing")
+
+
+def test_worker_signals_reconcile_publish_and_withdraw(monkeypatch, tmp_path):
+    from app.core import worker_registry
+    from app.workers import celery_app as worker
+
+    started: list[tuple[str, object]] = []
+    published: list[dict[str, object]] = []
+
+    class FakePublisher:
+        def __init__(self, client: object, record: dict[str, object]) -> None:
+            published.append(record)
+            self.stopped = False
+
+        def start(self) -> "FakePublisher":
+            return self
+
+        def stop(self) -> None:
+            self.stopped = True
+
+    monkeypatch.setattr(
+        worker, "on_worker_start", lambda hostname, at, settings: started.append((hostname, at))
+    )
+    monkeypatch.setattr(worker_registry, "Publisher", FakePublisher)
+    monkeypatch.setattr(
+        worker_registry,
+        "read_capabilities",
+        lambda: {"tools": {"codeql": "2.23.3", "joern": None}, "profiles": ["multi-cwe-v0.26"]},
+    )
+
+    class Sender:
+        hostname = "celery@worker-a"
+
+    worker._remember_start()
+    worker._on_ready(sender=Sender())
+    assert started == [("celery@worker-a", worker._WorkerNode.started_at)]
+    assert published[0]["tools"] == {"codeql": "2.23.3", "joern": None}
+    worker._on_shutdown()
+    publisher: Any = worker._WorkerNode.publisher
+    assert publisher is not None and publisher.stopped
+
+    # A reconciliation that cannot run never keeps the worker from starting.
+    def broken(*_: object) -> None:
+        raise RuntimeError("database down")
+
+    monkeypatch.setattr(worker, "on_worker_start", broken)
+    worker._on_ready(sender=Sender())
+    assert len(published) == 2

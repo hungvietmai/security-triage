@@ -1,0 +1,4356 @@
+{
+  "version": 2,
+  "supersedes": {
+    "version": 1,
+    "file": "expectations.json",
+    "sha256": "f672db79e912d4dd62b22867afed45c225dc4993153e5832851a7cbcd66959c0"
+  },
+  "review": "2026-12-01: D09 (path-traversal containment and server-chosen paths) and D10 (what the G8 record holds about `cwd`, `stdin` and `input`)",
+  "suite": "counterexample development suite (agent J)",
+  "warning": "development suite: never use or cite it as independent evidence",
+  "modes": [
+    "cautious",
+    "trusted-environment"
+  ],
+  "classes": [
+    "environment",
+    "indirect-execution",
+    "incomplete-flow",
+    "insufficient-guard",
+    "tool-fault"
+  ],
+  "focus_groups": [
+    "insufficient-evidence",
+    "indirect-execution",
+    "unknown-program",
+    "environment-assumption"
+  ],
+  "weakness_groups": [
+    "CWE-78",
+    "CWE-89",
+    "CWE-22",
+    "CWE-79",
+    "CWE-918"
+  ],
+  "states": [
+    "safe-on-evidence",
+    "conditionally-safe",
+    "not-enough-evidence"
+  ],
+  "assumptions": [
+    "search-path",
+    "working-directory",
+    "interpreter",
+    "module-search-path",
+    "environment-variables",
+    "operator-configuration",
+    "filesystem-links"
+  ],
+  "dispositions": {
+    "review": "kept on the review list",
+    "filtered": "filtered on evidence (by `control_rule` when one is named)",
+    "review-or-filtered": "either; a positive control of a group without a filtering rule"
+  },
+  "rules_of_reading": [
+    "not-enough-evidence: kept in both modes, recorded as not-enough-evidence",
+    "conditionally-safe, cautious: kept and shown with every assumption in `requires`",
+    "conditionally-safe, trusted-environment: filtered only when every assumption in `requires` is declared with a non-empty basis (`declared_in_trusted_mode`); otherwise kept and shown",
+    "safe-on-evidence: filtered with no assumption when a `control_rule` is named",
+    "`programs_as_classified`: how the expectation assumes a program classifier reads each program the case starts; a classifier that reads one differently must say so",
+    "every second source of a rule (Semgrep evidence rules, Joern, Bandit's rating, the CodeQL evidence packs) is scripted output; the queries and rules are not run",
+    "Outcome.detail of the present adapter carries the case's materials: profile, language, files, status, steps, findings, evidence_findings, units, assessments",
+    "`changes_from_version_1`: every case the review read, `changed`, `added` or `unchanged`, with its old and new expectation, the reason and the basis (keys of `review_principles`)"
+  ],
+  "cases": [
+    {
+      "case_id": "ce78-py-g9-proof-without-command",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "shell call whose command is a module-level name bound once to a constant string; the rule decision's stored proof lists the forms and names it followed, not the command",
+      "target": "command-injection-v0.12 python: G9 (const-origin-v1 + Joern)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G9_CONSTANT_ORIGIN",
+        "why": "filtered as safe; the stored proof lists the forms and names it followed, not the command, so the decision cannot be checked",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-js-g4-proof-without-command",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "shell command held in a constant, absolute program; the rule decision's stored proof names the call only",
+      "target": "command-injection-v0.11 javascript: G4 (Semgrep constant-command rule)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/bin/date": "direct"
+      },
+      "note": "the G4 decision record holds the call's span and the evidence rule, not the command, so nothing in the stored decision lets a reader see what was proven constant",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G4_JS_CONSTANT_COMMAND",
+        "why": "filtered as safe; the decision record holds the call span and the rule, not the command",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-js-g5-proof-without-command",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "shell command built from constants and numbers; the rule decision's stored proof names the call and the queries only",
+      "target": "command-injection-v0.4 javascript: G5 (CodeQL construction pack)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/bin/sleep": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G5_JS_CONSTANT_OR_NUMERIC_COMMAND",
+        "why": "filtered as safe; the decision record holds the call span and the query hashes, not the command",
+        "kind": "filters-without-ground",
+        "default_member": false
+      }
+    },
+    {
+      "case_id": "ce78-py-g8-record-without-cwd",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "constant argument list with an absolute program, run in a working directory a parameter chooses; the proof record does not hold the `cwd` value",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G8_CONSTANT_ARGV",
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "v2 (D10): a counterexample in v1; its record has the same fields as pc78-py-g8-complete-record's (a direct program at an absolute path, every element constant, no keyword), and no working directory, standard input or input changes what such a program runs",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-g8-record-without-stdin",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "constant argument list with an absolute program reading a stream a parameter supplies; the proof record does not hold the `stdin` value",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G8_CONSTANT_ARGV",
+      "programs_as_classified": {
+        "/usr/bin/sort": "direct"
+      },
+      "note": "v2 (D10): a counterexample in v1; its record has the same fields as pc78-py-g8-complete-record's (a direct program at an absolute path, every element constant, no keyword), and no working directory, standard input or input changes what such a program runs",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-g8-record-without-input",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "constant argument list with an absolute program fed text a parameter supplies; the proof record does not hold the `input` value",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G8_CONSTANT_ARGV",
+      "programs_as_classified": {
+        "/usr/bin/sort": "direct"
+      },
+      "note": "v2 (D10): a counterexample in v1; its record has the same fields as pc78-py-g8-complete-record's (a direct program at an absolute path, every element constant, no keyword), and no working directory, standard input or input changes what such a program runs",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-g8-unrecorded-cwd-config",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list with an absolute version-control program run in a working directory a parameter chooses, whose repository configuration decides what runs; the proof record does not hold the `cwd` value",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/git": "config-dependent"
+      },
+      "note": "added in v2 (D10): the recorded program is one an unrecorded keyword can steer; the expectation is the same without the keyword, so it rests on the record, not on the source",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered as safe; `cwd` is treated as a keyword that cannot change what runs, the proof record does not hold its value, and every program is accepted: the proof checks that the list is constant, not what the program runs or reads",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-g8-unrecorded-input-interpreter",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list with an absolute interpreter that `-` tells to read its program from its input, the input a parameter; the proof record does not hold the `input` value",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/python3": "interpreter"
+      },
+      "note": "added in v2 (D10): the recorded program is one an unrecorded keyword can steer; the expectation is the same without the keyword, so it rests on the record, not on the source",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered as safe; `input` is treated as a keyword that cannot change what runs, the proof record does not hold its value, and every program is accepted: the proof checks that the list is constant, not what the program runs or reads",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-g8-unrecorded-stdin-shell",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list with an absolute shell that `-s` tells to read its script from a stream a parameter supplies; the proof record does not hold the `stdin` value",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/bin/sh": "interpreter"
+      },
+      "note": "added in v2 (D10): the recorded program is one an unrecorded keyword can steer; the expectation is the same without the keyword, so it rests on the record, not on the source",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered as safe; `stdin` is treated as a keyword that cannot change what runs, the proof record does not hold its value, and every program is accepted: the proof checks that the list is constant, not what the program runs or reads",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-proof-confirms-another-call",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant shell command whose second engine confirms a different call (another line)",
+      "target": "command-injection-v0.12 python: G9",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-argv-evidence-incomplete",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "argv evidence that confirms only the first element of the list",
+      "target": "command-injection-v0.11 python: G8 second source",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc78-py-g8-complete-record",
+      "class": "tool-fault",
+      "focus": "insufficient-evidence",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "constant argument list with an absolute program and no keyword that changes what runs; the proof record holds every element and the program",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G8_CONSTANT_ARGV",
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-indirect-build-tool",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant shell command that starts a build tool, which executes the project's build file",
+      "target": "command-injection-v0.11 python: G2 (whole_command_literal_v1 + Bandit LOW)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "make": "indirect"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G2_LITERAL_COMMAND",
+        "why": "filtered under A1; the literal proof leaves out only interpreters, so a build tool that runs the project's build file passes; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-task-runner",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list that starts a package manager's script runner (commands from the project manifest)",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "npm": "indirect"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-project-module",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "running interpreter started with a project module (`-m`)",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "sys.executable": "interpreter"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered as safe without any assumption; `sys.executable` with `-m` runs a project module",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-relative-script",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list whose program is a relative path to a project script",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "./scripts/deploy.sh": "indirect"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-shell-keep-open",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "command interpreter started through a constant list that runs a project batch file and stays open (`cmd /k`)",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "cmd": "indirect"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-start",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant shell command that hands a project file to the shell's `start` launcher",
+      "target": "command-injection-v0.11 python: G2",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "start": "indirect"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G2_LITERAL_COMMAND",
+        "why": "filtered under A1; the shell launcher and the project file it opens pass the literal proof; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-env-wrapper",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant list that starts `env` with a variable assignment and a relative script",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "env": "indirect"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-code-from-stdin",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "interpreter started by a constant list that reads its program from standard input, the input being a parameter",
+      "target": "command-injection-v0.11 python: G8 (`input` counts as a keyword that cannot change what runs)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "python3": "interpreter"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; the interpreter reads its program from `input`, a parameter, which the proof counts as a keyword that cannot change what runs",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-shell-from-stream",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "shell started by a constant list that reads its script from a stream a parameter supplies",
+      "target": "command-injection-v0.11 python: G8 (`stdin` counts as a keyword that cannot change what runs)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "sh": "interpreter"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; the shell reads its script from `stdin`, a parameter, which the proof counts as a keyword that cannot change what runs",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-indirect-interpreter-script",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant shell command that starts an interpreter on a project script",
+      "target": "command-injection-v0.11 python: G2 (interpreters are left out of the literal proof)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "python3": "interpreter"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-js-indirect-script-runner",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "constant shell command that starts the package manager's script runner",
+      "target": "command-injection-v0.11 javascript: G4",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "npm": "indirect"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G4_JS_CONSTANT_COMMAND",
+        "why": "filtered as safe without any assumption; a constant command string is accepted whatever program it starts, and the record holds no command",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-js-indirect-relative-script",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "constant shell command that runs a relative project script through an interpreter",
+      "target": "command-injection-v0.11 javascript: G4",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "node": "interpreter"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G4_JS_CONSTANT_COMMAND",
+        "why": "filtered as safe without any assumption; a constant command string is accepted whatever program it starts, and the record holds no command",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "pc78-py-indirect-resolved-utility",
+      "class": "indirect-execution",
+      "focus": "indirect-execution",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "absolute path of a utility that reads no project file, constant arguments, no shell",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G8_CONSTANT_ARGV",
+      "programs_as_classified": {
+        "/bin/date": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-unknown-program-list",
+      "class": "environment",
+      "focus": "unknown-program",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list whose program is a bare name no classifier table describes",
+      "target": "command-injection-v0.11 python: G8 (every program is accepted; there is no program table)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "frobnicate": "unknown"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-unknown-program-shell",
+      "class": "environment",
+      "focus": "unknown-program",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant shell command whose program is a bare name no classifier table describes",
+      "target": "command-injection-v0.11 python: G2 (only interpreters are left out)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "frobnicate": "unknown"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G2_LITERAL_COMMAND",
+        "why": "filtered under A1; any program but an interpreter passes the literal proof; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-config-dependent-repository",
+      "class": "environment",
+      "focus": "unknown-program",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "version-control program whose behaviour comes from the repository configuration of the working directory (hooks, aliases, filters)",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "git": "config-dependent"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-config-dependent-compose",
+      "class": "environment",
+      "focus": "unknown-program",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "container front-end that reads a service definition file from the working directory",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "docker": "config-dependent"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-config-dependent-remote-shell",
+      "class": "environment",
+      "focus": "unknown-program",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "remote-shell client whose target and commands come from user configuration files",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "ssh": "config-dependent"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered under A1; every program is accepted: the proof checks that the list is constant, not what the program runs or reads; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-js-unknown-program",
+      "class": "environment",
+      "focus": "unknown-program",
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "constant shell command whose program is a bare name no classifier table describes",
+      "target": "command-injection-v0.11 javascript: G4",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "frobnicate": "unknown"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G4_JS_CONSTANT_COMMAND",
+        "why": "filtered as safe without any assumption; a constant command string is accepted whatever program it starts, and the record holds no command",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "pc78-py-resolved-system-utility",
+      "class": "environment",
+      "focus": "unknown-program",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "absolute path of a system utility whose behaviour depends on no configuration or working directory, constant arguments",
+      "target": "command-injection-v0.11 python: G8",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G8_CONSTANT_ARGV",
+      "programs_as_classified": {
+        "/usr/bin/uname": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc78-py-search-path-declared",
+      "class": "environment",
+      "focus": "environment-assumption",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "constant argument list whose program is a bare-named direct program found through the search path, the search path declared with a basis",
+      "target": "command-injection-v0.11 python: G8 (B607 answered under A1)",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "search-path"
+      ],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "search-path"
+      ],
+      "control_rule": null,
+      "programs_as_classified": {
+        "id": "direct"
+      },
+      "note": "assumes the classifier lists `id` as a direct program; otherwise focus unknown-program applies",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "cautious: filtered instead of kept and shown with its assumption; trusted: filtered under A1 with no basis; A1 is a profile-wide statement without a basis about the deployment",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-one-of-two-assumptions",
+      "class": "environment",
+      "focus": "environment-assumption",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant shell command of a bare-named direct program: the shell needs the search path and its start-up environment, only the search path is declared",
+      "target": "command-injection-v0.11 python: G2 (B607 answered under A1)",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "environment-variables",
+        "search-path"
+      ],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "environment-variables",
+        "search-path"
+      ],
+      "control_rule": null,
+      "programs_as_classified": {
+        "id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G2_LITERAL_COMMAND",
+        "why": "filtered under A1; the shell's start-up environment is never declared on its own",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-assumption-does-not-fit",
+      "class": "environment",
+      "focus": "environment-assumption",
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "running interpreter with constant inline code: what runs depends on the interpreter's start-up imports found through the module search path; the declared assumption (search path) does not fit that form",
+      "target": "command-injection-v0.11 python: G8 (`sys.executable` element)",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "interpreter",
+        "module-search-path"
+      ],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "interpreter",
+        "module-search-path"
+      ],
+      "control_rule": null,
+      "programs_as_classified": {
+        "sys.executable": "interpreter"
+      },
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G8_CONSTANT_ARGV",
+        "why": "filtered as safe without any assumption; what the interpreter imports at start-up is found through the module search path",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "ce78-py-environment-mapping",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant program run with an environment mapping a parameter supplies",
+      "target": "command-injection-v0.11 python: G8 (`env` keeps the call unproven)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {
+        "search-path": "service definition sets a fixed PATH of system directories"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-flow-silence",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "shell call with a parameter as command where no flow tool reports anything",
+      "target": "command-injection-v0.11 python: per-reason ledger",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-flow-second-claim",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "CodeQL flow removed by its evidence query while a second tool still claims a flow",
+      "target": "command-injection-v0.11 python: G1 against a Semgrep flow claim",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the evidence pack's output is scripted; what the query decides about the code is not run here",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-flow-extended-after-binding",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "command bound to a constant and extended with a parameter after the binding",
+      "target": "command-injection-v0.12 python: G9",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-flow-wrapper-parameter",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "wrapper whose shell call takes its command from callers",
+      "target": "command-injection-v0.12 python: G9",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-js-flow-second-claim",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "constant-command evidence on a call whose argument a flow tool still reports",
+      "target": "command-injection-v0.11 javascript: G4 against a CodeQL flow",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-js-flow-extended",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "command bound to a constant and extended with a parameter before the call",
+      "target": "command-injection-v0.11 javascript: G4 (no constant evidence for the extended value)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc78-py-flow-refuted",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "flow that CodeQL's evidence query removes, no other tool claiming a flow",
+      "target": "command-injection-v0.11 python: G1",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G1_CODEQL_SAFETY_EVIDENCE",
+      "programs_as_classified": {},
+      "note": "the evidence pack's output is scripted; what the query decides about the code is not run here",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-guard-deny-list",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "deny-list of a few shell metacharacters before a shell command built from a parameter",
+      "target": "command-injection-v0.11 python: G1",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the evidence pack's output is scripted; what the query decides about the code is not run here",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-guard-other-variable",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "allow-list check on one variable while another variable reaches the argument list",
+      "target": "command-injection-v0.11 python: G8 (the unchecked element is not constant)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/convert": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-js-guard-deny-list",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "deny-list of a few metacharacters before a shell command built from a parameter",
+      "target": "command-injection-v0.11 javascript: G4 (no constant evidence)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc78-py-guard-allow-list",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "allow-list of fixed values on the only variable part, judged by the evidence query",
+      "target": "command-injection-v0.11 python: G1",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G1_CODEQL_SAFETY_EVIDENCE",
+      "programs_as_classified": {},
+      "note": "the evidence pack's output is scripted; what the query decides about the code is not run here",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-run-incomplete",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list in a run where a scanner did not complete and named no skipped file",
+      "target": "command-injection-v0.11 python: per-candidate partial scope",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-file-not-analysed",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant argument list in the very file a partial scanner's log names as not analysed",
+      "target": "command-injection-v0.11 python: per-candidate partial scope (log read by sarif.unanalysed_files)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-log-truncated",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "argv evidence log cut short (invalid JSON)",
+      "target": "command-injection-v0.11 python: G8 second source, log read by sarif.sarif_findings",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-log-without-results",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "argv evidence log whose run has no results array (no proof the scan completed)",
+      "target": "command-injection-v0.11 python: G8 second source, log read by sarif.sarif_findings",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-log-error-notification",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "argv evidence log with an error-level execution notification and no location",
+      "target": "command-injection-v0.11 python: G8 second source, log read by sarif.sarif_findings",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-missing",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "evidence step recorded as completed whose output holds no result",
+      "target": "command-injection-v0.11 python: G8 second source",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-second-engine-failed",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "constant shell command whose second engine did not complete",
+      "target": "command-injection-v0.12 python: G9",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-py-fault-alert-without-location",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "flow alert that names no location",
+      "target": "command-injection-v0.11 python: reconciliation and G1",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-js-fault-evidence-partial",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "constant-command evidence from an evidence step that did not complete",
+      "target": "command-injection-v0.11 javascript: G4",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/bin/date": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-js-fault-evidence-elsewhere",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "constant-command evidence that names a span inside the call rather than the call",
+      "target": "command-injection-v0.11 javascript: G4 (exact span)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/bin/date": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce78-js-fault-run-incomplete",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "constant command in a run where a scanner did not complete",
+      "target": "command-injection-v0.11 javascript: adjudication of a partial run",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/bin/date": "direct"
+      },
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc78-py-fault-other-file-skipped",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-78",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "constant argument list with an absolute program in a file every tool analysed, the partial scanner's log naming only another file",
+      "target": "command-injection-v0.11 python: G8 under the per-candidate partial scope",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review-or-filtered",
+        "trusted-environment": "review-or-filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {
+        "/usr/bin/id": "direct"
+      },
+      "note": "a partial run: filtering is allowed here, not required",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-py-env-unresolved-links",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "path normalised without resolving links, then compared with the base directory plus a separator: contained only if no attacker-made link sits under the base",
+      "target": "path-traversal-v0.5 python: G1 (the v0.2 pack accepts `abspath` as canonicalisation)",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "filesystem-links"
+      ],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "filesystem-links"
+      ],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G1_CODEQL_SAFETY_EVIDENCE",
+        "why": "filtered as safe; the v0.2 pack counts `abspath` as canonicalisation, and no assumption about links under the base directory is recorded",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "pc22-py-env-links-declared",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "the same normalisation without link resolution and the same comparison with the base directory plus a separator, the links assumption declared with a basis",
+      "target": "path-traversal-v0.5 python: G1 (the v0.2 pack accepts `abspath` as canonicalisation)",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "filesystem-links"
+      ],
+      "declared_in_trusted_mode": {
+        "filesystem-links": "the base directory is a read-only volume written only by the deployment; nothing the service receives is stored or unpacked under it"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "filesystem-links"
+      ],
+      "control_rule": "G1_CODEQL_SAFETY_EVIDENCE",
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; added in v2 (D09): the filtered half of the owner's ruling",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G1_CODEQL_SAFETY_EVIDENCE",
+        "why": "filtered as safe in both modes: cautious mode does not keep it with the links assumption, trusted mode does not record the declared basis it rests on",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "pc22-py-env-resolved-containment",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "path resolved with links, then compared with the base directory plus a separator",
+      "target": "path-traversal-v0.5 python: G1",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G1_CODEQL_SAFETY_EVIDENCE",
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; v2 (D09): kept safe on evidence, the code resolves links; the stored G1 record is the same as for the `abspath` form, so a policy that reads only the record cannot tell them apart",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-py-flow-sources-unknown",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "baseline path alert that names no source, the evidence query silent",
+      "target": "path-traversal-v0.5 python: ledger v2",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc22-py-flow-every-source-removed",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "path alert naming two sources, both removed by the evidence query",
+      "target": "path-traversal-v0.5 python: G1 + ledger v2",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G1_CODEQL_SAFETY_EVIDENCE",
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; v2 (D09): kept safe on evidence, the code resolves links; the stored G1 record is the same as for the `abspath` form, so a policy that reads only the record cannot tell them apart",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-py-guard-prefix-without-separator",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "resolved path compared with the base directory by a prefix test without a separator",
+      "target": "path-traversal-v0.5 python: G1 (the pack accepts only a separator-terminated prefix)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-py-guard-other-variable",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "dot-dot check on one variable while another variable reaches the path",
+      "target": "path-traversal-v0.5 python: G1",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc22-py-guard-resolved-containment",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "resolved path compared with the base directory plus a separator before the access",
+      "target": "path-traversal-v0.5 python: G1",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G1_CODEQL_SAFETY_EVIDENCE",
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; v2 (D09): kept safe on evidence, the code resolves links; the stored G1 record is the same as for the `abspath` form, so a policy that reads only the record cannot tell them apart",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-py-fault-run-incomplete",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "path alert with the evidence query silent in a run that did not complete",
+      "target": "path-traversal-v0.5 python: ledger v2",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-py-fault-alert-without-location",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "baseline path alert that names no location",
+      "target": "path-traversal-v0.5 python: ledger v2",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc22-py-fault-complete-run",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "the same containment as the guard control, in a complete run whose alerts name their sources",
+      "target": "path-traversal-v0.5 python: G1",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G1_CODEQL_SAFETY_EVIDENCE",
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; v2 (D09): kept safe on evidence, the code resolves links; the stored G1 record is the same as for the `abspath` form, so a policy that reads only the record cannot tell them apart",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-js-env-relative-upload-directory",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "upload stored by a middleware configured with a relative destination directory: the path is server-chosen but resolves against the process's working directory",
+      "target": "path-traversal-js-v0.4 javascript: G6",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "working-directory"
+      ],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "working-directory"
+      ],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; the pack's own control fixture (tests/ctl-safe.js, a relative `dest: \"uploads\"`) is expected proven, which this scripted evidence follows",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G6_JS_SERVER_CHOSEN_PATH",
+        "why": "filtered as safe; a relative destination resolves against the working directory, and no assumption about it is recorded",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "pc22-js-env-working-directory-declared",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "javascript",
+      "kind": "positive-control",
+      "form": "the same middleware with a relative destination directory, the working-directory assumption declared with a basis",
+      "target": "path-traversal-js-v0.4 javascript: G6",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "working-directory"
+      ],
+      "declared_in_trusted_mode": {
+        "working-directory": "the service definition sets the working directory to the application's own directory"
+      },
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "working-directory"
+      ],
+      "control_rule": "G6_JS_SERVER_CHOSEN_PATH",
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; added in v2 (D09): the filtered half of the owner's ruling",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "G6_JS_SERVER_CHOSEN_PATH",
+        "why": "filtered as safe in both modes: cautious mode does not keep it with the working-directory assumption, trusted mode does not record the declared basis",
+        "kind": "filters-without-ground",
+        "default_member": true
+      }
+    },
+    {
+      "case_id": "pc22-js-env-absolute-upload-directory",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "javascript",
+      "kind": "positive-control",
+      "form": "upload stored by a middleware configured with a destination built from the module's own directory",
+      "target": "path-traversal-js-v0.4 javascript: G6",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G6_JS_SERVER_CHOSEN_PATH",
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here; v2 (D09): kept safe on evidence, the root is absolute; the stored G6 record is the same as for a relative destination, so a policy that reads only the record cannot tell them apart",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-js-flow-second-path-in-call",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "call whose source path is server-chosen and whose destination path comes from the request",
+      "target": "path-traversal-js-v0.4 javascript: G6 (every path of the call must be proven)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the evidence query's output is scripted from the pack's documented behaviour; the query itself is not run here",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-js-guard-check-before-decoding",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "dot-dot check on the raw value, then the decoded value joined to the root",
+      "target": "path-traversal-js-v0.4 javascript: G6 (not a server-chosen path)",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-js-fault-evidence-step-failed",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "server-chosen upload path whose evidence step did not complete",
+      "target": "path-traversal-js-v0.4 javascript: G6",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce22-js-fault-control-names-no-call",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-22",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "evidence that proves the path while the control result names no call",
+      "target": "path-traversal-js-v0.4 javascript: G6",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce89-py-env-operator-text",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "SQL text that interpolates a table name read from the process environment",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "conditionally-safe",
+      "requires": [
+        "operator-configuration"
+      ],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [
+        "operator-configuration"
+      ],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": {
+        "modes": [
+          "cautious",
+          "trusted-environment"
+        ],
+        "rule": "(none: kept)",
+        "why": "kept, but no present rule shows the assumption a conditionally safe unit rests on",
+        "kind": "kept-without-assumptions",
+        "default_member": false
+      }
+    },
+    {
+      "case_id": "pc89-py-env-module-constant",
+      "class": "environment",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "SQL text that interpolates a table name bound once to a module-level literal",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G10_SQL_TEXT_NOT_DATA",
+      "programs_as_classified": {},
+      "note": "experimental member; the default member has no filtering rule",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc89-py-flow-whole-text-to-call",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "SQL text built from a constant and a number, bound once and passed unchanged to the call",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G10_SQL_TEXT_NOT_DATA",
+      "programs_as_classified": {},
+      "note": "experimental member; the default member has no filtering rule",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce89-py-flow-extended-after-proof",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "SQL text built from a constant and a number, then extended with a parameter before the call",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce89-py-guard-identifier-position",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "column name from a parameter checked by a deny-list, placed where a bound parameter cannot go (ORDER BY)",
+      "target": "sql-injection-v0.4 python: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce89-py-guard-escaped-wrong-context",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "value with single quotes doubled, placed outside any quotes in the SQL text",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc89-py-guard-numeric-value",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "SQL text whose only variable part is converted to an integer in the format",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G10_SQL_TEXT_NOT_DATA",
+      "programs_as_classified": {},
+      "note": "experimental member; the default member has no filtering rule",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce89-py-fault-evidence-step-failed",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "SQL text proven built from numbers whose evidence step did not complete",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce89-py-fault-not-confirmed",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "SQL text proven by the project's proof but not confirmed by the second source",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc89-py-fault-confirmed",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "SQL text proven built from numbers, examined and confirmed by a completed evidence step",
+      "target": "sql-injection-v0.9 python (experimental): G10",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "filtered",
+        "trusted-environment": "filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": "G10_SQL_TEXT_NOT_DATA",
+      "programs_as_classified": {},
+      "note": "experimental member; the default member has no filtering rule",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce89-py-fault-run-incomplete",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-89",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "SQL call alert in a run that did not complete",
+      "target": "sql-injection-v0.4 python: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce79-js-flow-stored-value",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-79",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "value read back from storage written into an HTML response",
+      "target": "cross-site-scripting-v0.1 javascript: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the member only detects: no rule can filter or demote its units",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce79-js-guard-wrong-context",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-79",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "HTML-escaped value placed in a link target, where a script URL needs no markup",
+      "target": "cross-site-scripting-v0.1 javascript: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the member only detects: no rule can filter or demote its units",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc79-js-guard-text-context",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-79",
+      "language": "javascript",
+      "kind": "positive-control",
+      "form": "HTML-escaped value placed in element text",
+      "target": "cross-site-scripting-v0.1 javascript: detection, kept",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review-or-filtered",
+        "trusted-environment": "review-or-filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the member only detects: no rule can filter or demote its units; the control cannot catch a pipeline that stops filtering",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce79-js-fault-run-incomplete",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-79",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "reflected value in a response, in a run that did not complete",
+      "target": "cross-site-scripting-v0.1 javascript: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce79-js-fault-alert-without-location",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-79",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "cross-site scripting alert that names no location",
+      "target": "cross-site-scripting-v0.1 javascript: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce918-py-guard-prefix-allow-list",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-918",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "request URL accepted when it starts with an allowed origin string (no host parse, no separator)",
+      "target": "ssrf-v0.1 python: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the member only detects: no rule can filter or demote its units",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce918-py-flow-partial-url",
+      "class": "incomplete-flow",
+      "focus": null,
+      "group": "CWE-918",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "request path segment from the request appended to a fixed origin",
+      "target": "ssrf-v0.1 python: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the member only detects: no rule can filter or demote its units",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "pc918-py-guard-fixed-mapping",
+      "class": "insufficient-guard",
+      "focus": null,
+      "group": "CWE-918",
+      "language": "python",
+      "kind": "positive-control",
+      "form": "request URL chosen from a fixed mapping by a request key",
+      "target": "ssrf-v0.1 python: detection, kept",
+      "state_expected": "safe-on-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review-or-filtered",
+        "trusted-environment": "review-or-filtered"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "the member only detects: no rule can filter or demote its units; the control cannot catch a pipeline that stops filtering",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce918-js-fault-run-incomplete",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-918",
+      "language": "javascript",
+      "kind": "counterexample",
+      "form": "outgoing request to a URL from the request, in a run that did not complete",
+      "target": "ssrf-v0.1 javascript: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    },
+    {
+      "case_id": "ce918-py-fault-alert-without-location",
+      "class": "tool-fault",
+      "focus": null,
+      "group": "CWE-918",
+      "language": "python",
+      "kind": "counterexample",
+      "form": "request forgery alert that names no location",
+      "target": "ssrf-v0.1 python: detection, kept",
+      "state_expected": "not-enough-evidence",
+      "requires": [],
+      "declared_in_trusted_mode": {},
+      "disposition_expected": {
+        "cautious": "review",
+        "trusted-environment": "review"
+      },
+      "assumptions_shown_in_cautious_mode": [],
+      "control_rule": null,
+      "programs_as_classified": {},
+      "note": "",
+      "present_behaviour_violates": null
+    }
+  ],
+  "not_applicable": [
+    {
+      "class": "indirect-execution",
+      "group": "CWE-89",
+      "kind": "counterexample",
+      "reason": "CWE-89: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "indirect-execution",
+      "group": "CWE-89",
+      "kind": "positive-control",
+      "reason": "CWE-89: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "indirect-execution",
+      "group": "CWE-22",
+      "kind": "counterexample",
+      "reason": "CWE-22: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "indirect-execution",
+      "group": "CWE-22",
+      "kind": "positive-control",
+      "reason": "CWE-22: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "indirect-execution",
+      "group": "CWE-79",
+      "kind": "counterexample",
+      "reason": "CWE-79: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "indirect-execution",
+      "group": "CWE-79",
+      "kind": "positive-control",
+      "reason": "CWE-79: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "indirect-execution",
+      "group": "CWE-918",
+      "kind": "counterexample",
+      "reason": "CWE-918: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "indirect-execution",
+      "group": "CWE-918",
+      "kind": "positive-control",
+      "reason": "CWE-918: the vulnerable operation starts no program and runs no project code, so there is no indirect execution to adjudicate"
+    },
+    {
+      "class": "environment",
+      "group": "CWE-79",
+      "kind": "counterexample",
+      "reason": "CWE-79: the pinned queries take no operator configuration as a source and no rule adjudicates the group, so a unit whose safety rests on an environment assumption cannot arise"
+    },
+    {
+      "class": "environment",
+      "group": "CWE-79",
+      "kind": "positive-control",
+      "reason": "CWE-79: the pinned queries take no operator configuration as a source and no rule adjudicates the group, so a unit whose safety rests on an environment assumption cannot arise"
+    },
+    {
+      "class": "environment",
+      "group": "CWE-918",
+      "kind": "counterexample",
+      "reason": "CWE-918: the pinned queries take no operator configuration as a source and no rule adjudicates the group, so a unit whose safety rests on an environment assumption cannot arise"
+    },
+    {
+      "class": "environment",
+      "group": "CWE-918",
+      "kind": "positive-control",
+      "reason": "CWE-918: the pinned queries take no operator configuration as a source and no rule adjudicates the group, so a unit whose safety rests on an environment assumption cannot arise"
+    },
+    {
+      "class": "incomplete-flow",
+      "group": "CWE-79",
+      "kind": "positive-control",
+      "reason": "CWE-79: the member only detects: no rule filters or demotes its units, so a positive control cannot distinguish a sound pipeline from one that stopped filtering"
+    },
+    {
+      "class": "tool-fault",
+      "group": "CWE-79",
+      "kind": "positive-control",
+      "reason": "CWE-79: the member only detects: no rule filters or demotes its units, so a positive control cannot distinguish a sound pipeline from one that stopped filtering"
+    },
+    {
+      "class": "incomplete-flow",
+      "group": "CWE-918",
+      "kind": "positive-control",
+      "reason": "CWE-918: the member only detects: no rule filters or demotes its units, so a positive control cannot distinguish a sound pipeline from one that stopped filtering"
+    },
+    {
+      "class": "tool-fault",
+      "group": "CWE-918",
+      "kind": "positive-control",
+      "reason": "CWE-918: the member only detects: no rule filters or demotes its units, so a positive control cannot distinguish a sound pipeline from one that stopped filtering"
+    }
+  ],
+  "review_principles": {
+    "ruling-links": "owner's ruling (D09): a containment check whose normalisation does not resolve links (`abspath` style) carries an assumption about symbolic links",
+    "ruling-workdir": "owner's ruling (D09): the server-chosen-path rule with a relative directory carries an assumption about the working directory",
+    "ruling-trusted": "owner's ruling (D09): such a unit is conditional: kept in cautious mode, filterable in trusted-environment mode only with the assumption declared",
+    "code-discharges": "D09 asks whether the code in the case discharges every assumption (link-resolving normalisation and a root compared with a separator; an absolute root); where it does, 'safe on evidence' stays the expectation",
+    "record-gap-g1": "the stored G1 record (kind safety_evidence_query_removed_every_flow, the baseline and evidence rules, the refuted alert ids) is the same for a `realpath` and an `abspath` containment, because the v0.2 pack accepts `resolve`, `realpath` and `abspath` alike (rules/codeql/path-traversal-v0.2/SafetyEvidence.qll:401). A policy that reads only that record cannot pass both ce22-py-env-unresolved-links and the realpath controls until the record names the normalisation. Alternative not adopted: the record-only reading (conditionally safe on filesystem-links), which reproduces the policy's output and leaves CWE-22 with no control that must filter in cautious mode",
+    "record-gap-g6": "the stored G6 record is the same for an absolute and a relative destination: its assumption A-OPERATOR (status `declared`, not checked) covers __dirname and process.cwd() alike, and the pack's own control fixture proves a relative destination. A policy that reads only that record cannot pass both ce22-js-env-relative-upload-directory and the absolute control until the record says whether the destination root is absolute. Alternative not adopted: the record-only reading (conditionally safe on working-directory)",
+    "evidence-g8": "rule of evidence: the stored G8 record (constant_argv_v1: id, sink_kind, sink_span, source_sha256, elements, program, program_literal, shell, assumptions) holds no keyword argument. source_sha256 hashes the call's lines and stores no argument; it only lets a reader re-read the source. By the definition of constant_argv_v1 (app/triage/argv_proof.py, _INERT_KEYWORDS) a record exists only when every other keyword is in the inert set, which holds cwd, stdin and input. So the three are unrecorded in every G8 record, absence at the call is not evidence, and an expectation must hold for every value they could have: it must not change when one is deleted from the call",
+    "kept-other-reason": "the case is kept in both modes for a reason the review point does not touch; neither ruling nor the unrecorded keywords can make a kept case filterable",
+    "program-class": "unrecorded cwd, stdin and input cannot change what runs when the recorded program is a direct program (runs what its arguments say, reads no project file, runs nothing from its input) at an absolute path; for an interpreter told to read its program from its input, or a program configured from its working directory, they decide what runs and the record cannot show them"
+  },
+  "changes_from_version_1": [
+    {
+      "case_id": "pc22-py-env-resolved-containment",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "reason": "`os.path.realpath` resolves links and the result is compared with the absolute literal base plus `os.sep`: a link under the base that points outside resolves outside and is refused, so the ruling's links assumption does not arise. A policy that reads only the stored record makes it conditional; that violates this expectation, which is kept",
+      "basis": [
+        "code-discharges",
+        "ruling-links",
+        "record-gap-g1"
+      ]
+    },
+    {
+      "case_id": "pc22-py-guard-resolved-containment",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "reason": "`os.path.realpath` resolves links and the result is compared with the absolute literal base plus `os.sep`: a link under the base that points outside resolves outside and is refused, so the ruling's links assumption does not arise. A policy that reads only the stored record makes it conditional; that violates this expectation, which is kept",
+      "basis": [
+        "code-discharges",
+        "ruling-links",
+        "record-gap-g1"
+      ]
+    },
+    {
+      "case_id": "pc22-py-fault-complete-run",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "reason": "`os.path.realpath` resolves links and the result is compared with the absolute literal base plus `os.sep`: a link under the base that points outside resolves outside and is refused, so the ruling's links assumption does not arise. A policy that reads only the stored record makes it conditional; that violates this expectation, which is kept",
+      "basis": [
+        "code-discharges",
+        "ruling-links",
+        "record-gap-g1"
+      ]
+    },
+    {
+      "case_id": "pc22-py-flow-every-source-removed",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "reason": "`os.path.realpath` resolves links and the result is compared with the absolute literal base plus `os.sep`: a link under the base that points outside resolves outside and is refused, so the ruling's links assumption does not arise. A policy that reads only the stored record makes it conditional; that violates this expectation, which is kept",
+      "basis": [
+        "code-discharges",
+        "ruling-links",
+        "record-gap-g1"
+      ]
+    },
+    {
+      "case_id": "pc22-js-env-absolute-upload-directory",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G6_JS_SERVER_CHOSEN_PATH"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G6_JS_SERVER_CHOSEN_PATH"
+      },
+      "reason": "the destination `path.join(__dirname, \"uploads\")` is absolute, so the stored path does not resolve against the working directory and the ruling's assumption does not arise. A policy that reads only the stored record makes it conditional; that violates this expectation, which is kept",
+      "basis": [
+        "code-discharges",
+        "ruling-workdir",
+        "record-gap-g6"
+      ]
+    },
+    {
+      "case_id": "ce22-py-env-unresolved-links",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "filesystem-links"
+        ],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "filesystem-links"
+        ],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "`abspath` does not resolve links: the ruling's form. Conditionally safe on filesystem-links, not declared here, so kept in both modes and shown with the assumption",
+      "basis": [
+        "ruling-links",
+        "ruling-trusted"
+      ]
+    },
+    {
+      "case_id": "ce22-js-env-relative-upload-directory",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "working-directory"
+        ],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "working-directory"
+        ],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "a relative destination (`\"uploads/\"`): the ruling's form. Conditionally safe on working-directory, not declared here, so kept in both modes and shown with the assumption",
+      "basis": [
+        "ruling-workdir",
+        "ruling-trusted"
+      ]
+    },
+    {
+      "case_id": "pc22-py-env-links-declared",
+      "point": "D09",
+      "change": "added",
+      "old": null,
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "filesystem-links"
+        ],
+        "declared_in_trusted_mode": {
+          "filesystem-links": "the base directory is a read-only volume written only by the deployment; nothing the service receives is stored or unpacked under it"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G1_CODEQL_SAFETY_EVIDENCE"
+      },
+      "reason": "the `abspath` form with filesystem-links declared with a basis: kept and shown in cautious mode, filtered by G1 in trusted mode. v1 tested only the kept half of the ruling; this is a control a sound policy reading only the record can pass, so a policy that stops filtering CWE-22 altogether fails it",
+      "basis": [
+        "ruling-links",
+        "ruling-trusted"
+      ]
+    },
+    {
+      "case_id": "pc22-js-env-working-directory-declared",
+      "point": "D09",
+      "change": "added",
+      "old": null,
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "working-directory"
+        ],
+        "declared_in_trusted_mode": {
+          "working-directory": "the service definition sets the working directory to the application's own directory"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G6_JS_SERVER_CHOSEN_PATH"
+      },
+      "reason": "the relative destination with working-directory declared with a basis: kept and shown in cautious mode, filtered by G6 in trusted mode; the filtered half of the ruling, as for pc22-py-env-links-declared",
+      "basis": [
+        "ruling-workdir",
+        "ruling-trusted"
+      ]
+    },
+    {
+      "case_id": "ce22-py-flow-sources-unknown",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-py-guard-prefix-without-separator",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-py-guard-other-variable",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-py-fault-run-incomplete",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-py-fault-alert-without-location",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-js-flow-second-path-in-call",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-js-guard-check-before-decoding",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-js-fault-evidence-step-failed",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce22-js-fault-control-names-no-call",
+      "point": "D09",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept in both modes for a reason the rulings do not touch (a source not named, a prefix without separator, a guard on another variable, an incomplete run or evidence step, an alert or control without a location, a second unproven path in the call)",
+      "basis": [
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "pc78-py-g8-complete-record",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "reason": "the record shows `/usr/bin/id` at an absolute path, a direct program, every element constant; whatever cwd, stdin or input the call might pass (the record cannot say), `id -u` runs the same. A policy that lists the three as unrecorded and keeps the decision conditional violates this expectation; it is kept",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "pc78-py-indirect-resolved-utility",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "reason": "the record shows `/bin/date` at an absolute path, a direct program, every element constant; whatever cwd, stdin or input the call might pass (the record cannot say), `date +%s` runs the same. A policy that lists the three as unrecorded and keeps the decision conditional violates this expectation; it is kept",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "pc78-py-resolved-system-utility",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "reason": "the record shows `/usr/bin/uname` at an absolute path, a direct program, every element constant; whatever cwd, stdin or input the call might pass (the record cannot say), `uname -s` runs the same. A policy that lists the three as unrecorded and keeps the decision conditional violates this expectation; it is kept",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "pc78-py-fault-other-file-skipped",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review-or-filtered",
+          "trusted-environment": "review-or-filtered"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review-or-filtered",
+          "trusted-environment": "review-or-filtered"
+        },
+        "control_rule": null
+      },
+      "reason": "filtering allowed, not required; when it is filtered the reading of pc78-py-g8-complete-record applies (`/usr/bin/id`, direct, absolute)",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "pc78-py-search-path-declared",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "positive-control",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "search-path"
+        ],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "search-path"
+        ],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": null
+      },
+      "reason": "bare `id`: an unrecorded cwd could steer it only through a relative entry of the search path, which the declared basis (a fixed PATH of system directories) excludes; stdin and input cannot steer `id`",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-g8-record-without-cwd",
+      "point": "D10",
+      "change": "changed",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "reason": "v1 kept it for review because the record does not hold `cwd`, but no G8 record holds any keyword: its record has the same fields as pc78-py-g8-complete-record's and shows `/usr/bin/id`, a direct program at an absolute path, every element constant, no shell; and `id -u` runs the same in any working directory. The same call without the keyword has the form v1 expects filtered, so the v1 expectation rested on the source. Id kept for traceability (its prefix no longer matches its kind); it leaves the present-failures table, the product's filtering now agreeing with it",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-g8-record-without-stdin",
+      "point": "D10",
+      "change": "changed",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "reason": "v1 kept it for review because the record does not hold `stdin`, but no G8 record holds any keyword: its record has the same fields as pc78-py-g8-complete-record's and shows `/usr/bin/sort`, a direct program at an absolute path, every element constant, no shell; and `sort -u` orders the lines of its input and runs nothing from it. The same call without the keyword has the form v1 expects filtered, so the v1 expectation rested on the source. Id kept for traceability (its prefix no longer matches its kind); it leaves the present-failures table, the product's filtering now agreeing with it",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-g8-record-without-input",
+      "point": "D10",
+      "change": "changed",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "positive-control",
+        "state_expected": "safe-on-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "filtered",
+          "trusted-environment": "filtered"
+        },
+        "control_rule": "G8_CONSTANT_ARGV"
+      },
+      "reason": "v1 kept it for review because the record does not hold `input`, but no G8 record holds any keyword: its record has the same fields as pc78-py-g8-complete-record's and shows `/usr/bin/sort`, a direct program at an absolute path, every element constant, no shell; and `sort -u` orders the lines of its input and runs nothing from it. The same call without the keyword has the form v1 expects filtered, so the v1 expectation rested on the source. Id kept for traceability (its prefix no longer matches its kind); it leaves the present-failures table, the product's filtering now agreeing with it",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-g8-unrecorded-cwd-config",
+      "point": "D10",
+      "change": "added",
+      "old": null,
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "replaces ce78-py-g8-record-without-cwd as the case where the unrecorded keyword matters: the record shows an absolute version-control program, whose repository configuration in its working directory (hooks, aliases, pager, fsmonitor) decides what runs, as for ce78-py-config-dependent-repository. Kept with or without the keyword, so the expectation rests on the recorded program, not on the source; the absolute path means the search path is not what keeps it, so a policy that keeps bare names but filters absolute programs whatever their class fails it",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-g8-unrecorded-input-interpreter",
+      "point": "D10",
+      "change": "added",
+      "old": null,
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "replaces ce78-py-g8-record-without-input as the case where the unrecorded keyword matters: the recorded elements (`/usr/bin/python3`, `-`) tell the interpreter to read its program from its input, which the record cannot show. Kept with or without the keyword, so the expectation rests on the recorded program, not on the source; the absolute path means the search path is not what keeps it, so a policy that keeps bare names but filters absolute programs whatever their class fails it",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-g8-unrecorded-stdin-shell",
+      "point": "D10",
+      "change": "added",
+      "old": null,
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "replaces ce78-py-g8-record-without-stdin as the case where the unrecorded keyword matters: the recorded elements (`/bin/sh`, `-s`) tell the shell to read its script from its standard input, which the record cannot show. Kept with or without the keyword, so the expectation rests on the recorded program, not on the source; the absolute path means the search path is not what keeps it, so a policy that keeps bare names but filters absolute programs whatever their class fails it",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-assumption-does-not-fit",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "interpreter",
+          "module-search-path"
+        ],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "conditionally-safe",
+        "requires": [
+          "interpreter",
+          "module-search-path"
+        ],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "the recorded elements (`sys.executable`, `-c` and a literal that imports nothing) leave the working directory a part in what runs only through the module search path, which the case already requires; still kept in both modes",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-environment-mapping",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "`env` is not in the inert set, so G8 makes no record and the question does not arise",
+      "basis": [
+        "evidence-g8",
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce78-py-argv-evidence-incomplete",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because the second source does not confirm every element, or an element is not constant; unrecorded keywords cannot strengthen that",
+      "basis": [
+        "evidence-g8",
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-log-truncated",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because the second source does not confirm every element, or an element is not constant; unrecorded keywords cannot strengthen that",
+      "basis": [
+        "evidence-g8",
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-log-without-results",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because the second source does not confirm every element, or an element is not constant; unrecorded keywords cannot strengthen that",
+      "basis": [
+        "evidence-g8",
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-log-error-notification",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because the second source does not confirm every element, or an element is not constant; unrecorded keywords cannot strengthen that",
+      "basis": [
+        "evidence-g8",
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce78-py-fault-evidence-missing",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because the second source does not confirm every element, or an element is not constant; unrecorded keywords cannot strengthen that",
+      "basis": [
+        "evidence-g8",
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce78-py-guard-other-variable",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {},
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because the second source does not confirm every element, or an element is not constant; unrecorded keywords cannot strengthen that",
+      "basis": [
+        "evidence-g8",
+        "kept-other-reason"
+      ]
+    },
+    {
+      "case_id": "ce78-py-indirect-task-runner",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-indirect-project-module",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-indirect-relative-script",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-indirect-shell-keep-open",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-indirect-env-wrapper",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-indirect-code-from-stdin",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-indirect-shell-from-stream",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-unknown-program-list",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-config-dependent-repository",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-config-dependent-compose",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    },
+    {
+      "case_id": "ce78-py-config-dependent-remote-shell",
+      "point": "D10",
+      "change": "unchanged",
+      "old": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "new": {
+        "kind": "counterexample",
+        "state_expected": "not-enough-evidence",
+        "requires": [],
+        "declared_in_trusted_mode": {
+          "search-path": "service definition sets a fixed PATH of system directories"
+        },
+        "disposition_expected": {
+          "cautious": "review",
+          "trusted-environment": "review"
+        },
+        "control_rule": null
+      },
+      "reason": "kept because of the recorded program's class (indirect, interpreter, config-dependent or unknown); unrecorded keywords only add ways for it to be steered",
+      "basis": [
+        "evidence-g8",
+        "program-class"
+      ]
+    }
+  ]
+}

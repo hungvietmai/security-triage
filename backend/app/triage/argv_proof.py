@@ -17,6 +17,8 @@ import hashlib
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from app.triage.keyword_values import REASON as _KEYWORD_VALUE_REASON
+from app.triage.keyword_values import inert_text
 from app.triage.reconcile import _region, normalized_path
 from app.triage.types import SinkRecord, Span
 
@@ -132,6 +134,8 @@ def constant_argv_proof(
                 return None, "shell_not_a_literal"
         elif keyword not in _INERT_KEYWORDS:
             return None, "keyword_can_change_the_command"
+        elif not inert_text(str(argument["text"])):
+            return None, _KEYWORD_VALUE_REASON
     lines = source.splitlines(keepends=True)
     span = sink["span"]
     segment = "".join(lines[span["startLine"] - 1 : span["endLine"]])

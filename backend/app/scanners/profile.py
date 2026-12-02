@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from app.scanners import bandit_report
+from app.scanners.sarif_reader import READERS as SARIF_READERS
 from app.scanners.semgrep import TARGET_SELECTIONS
 
 
@@ -84,6 +85,13 @@ REASON_MODES = frozenset({"per-reason-v1"})
 # for, and the engines that may confirm them (app.scanners.joern).
 ORIGIN_PROOFS = frozenset({"const-origin-v1"})
 SECOND_SOURCES = frozenset({"joern"})
+# Stored evidence records of decisions (`adjudication.assumption_record`; app.triage.evidence_record
+# names the same values, tests/triage/test_evidence_record.py keeps the two in step).
+ASSUMPTION_RECORDS = frozenset({"assumption-record-v1"})
+# Opt-in rescoping of rules G2/G8 by command form (`adjudication.constant_scope`;
+# app.triage.constant_scope names the same values, tests/workflows/scans/test_cwe78_py_v04.py
+# keeps the two in step).
+CONSTANT_SCOPES = frozenset({"exec-forms-v1"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +221,29 @@ class DetectionProfile:
 
 AnyProfile = ScanProfile | EvidenceProfile | DetectionProfile
 
+# The one safety policy and the one mode a composite profile may name. The policy's other mode
+# (trusted environment) needs assumptions declared with a basis and is not a profile setting.
+SAFETY_POLICY_VERSIONS = frozenset({"shared-safety-v1"})
+SAFETY_POLICY_MODES = frozenset({"cautious"})
+
+
+@dataclass(frozen=True, slots=True)
+class SafetyPolicySpec:
+    """`safety_policy` of a composite manifest: the policy's version and its mode."""
+
+    version: str
+    mode: str
+
+
+def _safety_policy(raw: object) -> SafetyPolicySpec | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or set(raw) != {"version", "mode"}:
+        raise ProfileError("safety_policy names exactly a version and a mode")
+    if raw["version"] not in SAFETY_POLICY_VERSIONS or raw["mode"] not in SAFETY_POLICY_MODES:
+        raise ProfileError(f"Unknown safety policy or mode: {raw!r}")
+    return SafetyPolicySpec(version=raw["version"], mode=raw["mode"])
+
 
 @dataclass(frozen=True, slots=True)
 class CompositeProfile:
@@ -227,6 +258,9 @@ class CompositeProfile:
     specification_sha256: str
     # The default order of the review list (`app.triage.review_order`); None keeps the queue.
     review_order: str | None = None
+    # The safety policy that reviews every rule's proposal to filter a unit and the mode it is
+    # read in (`workflows/scans/policy_step`); None: the members' decisions stand as they are.
+    safety_policy: SafetyPolicySpec | None = None
 
     @property
     def configs(self) -> dict[str, dict[str, Any]]:
@@ -593,6 +627,7 @@ def load_composite_profile(root: Path, manifest: str) -> CompositeProfile:
             composition=composition,
             specification_sha256=_sha256(_pinned(files, raw["specification"])),
             review_order=review_order,
+            safety_policy=_safety_policy(raw.get("safety_policy")),
         )
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         raise ProfileError(f"Malformed scan profile: {exc!r}") from exc
@@ -794,6 +829,7 @@ def load_detection_profile(root: Path, manifest: str) -> DetectionProfile:
                 or "semgrep" not in config["scanners"]
             ):
                 raise ProfileError(f"Unknown Semgrep target selection: {selection!r}")
+            _check_sarif_reader(config)
             if schema == 2:
                 missing = _detection_rule_ids(config) - set(mapped)
                 if missing:
@@ -842,6 +878,7 @@ def load_evidence_profile(root: Path, manifest: str) -> EvidenceProfile:
         for config in configs.values():
             if config["semgrep_rules"] or config["scanners"] != ["codeql"]:
                 raise ProfileError("A safety-evidence profile runs CodeQL only")
+            _check_sarif_reader(config)
             for query, sha256 in config["codeql_query_sha256"].items():
                 if _sha256(_pinned(files, f"{pack}/{query}")) != sha256:
                     raise ProfileError(f"Config and profile pin {query} differently")
@@ -861,6 +898,38 @@ def load_evidence_profile(root: Path, manifest: str) -> EvidenceProfile:
         )
     except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         raise ProfileError(f"Malformed scan profile: {exc!r}") from exc
+
+
+def _assumption_record_key(config: dict[str, Any]) -> None:
+    """Check `adjudication.assumption_record` (app.triage.evidence_record); absent: nothing."""
+    record = config.get("adjudication", {}).get("assumption_record")
+    if record is not None and record not in ASSUMPTION_RECORDS:
+        raise ProfileError(f"Unknown assumption record: {record!r}")
+
+
+def _constant_scope_key(config: dict[str, Any], *, reasons: Any, origin: Any) -> None:
+    """Check `adjudication.constant_scope` (app.triage.constant_scope); absent: nothing."""
+    scope = config.get("adjudication", {}).get("constant_scope")
+    if scope is None:
+        return
+    if scope not in CONSTANT_SCOPES:
+        raise ProfileError(f"Unknown constant scope: {scope!r}")
+    if reasons not in REASON_MODES or config.get("language") != "python":
+        raise ProfileError("A constant scope needs per-reason adjudication of Python")
+    if origin is not None:
+        # Rule G9's proof records no command, so its form cannot be classified.
+        raise ProfileError("A constant scope does not apply to the constant-origin proof")
+
+
+def _check_sarif_reader(config: Mapping[str, Any]) -> None:
+    """`sarif_reader` (optional, any language config): the reader of the tools' SARIF logs.
+
+    Without the key every log is read by `sarif.sarif_findings` alone, as for every profile
+    measured before; `sarif-reader-v2` is `app.scanners.sarif_reader`.
+    """
+    reader = config.get("sarif_reader")
+    if reader is not None and reader not in SARIF_READERS:
+        raise ProfileError(f"Unknown SARIF reader: {reader!r}")
 
 
 def _priority_query_pack(config: dict[str, Any], files: dict[str, bytes]) -> None:
@@ -1005,9 +1074,12 @@ def load_profile(root: Path, manifest: str) -> ScanProfile:
                 pinned(script["path"])
                 if raw["files"][script["path"]] != script["sha256"]:
                     raise ProfileError(f"Config and profile pin {script['path']} differently")
+            _assumption_record_key(config)
+            _constant_scope_key(config, reasons=reasons, origin=origin)
             selection = config.get("semgrep_target_selection")
             if selection is not None and selection not in TARGET_SELECTIONS:
                 raise ProfileError(f"Unknown Semgrep target selection: {selection}")
+            _check_sarif_reader(config)
             _priority_query_pack(config, files)
             listing = config.get("review_list")
             if listing is not None:

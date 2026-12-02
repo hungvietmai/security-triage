@@ -11,6 +11,7 @@ from app.scanners.acquisition import fetch
 from app.scanners.process import InvokeCallable, ProcessRecord, invoke
 from app.scanners.provenance import digest, pinned_file
 from app.scanners.sarif import Finding, sarif_findings
+from app.scanners.sarif_reader import step_complete
 
 MAX_RULE_BYTES = 2 * 1024 * 1024
 
@@ -62,6 +63,7 @@ def run_semgrep(
     jobs: int,
     timeout_seconds: float,
     invoke_fn: InvokeCallable = invoke,
+    sarif_reader: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
     """Run Semgrep with the exact development-runner CLI arguments."""
     sarif = output / "semgrep.sarif"
@@ -89,6 +91,7 @@ def run_semgrep(
     if not sarif.exists():
         raise RuntimeError("Scanner produced no SARIF output")
     findings, complete = sarif_findings(sarif, "semgrep", snapshot_sha256)
+    complete = step_complete(sarif, record, complete, reader=sarif_reader)
     record["raw_findings"] = len(findings)
     record["sarif_sha256"] = digest(sarif)
     if record["status"] == "completed" and not complete:
@@ -174,6 +177,7 @@ def run_semgrep_evidence(
     jobs: int,
     timeout_seconds: float,
     invoke_fn: InvokeCallable = invoke,
+    sarif_reader: str | None = None,
 ) -> tuple[ProcessRecord, list[Finding], bool]:
     """Run a pinned file of safety-evidence rules; its results are evidence, never alerts.
 
@@ -202,6 +206,7 @@ def run_semgrep_evidence(
     if not sarif.exists():
         raise RuntimeError("Evidence rules produced no SARIF output")
     findings, complete = sarif_findings(sarif, "semgrep-evidence", snapshot_sha256)
+    complete = step_complete(sarif, record, complete, reader=sarif_reader)
     record["raw_findings"] = len(findings)
     record["sarif_sha256"] = digest(sarif)
     if record["status"] == "completed" and not complete:

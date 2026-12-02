@@ -462,13 +462,14 @@ def eager(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]
 def test_run_scan_does_not_retry_a_scanner_failure(engine, storage, make_scan, eager, monkeypatch):
     real = scan_module.execute_scan
 
-    def counted(scan_id: uuid.UUID) -> str:
+    def counted(scan_id: uuid.UUID, **kwargs: Any) -> str:
         eager.append("call")
         return real(
             scan_id,
             session_factory=lambda: Session(engine),
             storage=storage,
             run_pipeline_fn=fake_pipeline("failed"),
+            **kwargs,
         )
 
     monkeypatch.setattr(scan_module, "execute_scan", counted)
@@ -477,16 +478,33 @@ def test_run_scan_does_not_retry_a_scanner_failure(engine, storage, make_scan, e
     assert eager == ["call"]
 
 
-def test_run_scan_retries_infrastructure_errors_then_fails(engine, make_scan, eager, monkeypatch):
-    def down(scan_id: uuid.UUID) -> str:
-        eager.append("call")
+def test_run_scan_retries_infrastructure_errors_then_fails(
+    engine, storage, make_scan, eager, monkeypatch
+):
+    real = scan_module.execute_scan
+    countdowns: list[int | None] = []
+
+    def down(**_: Any) -> PipelineResult:
         raise OperationalError("SELECT 1", {}, Exception("database unavailable"))
 
-    monkeypatch.setattr(scan_module, "execute_scan", down)
+    def counted(scan_id: uuid.UUID, **kwargs: Any) -> str:
+        eager.append("call")
+        countdowns.append(kwargs["retry_countdown"])
+        return real(
+            scan_id,
+            session_factory=lambda: Session(engine),
+            storage=storage,
+            run_pipeline_fn=down,
+            **kwargs,
+        )
+
+    monkeypatch.setattr(scan_module, "execute_scan", counted)
     scan_id = make_scan()
     result = scan_module.run_scan.apply(args=(str(scan_id),))
     assert isinstance(result.result, OperationalError)
     assert len(eager) == scan_module.MAX_RETRIES + 1
+    # Each try names the wait before the next one; the last has none and fails the scan itself.
+    assert countdowns == [30, 60, 120, None]
     with Session(engine) as session:
         scan = session.get_one(Scan, scan_id)
         assert scan.status == "failed"
