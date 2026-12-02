@@ -25,7 +25,7 @@ const SOURCE = {
   commit: "34ceb297be8b43615decc7c55747135c05d860b8",
 };
 const PROFILE_LABEL =
-  "Rà sâu, bản đã đo · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Bandit tự viết SARIF; gạn CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";
+  "Rà sâu, bản đã đo · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · Bandit tự viết SARIF; lọc CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";
 const RULE = "G6_JS_SERVER_CHOSEN_PATH";
 
 type Scan = {
@@ -119,7 +119,7 @@ test.describe("multi-cwe-v0.9: rule G6 on the complete stack", () => {
     ]);
 
     const report = main.getByRole("region", { name: "Báo cáo trước–sau" });
-    await expect(report).toContainText("Đã gạn");
+    await expect(report).toContainText("Đã lọc");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       report.getByRole("link", { name: "Tải SARIF hợp nhất" }).click(),

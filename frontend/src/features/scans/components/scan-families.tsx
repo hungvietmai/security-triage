@@ -61,7 +61,7 @@ export function ScanFamilies({
       <h2 className="text-lg font-semibold">Nhóm phân tích (CWE)</h2>
       <p className="text-sm text-muted-foreground">
         Mỗi cảnh báo thuộc đúng một nhóm và được thẩm định bằng profile của nhóm
-        đó. Trạng thái lượt chạy, trạng thái bước bằng chứng và quyết định gạn
+        đó. Trạng thái lượt chạy, trạng thái bước bằng chứng và quyết định lọc
         là ba thông tin riêng: thiếu bằng chứng thì cảnh báo vẫn ở danh sách rà.
       </p>
       <div className="flex flex-wrap gap-2" aria-label="Lọc theo nhóm">
@@ -89,7 +89,7 @@ export function ScanFamilies({
               "Đơn vị",
               "Rà chính",
               ...(hasReference ? ["Tham khảo"] : []),
-              "Đã gạn",
+              "Đã lọc",
               "Ngoài phạm vi rà",
               "Giữ lại chưa xếp hạng",
             ].map((heading) => (
@@ -110,7 +110,7 @@ export function ScanFamilies({
                 {perLanguage(family)
                   ? family.runs.map((run) => (
                       <p key={run.language}>
-                        {`${run.language}: ${run.status} · ${run.units} đơn vị, ${run.review} rà chính${run.reference ? `, ${run.reference} tham khảo` : ""}, ${run.filtered} đã gạn${run.out_of_scope ? `, ${run.out_of_scope} ngoài phạm vi rà` : ""}`}
+                        {`${run.language}: ${run.status} · ${run.units} đơn vị, ${run.review} rà chính${run.reference ? `, ${run.reference} tham khảo` : ""}, ${run.filtered} đã lọc${run.out_of_scope ? `, ${run.out_of_scope} ngoài phạm vi rà` : ""}`}
                       </p>
                     ))
                   : runStates(family)}

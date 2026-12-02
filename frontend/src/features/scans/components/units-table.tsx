@@ -22,7 +22,7 @@ import {
   type Disposition,
   type Family,
   type ReviewList,
-  type ReviewOrder,
+  type UnitsOrder,
   type Tier,
   type Tool,
   type Unit,
@@ -55,7 +55,7 @@ export function UnitsTable({
   list?: Disposition;
   reviewList?: ReviewList;
   family?: Family;
-  order?: ReviewOrder;
+  order?: UnitsOrder;
   onPageChange: (page: number) => void;
   onSelect: (unitId: string) => void;
 }) {
@@ -87,6 +87,13 @@ export function UnitsTable({
   const ranked = data.items.some((unit) => unit.review_order);
   return (
     <div className="space-y-4">
+      {order === "placement" && data.items.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Thứ tự mặc định: danh sách rà chính trước, rồi danh sách tham khảo,
+          rồi các mục còn lại; trong mỗi danh sách xếp theo mức ưu tiên. Đây chỉ
+          là thứ tự hiển thị.
+        </p>
+      )}
       {data.items.length === 0 ? (
         <p className="rounded-md border border-dashed p-6 text-muted-foreground">
           Không có đơn vị phù hợp bộ lọc. Kết quả này không chứng minh mã nguồn

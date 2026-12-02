@@ -127,7 +127,7 @@ test.describe("multi-CWE scan on the complete stack", () => {
     if (path.filtered > 0) {
       await main
         .getByRole("button", {
-          name: `Đã gạn: ${scan.disposition_counts.filtered}`,
+          name: `Đã lọc: ${scan.disposition_counts.filtered}`,
         })
         .click();
       await expect(page).toHaveURL(/list=filtered/);
@@ -136,7 +136,7 @@ test.describe("multi-CWE scan on the complete stack", () => {
       ).toBeVisible();
       await main
         .getByRole("button", {
-          name: `Đã gạn: ${scan.disposition_counts.filtered}`,
+          name: `Đã lọc: ${scan.disposition_counts.filtered}`,
         })
         .click();
     }

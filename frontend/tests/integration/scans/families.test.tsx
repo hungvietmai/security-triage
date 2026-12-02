@@ -226,10 +226,10 @@ describe("A scan with several analysis families", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      path.getByText("python: completed · 2 đơn vị, 1 rà chính, 1 đã gạn"),
+      path.getByText("python: completed · 2 đơn vị, 1 rà chính, 1 đã lọc"),
     ).toBeInTheDocument();
     expect(
-      path.getByText("javascript: partial · 3 đơn vị, 3 rà chính, 0 đã gạn"),
+      path.getByText("javascript: partial · 3 đơn vị, 3 rà chính, 0 đã lọc"),
     ).toBeInTheDocument();
     const report = within(
       await main().findByRole("region", { name: "Báo cáo trước–sau" }),
@@ -242,7 +242,7 @@ describe("A scan with several analysis families", () => {
     expect(rows.getAllByRole("row", { name: /CWE-22/ })).toHaveLength(1);
     expect(
       rows.getByText(
-        "python (path-traversal-v0.2, completed): 2 ứng viên, 1 rà chính, 1 đã gạn; javascript (path-traversal-js-v0.2, partial): 3 ứng viên, 3 rà chính, 0 đã gạn",
+        "python (path-traversal-v0.2, completed): 2 ứng viên, 1 rà chính, 1 đã lọc; javascript (path-traversal-js-v0.2, partial): 3 ứng viên, 3 rà chính, 0 đã lọc",
       ),
     ).toBeInTheDocument();
   });
@@ -325,7 +325,7 @@ describe("A scan with several analysis families", () => {
       main().getByRole("button", { name: "Xem đơn vị safe.py:12" }),
     ).toBeInTheDocument();
     // Family and list filters combine.
-    await user.click(main().getByRole("button", { name: "Đã gạn: 1" }));
+    await user.click(main().getByRole("button", { name: "Đã lọc: 1" }));
     await waitFor(() =>
       expect(
         main().queryByRole("button", { name: "Xem đơn vị read.py:12" }),
@@ -496,7 +496,7 @@ describe("A scan with several analysis families", () => {
       "1",
       "1",
       "—",
-      "python (path-traversal-v0.2, completed): 2 ứng viên, 1 rà chính, 1 đã gạn",
+      "python (path-traversal-v0.2, completed): 2 ứng viên, 1 rà chính, 1 đã lọc",
     ]);
     expect(
       within(families.getByRole("row", { name: /CWE-78 · Command injection/ }))
@@ -510,7 +510,7 @@ describe("A scan with several analysis families", () => {
       "1",
       "0",
       "—",
-      "python (command-injection-v0.3, completed): 1 ứng viên, 1 rà chính, 0 đã gạn",
+      "python (command-injection-v0.3, completed): 1 ứng viên, 1 rà chính, 0 đã lọc",
     ]);
   });
 
@@ -537,7 +537,7 @@ describe("A scan with several analysis families", () => {
         name: "CWE-78 + CWE-22 + CWE-89 · Đa CWE, SQL injection chỉ phát hiện và giữ",
       }),
     );
-    expect(dialog.getByText(/chưa được xếp hạng hay gạn/)).toBeInTheDocument();
+    expect(dialog.getByText(/chưa được xếp hạng hay lọc/)).toBeInTheDocument();
   });
 
   it("offers the multi-tool SQL injection profile and says how its alerts are merged", async () => {
@@ -971,7 +971,7 @@ describe("A scan with several analysis families", () => {
     expect(sheet.getByText("Chưa đủ bằng chứng")).toBeInTheDocument();
     expect(
       sheet.getByText(
-        "Nhóm này chỉ phát hiện và giữ: chưa có điều kiện gạn nào được đo",
+        "Nhóm này chỉ phát hiện và giữ: chưa có điều kiện lọc nào được đo",
       ),
     ).toBeInTheDocument();
     expect(sheet.getByText("cwe-089")).toBeInTheDocument();

@@ -20,6 +20,15 @@ const ENDPOINTS = [
   "GET /api/v1/health/ready",
   "GET|POST /api/v1/projects",
   "GET /api/v1/projects/{project_id}",
+  "POST /api/v1/projects/{project_id}/scans",
+  "GET /api/v1/scans/{scan_id}",
+  "POST /api/v1/scans/{scan_id}/cancel",
+  "POST /api/v1/scans/{scan_id}/retry",
+  "GET /api/v1/scans/{scan_id}/units",
+  "GET /api/v1/scans/{scan_id}/units/{unit_id}",
+  "GET /api/v1/scans/{scan_id}/report",
+  "GET /api/v1/scans/{scan_id}/report.sarif",
+  "GET /api/v1/scans/{scan_id}/compare/{baseline_id}",
 ];
 
 export function SystemRoute() {
@@ -27,7 +36,7 @@ export function SystemRoute() {
     <>
       <PageHeader
         title="Hệ thống"
-        description="Trạng thái các dịch vụ mà API phụ thuộc. Tự kiểm tra lại mỗi 15 giây."
+        description="Trạng thái các dịch vụ mà một lượt quét cần: API, cơ sở dữ liệu, hàng đợi, lưu trữ, worker và công cụ phân tích của nó. Tự kiểm tra lại mỗi 15 giây."
         actions={<RefreshHealthButton />}
       />
       <HealthOverview />

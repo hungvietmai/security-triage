@@ -26,7 +26,7 @@ import { expect, type Page, test } from "@playwright/test";
 const stack = process.env.FULL_STACK_URL;
 const output = process.env.FULL_STACK_OUTPUT;
 const PROFILE_LABEL =
-  "Quét thường, bản trước 24/11: CWE-78 chưa có sổ lý do · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-89 Python: CodeQL + Semgrep; CWE-22 có sổ lý do; gạn CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";
+  "Quét thường, bản trước 24/11: CWE-78 chưa có sổ lý do · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-89 Python: CodeQL + Semgrep; CWE-22 có sổ lý do; lọc CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";
 
 type Run = {
   language: string;

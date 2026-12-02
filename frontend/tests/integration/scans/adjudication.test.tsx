@@ -54,7 +54,7 @@ describe("Adjudication on the scan page", () => {
       main().getByRole("button", { name: "Xem đơn vị gone.py:12" }),
     ).toBeInTheDocument();
 
-    await user.click(main().getByRole("button", { name: "Đã gạn: 1" }));
+    await user.click(main().getByRole("button", { name: "Đã lọc: 1" }));
     await waitFor(() =>
       expect(router.state.location.search.list).toBe("filtered"),
     );
@@ -65,7 +65,7 @@ describe("Adjudication on the scan page", () => {
       ).not.toBeInTheDocument(),
     );
     expect(
-      table.getByText("Đã gạn: Bằng chứng an toàn của CodeQL loại hết luồng"),
+      table.getByText("Đã lọc: Bằng chứng an toàn của CodeQL loại hết luồng"),
     ).toBeInTheDocument();
 
     await user.click(
@@ -74,7 +74,7 @@ describe("Adjudication on the scan page", () => {
     const sheet = within(await screen.findByRole("dialog"));
     expect(
       await sheet.findByText(
-        "Đã gạn khỏi danh sách rà chính. Cảnh báo gốc vẫn được giữ ở bên dưới.",
+        "Đã lọc khỏi danh sách rà chính. Cảnh báo gốc vẫn được giữ ở bên dưới.",
       ),
     ).toBeInTheDocument();
     expect(sheet.getByText(REASON)).toBeInTheDocument();
@@ -165,12 +165,12 @@ describe("Adjudication on the scan page", () => {
     );
     expect(
       within(
-        stages.getByRole("row", { name: /Danh sách rà chính sau khi gạn/ }),
+        stages.getByRole("row", { name: /Danh sách rà chính sau khi lọc/ }),
       ).getByText("1"),
     ).toBeInTheDocument();
     expect(
       within(
-        stages.getByRole("row", { name: /Đã gạn vì thỏa điều kiện gạn/ }),
+        stages.getByRole("row", { name: /Đã lọc vì thỏa điều kiện lọc/ }),
       ).getByText("1"),
     ).toBeInTheDocument();
     const sources = within(
@@ -245,7 +245,7 @@ describe("Adjudication on the scan page", () => {
     expect(sheet.getByText("Bằng chứng đối chiếu")).toBeInTheDocument();
     expect(sheet.getByText(/src\/utils\/body\.ts:111/)).toBeInTheDocument();
     // A kept unit has no filter evidence.
-    expect(sheet.queryByText("Bằng chứng gạn")).not.toBeInTheDocument();
+    expect(sheet.queryByText("Bằng chứng lọc")).not.toBeInTheDocument();
   });
 
   it("lists each reason of a per-reason decision with its status", async () => {

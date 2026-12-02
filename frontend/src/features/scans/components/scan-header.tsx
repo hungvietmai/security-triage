@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Scan } from "@/features/scans/types";
+import { SCAN_STATUSES, type Scan } from "@/features/scans/types";
 import { formatDateTime } from "@/utils/format";
 
 export function ScanHeader({ scan }: { scan: Scan }) {
@@ -28,7 +28,10 @@ export function ScanHeader({ scan }: { scan: Scan }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          Thông tin scan <Badge variant="outline">{scan.status}</Badge>
+          Thông tin scan{" "}
+          <Badge variant="outline" data-status={scan.status}>
+            {SCAN_STATUSES[scan.status]}
+          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -48,10 +51,12 @@ export function ScanHeader({ scan }: { scan: Scan }) {
           ))}
         </dl>
         <div className="space-y-2 border-t pt-4">
-          <h3 className="text-sm font-medium">Công cụ</h3>
+          <h3 className="text-sm font-medium">Công cụ đã chạy</h3>
           {scan.tool_runs.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              Chưa có lượt chạy công cụ.
+              {scan.status === "queued" || scan.status === "running"
+                ? "Lượt chạy công cụ được ghi khi lượt quét kết thúc."
+                : "Không có lượt chạy công cụ nào được ghi cho lượt quét này."}
             </p>
           )}
           {scan.tool_runs.map((run, index) => (
@@ -66,6 +71,11 @@ export function ScanHeader({ scan }: { scan: Scan }) {
               {run.error_message && (
                 <p className="wrap-break-word text-destructive">
                   {run.error_message}
+                </p>
+              )}
+              {run.unanalysed_files && run.unanalysed_files.length > 0 && (
+                <p className="break-all text-muted-foreground">
+                  Tệp không được phân tích: {run.unanalysed_files.join(", ")}
                 </p>
               )}
             </div>

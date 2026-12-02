@@ -38,14 +38,14 @@ const STAGES: {
   },
   { key: "units", label: "Đơn vị sau khi gộp theo lời gọi và vai trò đối số" },
   { key: "candidates", label: "Ứng viên rà soát (mỗi lời gọi một mục)" },
-  { key: "main_list", label: "Danh sách rà chính sau khi gạn" },
+  { key: "main_list", label: "Danh sách rà chính sau khi lọc" },
   {
     key: "reference",
     label:
       "Danh sách tham khảo: còn thuộc diện rà nhưng không nằm trong danh sách rà chính",
     whenPresent: true,
   },
-  { key: "filtered", label: "Đã gạn vì thỏa điều kiện gạn của nhóm" },
+  { key: "filtered", label: "Đã lọc vì thỏa điều kiện lọc của nhóm" },
   {
     key: "out_of_scope",
     label:
@@ -185,8 +185,8 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
         </div>
       </div>
       <p className="text-sm text-muted-foreground">
-        Gạn chỉ chuyển ứng viên ra khỏi danh sách rà chính khi một công cụ cung
-        cấp bằng chứng cụ thể. Ứng viên đã gạn vẫn được giữ cùng cảnh báo gốc và
+        Lọc chỉ chuyển ứng viên ra khỏi danh sách rà chính khi một công cụ cung
+        cấp bằng chứng cụ thể. Ứng viên đã lọc vẫn được giữ cùng cảnh báo gốc và
         lý do.
       </p>
       <Counts
@@ -204,7 +204,7 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
           "Đơn vị",
           "Ứng viên",
           "Danh sách rà chính",
-          "Đã gạn",
+          "Đã lọc",
           "Trạng thái bằng chứng",
           "Theo ngôn ngữ",
         ]}
@@ -226,7 +226,7 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
           family.languages
             .map(
               (row) =>
-                `${row.language} (${row.profile_id ?? "—"}${row.status ? `, ${row.status}` : ""}): ${row.candidates} ứng viên, ${row.main_list} rà chính${row.reference ? `, ${row.reference} tham khảo` : ""}, ${row.filtered} đã gạn${row.out_of_scope ? `, ${row.out_of_scope} ngoài phạm vi rà` : ""}${ranSteps(row.steps)}`,
+                `${row.language} (${row.profile_id ?? "—"}${row.status ? `, ${row.status}` : ""}): ${row.candidates} ứng viên, ${row.main_list} rà chính${row.reference ? `, ${row.reference} tham khảo` : ""}, ${row.filtered} đã lọc${row.out_of_scope ? `, ${row.out_of_scope} ngoài phạm vi rà` : ""}${ranSteps(row.steps)}`,
             )
             .join("; ") || "—",
         ])}
@@ -256,8 +256,8 @@ export function ScanReportPanel({ scanId }: { scanId: string }) {
         ])}
       />
       <Counts
-        label="Ứng viên đã gạn theo quy tắc"
-        head={["Quy tắc gạn", "Số ứng viên"]}
+        label="Ứng viên đã lọc theo quy tắc"
+        head={["Quy tắc lọc", "Số ứng viên"]}
         rows={Object.entries(report.filtered_by_rule).map(([rule, count]) => [
           FILTER_RULES[rule] ?? rule,
           count,

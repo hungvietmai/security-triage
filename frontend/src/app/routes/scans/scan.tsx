@@ -2,7 +2,6 @@ import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/common/page-header";
 import { QueryError } from "@/components/common/query-error";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -17,11 +16,17 @@ import { useScan } from "@/features/scans/api/get-scan";
 import { CompareForm } from "@/features/scans/components/compare-form";
 import { ScanFamilies } from "@/features/scans/components/scan-families";
 import { ScanHeader } from "@/features/scans/components/scan-header";
+import {
+  IncompleteEvidenceAlert,
+  PartialRunAlert,
+} from "@/features/scans/components/scan-incomplete";
+import { ScanLifecycle } from "@/features/scans/components/scan-lifecycle";
 import { ScanReportPanel } from "@/features/scans/components/scan-report";
 import { UnitDetailSheet } from "@/features/scans/components/unit-detail-sheet";
 import { UnitsTable } from "@/features/scans/components/units-table";
 import {
   DISPOSITIONS,
+  hasNoResult,
   isScanActive,
   REVIEW_LISTS,
   REVIEW_ORDERS,
@@ -70,7 +75,13 @@ export function ScanRoute() {
         </Link>
       </Button>
       <ScanHeader scan={scan} />
-      {!isScanActive(scan.status) && (
+      <ScanLifecycle
+        scan={scan}
+        onRetried={(retryId) =>
+          void navigateTo({ to: paths.scan.path, params: { scanId: retryId } })
+        }
+      />
+      {(scan.status === "completed" || scan.status === "partial") && (
         <CompareForm
           onCompare={(baselineId) =>
             void navigateTo({
@@ -80,27 +91,12 @@ export function ScanRoute() {
           }
         />
       )}
-      {scan.status === "failed" ? (
-        <Alert variant="destructive">
-          <AlertTitle>Scan thất bại</AlertTitle>
-          <AlertDescription>
-            {scan.error_message ??
-              scan.snapshot.error_message ??
-              scan.tool_runs.find((run) => run.error_message)?.error_message ??
-              "Máy chủ chưa cung cấp lý do thất bại."}
-          </AlertDescription>
-        </Alert>
-      ) : (
+      {/* Counts, filters and lists exist only for a finished scan with a result: zeros shown while
+          a scan runs, or for a scan that stored nothing, would read as "no findings". */}
+      {hasNoResult(scan.status) || isScanActive(scan.status) ? null : (
         <>
-          {scan.status === "partial" && (
-            <Alert>
-              <AlertTitle>Scan hoàn thành một phần</AlertTitle>
-              <AlertDescription>
-                {scan.error_message ??
-                  "Kết quả chưa đầy đủ. Xem trạng thái và lỗi từng công cụ."}
-              </AlertDescription>
-            </Alert>
-          )}
+          {scan.status === "partial" && <PartialRunAlert scan={scan} />}
+          <IncompleteEvidenceAlert scan={scan} />
           <ScanFamilies
             families={scan.families}
             selected={search.family}
@@ -239,24 +235,26 @@ export function ScanRoute() {
           </div>
           <p className="text-sm text-muted-foreground">
             ✓/✗ cho biết có/không có cảnh báo tại đơn vị. Thiếu kết quả công cụ
-            không chứng minh mã nguồn an toàn. Đơn vị đã gạn không bị xóa: mở
-            danh sách “Đã gạn” để xem lại cảnh báo gốc và lý do.
+            không chứng minh mã nguồn an toàn. Đơn vị đã lọc không bị xóa: mở
+            danh sách “Đã lọc” để xem lại cảnh báo gốc và lý do.
           </p>
-          {isScanActive(scan.status) ? (
-            <p role="status">
-              Scan {scan.status}; tự cập nhật mỗi 3 giây. Đơn vị sẽ xuất hiện
-              khi scan kết thúc.
-            </p>
-          ) : (
-            <UnitsTable
-              key={scanId}
-              scanId={scanId}
-              {...search}
-              onPageChange={(page) => updateSearch({ page })}
-              onSelect={setUnitId}
-            />
-          )}
-          {!isScanActive(scan.status) && <ScanReportPanel scanId={scanId} />}
+          <UnitsTable
+            key={scanId}
+            scanId={scanId}
+            {...search}
+            // The default table (no list chosen, no order chosen) shows the review list first (W5).
+            order={
+              search.order ??
+              (scan.review_order === "queue" &&
+              search.list === undefined &&
+              search.reviewList === undefined
+                ? "placement"
+                : undefined)
+            }
+            onPageChange={(page) => updateSearch({ page })}
+            onSelect={setUnitId}
+          />
+          <ScanReportPanel scanId={scanId} />
           <UnitDetailSheet
             scanId={scanId}
             unitId={unitId}

@@ -27,6 +27,13 @@ describe("Dashboard", () => {
     await renderApp("/");
     await main().findByText("Chưa có dự án");
     expect(main().getAllByText("Chưa có", { exact: true })).toHaveLength(1);
-    expect(main().getByText("Bằng chứng an toàn CWE-22")).toBeInTheDocument();
+    expect(
+      main().getByText("Danh sách lượt quét theo dự án"),
+    ).toBeInTheDocument();
+    // Audit E, D9: CWE-22 evidence runs in both scan modes; it is not "not integrated".
+    expect(main().queryByText(/chưa tích hợp/)).not.toBeInTheDocument();
+    expect(
+      main().getByText("Năm nhóm CWE trong một lượt quét"),
+    ).toBeInTheDocument();
   });
 });

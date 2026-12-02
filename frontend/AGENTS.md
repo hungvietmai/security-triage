@@ -71,6 +71,21 @@ src/features/<feature>/
 Current features: `projects` (list, detail, create), `health` (readiness/liveness),
 and `scans` (create, status polling, analysis families, units and evidence, report).
 
+A scan's state is shown by `SCAN_STATUSES` (Vietnamese labels for the seven API states); the five
+terminal states are never merged. `scan-lifecycle.tsx` shows a queued or running scan with its
+worker and lease and a "Hủy lượt quét" button (`cancel-scan.ts`), and a scan without any result
+(`NO_RESULT_STATUSES`: failed, interrupted, cancelled) with its reason, the sentence that this is not
+"no findings", and "Quét lại" (`retry-scan.ts`, which navigates to the new scan) or a link to the
+scan that already repeats it; such a page shows no list, counts or comparison. A partial scan names
+each tool run that did not complete and the files it did not analyse (`unanalysed_files`), and any
+scan names the evidence steps of its family runs that did not complete (`incompleteEvidenceSteps`):
+a tool such as Joern is never presented as evidence unless its step completed for that scan. The
+system page has a fifth card, "Worker quét", and lists the tools each live worker reported
+(`ANALYSIS_TOOLS`, a missing tool as "không có"); the form warns when the chosen profile needs Joern
+and no live worker has it (`profilesWithoutJoern`, passed in by the project route). A 503 on scan
+creation says the queue (Redis) is down and the scan was recorded as failed
+(`tests/integration/scans/lifecycle.test.tsx`, `tests/e2e/scan-lifecycle.spec.ts`).
+
 A scan has one or more analysis families (one CWE each, `ScanFamilies`). The family filter
 is URL state (`?family=`) like tier, tool and list. A unit shows two separate facts: the
 filter decision (`disposition`) and what the evidence says (`evidence_state`); never merge
@@ -92,7 +107,7 @@ the report's family table adds a "Theo ngôn ngữ" column. `multi-cwe-v0.7` sta
 as the measured experiment, and its scans still show `path-traversal-js` as a family of its own.
 The unit sheet lists each alert with its own pass, language and location: under `multi-cwe-v0.8` both
 languages run a pass named `codeql-path-traversal`, so the language names the tool run and raw SARIF.
-The two scan modes are the form's first two entries since 2026-11-26: `multi-cwe-v0.26` ("Quét thường", the default)
+The two scan modes are the form's first two entries since 2026-11-26: `multi-cwe-v0.26` ("Quét thường"; the default until 2026-12-02, when `minimal-v0.2` became the form's default and the first entry: `DEFAULT_PROFILE` in `create-scan.ts`; every other profile is shown with `KNOWN_LIMITATIONS_NOTE`, a neutral statement that it has known limitations and that no mode is claimed safe)
 and `multi-cwe-v0.27` ("Rà sâu"). They are the modes of 2026-11-25 described next, with a CWE-78 member that adds
 project Semgrep rules, sink locator v2 and a review scope for JavaScript/TypeScript (`command-injection-v0.11` and
 `command-injection-v0.12`); their descriptions start with what changed for JavaScript/TypeScript and the one
@@ -163,7 +178,8 @@ the list and its Vietnamese reason (`REVIEW_LISTS`, `REVIEW_LIST_REASONS` in `fe
 table has a "Tham khảo" column, the report a reference stage row, the comparison notes `new_reference`. The form
 is typed against `FormProfile` (the API profiles minus the API-only `multi-cwe-v0.31` and `multi-cwe-v0.32`;
 the latter puts a CWE-78 JavaScript/TypeScript unit on the reference list when only one tool's audit rule
-reports it)
+reports it; minus also `minimal-v0.1`, the minimal candidate of the trial integration, whose endpoints
+`/scans/{id}/policy` and `/scans/{id}/units/{unit_id}/dossier` have no page yet)
 (`tests/integration/scans/reference-list.test.tsx`).
 The comparison of two scans of one snapshot has its own page, `/scans/$scanId/compare/$baselineId`
 (`app/routes/scans/compare.tsx`, `features/scans/components/scan-comparison.tsx`), opened from the scan page's form
@@ -190,6 +206,17 @@ units look like any other detected-and-kept CWE-918 unit.
 `tests/e2e/multi-cwe-v07-full-stack.spec.ts` (`multi-cwe-v0.7`) and
 `tests/e2e/multi-cwe-v08-full-stack.spec.ts` (`multi-cwe-v0.8`) are the browser tests
 against the complete stack; they are skipped unless `FULL_STACK_URL` is set.
+
+### Evidence-state block on the unit page (trial integration, 2026-12-01)
+
+`features/scans/components/filter-assumptions.tsx` (query `features/scans/api/get-unit-assumptions.ts`) is shown in the
+unit detail sheet only for a filtered unit. It reads `GET /scans/{scan_id}/units/{unit_id}/assumptions` and shows the
+state **derived at read time from the stored record**: one of three states or none, the typed assumptions, the gaps and
+what the rule did not assess. It is a transparency change, not an accuracy change: word it so. "Conditional" is an upper
+bound and "not enough evidence" a lower bound; "not enough evidence" never means the unit is vulnerable, and the page
+shows the contradiction "filtered although the evidence is not enough" without resolving it. It also says when the
+run was partial and names the files that run did not analyse (`partial_run`, `unanalysed_files`). Tests:
+`tests/integration/scans/filter-assumptions.test.tsx` (mocked HTTP).
 
 ## Architecture rules
 

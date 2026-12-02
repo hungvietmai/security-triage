@@ -39,6 +39,8 @@ import {
   createScanInputSchema,
   type FormProfile,
   type FormScanCreate,
+  DEFAULT_PROFILE,
+  KNOWN_LIMITATIONS_NOTE,
   SCAN_PROFILES,
   useCreateScan,
 } from "@/features/scans/api/create-scan";
@@ -46,10 +48,27 @@ import { isApiError } from "@/lib/api-client";
 
 const EMPTY: FormScanCreate = {
   source: { kind: "npm", package: "", version: "" },
-  profile: "multi-cwe-v0.26",
+  profile: DEFAULT_PROFILE,
 };
 
-export function CreateScanDialog({ projectId }: { projectId: string }) {
+// A 503 names which dependency failed; say it in the interface's language, keep the API's words.
+function submitErrorMessage(error: Error) {
+  if (!isApiError(error, 503)) return error.message;
+  if (error.message.includes("scan queue"))
+    return `Hàng đợi quét (Redis) không sẵn sàng nên lượt quét chưa được đưa vào hàng đợi; lượt quét đã được ghi nhận là thất bại và không có gì được phân tích. Thử lại khi hàng đợi hoạt động. Chi tiết: ${error.message}`;
+  if (error.message.includes("database"))
+    return `Cơ sở dữ liệu (PostgreSQL) không sẵn sàng; lượt quét chưa được tạo. Chi tiết: ${error.message}`;
+  return error.message;
+}
+
+export function CreateScanDialog({
+  projectId,
+  profilesWithoutJoern = [],
+}: {
+  projectId: string;
+  /** Profiles whose rule G9 needs Joern while no live worker has it (from the system check). */
+  profilesWithoutJoern?: readonly string[];
+}) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const form = useForm<FormScanCreate>({
@@ -166,6 +185,20 @@ export function CreateScanDialog({ projectId }: { projectId: string }) {
               <FieldDescription>
                 {SCAN_PROFILES[profile].description}
               </FieldDescription>
+              {profile !== DEFAULT_PROFILE && (
+                <Alert>
+                  <AlertDescription>{KNOWN_LIMITATIONS_NOTE}</AlertDescription>
+                </Alert>
+              )}
+              {profilesWithoutJoern.includes(profile) && (
+                <Alert>
+                  <AlertDescription>
+                    Worker hiện không có Joern: lượt quét này vẫn chạy và hoàn
+                    tất, nhưng bước joern-confirm sẽ thất bại và quy tắc G9
+                    không lọc gì. Kết quả sẽ không có xác nhận nào của Joern.
+                  </AlertDescription>
+                </Alert>
+              )}
             </Field>
             <Field>
               <FieldLabel htmlFor="scan-source">Nguồn</FieldLabel>
@@ -225,7 +258,9 @@ export function CreateScanDialog({ projectId }: { projectId: string }) {
             ))}
             {mutation.error && (
               <Alert variant="destructive">
-                <AlertDescription>{mutation.error.message}</AlertDescription>
+                <AlertDescription>
+                  {submitErrorMessage(mutation.error)}
+                </AlertDescription>
               </Alert>
             )}
           </FieldGroup>

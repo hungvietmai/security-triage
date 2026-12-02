@@ -51,7 +51,7 @@ test.describe("three-family scan on the complete stack", () => {
     const dialog = page.getByRole("dialog", { name: "Tạo scan mới" });
     await dialog.getByRole("combobox", { name: "Profile" }).click();
     await page.getByRole("option", { name: PROFILE_LABEL }).click();
-    await expect(dialog.getByText(/chưa được xếp hạng hay gạn/)).toBeVisible();
+    await expect(dialog.getByText(/chưa được xếp hạng hay lọc/)).toBeVisible();
     await dialog.getByRole("combobox", { name: "Nguồn" }).click();
     await page.getByRole("option", { name: "GitHub" }).click();
     await dialog.getByLabel("Owner GitHub").fill(SOURCE.owner);
@@ -130,7 +130,7 @@ test.describe("three-family scan on the complete stack", () => {
     await expect(sheet.getByText("Chưa đủ bằng chứng")).toBeVisible();
     await expect(
       sheet.getByText(
-        "Nhóm này chỉ phát hiện và giữ: chưa có điều kiện gạn nào được đo",
+        "Nhóm này chỉ phát hiện và giữ: chưa có điều kiện lọc nào được đo",
       ),
     ).toBeVisible();
     await expect(sheet.getByText("cwe-089", { exact: true })).toBeVisible();

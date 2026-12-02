@@ -37,18 +37,27 @@ const PIPELINE: { title: string; detail: string; done: boolean }[] = [
     done: true,
   },
   {
-    title: "Quét Semgrep và CodeQL",
-    detail: "Phiên bản đã ghim, lưu SARIF thô, log, thời gian và lỗi",
+    title: "Quét Semgrep, CodeQL, Bandit và ESLint",
+    detail:
+      "Phiên bản đã ghim; Joern chỉ có khi worker được dựng kèm (chế độ Rà sâu, quy tắc G9). Lưu SARIF thô, log, thời gian và lỗi",
     done: true,
   },
   {
-    title: "Xếp ưu tiên CWE-78",
-    detail: "Gộp cảnh báo theo vị trí sink, xếp P1–P4 theo chính sách v0.1",
+    title: "Năm nhóm CWE trong một lượt quét",
+    detail:
+      "CWE-78, CWE-22, CWE-89, CWE-79, CWE-918: gộp cảnh báo theo vị trí, xếp P1–P4/U theo chính sách của từng nhóm",
     done: true,
   },
   {
-    title: "Bằng chứng an toàn CWE-22",
-    detail: "Đang nghiên cứu, chưa tích hợp vào ứng dụng",
+    title: "Lọc theo bằng chứng",
+    detail:
+      "Chỉ CWE-78 và CWE-22 có quy tắc lọc; CWE-89, CWE-79, CWE-918 chỉ phát hiện và giữ. Mục đã lọc vẫn xem lại được cùng lý do",
+    done: true,
+  },
+  {
+    title: "Danh sách lượt quét theo dự án",
+    detail:
+      "API chưa liệt kê lượt quét: mở lượt quét bằng liên kết của nó và ghi lại mã lượt quét",
     done: false,
   },
 ];
@@ -123,7 +132,7 @@ export function DashboardRoute() {
     <>
       <PageHeader
         title="Tổng quan"
-        description="Sàng lọc và xếp ưu tiên cảnh báo lỗ hổng từ Semgrep và CodeQL cho JavaScript và Python."
+        description="Sàng lọc và xếp ưu tiên cảnh báo lỗ hổng từ Semgrep, CodeQL, Bandit và ESLint cho JavaScript và Python."
         actions={<CreateProjectDialog />}
       />
 

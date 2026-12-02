@@ -14,6 +14,9 @@ export type ComparisonFamily = Schemas["ComparisonFamily"];
 export type ComparedUnit = Schemas["ComparedUnit"];
 export type ComparedAlert = Schemas["ComparedAlert"];
 export type SarifLog = Schemas["SarifLog"];
+export type UnitAssumptions = Schemas["UnitAssumptions"];
+export type AssumptionItem = Schemas["AssumptionItem"];
+export type FilterState = NonNullable<UnitAssumptions["state"]>;
 /** A result of a scan's /report.sarif; a removed unit's alerts sit in the baseline scan's export.
  * `rawId` names the same alert in the SARIF the tool wrote: pass, run index and result index. */
 export type SarifPosition = {
@@ -51,7 +54,9 @@ export const TOOLS = [
   "codeql",
 ] as const satisfies readonly Tool[];
 // The main review list, and candidates a tool proved false (kept, shown separately).
-export type ReviewOrder = NonNullable<UnitsQuery["order"]>;
+// Orders a user can choose; the API also has "placement", which only the default table requests.
+export type UnitsOrder = NonNullable<UnitsQuery["order"]>;
+export type ReviewOrder = Exclude<UnitsOrder, "placement">;
 // The evidence order is experimental (multi-cwe-v0.14); the queue order is the tier, then the unit key.
 export const REVIEW_ORDERS = {
   evidence: "Theo bằng chứng (thử nghiệm)",
@@ -61,7 +66,7 @@ export const REVIEW_ORDERS = {
 // stored and traceable, but neither in the review list nor filtered on evidence.
 export const DISPOSITIONS = {
   review: "Danh sách rà chính",
-  filtered: "Đã gạn",
+  filtered: "Đã lọc",
   out_of_scope: "Ngoài phạm vi rà",
 } as const satisfies Record<Disposition, string>;
 // A review unit sits on the review list or the reference list (bandit-base-list-v1, multi-cwe-v0.31).
@@ -131,9 +136,17 @@ export const EVIDENCE_STATES = {
   not_applicable: "Không áp dụng (chưa xác định nhóm)",
   not_assessed: "Lượt quét chưa có bước thẩm định",
 } as const satisfies Record<EvidenceState, string>;
+// What a filtered unit's decision rests on (filter-assumptions-v1), apart from the disposition
+// and the evidence state.
+export const FILTER_STATES = {
+  safe_on_evidence: "An toàn có bằng chứng: không cần giả định nào",
+  conditional: "An toàn có điều kiện: chỉ đúng dưới các giả định nêu dưới đây",
+  not_enough_evidence:
+    "Không đủ bằng chứng để kết luận (không có nghĩa là không an toàn)",
+} as const satisfies Record<FilterState, string>;
 // Why a unit stays in the review list, by the code the backend records.
 export const KEPT_REASONS: Record<string, string> = {
-  run_incomplete: "Lượt quét chưa hoàn tất nên không gạn gì",
+  run_incomplete: "Lượt quét chưa hoàn tất nên không lọc gì",
   no_refuting_evidence: "Không có bằng chứng cụ thể cho thấy cảnh báo sai",
   evidence_step_failed: "Bước chạy bằng chứng không hoàn tất",
   evidence_query_still_reports_flow: "Truy vấn bằng chứng vẫn báo luồng này",
@@ -150,7 +163,7 @@ export const KEPT_REASONS: Record<string, string> = {
     "Công cụ khác báo luồng nhưng không kèm đường đi để đối chiếu",
   family_not_ranked: "Nhóm phân tích chưa xếp hạng được cảnh báo này",
   no_filter_condition_for_family:
-    "Nhóm này chỉ phát hiện và giữ: chưa có điều kiện gạn nào được đo",
+    "Nhóm này chỉ phát hiện và giữ: chưa có điều kiện lọc nào được đo",
   rule_not_claimed: "Không thành viên nào của lượt quét khai rule này",
   definition_unverified: "Không xác định được một định nghĩa rule đã ghim",
   ambiguous_family: "Nhiều hơn một nhóm phân tích khai rule này",
@@ -191,11 +204,14 @@ export const KEPT_REASONS: Record<string, string> = {
   sql_text_not_proven:
     "Không chứng minh được rằng mọi giá trị đưa vào văn bản SQL không phải dữ liệu",
   sql_text_proven_for_a_reason_that_does_not_filter:
-    "Văn bản SQL được chứng minh theo lý do chưa được phép gạn (chỉ gồm hằng, hoặc không thực thi)",
+    "Văn bản SQL được chứng minh theo lý do chưa được phép lọc (chỉ gồm hằng, hoặc không thực thi)",
   sql_text_query_did_not_examine_this_text:
     "Truy vấn đối chứng không báo đúng biểu thức này nên không đối chiếu được",
   sql_text_not_confirmed_by_second_source:
     "Văn bản SQL được chứng minh không chứa dữ liệu, nhưng CodeQL không xác nhận biểu thức này",
+  // constant-scope-v1 (command-injection-py-v0.4, experimental).
+  constant_command_target_not_in_evidence:
+    "Lệnh là hằng, nhưng chuyển quyền chạy cho một đích mà bằng chứng không chứa (trình chạy tác vụ, script tương đối, đọc stdin)",
 };
 // Conditions rule G6 checks for one alert (path-traversal-js-v0.4 ledger).
 export const G6_CONDITIONS: Record<string, string> = {
@@ -219,6 +235,65 @@ export const SCAN_POLL_INTERVAL = 3_000;
 
 export function isScanActive(status: Scan["status"]) {
   return status === "queued" || status === "running";
+}
+export type ScanStatus = Scan["status"];
+// A scan's state. The five terminal states are never merged: partial keeps the results of the
+// steps that completed; failed, interrupted and cancelled store no result at all.
+export const SCAN_STATUSES = {
+  queued: "Đang chờ",
+  running: "Đang quét",
+  completed: "Hoàn tất",
+  partial: "Hoàn tất một phần",
+  failed: "Thất bại",
+  interrupted: "Bị gián đoạn",
+  cancelled: "Đã hủy",
+} as const satisfies Record<ScanStatus, string>;
+// Terminal states without any stored result: the scan page says why, never shows an empty list.
+export const NO_RESULT_STATUSES = {
+  failed: {
+    title: "Lượt quét thất bại: không có kết quả",
+    hint: "Lượt quét kết thúc vì lỗi hoặc chưa từng được chạy. Không có cảnh báo nào được lưu; đây không phải là “không có lỗi”.",
+  },
+  interrupted: {
+    title: "Lượt quét bị gián đoạn: phân tích chưa hoàn tất",
+    hint: "Worker dừng, khởi động lại, mất liên lạc hoặc lượt quét chạm giới hạn thời gian trước khi xong. Không có kết quả nào được lưu; đây không phải là “không có lỗi”.",
+  },
+  cancelled: {
+    title: "Lượt quét đã bị hủy",
+    hint: "Người dùng đã hủy lượt quét trước khi xong. Không có kết quả nào được lưu.",
+  },
+} as const satisfies Partial<
+  Record<ScanStatus, { title: string; hint: string }>
+>;
+export function hasNoResult(
+  status: ScanStatus,
+): status is keyof typeof NO_RESULT_STATUSES {
+  return status in NO_RESULT_STATUSES;
+}
+// Evidence steps of a family run that did not complete, although the run itself may have: the
+// filter rules that read such a step decided nothing (audit E, D21). Read from the scan's own
+// step records, never from the mode's description.
+export function incompleteEvidenceSteps(scan: Scan) {
+  const steps: {
+    family: string;
+    language: string;
+    step: string;
+    state: string;
+  }[] = [];
+  for (const family of scan.families) {
+    for (const run of family.runs) {
+      for (const [step, state] of Object.entries(run.evidence_steps)) {
+        if (!state.startsWith("completed"))
+          steps.push({
+            family: family.label,
+            language: run.language,
+            step,
+            state,
+          });
+      }
+    }
+  }
+  return steps;
 }
 // What a unit of the scan is against the baseline scan of the same snapshot (GET /scans/{id}/compare/{baseline}).
 export const COMPARISON_GROUPS = {

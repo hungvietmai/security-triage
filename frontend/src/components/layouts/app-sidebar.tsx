@@ -84,7 +84,7 @@ export function AppSidebar({ footer }: { footer?: ReactNode }) {
                     Security Triage
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    Semgrep + CodeQL
+                    Sàng lọc cảnh báo SAST
                   </span>
                 </div>
               </Link>

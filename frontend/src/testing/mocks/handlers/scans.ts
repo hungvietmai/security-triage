@@ -36,6 +36,61 @@ export const scansHandlers = [
       ? HttpResponse.json(scan)
       : HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
   }),
+  http.post(`${env.API_URL}/scans/:scanId/cancel`, ({ params }) => {
+    const scan = db.scans.find((scan) => scan.id === params.scanId);
+    if (!scan)
+      return HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
+    if (scan.status !== "queued" && scan.status !== "running")
+      return HttpResponse.json(
+        {
+          detail: `Only a queued or running scan can be cancelled; this one is ${scan.status}`,
+        },
+        { status: 409 },
+      );
+    Object.assign(scan, {
+      status: "cancelled",
+      finished_at: "2026-10-08T00:00:20Z",
+      error_message:
+        "Cancelled by the user before the scan finished; no result was stored.",
+      lease_expires_at: null,
+    } satisfies Partial<Schemas["ScanRead"]>);
+    return HttpResponse.json(scan);
+  }),
+  http.post(`${env.API_URL}/scans/:scanId/retry`, ({ params }) => {
+    const scan = db.scans.find((scan) => scan.id === params.scanId);
+    if (!scan)
+      return HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
+    const existing = db.scans.find((other) => other.retry_of === scan.id);
+    const retry =
+      existing ??
+      makeScan({
+        project_id: scan.project_id,
+        profile: scan.profile,
+        snapshot: scan.snapshot,
+        status: "queued",
+        started_at: null,
+        finished_at: null,
+        tool_runs: [],
+        retry_of: scan.id,
+      });
+    if (!existing) {
+      if (!["failed", "interrupted", "cancelled"].includes(scan.status))
+        return HttpResponse.json(
+          {
+            detail: `Only a failed, interrupted or cancelled scan can be started again; this one is ${scan.status}`,
+          },
+          { status: 409 },
+        );
+      db.scans.push(retry);
+      scan.retried_by = retry.id;
+    }
+    const accepted: Schemas["ScanAccepted"] = {
+      scan_id: retry.id,
+      snapshot_id: retry.snapshot.id,
+      status: retry.status,
+    };
+    return HttpResponse.json(accepted, { status: 202 });
+  }),
   http.get(`${env.API_URL}/scans/:scanId/units`, ({ params, request }) => {
     const scan = db.scans.find((scan) => scan.id === params.scanId);
     if (!scan)
@@ -63,16 +118,31 @@ export const scansHandlers = [
     );
     // Seeded units are in evidence order when they carry review_order; the queue order is
     // their queue_position, without the record (as the server answers).
+    const rank = (unit: (typeof selected)[number]) =>
+      unit.disposition !== "review"
+        ? 2
+        : unit.review_list?.list === "reference"
+          ? 1
+          : 0;
     const units =
-      (search.get("order") ?? scan.review_order) === "evidence"
-        ? selected
-        : [...selected]
+      search.get("order") === "placement"
+        ? [...selected]
             .sort(
               (a, b) =>
+                rank(a) - rank(b) ||
                 (a.review_order?.queue_position ?? 0) -
-                (b.review_order?.queue_position ?? 0),
+                  (b.review_order?.queue_position ?? 0),
             )
-            .map((unit) => ({ ...unit, review_order: null }));
+            .map((unit) => ({ ...unit, review_order: null }))
+        : (search.get("order") ?? scan.review_order) === "evidence"
+          ? selected
+          : [...selected]
+              .sort(
+                (a, b) =>
+                  (a.review_order?.queue_position ?? 0) -
+                  (b.review_order?.queue_position ?? 0),
+              )
+              .map((unit) => ({ ...unit, review_order: null }));
     const page: Schemas["UnitPage"] = {
       items: units.slice(offset, offset + limit),
       total: units.length,
@@ -218,4 +288,37 @@ export const scansHandlers = [
       ? HttpResponse.json(unit)
       : HttpResponse.json({ detail: "Unit not found" }, { status: 404 });
   }),
+  http.get(
+    `${env.API_URL}/scans/:scanId/units/:unitId/assumptions`,
+    ({ params }) => {
+      const unit = db.units[String(params.scanId)]?.find(
+        (unit) => unit.id === params.unitId,
+      );
+      if (!unit)
+        return HttpResponse.json({ detail: "Unit not found" }, { status: 404 });
+      const seeded = db.assumptions[unit.id];
+      const view: Schemas["UnitAssumptions"] = seeded ?? {
+        unit_id: unit.id,
+        disposition: unit.disposition,
+        version: "filter-assumptions-v1",
+        forms_version: "exec-forms-v1",
+        reading: "posix",
+        applies: unit.disposition === "filtered",
+        modelled: false,
+        state: null,
+        rules: unit.filter_rule ? [unit.filter_rule] : [],
+        family: unit.analysis_family,
+        weakness_scope: [],
+        validity_scope: null,
+        evidence: [],
+        assumptions: [],
+        gaps: [],
+        checked: [],
+        forms: [],
+        recorded_marker: null,
+        kept_because: unit.kept_because,
+      };
+      return HttpResponse.json(view);
+    },
+  ),
 ];

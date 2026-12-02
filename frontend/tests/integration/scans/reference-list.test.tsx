@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { db, makeScan, makeUnit } from "@/testing/mocks/db";
 import {
   mainContent as main,
   renderApp,
   screen,
+  server,
   within,
 } from "@test/support/test-utils";
 
@@ -112,7 +113,7 @@ describe("Reference list", () => {
       ).getByText("2"),
     ).toBeInTheDocument();
     expect(
-      stages.getByRole("row", { name: /Danh sách rà chính sau khi gạn/ }),
+      stages.getByRole("row", { name: /Danh sách rà chính sau khi lọc/ }),
     ).toHaveTextContent("1");
   });
 
@@ -176,5 +177,49 @@ describe("Reference list", () => {
     );
     const sheet = within(await screen.findByRole("dialog"));
     expect(await sheet.findByText(/Chỉ Semgrep báo/)).toBeInTheDocument();
+  });
+});
+
+describe("Default order", () => {
+  afterEach(() => {
+    server.events.removeAllListeners();
+  });
+
+  function unitRequests() {
+    const urls: URL[] = [];
+    server.events.on("request:start", ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname.endsWith("/units")) urls.push(url);
+    });
+    return urls;
+  }
+
+  it("requests the placement order and says so when no list is chosen", async () => {
+    const urls = unitRequests();
+    const scan = seed();
+    await renderApp(`/scans/${scan.id}`);
+    expect(
+      await main().findByText(
+        /Thứ tự mặc định: danh sách rà chính trước, rồi danh sách tham khảo/,
+      ),
+    ).toBeInTheDocument();
+    expect(urls.at(-1)?.searchParams.get("order")).toBe("placement");
+    expect(urls.at(-1)?.searchParams.get("review_list")).toBeNull();
+  });
+
+  it("sends no placement order and no caption once a list is chosen", async () => {
+    const urls = unitRequests();
+    const scan = seed();
+    const { user } = await renderApp(`/scans/${scan.id}`);
+    const lists = within(await main().findByLabelText("Danh sách"));
+    await user.click(
+      lists.getByRole("button", { name: "Danh sách rà chính: 1" }),
+    );
+    await main().findByRole("table", { name: "Đơn vị" });
+    expect(urls.at(-1)?.searchParams.get("review_list")).toBe("review");
+    expect(urls.at(-1)?.searchParams.get("order")).toBeNull();
+    expect(
+      main().queryByText(/Thứ tự mặc định: danh sách rà chính trước/),
+    ).not.toBeInTheDocument();
   });
 });

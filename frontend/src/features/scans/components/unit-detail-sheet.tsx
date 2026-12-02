@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useUnit } from "@/features/scans/api/get-unit";
+import { FilterAssumptions } from "@/features/scans/components/filter-assumptions";
 import { SarifResultSheet } from "@/features/scans/components/sarif-result-sheet";
 import {
   ASSUMPTION_STATUSES,
@@ -324,9 +325,9 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
         </Detail>
         <Detail label="Kết quả">
           {filtered
-            ? "Đã gạn khỏi danh sách rà chính. Cảnh báo gốc vẫn được giữ ở bên dưới."
+            ? "Đã lọc khỏi danh sách rà chính. Cảnh báo gốc vẫn được giữ ở bên dưới."
             : outside
-              ? "Ngoài phạm vi rà của nhóm (mã kiểm thử): không vào danh sách rà chính, và không phải là đã gạn theo bằng chứng. Cảnh báo gốc vẫn được giữ ở bên dưới và trong SARIF."
+              ? "Ngoài phạm vi rà của nhóm (mã kiểm thử): không vào danh sách rà chính, và không phải là đã lọc theo bằng chứng. Cảnh báo gốc vẫn được giữ ở bên dưới và trong SARIF."
               : unit.review_list?.list === "reference"
                 ? "Nằm trong danh sách tham khảo."
                 : "Nằm trong danh sách rà chính."}
@@ -350,7 +351,7 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
           </Detail>
         )}
         {filtered && (
-          <Detail label="Quy tắc gạn">
+          <Detail label="Quy tắc lọc">
             {FILTER_RULES[unit.filter_rule ?? ""] ?? unit.filter_rule}
           </Detail>
         )}
@@ -380,7 +381,7 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
       )}
       {evidence.length > 0 && (
         <div>
-          <h4 className="font-medium">Bằng chứng gạn</h4>
+          <h4 className="font-medium">Bằng chứng lọc</h4>
           <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
             {JSON.stringify(evidence, null, 2)}
           </pre>
@@ -395,6 +396,9 @@ function UnitEvidence({ scanId, unit }: { scanId: string; unit: UnitDetail }) {
   return (
     <div className="space-y-6 p-4 pt-0">
       <Adjudication unit={unit} />
+      {unit.disposition === "filtered" && (
+        <FilterAssumptions scanId={scanId} unitId={unit.id} />
+      )}
       <section className="space-y-3">
         <h3 className="font-semibold">Quyết định</h3>
         <dl className="space-y-3">

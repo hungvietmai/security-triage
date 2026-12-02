@@ -58,7 +58,8 @@ export async function installBrowserApi(page: Page, { failed = false } = {}) {
     if (path === "/health/ready")
       return reply({
         status: "ok",
-        checks: { postgres: "ok", redis: "ok", storage: "ok" },
+        checks: { postgres: "ok", redis: "ok", storage: "ok", worker: "ok" },
+        workers: [],
       } satisfies Schemas["Readiness"]);
     if (path === `/projects/${project.id}`) return reply(project);
     if (

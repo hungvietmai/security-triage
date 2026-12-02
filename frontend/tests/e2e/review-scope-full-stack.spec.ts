@@ -54,7 +54,7 @@ test.describe("CWE-89 review scope, full stack", () => {
         lists.getByRole("button", { name: `Ngoài phạm vi rà: ${outside}` }),
       ).toHaveAttribute("aria-pressed", "true", { timeout: 60_000 });
       await expect(
-        lists.getByRole("button", { name: /^Đã gạn: / }),
+        lists.getByRole("button", { name: /^Đã lọc: / }),
       ).toBeVisible();
       const table = page.getByRole("table", { name: "Đơn vị" });
       const buttons = table.getByRole("button", { name: /^Xem đơn vị / });

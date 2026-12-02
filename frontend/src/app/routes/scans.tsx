@@ -9,7 +9,7 @@ export function ScansRoute() {
     <>
       <PageHeader
         title="Lượt quét"
-        description="Theo dõi các lượt chạy Semgrep và CodeQL trên từng bản mã nguồn."
+        description="Theo dõi các lượt chạy công cụ phân tích trên từng bản mã nguồn."
       />
       <Card>
         <CardHeader>

@@ -12,15 +12,21 @@ import {
 
 const degraded: Schemas["Readiness"] = {
   status: "degraded",
-  checks: { postgres: "ok", redis: "unavailable", storage: "ok" },
+  checks: {
+    postgres: "ok",
+    redis: "unavailable",
+    storage: "ok",
+    worker: "unavailable",
+  },
+  workers: [],
 };
 
 describe("System page", () => {
   it("reports every service as ready", async () => {
     await renderApp("/system");
-    // API (liveness) plus the three readiness checks.
+    // API (liveness) plus the four readiness checks, the scan worker included.
     await waitFor(() =>
-      expect(main().getAllByText("Sẵn sàng")).toHaveLength(4),
+      expect(main().getAllByText("Sẵn sàng")).toHaveLength(5),
     );
     expect(
       main().queryByText("Một số dịch vụ không khả dụng"),
@@ -44,5 +50,31 @@ describe("System page", () => {
       within(redisCard as HTMLElement).getByText("Không khả dụng"),
     ).toBeInTheDocument();
     expect(screen.getByText("Dịch vụ gặp sự cố")).toBeInTheDocument();
+  });
+
+  it("is not all green when only the scan worker is down (audit E, D7)", async () => {
+    server.use(
+      http.get("/api/v1/health/ready", () =>
+        HttpResponse.json({
+          status: "degraded",
+          checks: {
+            postgres: "ok",
+            redis: "ok",
+            storage: "ok",
+            worker: "unavailable",
+          },
+          workers: [],
+        } satisfies Schemas["Readiness"]),
+      ),
+    );
+    await renderApp("/system");
+    const workerCard = (await main().findByText("Worker quét")).closest(
+      "[data-slot=card]",
+    );
+    expect(
+      within(workerCard as HTMLElement).getByText("Không khả dụng"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Dịch vụ gặp sự cố")).toBeInTheDocument();
+    expect(screen.queryByText("Tất cả dịch vụ sẵn sàng")).toBeNull();
   });
 });

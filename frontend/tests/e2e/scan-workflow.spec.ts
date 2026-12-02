@@ -21,7 +21,9 @@ test("creates a scan, polls to completion, reloads URL filters and opens evidenc
   await dialog.getByLabel("Phiên bản").fill("1.2.3");
   await dialog.getByRole("button", { name: "Tạo scan", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/scans/${api.scan.id}`));
-  await expect(main.getByText(/Scan queued; tự cập nhật/)).toBeVisible();
+  await expect(
+    main.getByText("Đang chờ: kết quả sẽ hiện khi lượt quét kết thúc"),
+  ).toBeVisible();
   await expect(
     main.getByRole("table", { name: "Đơn vị", exact: true }),
   ).toBeVisible({ timeout: 12_000 });

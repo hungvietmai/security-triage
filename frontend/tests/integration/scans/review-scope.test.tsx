@@ -57,7 +57,7 @@ describe("Review scope", () => {
       lists.getByRole("button", { name: "Ngoài phạm vi rà: 1" }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(
-      lists.getByRole("button", { name: "Đã gạn: 0" }),
+      lists.getByRole("button", { name: "Đã lọc: 0" }),
     ).toBeInTheDocument();
     const table = within(await main().findByRole("table", { name: "Đơn vị" }));
     expect(
@@ -87,7 +87,7 @@ describe("Review scope", () => {
     const row = within(table.getByRole("row", { name: /CWE-89/ }));
     const cells = row.getAllByRole("cell").map((cell) => cell.textContent);
     expect(cells[headers.indexOf("Ngoài phạm vi rà")]).toBe("1");
-    expect(cells[headers.indexOf("Đã gạn")]).toBe("0");
+    expect(cells[headers.indexOf("Đã lọc")]).toBe("0");
   });
 
   it("lists the files outside the review scope in the report", async () => {

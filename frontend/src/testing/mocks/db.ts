@@ -20,6 +20,8 @@ export const db = {
   comparisons: {} as Record<string, Schemas["ScanComparison"]>,
   /** Per scan: its /report.sarif. */
   sarif: {} as Record<string, Schemas["SarifLog"]>,
+  /** Per unit ID: the derived view of /units/{id}/assumptions; absent means not modelled. */
+  assumptions: {} as Record<string, Schemas["UnitAssumptions"]>,
 };
 
 let sequence = 0;
@@ -32,6 +34,7 @@ export function resetDb() {
   db.results = {};
   db.comparisons = {};
   db.sarif = {};
+  db.assumptions = {};
 }
 
 export function makeScan(overrides: Partial<Scan> = {}): Scan {

@@ -28,6 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { paths } from "@/config/paths";
 import { PROJECT_TABS, type ProjectTab } from "@/app/routes/projects/search";
+import { useReadiness } from "@/features/health/api/get-readiness";
 import { useProject } from "@/features/projects/api/get-project";
 import { ProjectDetails } from "@/features/projects/components/project-details";
 import { CreateScanDialog } from "@/features/scans/components/create-scan-dialog";
@@ -91,7 +92,7 @@ function NextSteps() {
       <CardContent>
         <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
           <li>Chọn nguồn và tạo scan trong thông tin dự án.</li>
-          <li>Theo dõi trạng thái Semgrep và CodeQL trên trang scan.</li>
+          <li>Theo dõi trạng thái từng công cụ phân tích trên trang scan.</li>
           <li>Lọc mức ưu tiên và xem bằng chứng của từng đơn vị.</li>
         </ol>
       </CardContent>
@@ -99,11 +100,21 @@ function NextSteps() {
   );
 }
 
+/** Profiles whose rule G9 needs Joern while no live worker has it, per the system check. */
+function useProfilesWithoutJoern(): string[] {
+  const readiness = useReadiness();
+  const workers = readiness.data?.workers ?? [];
+  if (workers.length === 0 || workers.some((worker) => worker.tools?.joern))
+    return [];
+  return workers.flatMap((worker) => worker.joern_profiles ?? []);
+}
+
 export function ProjectRoute() {
   const { projectId } = route.useParams();
   const { tab } = route.useSearch();
   const navigate = useNavigate();
   const project = useProject({ projectId });
+  const profilesWithoutJoern = useProfilesWithoutJoern();
 
   if (project.isPending) return <ProjectSkeleton />;
   if (project.isError) {
@@ -148,7 +159,12 @@ export function ProjectRoute() {
             <div className="lg:col-span-2">
               <ProjectDetails
                 project={data}
-                scanAction={<CreateScanDialog projectId={projectId} />}
+                scanAction={
+                  <CreateScanDialog
+                    projectId={projectId}
+                    profilesWithoutJoern={profilesWithoutJoern}
+                  />
+                }
               />
             </div>
             <NextSteps />
@@ -176,7 +192,10 @@ export function ProjectRoute() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <CreateScanDialog projectId={projectId} />
+              <CreateScanDialog
+                projectId={projectId}
+                profilesWithoutJoern={profilesWithoutJoern}
+              />
             </CardContent>
           </Card>
         </TabsContent>

@@ -44,7 +44,11 @@ function AlertRow({
   return (
     <TableRow>
       <TableCell>{alert.tool_pass}</TableCell>
-      <TableCell className="max-w-64 break-all">{alert.rule_id}</TableCell>
+      {/* Table cells do not wrap by default: without whitespace-normal a long rule ID ran over
+          the next column (audit E, D12). */}
+      <TableCell className="max-w-64 break-all whitespace-normal">
+        {alert.rule_id}
+      </TableCell>
       <TableCell>{place(alert.path, alert.start_line)}</TableCell>
       <TableCell>
         {alert.in_baseline === false ? (

@@ -7,7 +7,7 @@ export function FindingsRoute() {
     <>
       <PageHeader
         title="Cảnh báo"
-        description="Cảnh báo Semgrep và CodeQL đã gộp theo vị trí sink, kèm mức ưu tiên và bằng chứng."
+        description="Cảnh báo của các công cụ phân tích đã gộp theo vị trí sink, kèm mức ưu tiên và bằng chứng."
       />
       <NotImplemented
         icon={ShieldAlertIcon}

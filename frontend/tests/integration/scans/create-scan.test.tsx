@@ -93,10 +93,38 @@ describe("Create scan dialog", () => {
         package: "@scope/package",
         version: "1.2.3-beta.1+build.2",
       },
-      // The form's default: the standard scan mode (since 2026-11-26, CWE-78 member command-injection-v0.11).
-      profile: "multi-cwe-v0.26",
+      // The form's default (2026-12-02): minimal-v0.2, the configuration that removes no alert on
+      // evidence. The scan modes multi-cwe-v0.26/v0.27 are no longer the default.
+      profile: "minimal-v0.2",
     });
   });
+
+  it("offers minimal-v0.2 as the default and shows no limitation note for it", async () => {
+    const { user, dialog } = await openForm();
+    const select = dialog.getByRole("combobox", { name: "Profile" });
+    expect(select).toHaveTextContent(/Cấu hình tối giản/);
+    expect(dialog.queryByText(/giới hạn đã biết/)).not.toBeInTheDocument();
+    await user.click(select);
+    expect(
+      screen.getByRole("option", { name: /Cấu hình tối giản/ }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["multi-cwe-v0.26", /^Quét thường · /],
+    ["multi-cwe-v0.27", /^Rà sâu · /],
+  ])(
+    "keeps %s selectable and says it has known limitations",
+    async (_id, name) => {
+      const { user, dialog } = await openForm();
+      await user.click(dialog.getByRole("combobox", { name: "Profile" }));
+      await user.click(screen.getByRole("option", { name }));
+      expect(dialog.getByText(/giới hạn đã biết/)).toBeInTheDocument();
+      expect(
+        dialog.getByText(/Không chế độ nào được khẳng định là an toàn/),
+      ).toBeInTheDocument();
+    },
+  );
 
   it("sends the chosen CWE-22 profile and keeps it when the source kind changes", async () => {
     let input: Schemas["ScanCreate"] | undefined;
@@ -167,7 +195,10 @@ describe("Create scan dialog", () => {
     );
     const { user, dialog } = await openForm();
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
-    const options = screen.getAllByRole("option").map((o) => o.textContent);
+    const all = screen.getAllByRole("option").map((o) => o.textContent);
+    // Since 2026-12-02 the first entry, and the default, is minimal-v0.2; the scan modes follow it.
+    expect(all[0]).toMatch(/^Cấu hình tối giản \(mặc định\) · /);
+    const options = all.slice(1);
     // The two modes since 2026-11-26: the CWE-78 member adds project rules and a review scope for
     // JavaScript/TypeScript; the Python side is that of the modes of 2026-11-25.
     expect(options[0]).toMatch(
@@ -206,7 +237,7 @@ describe("Create scan dialog", () => {
     );
     // The deep mode whose CWE-89 member filters by rule G10 (experimental) follows them.
     expect(options[9]).toMatch(
-      /^Rà sâu, thử nghiệm: gạn CWE-89 theo bằng chứng \(G10\)/,
+      /^Rà sâu, thử nghiệm: lọc CWE-89 theo bằng chứng \(G10\)/,
     );
     // The modes of 2026-11-25 to 2026-11-26 (CWE-78 JavaScript/TypeScript without the project rules).
     expect(options[10]).toMatch(
@@ -234,18 +265,20 @@ describe("Create scan dialog", () => {
     expect(options[17]).toMatch(/CWE-22 một nhóm cho Python và JavaScript/);
     // The CWE-1471 pilot is listed after them, never the default.
     expect(options[18]).toMatch(/CWE-1471 · Thí điểm/);
-    // The standard mode, selected by default, says what its CWE-78 member does, and that a unit
-    // out of scope is not a filtered one.
+    // The standard mode (no longer the default), once chosen, says what its CWE-78 member does, and
+    // that a unit out of scope is not a filtered one.
+    await user.click(screen.getByRole("option", { name: /^Quét thường · / }));
     expect(
-      dialog.getByText(/quy tắc G8 gạn lời gọi subprocess/),
+      dialog.getByText(/quy tắc G8 lọc lời gọi subprocess/),
     ).toBeInTheDocument();
     expect(
-      dialog.getByText(/đếm riêng là ngoài phạm vi rà, không tính là đã gạn/),
+      dialog.getByText(/đếm riêng là ngoài phạm vi rà, không tính là đã lọc/),
     ).toBeInTheDocument();
     expect(
       dialog.getByText(/về phát hiện thì chưa đủ dữ liệu/),
     ).toBeInTheDocument();
     // The mode it replaced stays one choice away and names its successor.
+    await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", { name: /^Quét thường, bản trước 25\/11/ }),
     );

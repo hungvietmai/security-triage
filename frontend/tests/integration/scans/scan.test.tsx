@@ -143,8 +143,11 @@ describe("Scan detail", () => {
     };
     await renderApp(`/scans/${scan.id}`);
     await main().findByRole("table", { name: "Đơn vị" });
-    expect(main().getByText("Scan hoàn thành một phần")).toBeInTheDocument();
-    expect(main().getByText("CodeQL database failed")).toBeInTheDocument();
+    expect(
+      main().getByText("Hoàn tất một phần: kết quả chưa đầy đủ"),
+    ).toBeInTheDocument();
+    // In the tool list of the header and in the list of runs that did not complete.
+    expect(main().getAllByText(/CodeQL database failed/)).toHaveLength(2);
   });
 
   it("opens decision evidence and every code/thread flow from a row", async () => {
