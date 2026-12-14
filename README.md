@@ -255,6 +255,9 @@ và CodeQL. Repository gồm hai phần:
 |---|---|
 | [docs/research.md](docs/research.md) | Câu hỏi nghiên cứu, diễn tiến, kết quả, việc còn mở, quy ước tài liệu |
 | [docs/architecture.md](docs/architecture.md) | Kiến trúc ứng dụng, luồng quét, dữ liệu, API, những gì chưa có |
+| [docs/van-hanh.md](docs/van-hanh.md) | Hướng dẫn vận hành: khởi động, nâng cấp, sao lưu, giới hạn, sự cố |
+| [docs/demo/kich-ban-trinh-dien.md](docs/demo/kich-ban-trinh-dien.md) | Kịch bản trình diễn khi bảo vệ và kiểm tra tự động trên stack thật |
+| [docs/plans/app-completion.md](docs/plans/app-completion.md) | Hoàn thiện ứng dụng (14/12/2026): hạng mục, trạng thái, bằng chứng kiểm thử |
 | [docs/validation.md](docs/validation.md) | Hook, CI, kết quả kiểm chứng đã ghi nhận, lỗi đã biết |
 | [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md) | Kế hoạch (chưa triển khai): kiến trúc đa CWE, đặc tả bất biến, đầu việc P1a/P1b |
 | [docs/thesis/](docs/thesis/README.md) | Hồ sơ đề án: bản thảo ba chương và Kết luận, đối chiếu cam kết đề cương, bảng tiêu chí, hướng dẫn trình diễn, tiến độ |

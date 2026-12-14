@@ -86,8 +86,44 @@ app/features/<feature>/
 
 Create only the modules a feature needs. Current features: `projects`
 (API: create/list/get), `health` (liveness/readiness), and model-only
-`sources`, `scans`, `findings`, `triage`. Their scan API lives in
+`sources`, `scans`, `findings`, `triage`, `reviews`. Their scan API lives in
 `app/workflows/scans/`, which uses the same router/service/schemas layout.
+
+Since 2026-12-14 (branch `feat/app-completion`, plan `docs/plans/app-completion.md`) the workflow also has
+one router/service/schemas set per capability, beside `policy_router.py`. None of them is on the scan's
+write path.
+
+- **Lists across scans** (`listing_*`, `aggregate.py`): `GET /scans`, `/projects/{id}/scans`,
+  `/scan-profiles`, `/projects/{id}/snapshots`, `/overview`, `/units`.
+  - `aggregate.py` is the only place that counts units of many scans. It applies `result_filters`'s
+    version rule and `_count_bucket` per scan in one query (`results_condition`), so a list, the overview
+    and the scan page always agree.
+  - Only `completed` and `partial` scans have results. The `latest` scope is the newest scan with a
+    result per (snapshot, profile); `profile` is `coalesce(config.profile_id, config.profile)`.
+  - Never sum several scans of one snapshot and profile.
+  - Tests: `tests/workflows/scans/test_listing_api.py` (fixtures in `seed.py`).
+- **Review sheet** (`review_*`, `features/reviews`, migration `0012`): verdicts are appended to
+  `unit_reviews`, keyed by `(scan_id, unit_key)`, and the newest is current. Nothing the analysis computes
+  may read the table: no filter, list, priority, report, SARIF or evaluator. A test asserts that a verdict
+  changes no answer of `/scans/{id}`, `/units`, `/report` or `/report.sarif`. Tests:
+  `test_review_sheet_api.py`.
+- **Uploads** (`upload_*`, migration `0013`): `POST /projects/{id}/snapshots`.
+  - `upload_archive.py` checks a ZIP and streams it into the snapshot format (gzip tar under `upload/`)
+    without extracting to disk. It refuses absolute or `..` paths, control characters, encrypted members,
+    unsupported compression, duplicates, file/folder clashes, more than `MAX_FILES`, more than
+    `MAX_UNPACKED` (declared, and counted while reading), and members longer or shorter than declared.
+    It skips symlinks.
+  - The tar is deterministic, so the same files dedupe by SHA-256.
+  - `prepare_snapshot` and the pinned `acquisition.unpack` read the result unchanged.
+  - `ScanCreate.source` has the kind `snapshot`.
+  - Tests: `test_upload_api.py`, including upload, scan and units with the fake pipeline.
+- **Terms** (`terms.py`): routers serve "lọc" where stored text says "gạn". This happens at the read
+  boundary only.
+  - Skipped: quoted code and tool output (`QUOTED_KEYS`), SARIF tool results, and stored artifacts.
+  - Analysis modules, some of them pinned, and stored records keep "gạn".
+  - The composite goldens were regenerated for this change only; the plan records the machine check.
+- **Policy 404s:** `ScanWithoutPolicy` (the profile names no safety policy) and `DossierNotFound` (a unit
+  without a dossier) replace the misleading "Location unit not found".
 
 The scan worker keeps Celery registration, retries and orchestration in `task.py`.
 `lifecycle.py` owns everything around the analysis that decides how a scan ends (audit E, D1/D3):
@@ -674,6 +710,18 @@ then marks the locator step and the scan partial, so nothing is filtered and eve
 (`tests/workflows/scans/test_javascript_locator_unreadable.py`). `parse_javascript_sink_output` still
 raises on such a call; use it only where losing a call silently is wrong.
 
+Reader v2 (`triage/sinks_javascript_v2.py`, CF-10, `docs/plans/app-completion-cf10.md`) is opt-in
+by the language-config key `"javascript_locator": "javascript-sinks-v2"`; only
+`command-injection-js-min-v0.2` (the JavaScript CWE-78 member of `minimal-v0.3`) names it, and
+without the key `analysis._locate_sinks` reads with v1, byte for byte. v2 reads every call v1 splits
+exactly as v1; any other located call is split by a lexer that follows strings, template literals,
+comments and regular expressions, and where any reading is uncertain the call stays located with
+`arguments_unknown`. Because a recovered call can turn a partial run complete while an alert inside a
+callback is still attributed to the enclosing call by containment, `profile.check_javascript_locator`
+refuses the key on a config with any `adjudication` key or Bandit, when the profile is loaded and
+again before the reader runs. Do not lift that refusal before callback attribution is fixed. Tests:
+`tests/triage/test_sinks_javascript_v2.py`, `tests/workflows/scans/test_cf10_javascript_locator.py`.
+
 `sql-injection-v0.10` is a detection member with `DetectionProfile.value_evidence` (`ValueEvidence`),
 used by the API-registered experimental `multi-cwe-v0.31`, which replaces v0.27's SQL member only.
 `families.evidence_pass_spec` selects either the old evidence pack or the value pack; the new pack
@@ -942,6 +990,11 @@ edited. The interface document is `artifacts/post-h7-improvement/INTEGRATION/OUT
   own rule; SQL injection in Python on `sql-injection-v0.10` (the list rooted in the base tool), in
   JavaScript/TypeScript on `sql-injection-v0.4`; path traversal, cross-site scripting and SSRF on the default
   composite's members, one list each.
+- **`minimal-v0.3`** (CF-10, registered in `core/config.py`, opt-in, no default names it): `minimal-v0.2` whose
+  JavaScript CWE-78 member is `command-injection-js-min-v0.2` (js-min-v0.1 plus sink reader v2, above). No rule
+  of that member can filter. A run it makes complete applies `evidence-list-v2`'s corroboration, so a
+  single-tool P1/P2 unit that was on the review list only because the run was partial moves to the reference
+  list, never to `filtered`.
 - **The cell layer is NOT on the scan path.** `scanners/cells.py`, `cell_variants.py`, `candidates.py`,
   `triage/unified_list.py`, `triage/contribution.py`, `workflows/scans/cell_core.py` and `profiles/cells/` stay in the
   tree so that the trial replays of 2026-12-01 remain reproducible; nothing the worker or the API imports loads them

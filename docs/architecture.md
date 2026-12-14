@@ -493,12 +493,23 @@ Xóa theo cascade: project → snapshot → scan → tool_run → finding.
 | GET | `/health/live`, `/health/ready` | Readiness kiểm PostgreSQL/schema, Redis, S3 và worker quét (`checks.worker`, bản ghi báo sống của từng worker trong Redis, hết hạn sau 30 giây). `workers` liệt kê từng worker đang sống với phiên bản từng công cụ nó có (công cụ thiếu, như Joern trên worker mặc định, là `null`) và các profile cần Joern. Trả 503 chỉ khi PostgreSQL, Redis hay S3 hỏng; thiếu worker thì 200 với `status: degraded` |
 | POST, GET | `/projects` | Tạo; liệt kê có phân trang, sắp xếp, tìm kiếm |
 | GET | `/projects/{id}` | Chi tiết dự án |
-| POST | `/projects/{id}/scans` | Tạo lượt quét npm hoặc GitHub. Không gửi được vào hàng đợi (Redis hỏng): lượt quét được ghi `failed` kèm lý do, trả 503 `{"detail": …}` sau vài giây |
+| POST | `/projects/{id}/scans` | Tạo lượt quét npm hoặc GitHub, hoặc (từ 14/12/2026) quét một bản mã nguồn dự án đã có: `source: {"kind": "snapshot", "snapshot_id"}`; bản tải lên hoặc nguồn đã quét trước đó, 404 nếu không thuộc dự án, 409 nếu chưa sẵn sàng. Không gửi được vào hàng đợi (Redis hỏng): lượt quét được ghi `failed` kèm lý do, trả 503 `{"detail": …}` sau vài giây |
+| GET | `/scans`, `/projects/{id}/scans` | (Từ 14/12/2026.) Mọi lượt quét, mới nhất trước, lọc theo `project_id`, `status`, `profile`, `q` (tên dự án, tọa độ nguồn, tên bản tải lên, profile), `sort`. Mỗi dòng có dự án, bản mã nguồn, profile, trạng thái và, chỉ với lượt quét có kết quả (`completed`, `partial`), số đơn vị theo danh sách (rà chính, tham khảo, đã lọc, ngoài phạm vi) đếm đúng như `/scans/{id}` (`aggregate.py` dùng lại `result_filters` và cách xếp nhóm), cùng số kết luận thẩm định; lượt quét không có kết quả có `counts: null`. `GET /scan-profiles` liệt kê profile đã dùng |
+| GET, POST | `/projects/{id}/snapshots` | (Từ 14/12/2026.) Liệt kê bản mã nguồn của dự án (gói npm, commit GitHub, bản tải lên), mỗi bản có số lượt quét và lượt quét mới nhất. `POST` nhận tệp ZIP (`multipart/form-data`, trường `file`, tùy chọn `name` là tên thư mục khi trình duyệt tự đóng gói một thư mục): ≤ 50 MB, ≤ 20 000 tệp, ≤ 200 MB sau giải nén, không đường dẫn tuyệt đối hay `..`, không tệp mã hóa; symlink bị bỏ qua và đếm. Kiểm tra và chuyển thành tar.gz chuẩn hóa một thư mục gốc `upload/` trong `upload_archive.py`, không giải nén ra đĩa và không chạy gì; lưu như mọi snapshot (`provenance_kind = user_upload`, `upload_name`). Cùng nội dung tải lại trả bản cũ (200, `created: false`). 413 quá cỡ, 422 bị từ chối (kèm lý do), 503 kho S3 hỏng |
+| GET | `/overview` | (Từ 14/12/2026.) Số dự án, bản mã nguồn, lượt quét theo trạng thái, và số đơn vị theo danh sách cùng số kết luận thẩm định của các lượt quét được tính. `scope=latest` (mặc định): chỉ lượt quét có kết quả mới nhất của mỗi cặp (bản mã nguồn, profile), để một đoạn mã không bị đếm hai lần; `scope=all`: mọi lượt quét có kết quả; `project_id` giới hạn trong một dự án |
+| GET | `/units` | (Từ 14/12/2026.) Đơn vị của nhiều lượt quét cùng lúc (cùng phạm vi `latest`/`all`), mỗi đơn vị kèm lượt quét, dự án, bản mã nguồn và kết luận thẩm định hiện tại. Lọc theo `project_id`, `list` (review, reference, filtered, out_of_scope), `family`, `tier`, `tool`, `verdict` (confirmed, false_positive, uncertain, unreviewed), `q` (đường dẫn tệp). Thứ tự: danh sách rà chính, rồi tham khảo, rồi các mục còn lại; mỗi nhóm theo mức, lượt quét mới trước |
+| POST, GET | `/scans/{id}/units/{unit_id}/reviews`, `/scans/{id}/reviews` | (Từ 14/12/2026.) **Phiếu thẩm định.** Người rà ghi kết luận (`confirmed`, `false_positive`, `uncertain`) kèm ghi chú và tên (tự khai, vì ứng dụng không có tài khoản) cho một đơn vị của lượt quét có kết quả (409 với lượt quét khác). Bảng `unit_reviews` (migration `0012`) chỉ thêm, gắn với `unit_key` của lượt quét; kết luận mới nhất là kết luận hiện tại, các kết luận trước là lịch sử. `/scans/{id}/reviews` trả phiếu của cả lượt quét cùng số đếm. Không quyết định lọc, danh sách, mức ưu tiên, báo cáo, SARIF hay bộ đánh giá nào đọc bảng này |
 | POST | `/scans/{id}/cancel`, `/scans/{id}/retry` | Hủy lượt quét đang chờ hoặc đang chạy (409 nếu đã xong); quét lại lượt `failed`, `interrupted` hay `cancelled` thành một lượt quét mới cùng snapshot và profile (`retry_of`); mỗi lượt quét chỉ được quét lại một lần, gọi lại trả đúng lượt đã tạo |
 | GET | `/scans/{id}`, `/scans/{id}/units`, `/scans/{id}/units/{unit_id}` | Trạng thái, các nhóm phân tích (`families`), hàng đợi, bằng chứng. `/units` lọc được theo `family`, `tier`, `tool`, `disposition`; mỗi đơn vị có `analysis_family`, `cwe`, `evidence_state`, `kept_because`. `order=queue\|evidence\|placement` chọn thứ tự (`placement`, thêm từ 02/12/2026: danh sách rà chính trước, rồi danh sách tham khảo, rồi các mục còn lại, mỗi nhóm theo hàng đợi; bảng mặc định của giao diện dùng nó; chỉ đổi thứ tự hiển thị); mặc định là `review_order` của lượt quét (`evidence` với `multi-cwe-v0.14`). Ở thứ tự bằng chứng, mỗi đơn vị có `review_order` (vị trí, vị trí hàng đợi, tín hiệu, lý do). Ở `/units/{unit_id}`, mỗi cảnh báo thô có `sarif_run_index` và `sarif_result_index`: vị trí của nó trong `/report.sarif` (`report.sarif_positions`); khung chi tiết đơn vị mở đúng kết quả đó |
 | GET | `/scans/{id}/units/{unit_id}/assumptions` | Chỉ đọc. **Trạng thái bằng chứng suy ra lúc đọc từ bản ghi đã lưu** của một đơn vị đã bị gạn (`filter-assumptions-v1`): quy tắc và bằng chứng đã dùng, phạm vi lỗi mà quy tắc đã xét, các giả định có kiểu, các khoảng trống của bằng chứng, phạm vi hiệu lực (`partial_run`, `unanalysed_files`, những đối số mà chứng minh nhận nhưng không lưu) và một trong ba trạng thái: an toàn có bằng chứng, an toàn có điều kiện, không đủ bằng chứng (`null` khi đơn vị không bị gạn hay quy tắc chưa được mô hình hóa). Đây là thay đổi về **tính minh bạch**, không đổi quyết định, danh sách hay byte đã lưu nào, và không phải cải thiện độ chính xác. Số "có điều kiện" là **cận trên** và số "không đủ bằng chứng" là **cận dưới** (bộ phân loại `exec-forms-v1` coi chương trình ngoài bảng là chương trình chạy trực tiếp); quyết định của G9, G4, G5 luôn đọc là "không đủ bằng chứng" vì chứng minh không lưu lệnh. "Không đủ bằng chứng" không có nghĩa là đơn vị có lỗ hổng. Tích hợp thử ở worktree `-a3` (01/12/2026), chưa hợp nhất |
-| GET | `/scans/{id}/policy`, `/scans/{id}/units/{unit_id}/dossier` | Chỉ đọc, chỉ có ở lượt quét dùng hồ sơ có khóa `safety_policy` (hiện `minimal-v0.2`, cấu hình mặc định của biểu mẫu từ 02/12/2026, và `minimal-v0.1`, hồ sơ tùy chọn mà API nhận nhưng biểu mẫu không liệt kê); lượt quét khác trả 404; lượt quét chưa có kết quả (`queued`, `running`, `failed`, `interrupted`, `cancelled`) trả 404 kèm trạng thái của lượt quét. Cả hai điểm cuối trả `scan_status` và `complete` (chỉ `completed` là đủ; lượt `partial` được trả và đánh dấu chưa đủ). `/policy`: chính sách `shared-safety-v1` ở chế độ thận trọng đã làm gì — số đề xuất gạn của các quy tắc, phân theo ba trạng thái bằng chứng, và số đơn vị bị gạn **tách theo căn cứ, không cộng gộp** (an toàn có bằng chứng; có điều kiện; chưa suy ra trạng thái), số đơn vị chính sách giữ lại. `/units/{unit_id}/dossier`: **hồ sơ bằng chứng** của một đơn vị (`evidence-dossier-v1`), tám phần: nguồn phát hiện (công cụ, luật, lớp nguồn gốc), vị trí, bằng chứng mã (mỗi mục có tệp và dòng), điều kiện, giả định, độ bao phủ (từng bước và, với bước chạy dở, trạng thái tệp của đơn vị), lý do ưu tiên (danh sách nào, theo quy tắc nào của nhóm lỗi), và quyết định cuối cùng so với đề xuất của quy tắc. Ở chế độ thận trọng, một quy tắc chỉ được lọc một đơn vị khi bằng chứng đã chứng minh an toàn và mọi điều kiện chặn đều được thỏa; `minimal-v0.2` không bật quy tắc lọc theo bằng chứng nào, còn `minimal-v0.1` vẫn bật G8 (có lối vượt đã biết). Không đơn vị nào bị gạn nếu bằng chứng mã không truy được tới tệp và dòng hoặc độ bao phủ không được ghi. Trạng thái bằng chứng không phải phán quyết về mã. Tích hợp thử ở worktree `-a3` (01/12/2026), chưa hợp nhất, không đổi mặc định |
+| GET | `/scans/{id}/policy`, `/scans/{id}/units/{unit_id}/dossier` | Chỉ đọc, chỉ có ở lượt quét dùng hồ sơ có khóa `safety_policy` (hiện `minimal-v0.2`, cấu hình mặc định của biểu mẫu từ 02/12/2026; `minimal-v0.3`, từ 14/12/2026, là `minimal-v0.2` với bộ đọc lời gọi JavaScript v2 sửa lỗi CF-10, có trong biểu mẫu nhưng không phải mặc định, xem [plans/app-completion-cf10.md](plans/app-completion-cf10.md); và `minimal-v0.1`, hồ sơ tùy chọn mà API nhận nhưng biểu mẫu không liệt kê); lượt quét khác trả 404; lượt quét chưa có kết quả (`queued`, `running`, `failed`, `interrupted`, `cancelled`) trả 404 kèm trạng thái của lượt quét. Cả hai điểm cuối trả `scan_status` và `complete` (chỉ `completed` là đủ; lượt `partial` được trả và đánh dấu chưa đủ). `/policy`: chính sách `shared-safety-v1` ở chế độ thận trọng đã làm gì — số đề xuất gạn của các quy tắc, phân theo ba trạng thái bằng chứng, và số đơn vị bị gạn **tách theo căn cứ, không cộng gộp** (an toàn có bằng chứng; có điều kiện; chưa suy ra trạng thái), số đơn vị chính sách giữ lại. `/units/{unit_id}/dossier`: **hồ sơ bằng chứng** của một đơn vị (`evidence-dossier-v1`), tám phần: nguồn phát hiện (công cụ, luật, lớp nguồn gốc), vị trí, bằng chứng mã (mỗi mục có tệp và dòng), điều kiện, giả định, độ bao phủ (từng bước và, với bước chạy dở, trạng thái tệp của đơn vị), lý do ưu tiên (danh sách nào, theo quy tắc nào của nhóm lỗi), và quyết định cuối cùng so với đề xuất của quy tắc. Ở chế độ thận trọng, một quy tắc chỉ được lọc một đơn vị khi bằng chứng đã chứng minh an toàn và mọi điều kiện chặn đều được thỏa; `minimal-v0.2` không bật quy tắc lọc theo bằng chứng nào, còn `minimal-v0.1` vẫn bật G8 (có lối vượt đã biết). Không đơn vị nào bị gạn nếu bằng chứng mã không truy được tới tệp và dòng hoặc độ bao phủ không được ghi. Trạng thái bằng chứng không phải phán quyết về mã. Tích hợp thử ở worktree `-a3` (01/12/2026), chưa hợp nhất, không đổi mặc định |
 | GET | `/scans/{id}/report`, `/scans/{id}/report.sarif` | Báo cáo trước–sau, có số liệu theo từng nhóm; SARIF hợp nhất, mỗi cảnh báo mang nhóm, CWE của nhóm, nhãn CWE công cụ báo và CWE theo rule đã ghim |
+
+Văn bản do ứng dụng viết (lý do, danh sách, sổ lý do, hồ sơ, lời biện minh suppression trong SARIF) được
+phục vụ với chữ "lọc" ở chỗ bản ghi đã lưu viết "gạn" (`workflows/scans/terms.py`, từ 14/12/2026). Bản ghi
+đã lưu và mô-đun phân tích giữ nguyên chữ gốc. Thông điệp của công cụ và trích dẫn mã không bao giờ
+bị sửa. `/policy` và `/units/{unit_id}/dossier` của lượt quét có profile không khai báo chính sách trả
+404 "names no safety policy"; một đơn vị không có hồ sơ trả 404 riêng.
 
 Hợp đồng HTTP nằm trong [frontend/openapi.json](../frontend/openapi.json). Kiểu dữ liệu
 TypeScript được sinh từ file này, và CI kiểm tra hai bên khớp nhau. Lỗi cơ sở dữ liệu trả 503,
@@ -535,38 +546,53 @@ migration `0011`.
 
 Các trang:
 
-- Tổng quan;
-- Dự án (danh sách và chi tiết có tab);
-- Lượt quét (hướng dẫn tạo từ dự án);
-- Chi tiết lượt quét (trạng thái tự làm mới, bảng nhóm phân tích theo CWE kèm trạng thái lượt
-  chạy và bước bằng chứng của từng nhóm, lọc theo nhóm/mức/công cụ/danh sách, cột trạng thái bằng
-  chứng, hàng đợi theo mức, danh sách rà chính và đã gạn, bảng bằng chứng, khối thẩm định, báo cáo
-  trước–sau theo nhóm có nút tải JSON và SARIF);
-- Cảnh báo, Hệ thống (năm ô: API, PostgreSQL, Redis, S3, worker quét, cùng công cụ phân tích của
-  từng worker đang sống), 404.
+- **Tổng quan:** số dự án, bản mã nguồn, lượt quét (kèm số đang chạy), mục cần rà và mục đã thẩm định,
+  lấy từ `/overview` với phạm vi được ghi trên màn hình; lượt quét gần đây, dự án gần đây, dịch vụ.
+- **Dự án:** danh sách và chi tiết có tab.
+  - **Mã nguồn:** danh sách bản mã nguồn, tải tệp ZIP hoặc thư mục lên, quét lại một bản đã có.
+  - **Lượt quét:** lượt quét của dự án.
+  - **Cảnh báo:** các mục của dự án kèm số tổng quan.
+- **Lượt quét:** mọi lượt quét, lọc theo trạng thái, profile, từ khóa; lọc nằm trong URL.
+- **Chi tiết lượt quét:**
+  - trạng thái tự làm mới; bảng nhóm phân tích theo CWE kèm trạng thái lượt chạy và bước bằng chứng
+    của từng nhóm;
+  - lọc theo nhóm, mức, công cụ, danh sách; cột trạng thái bằng chứng và cột kết luận thẩm định;
+  - danh sách rà chính, tham khảo và đã lọc;
+  - bảng bằng chứng; với lượt quét `minimal-v0.x`, thẻ chính sách an toàn và hồ sơ bằng chứng tám phần;
+  - phiếu thẩm định: ghi kết luận, lịch sử, tải phiếu CSV hoặc JSON;
+  - báo cáo trước–sau theo nhóm có nút tải JSON và SARIF;
+  - đường dẫn `?unit=` mở thẳng một đơn vị.
+- **Cảnh báo:** mục của mọi lượt quét được tính, lọc theo phạm vi, danh sách, nhóm, mức, công cụ, kết
+  luận, đường dẫn; mỗi dòng mở đúng đơn vị đó trong lượt quét của nó.
+- **Hệ thống:** năm ô (API, PostgreSQL, Redis, S3, worker quét) cùng công cụ phân tích của từng worker
+  đang sống.
+- Trang 404.
 
-Trang lượt quét ghi trạng thái bằng tiếng Việt; lượt quét đang chạy có nút hủy, lượt quét không
-có kết quả (thất bại, gián đoạn, đã hủy) ghi lý do, câu "không phải là không có lỗi" và nút quét
-lại. Lượt quét chạy dở nêu từng lượt chạy công cụ không hoàn tất và các tệp nó không phân tích
-được; bước bằng chứng không hoàn tất (ví dụ `joern-confirm` trên worker không có Joern) được nêu ở
-đầu trang, lấy từ chính bản ghi các bước của lượt quét.
+Trang lượt quét ghi trạng thái bằng tiếng Việt.
 
-Tính năng mà backend chưa hỗ trợ được ghi rõ là "Chưa triển khai"; giao diện không hiển thị
-dữ liệu mẫu hay kết quả giả. Cấu trúc và quy tắc của frontend: [frontend/AGENTS.md](../frontend/AGENTS.md).
+- Lượt quét đang chạy có nút hủy.
+- Lượt quét không có kết quả (thất bại, gián đoạn, đã hủy) ghi lý do, câu "không phải là không có lỗi"
+  và nút quét lại.
+- Lượt quét chạy dở nêu từng lượt chạy công cụ không hoàn tất và các tệp nó không phân tích được.
+- Bước bằng chứng không hoàn tất (ví dụ `joern-confirm` trên worker không có Joern) được nêu ở đầu trang,
+  lấy từ chính bản ghi các bước của lượt quét.
+
+Kết luận của người thẩm định luôn hiện tách khỏi kết quả phân tích. Giao diện không hiển thị dữ liệu mẫu
+hay kết quả giả. Cấu trúc và quy tắc của frontend: [frontend/AGENTS.md](../frontend/AGENTS.md). Vận hành:
+[van-hanh.md](van-hanh.md).
 
 ## 7. Chưa có
 
-- Upload archive hoặc thư mục từ máy người dùng.
-- API liệt kê mọi lượt quét, và trang cảnh báo tổng hợp toàn hệ thống.
-- Với profile CWE-22: hiển thị bảng bằng chứng (`Evidence.ql`: cơ chế, guard, dòng mã) và
-  v0.3.
-- Nhóm CWE ngoài CWE-78 và CWE-22; CWE-22 cho JavaScript/TypeScript; lượt chạy công cụ phục vụ
-  nhiều nhóm (nên trạng thái "chưa xác định nhóm" chưa gặp trên dữ liệu thật); điều kiện gạn cho
-  bất kỳ nhóm mới nào.
-- Phiếu rà soát: người rà chưa ghi được kết luận đúng/sai cho từng ứng viên.
-- Gói bằng chứng cho JavaScript/TypeScript; đối chiếu hai lượt quét của cùng một nguồn.
 - Đăng nhập, phân quyền, TLS, quản lý secret, hạn mức tài nguyên và worker quét cô lập.
-  Đây là điều kiện bắt buộc trước mọi triển khai dùng chung.
+  - Đây là điều kiện bắt buộc trước mọi triển khai dùng chung.
+  - Hiện ứng dụng chỉ mở cổng trên `127.0.0.1`, cho một người dùng.
+- Sửa và xóa dự án, bản mã nguồn hay lượt quét qua giao diện hoặc API.
+- Tải lên dạng khác ZIP (tar.gz…); với thư mục, trình duyệt tự đóng gói thành ZIP.
+- Nhóm CWE ngoài năm nhóm hiện có; điều kiện lọc cho bất kỳ nhóm mới nào.
+- Với profile CWE-22 (`path-traversal-v0.2`, v0.3): bảng riêng cho bằng chứng `Evidence.ql` (cơ chế, guard,
+  dòng mã). Khung chi tiết hiện hiển thị bản ghi bằng chứng chung.
+- Kết luận thẩm định không được chuyển sang lượt quét khác của cùng mã nguồn; mỗi lượt quét có phiếu
+  riêng.
 
 Docker không làm cho việc quét mã nguồn tùy ý trở nên an toàn. Ứng dụng không bao giờ thực thi
 mã nguồn được quét hay cài dependency của nó.

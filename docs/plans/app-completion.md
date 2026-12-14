@@ -1,0 +1,159 @@
+# Hoàn thiện ứng dụng web — kế hoạch và trạng thái (từ 2026-12-14)
+
+Nhánh `feat/app-completion`, tách từ tag `defence-2026-12-02` (`640a67e`), worktree
+`D:\security-triage-app`. Mục tiêu do chủ đề án đặt ngày 14/12: hoàn thiện ứng dụng thành sản phẩm ổn
+định, đủ chức năng, dùng được thật và trình diễn được khi bảo vệ. Trạng thái ứng dụng như đã cài vẫn nằm
+ở [architecture.md](../architecture.md).
+
+## 1. Ràng buộc
+
+- Không đổi phương pháp sàng lọc, profile đã có, dữ liệu thực nghiệm hay kết quả nghiên cứu. Thay đổi
+  nào ảnh hưởng tới kết quả phân tích phải có phiên bản riêng, kiểm chứng riêng và bản ghi riêng.
+- Không sửa tệp đã khóa: các mô-đun có SHA-256 trong manifest khóa (đến 14/12: `scanners/acquisition.py`,
+  `scanners/process.py`, `triage/assess.py`, `claims.py`, `evidence.py`, `parser_differential.py`,
+  `policy.py`, `safety_evidence.py`, `sinks_python.py`, `source.py`, `workflows/scans/sql_sites.py`),
+  mọi `profiles/*/profile.json` hiện có, `PIPELINE_CHANGES.json` và các khóa khác.
+- Không chạm đường ghi kết quả (`task`, `analysis`, `families`, `detection`, `persist`) trừ khi bắt buộc
+  và có kiểm thử hồi quy.
+- Docker: mọi lệnh dùng compose project riêng `-p st-app` với cổng riêng; không đụng stack trình diễn
+  `security-triage` (bản bảo vệ) hay `rtime`. Không `down -v`, không xóa volume.
+- Không commit, push, gắn tag hay triển khai lại stack trình diễn khi chủ đề án chưa đồng ý.
+- Dữ liệu thật để kiểm thử: chỉ đầu vào phát triển (ví dụ kho dùng trong CI scan-parity); không dùng tập
+  đã đo một lần, cặp đóng băng, H8/H9.
+
+## 2. Hạng mục
+
+| # | Hạng mục | Cách làm |
+|---|---|---|
+| A1 | Danh sách lượt quét toàn hệ thống và theo dự án | `GET /scans`, `GET /projects/{id}/scans`; số đếm dùng lại `result_filters` và `_count_bucket` để khớp trang lượt quét |
+| A2 | Danh sách bản mã nguồn của dự án, quét lại trên cùng bản | `GET /projects/{id}/snapshots`; `ScanCreate.source` thêm loại `snapshot` |
+| A3 | Số liệu tổng quan | `GET /overview` |
+| A4 | Cảnh báo tổng hợp toàn hệ thống và theo dự án | `GET /units`; mặc định chỉ lượt quét có kết quả mới nhất của mỗi cặp (bản mã nguồn, profile), để không đếm một đoạn mã hai lần; phạm vi được ghi trên màn hình |
+| A5 | Phiếu thẩm định cảnh báo | bảng riêng `unit_reviews` (chỉ thêm, giữ lịch sử); không quyết định, danh sách, SARIF hay bộ đánh giá nào đọc nó |
+| A6 | Tải lên ZIP và thư mục | `POST /projects/{id}/snapshots`: kiểm tra ZIP (kích thước, số tệp, đường dẫn, symlink, tỉ lệ nén) trong mô-đun mới, lưu tar.gz chuẩn hóa một thư mục gốc; thư mục được trình duyệt nén thành ZIP |
+| A7 | Giao diện hồ sơ bằng chứng và trạng thái chính sách (`minimal-v0.x`) | theo `INTEGRATION/m3-plan/PLAN.md`, chữ "lọc" thay "gạn" |
+| B1 | Thuật ngữ "gạn" → "lọc" | đổi ở ranh giới đọc/hiển thị của API (bao cả lượt quét cũ); mô-đun nghiên cứu không đổi |
+| B2 | Thông báo 404 gây hiểu nhầm | `policy_router`: lượt quét không có chính sách và đơn vị không có hồ sơ có thông báo riêng |
+| B3 | Locator CF-10 | sửa có phiên bản, chỉ bật qua profile mới; profile cũ phát lại y hệt; kiểm thử đỏ trước từ các đầu vào của Codex; bản ghi riêng |
+| C | Rà toàn hệ thống | logic, tích hợp, giao diện, trải nghiệm, hiệu năng, bảo mật; rà độc lập |
+| D | Vận hành và trình diễn | stack `st-app`, kiểm thử trình duyệt trên stack đầy đủ, hướng dẫn vận hành, kịch bản trình diễn, bằng chứng kiểm thử |
+
+## 3. Trạng thái
+
+Cập nhật khi từng hạng mục xong (mục này là tài liệu sống của nhánh).
+
+### 3.1 Backend (14/12)
+
+- **Mốc trước khi sửa** (worktree chưa đổi gì, tag `defence-2026-12-02`): backend `pytest` 3 443 đạt, 2 bỏ
+  qua, 62 xfail (180 s); frontend `npm run check` 21 tệp, 128 kiểm thử đạt.
+- **Mô-đun mới** (mỗi tính năng một router, theo tiền lệ `policy_router`; không đụng đường ghi kết quả):
+  - `workflows/scans/aggregate.py`: chọn lượt quét có kết quả (`completed`, `partial`), phạm vi `latest`
+    (lượt mới nhất có kết quả của mỗi cặp bản mã nguồn và profile) hoặc `all`, và đếm đơn vị đúng như
+    `result_filters` và `_count_bucket` của trang lượt quét.
+  - `listing_*`: `GET /scans`, `GET /projects/{id}/scans`, `GET /scan-profiles`,
+    `GET /projects/{id}/snapshots`, `GET /overview`, `GET /units`.
+  - `review_*` và bảng `unit_reviews` (migration `0012`): `POST`/`GET /scans/{id}/units/{uid}/reviews`,
+    `GET /scans/{id}/reviews`. Kết luận gắn với `unit_key`, chỉ thêm không sửa; không phép tính nào của
+    phân tích đọc bảng này.
+  - `upload_*` (migration `0013`: cột `upload_name`, loại nguồn gốc `user_upload`):
+    `POST /projects/{id}/snapshots` nhận ZIP; `ScanCreate.source` có thêm loại `snapshot`.
+    `upload_archive.py` kiểm tra rồi chuyển ZIP thành tar.gz chuẩn hóa, không giải nén ra đĩa.
+  - `terms.py`: đổi "gạn" thành "lọc" khi API phục vụ văn bản của ứng dụng. Bỏ qua thông điệp của công
+    cụ và trích dẫn mã.
+  - `policy_router`: lượt quét không có chính sách trả 404 "names no safety policy"; đơn vị không có hồ sơ
+    trả 404 riêng.
+- **Phụ thuộc mới:** `python-multipart` 0.0.34, để FastAPI nhận tệp tải lên.
+- **Kiểm thử mới** (SQLite): `test_listing_api.py` 9, `test_review_sheet_api.py` 7, `test_upload_api.py`
+  20 (gồm một luồng tải lên → quét → đơn vị), `test_display_terms.py` 4, `test_migrations_0012_0013.py` 2.
+- **Golden:** 10 tệp `tests/golden/composite/*.json` sinh lại. Đã kiểm bằng máy: so với bản cũ, sau khi áp
+  đúng phép đổi thuật ngữ, cả 16 tệp giống hệt. Hiện vật `assessments_artifact` (đọc từ kho lưu trữ)
+  vẫn giữ chữ gốc. Không tệp golden nào có trong manifest khóa.
+- **Trên bản sao dữ liệu thật** (stack `st-app`: 338 dự án, 1 824 lượt quét):
+  - migration 0011 → 0013 chạy sạch; `alembic check` không thấy lệch.
+  - Thời gian trả lời: `/overview` khoảng 200 ms, `/scans?limit=100` 46 ms, `/units?limit=50` khoảng
+    140 ms.
+  - Số đếm của `/scans` khớp `GET /scans/{id}` ở 100/100 lượt quét.
+
+### 3.2 Lượt quét thật trên `st-app` (14/12)
+
+| Đầu vào | Profile | Kết quả |
+|---|---|---|
+| npm `curling@0.2.0` (dữ liệu phát triển của demo) | `minimal-v0.2` | `completed` sau 3 phút 14 giây; 9/9 lượt chạy công cụ hoàn tất; 1 mục P1 ở danh sách rà chính |
+| ZIP `frontend/src` của chính kho (157 tệp TypeScript), tải lên qua API | `minimal-v0.2` | `completed` sau 47 giây; 9/9 lượt chạy hoàn tất; 0 mục. Tải lại cùng tệp trả 200 `created: false` |
+| `docs/demo/mau-tai-len` (mẫu trình diễn có chủ ý chứa CWE-78), tải lên | `minimal-v0.2` | `completed`. Ba mục: `server.js:9` P1 (CodeQL, ESLint, Semgrep) và `app.py:15` P1 (Bandit, CodeQL, Semgrep) ở danh sách rà chính; `app.py:22` (lệnh hằng, chỉ Bandit) ở danh sách tham khảo |
+
+### 3.3 Diễn tập quay lui trên `st-app` (14/12, 23:06)
+
+Script `D:\st-audit\app-completion\rehearse-rollback.ps1` (ngoài kho), chạy trên bản sao dữ liệu thật:
+
+1. Hạ lược đồ 0013 → 0011 bằng image migrate mới.
+2. Chạy image `defence-2026-12-02` theo ID trên cùng volume: `/health/ready` ok, đọc đúng lượt quét cũ,
+   giao diện cũ HTTP 200.
+3. Chuyển lại image mới (migrate nâng lên 0013): ok.
+
+Số dòng (dự án, bản mã nguồn, lượt quét, đơn vị, đánh giá, cảnh báo) giống nhau ở cả bốn thời điểm:
+339 / 1 253 / 1 827 / 38 405 / 38 405 / 57 858.
+
+Downgrade làm mất phiếu thẩm định, cùng tên và loại nguồn gốc của bản tải lên. Muốn giữ chúng thì phục
+hồi bản sao lưu thay vì downgrade.
+
+### 3.4 CF-10 (bản ghi riêng: [app-completion-cf10.md](app-completion-cf10.md))
+
+- **Thay đổi:**
+  - Bộ đọc lời gọi JavaScript v2 (`triage/sinks_javascript_v2.py`), chỉ bật qua khóa `javascript_locator`.
+  - Thành viên mới `command-injection-js-min-v0.2` và cấu hình mới `minimal-v0.3`.
+  - Hồ sơ cũ giữ bộ đọc v1, giống từng byte: phát lại J1 cho 756/756 tệp giống hệt.
+- **Mặc định:** biểu mẫu vẫn mặc định `minimal-v0.2`; `minimal-v0.3` là lựa chọn thứ hai.
+- **Stack thật `st-app`**, cùng một đầu vào dựng sẵn `cp.exec(req.query.cmd /* ) */, cb)`:
+
+  | Cấu hình | Lượt chạy CWE-78 JS | Đơn vị |
+  |---|---|---|
+  | `minimal-v0.2` | `partial` | 3 mục rời, không định vị được, mức U, danh sách tham khảo |
+  | `minimal-v0.3` | `completed` | 1 mục `server.js:6` P2, ba công cụ, danh sách rà chính |
+
+  Không mục nào bị lọc ở cả hai cấu hình.
+
+### 3.5 Rà độc lập backend (Opus, không dẫn hướng) và cách xử lý
+
+| Phát hiện | Mức | Xử lý |
+|---|---|---|
+| Đổi "gạn" đi qua cả payload, sửa nhầm đường dẫn, tên dự án, ghi chú | lớn | `terms.py` chuyển sang danh sách khóa cho phép (`reason`, `justification`, `statement`, `label`); test giữ nguyên dữ liệu người dùng và mã. Golden kiểm lại: 0 khác biệt ngoài chữ được phục vụ |
+| ZIP hỏng, khai sai kích thước, tên không phải UTF-8 trả 500 | nhỏ | ánh xạ sang 422; `_BoundedReader` bắt tệp ngắn hơn khai báo; test cho từng loại |
+| Archive sau chuyển đổi vượt 50 MB nên quét thất bại | nhỏ | từ chối ngay khi tải lên (422) |
+| Tên phần đường dẫn > 255 byte lọt qua rồi lỗi lúc quét | nhỏ | từ chối khi tải lên |
+| Đọc toàn bộ thư mục ZIP trước khi đếm mục | nhỏ | đọc số mục trong bản ghi cuối thư mục trước (`MAX_ENTRIES`) |
+| Kết nối CSDL bị giữ trong lúc chuyển đổi | nhỏ | `commit` trước khi chuyển đổi |
+| Không giới hạn thân yêu cầu ở cổng API | nhỏ | kiểm `Content-Length` (413). Giới hạn thật vẫn là Nginx 55 MB; cổng API chỉ mở trên `127.0.0.1` |
+| `/scan-profiles` không trả 404 với dự án lạ | không đáng kể | đã sửa |
+| Tệp siêu dữ liệu macOS lọt vào bản mã nguồn | ghi chú | bỏ qua và đếm (`skipped_metadata`) |
+| Dữ liệu mẫu của test chưa giống lượt quét thật | test | `seed.py` dùng phiên bản composition, `profile_id`, đơn vị giữ lại; thêm test lượt quét `partial` |
+| Lượt quét `failed` nhưng vẫn lưu đơn vị: trang chi tiết đếm, danh sách thì không | ghi chú | giữ theo vòng đời đã định: chỉ `completed`, `partial` có kết quả. Chỉ xảy ra khi mọi công cụ thoát lỗi mà vẫn ghi SARIF; ghi vào giới hạn đã biết |
+| Phiếu thẩm định gắn theo lượt quét | ghi chú | lượt quét lại cùng bản mã nguồn và profile có phiếu riêng; phạm vi `latest` chỉ hiện phiếu của lượt mới nhất. Ghi vào giới hạn đã biết |
+
+### 3.6 Bằng chứng kiểm thử trên cây đã ghép (14/12)
+
+| Kiểm tra | Lệnh | Kết quả |
+|---|---|---|
+| Backend lint, định dạng, kiểu | `uv run ruff check .`, `ruff format --check .`, `uv run mypy` | sạch; mypy 353 tệp |
+| Backend toàn bộ (SQLite) | `uv run pytest -q --cov` | 3 586 đạt, 2 bỏ qua, 62 xfail; độ phủ 93,82 % |
+| Backend kiểm thử mới trên PostgreSQL | `docker compose -p st-app --profile test run --build --rm test pytest …` | 42/42 đạt |
+| Frontend | `npm run check` (tsc, oxlint, prettier, vitest) | 32 tệp, 228 kiểm thử đạt (sau khi sửa theo bản rà frontend) |
+| Trình duyệt, API giả | `npx playwright test` | 4 đạt; 21 spec toàn stack bỏ qua khi không có `FULL_STACK_URL` |
+| Trình duyệt, stack thật `st-app` | `FULL_STACK_URL=http://127.0.0.1:25173 npx playwright test app-completion-full-stack` | 3/3 đạt (4,8 phút, bản frontend cuối). Gồm: tải thư mục mẫu lên, quét `minimal-v0.2`, đọc thẻ chính sách và đơn vị, ghi kết luận, tải phiếu CSV, tìm lại trên `/findings` và mở đúng mục; số trên bảng lượt quét và trang Tổng quan khớp API |
+| Ba tầng CSDL, API, giao diện | `consistency_check.py` (ngoài kho) | 0 sai lệch. So các số dự án, bản mã nguồn, lượt quét theo trạng thái; 60 lượt quét đếm bằng SQL so với `/scans` và `/scans/{id}`; tổng `/units` theo danh sách so với `/overview` |
+| Giao diện | ảnh chụp các trang chính | không lỗi console |
+
+### 3.7 Rà độc lập frontend (Opus) và cách xử lý
+
+| Phát hiện | Mức | Xử lý |
+|---|---|---|
+| CSP ở cấp server làm trang Swagger `/api/docs` trắng | lớn | CSP chỉ gửi kèm tệp của ứng dụng (`location /`); `/api/docs` HTTP 200 không CSP, trang ứng dụng có CSP và `X-Frame-Options: DENY` |
+| Tổng quan hiện 0 khi chưa lượt quét nào có kết quả | lớn | hiện "—" kèm "Chưa có lượt quét nào có kết quả" |
+| Đóng gói thư mục đọc hết vào bộ nhớ, mỗi tệp lớn một Worker | lớn | đóng gói tuần tự bằng `Zip` dạng luồng, lưu nguyên tệp đã nén, dừng khi vượt 50 MB |
+| Số liệu không tự làm mới sau khi tạo, quét lại hay hủy lượt quét | nhỏ | tổng quan tự làm mới khi có lượt đang chạy; mọi mutation đều làm mới danh sách, tổng quan, bản mã nguồn |
+| Kết luận người rà dùng lại chữ "Thẩm định" của phân tích | nhỏ | cột "Kết luận người rà"; "Chưa có kết luận"; nhãn `uncertain` đổi thành "Cần xem thêm" để khỏi nhầm |
+| Không hủy được tải lên; không báo máy chủ đang xử lý | nhỏ | hủy bằng `AbortSignal`, có `onabort`; báo "Máy chủ đang kiểm tra và chuyển đổi tệp…"; vùng `role="status"` |
+| Ô tìm kiếm `/scans` không theo URL; không giới hạn độ dài | nhỏ | đồng bộ lại khi URL đổi; `maxLength` 100; bỏ `q` > 100, `profile` > 80 |
+| Lỗi bị che nguyên nhân (chính sách, dự án, tổng quan) | nhỏ | chỉ 404 mới là "không có"; lỗi khác hiện nguyên nhân và nút thử lại |
+| Khả năng truy cập (trả focus, nhãn nút từng dòng, chú giải chỉ có trong tooltip, vai trò) | nhỏ | đã sửa |
+| Mock lệch nhau; test đặt tên sai | test | mock dùng chung `scan-results.ts`; sửa các test cho đúng điều chúng khẳng định |

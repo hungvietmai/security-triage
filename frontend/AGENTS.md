@@ -69,7 +69,9 @@ src/features/<feature>/
 ```
 
 Current features: `projects` (list, detail, create), `health` (readiness/liveness),
-and `scans` (create, status polling, analysis families, units and evidence, report).
+and `scans` (create, status polling, analysis families, units and evidence, report, and since
+2026-12-14 the lists across scans, the overview, uploads, the review sheet and the policy dossier:
+see "Lists, uploads, review sheet and dossier" below).
 
 A scan's state is shown by `SCAN_STATUSES` (Vietnamese labels for the seven API states); the five
 terminal states are never merged. `scan-lifecycle.tsx` shows a queued or running scan with its
@@ -107,7 +109,7 @@ the report's family table adds a "Theo ngôn ngữ" column. `multi-cwe-v0.7` sta
 as the measured experiment, and its scans still show `path-traversal-js` as a family of its own.
 The unit sheet lists each alert with its own pass, language and location: under `multi-cwe-v0.8` both
 languages run a pass named `codeql-path-traversal`, so the language names the tool run and raw SARIF.
-The two scan modes are the form's first two entries since 2026-11-26: `multi-cwe-v0.26` ("Quét thường"; the default until 2026-12-02, when `minimal-v0.2` became the form's default and the first entry: `DEFAULT_PROFILE` in `create-scan.ts`; every other profile is shown with `KNOWN_LIMITATIONS_NOTE`, a neutral statement that it has known limitations and that no mode is claimed safe)
+The two scan modes are the form's first two entries since 2026-11-26: `multi-cwe-v0.26` ("Quét thường"; the default until 2026-12-02, when `minimal-v0.2` became the form's default and the first entry: `DEFAULT_PROFILE` in `create-scan.ts`; every other profile is shown with `KNOWN_LIMITATIONS_NOTE`, a neutral statement that it has known limitations and that no mode is claimed safe); since 2026-12-14 `minimal-v0.3` ("Tối giản, sửa CF-10", the default with the JavaScript sink reader v2, docs/plans/app-completion-cf10.md) is the second entry, never the default
 and `multi-cwe-v0.27` ("Rà sâu"). They are the modes of 2026-11-25 described next, with a CWE-78 member that adds
 project Semgrep rules, sink locator v2 and a review scope for JavaScript/TypeScript (`command-injection-v0.11` and
 `command-injection-v0.12`); their descriptions start with what changed for JavaScript/TypeScript and the one
@@ -206,6 +208,92 @@ units look like any other detected-and-kept CWE-918 unit.
 `tests/e2e/multi-cwe-v07-full-stack.spec.ts` (`multi-cwe-v0.7`) and
 `tests/e2e/multi-cwe-v08-full-stack.spec.ts` (`multi-cwe-v0.8`) are the browser tests
 against the complete stack; they are skipped unless `FULL_STACK_URL` is set.
+
+### Lists, uploads, review sheet and dossier (2026-12-14)
+
+Everything stays in `features/scans` (no cross-feature imports); routes compose it.
+
+- **Lists and overview.** `get-scans.ts` (one hook for `/scans` and `/projects/{id}/scans`, polling only
+  while a listed scan is queued or running), `get-scan-profiles.ts`, `get-overview.ts` (polling only while
+  `scans.queued + scans.running > 0`); `scans-table.tsx`, `scans-list.tsx`, `project-scans.tsx`,
+  `recent-scans.tsx`. The `/scans` route keeps its filters in URL state (`app/routes/scans/list-search.ts`:
+  `q` at most 100 characters, `profile` 80, as the API); its search box follows a `q` changed from outside
+  (Back, a link) without being keyed, since it writes the URL while typing. A scan without a result has
+  `counts: null` and shows "—", never 0, and the dashboard shows "—" for units and verdicts while
+  `result_scans === 0`; an `/overview` error is shown with its cause and a retry. The table's
+  explanations of "—" and of each count are also screen-reader text in the cell (not only a hover
+  tooltip), and its verdict column is `VERDICT_COLUMN`. Cross-scan totals come from the API's `latest`
+  scope (the newest scan with a result of each snapshot and profile) and the page says so
+  (`OVERVIEW_SCOPE_NOTE`). The dashboard's numbers are the `/overview` numbers. Creating, retrying or
+  cancelling a scan invalidates the lists, `["overview"]` and the snapshot lists (creating also the
+  profiles and `["units","list"]`); recording a verdict invalidates the lists and the overview. Tests:
+  `tests/integration/scans/scan-list.test.tsx`, `tests/integration/projects/project-scans.test.tsx`,
+  `tests/integration/dashboard/overview.test.tsx`.
+- **Sources and uploads.** `get-snapshots.ts`, `upload-snapshot.ts`; `snapshots-table.tsx`,
+  `project-sources.tsx`, `upload-source-dialog.tsx` (ZIP file or folder). A folder is packed in the browser
+  by `utils/pack-folder.ts`, leaving out `DEFAULT_EXCLUSIONS` matched as whole directory segments; limits
+  (`UPLOAD_LIMITS`) are checked before reading any file and again by the server, whose 422 reason is shown
+  verbatim. Packing is sequential and bounded: one file is read at a time and fed in 4 MB slices through
+  fflate's streaming `Zip` (`ZipDeflate` level 6, or `ZipPassThrough` for already-compressed extensions,
+  `isPrecompressed`), pausing for the browser after about 16 ms of compression (each file read is a turn
+  of its own), and it stops with a `PackError` as soon as the output passes 50 MB, without reading the
+  remaining files; a file that can no longer be read is named in the error. Never go back to fflate's one-shot `zip`, which reads every file into memory and
+  starts a worker per large file. `lib/api-client.ts` has `apiUpload` (multipart over XMLHttpRequest,
+  progress, 180 s timeout, an `AbortSignal`, `onabort`, the same `ApiError`). The dialog passes one
+  `AbortController` to packing and upload: "Hủy" while busy stops the work and keeps the selection, Escape
+  or the close button stops it and closes the dialog, a click beside the dialog is ignored while busy;
+  the packing and upload progress is a `role="status"` region that says "Máy chủ đang kiểm tra và chuyển đổi
+  tệp…" once every byte is sent. `CreateScanDialog` takes `snapshot` to scan a snapshot the project holds
+  (source `{kind: "snapshot", snapshot_id}`), `returnFocusTo` when it has no trigger (focus goes back to the
+  row's "Quét bản này: <tên>" button or to "Tải mã nguồn lên"), and offers "Bản mã nguồn đã có" (the 100
+  newest snapshots, and it says so when there are more). Nginx allows 55 MB bodies and 180 s for the upload
+  path. Tests: `tests/integration/projects/project-sources.test.tsx`, `upload-source.test.tsx`,
+  `tests/unit/pack-folder.test.ts` (round trip, stored vs deflated, early stop, abort).
+- **Review sheet.** `create-unit-review.ts`, `get-unit-reviews.ts`, `get-review-sheet.ts`; labels in
+  `types/reviews.ts` (`VERDICTS`, `VERDICT_DISCLAIMER`). A verdict is a person's conclusion and appears only
+  in its own blocks:
+  - the unit sheet's section "Phiếu thẩm định" (`unit-review.tsx`, after the analysis summary): current
+    verdict, history and form, the reviewer name remembered in localStorage;
+  - the column "Kết luận người rà" (in `units-table.tsx`, merged from the sheet by unit id, one request per
+    page). "Thẩm định" stays the analysis decision and never names the reviewer's verdict: a unit without
+    one is `VERDICT_UNREVIEWED` ("Chưa có kết luận"), and `VerdictBadge` has `role="img"` so its name
+    "Kết luận người rà: …" is what assistive technology reads;
+  - the scan page's `review-sheet-card.tsx`: progress on the main review list, CSV (UTF-8 BOM,
+    formula-safe cells) and JSON export.
+  - It is never mixed with disposition, list, tier or evidence state.
+  - The open unit is URL state (`?unit=` in `app/routes/scans/search.ts`), so `/scans/$scanId?unit=<id>`
+    opens its sheet.
+  - Tests: `tests/integration/scans/review-sheet.test.tsx`, `unit-deep-link.test.tsx`.
+- **System-wide alerts.** `get-aggregate-units.ts`; `aggregate-units-{filters,summary,table}.tsx`,
+  `project-units.tsx`. The `/findings` route (URL state, `app/routes/findings-search.ts`) and the project's
+  "Cảnh báo" tab (local state) list `GET /units`; totals come from `/overview` (scope and project only) with
+  `OVERVIEW_SCOPE_NOTE`; a row opens `/scans/$scanId?unit=`. Tests:
+  `tests/integration/findings/findings-page.test.tsx`, `tests/integration/projects/project-findings.test.tsx`.
+- **Browser stubs** (`tests/support/browser-api.ts`, `tests/e2e/policy-dossier.spec.ts`) answer `/policy` and
+  the review routes; a page that requests an unstubbed route fails `assertHandled()`.
+- **MSW mocks.** `testing/mocks/scan-results.ts` holds what the list, overview and review handlers share
+  (`HAS_RESULT`, `bucketOf`, `countedScans` with the backend's `created_at DESC, id DESC` tie-break,
+  `verdictCounts`); a scan's verdict counts are those seeded in `listsDb.verdicts`, else the verdicts
+  recorded in the review mock, so a test can record a verdict and see the lists and overview change.
+- **Policy and dossier** (scans whose profile names a safety policy, `minimal-v0.x`).
+  - `get-scan-policy.ts`, `get-unit-dossier.ts`; `scan-policy-card.tsx` on the scan page,
+    `policy-dossier.tsx` and `dossier-parts.tsx` in the unit sheet.
+  - Only a 404 from `/policy` means "no policy": nothing is rendered. Any other error is shown with its
+    cause and a retry, in the scan's card (`role="region"`) and in the unit sheet.
+  - An assumption whose `declared` field is absent shows "—" (`declaredLabel`), not "chưa khai báo".
+  - The state labels use "lọc" and carry the disclaimer that a state describes evidence, not the code.
+    Badges are neutral.
+  - `filtered_counts.on_evidence` is never summed with the conditional counts.
+  - Tests: `tests/integration/scans/policy-dossier.test.tsx`, `tests/e2e/policy-dossier.spec.ts`
+    (mocked).
+- **Full stack:** `tests/e2e/app-completion-full-stack.spec.ts` (skipped unless `FULL_STACK_URL`).
+  - It uploads `docs/demo/mau-tai-len`, scans it, records a verdict, exports the sheet and opens the unit
+    from `/findings`.
+  - It checks the dashboard numbers and the rendered counts of the first listed scan with a result
+    against the API.
+
+The API serves "lọc" where stored reasons say "gạn" (backend `workflows/scans/terms.py`); never
+reintroduce "gạn" in UI text.
 
 ### Evidence-state block on the unit page (trial integration, 2026-12-01)
 
@@ -333,8 +421,8 @@ These are enforced by `tests/architecture.test.ts`; `npm test` fails on a violat
 ## Product honesty
 
 Render projects, health and scan data from the implemented backend endpoints.
-For unsupported capabilities (such as archive upload and scan listing), show
-`NotImplemented` or "—" with an explanation.
+For a capability the backend does not support, show `NotImplemented` or "—" with an
+explanation (since 2026-12-14 no page needs it: lists, uploads, overview and the review sheet exist).
 **Never render sample, placeholder or fake scan data**, and never
 imply a missing CodeQL result proves code safe. MSW mock data exists only in
 tests and the opt-in dev mock mode.
@@ -389,6 +477,9 @@ Fix the cause instead of bypassing with `--no-verify`.
   hooks and helpers in `types/`, `hooks/` or `utils/`.
 - UI text is Vietnamese; code, comments and identifiers are English.
 - Comments explain _why_, not what.
+- `main.tsx` imports `@/lib/zod-config` first: zod runs jitless, so it never probes `new Function`
+  under the Content-Security-Policy; schemas are built at import time, so the order matters
+  (`tests/architecture.test.ts` checks it).
 - Environment variables must be `VITE_APP_*` and declared in `config/env.ts`.
   Never put secrets or backend credentials in the frontend.
 - Keep `lint` (oxlint) and `format` (Prettier) clean; do not disable rules inline
