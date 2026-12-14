@@ -274,6 +274,16 @@ Bản ghi đầy đủ ở mục 13 của [app-completion-cf10.md](app-completio
     hoặc `@babel/parser`.
   - 137 test của bộ đọc và lượt quét: 19 đỏ với `c8b7776b`, xanh với bản sửa. Có thêm test mức lượt quét cho ca còn lại
     của mục 3.9.
+- **Rà độc lập lại bản `0b244270`** (người rà của mục 3.9, chỉ đọc, chạy kịch bản riêng). Không tìm thấy lỗi theo tiêu
+  chí đã đặt: ngoại lệ, thời gian tăng hơn tuyến tính, hay cách tách chắc chắn sinh ra chứng minh literal hoặc vai trò
+  đối số sai.
+  - Bốn phát hiện ban đầu vẫn đóng.
+  - 20 000 thân lời gọi ngẫu nhiên: 0 ngoại lệ.
+  - Các đầu vào dài tới khoảng 760 000 ký tự, gồm cả đường mã mới: thời gian tuyến tính.
+  - Đọc mã: cách đọc thứ hai không thể xác nhận một cách tách mà bộ phân tích không đồng ý.
+  - Bộ đối sánh đọc `<!--` / `-->` như chú thích (chế độ script) hoặc báo lỗi cú pháp (module), nên không thể chứng
+    nhận một cách tách như vậy.
+  - Cái giá theo hướng an toàn có thêm: `<<` và tên không phải ASCII trong lời gọi mà v1 tách đúng.
 - **Quét thật theo cặp trên `st-app` ở bản đã ghép.** Năm đầu vào cho đơn vị giống mục 3.8 và 3.9. Đầu vào CF-10 vẫn
   là v0.2 `partial` / v0.3 `completed`, 1 đơn vị P2. Thời gian trong mỗi cặp chênh dưới 2 %.
 
