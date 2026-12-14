@@ -6,6 +6,7 @@ feature's models module here.
 
 from app.features.findings.models import Finding
 from app.features.projects.models import Project
+from app.features.reviews.models import UnitReview
 from app.features.scans.models import Scan, ToolRun
 from app.features.sources.models import SourceSnapshot
 from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
@@ -19,4 +20,5 @@ __all__ = [
     "ToolRun",
     "UnitAssessment",
     "UnitFinding",
+    "UnitReview",
 ]

@@ -29,7 +29,7 @@ class SourceSnapshot(Identity, Base):
         ),
         CheckConstraint(
             "provenance_kind IS NULL OR "
-            "provenance_kind IN ('publisher_verified', 'pinned_manifest', 'tofu')",
+            "provenance_kind IN ('publisher_verified', 'pinned_manifest', 'tofu', 'user_upload')",
             name="ck_snapshot_provenance_kind",
         ),
         # One snapshot per named source in a project, even under concurrent requests.
@@ -56,9 +56,12 @@ class SourceSnapshot(Identity, Base):
     manifest_sha256: Mapped[str | None] = mapped_column(String(64))
     provenance_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # How far the bytes are trusted: publisher_verified (npm registry integrity),
-    # pinned_manifest (a research case's pinned hash) or tofu (first download of a GitHub commit).
+    # pinned_manifest (a research case's pinned hash), tofu (first download of a GitHub commit)
+    # or user_upload (bytes a user uploaded; only their SHA-256 identifies them).
     provenance_kind: Mapped[str | None] = mapped_column(String(32))
     # "npm:<name>@<version>" or "github:<owner>/<repo>@<commit>"; None for uploads.
     source_coordinate: Mapped[str | None] = mapped_column(Text)
+    # The file or folder name a user uploaded (source_kind "upload"); display only.
+    upload_name: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(24), default="uploading")
     error_message: Mapped[str | None] = mapped_column(Text)
