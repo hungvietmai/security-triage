@@ -157,7 +157,7 @@ def test_the_minimal_profile_is_an_ordinary_composite_with_a_safety_policy():
     # No other registered profile names a policy: their scans never meet the step.
     for name, manifest in settings.scan_profiles.items():
         other = load_any_profile(settings.triage_root, manifest)
-        if name not in (MINIMAL, "minimal-v0.2"):
+        if name not in (MINIMAL, "minimal-v0.2", "minimal-v0.3"):
             assert getattr(other, "safety_policy", None) is None, name
     members = {
         (family, language): member.profile_id

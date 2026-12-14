@@ -12,7 +12,7 @@ from app.scanners.acquisition import load_source_texts
 from app.scanners.joern import JOERN_STEP, run_joern_confirm
 from app.scanners.pipeline import PipelineResult
 from app.scanners.process import InvokeCallable, ProcessRecord
-from app.scanners.profile import EvidenceProfile, ScanProfile
+from app.scanners.profile import EvidenceProfile, ScanProfile, check_javascript_locator
 from app.scanners.provenance import digest
 from app.scanners.sarif import unanalysed_files
 from app.scanners.sarif_reader import reader_kwargs
@@ -43,6 +43,7 @@ from app.triage.safety_evidence import (
     assess_with_evidence,
 )
 from app.triage.sinks_javascript import read_javascript_sink_output
+from app.triage.sinks_javascript_v2 import read_javascript_sink_output_v2
 from app.triage.sinks_python import locate_python_sinks
 from app.triage.sinks_python_v2 import PYTHON_LOCATOR_V2, locate_python_sinks_v2
 from app.triage.sinks_python_v3 import PYTHON_LOCATOR_V3, locate_python_sinks_v3
@@ -113,7 +114,13 @@ def _locate_sinks(
         timeout_seconds=config["timeout_seconds"],
         invoke_fn=invoke_fn,
     )
-    sinks, unreadable = read_javascript_sink_output(text, sources)
+    reader = read_javascript_sink_output
+    if "javascript_locator" in config:
+        # Opt-in (command-injection-js-min-v0.2): the v2 reader. Checked again here, not only when
+        # the profile was loaded, because a config can be rebuilt after loading (CF-10).
+        check_javascript_locator(config)
+        reader = read_javascript_sink_output_v2
+    sinks, unreadable = reader(text, sources)
     if unreadable and record["status"] == "completed":
         # A located call the reader cannot take apart (a regular expression with a quote in a
         # callback, for one) used to fail the whole scan. Its alerts now stay unmatched and the

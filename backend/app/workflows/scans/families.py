@@ -173,6 +173,8 @@ FAMILY_OF_PROFILE = {
     # The Python member of `minimal-v0.2`: min-v0.1 without the evidence rule G8 needs.
     "command-injection-py-min-v0.2": "command-injection",
     "command-injection-js-min-v0.1": "command-injection",
+    # The JavaScript member of `minimal-v0.3`: js-min-v0.1 with the sink reader v2 (CF-10).
+    "command-injection-js-min-v0.2": "command-injection",
     "path-traversal-v0.2": "path-traversal",
     "path-traversal-v0.4": "path-traversal",
     "path-traversal-v0.5": "path-traversal",

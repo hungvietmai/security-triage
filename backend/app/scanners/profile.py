@@ -62,6 +62,13 @@ REVIEW_SCOPES = frozenset({"review-scope-v1"})
 REVIEW_SCOPE_LANGUAGES = frozenset({"python", "javascript"})
 # Opt-in Python sink locator versions for priority configs (triage keeps v1 unchanged).
 PYTHON_LOCATORS = frozenset({"python-sinks-v2", "python-sinks-v3"})
+# Opt-in readers of the JavaScript sink locator's output for priority configs (`javascript_locator`;
+# app.triage.sinks_javascript_v2 names the same value, tests/triage/test_sinks_javascript_v2.py
+# keeps the two in step). Without the key app.triage.sinks_javascript (v1) reads it, unchanged.
+JAVASCRIPT_LOCATORS = frozenset({"javascript-sinks-v2"})
+# The only tools a config naming a JavaScript locator may run: no Bandit, whose literal rating is
+# the second source of rule G2.
+JAVASCRIPT_LOCATOR_SCANNERS = frozenset({"semgrep", "eslint", "codeql"})
 # Evidence-backed review lists a priority profile's language config may name
 # (app/triage/evidence_list.py names the same ones; tests/triage/test_evidence_list*.py keep the
 # two in step). The split runs after adjudication and after the review scope.
@@ -932,6 +939,41 @@ def _check_sarif_reader(config: Mapping[str, Any]) -> None:
         raise ProfileError(f"Unknown SARIF reader: {reader!r}")
 
 
+def check_javascript_locator(config: Mapping[str, Any]) -> None:
+    """`javascript_locator` (optional, JavaScript configs only): fail closed (CF-10).
+
+    `javascript-sinks-v2` reads located calls whose argument list v1 cannot split (a comment or
+    a regular expression holding a bracket) instead of leaving them out. A call v1 leaves out
+    makes the run partial, and a partial run lets no rule that needs a complete run filter. The
+    v2 reader can therefore turn a partial run complete, and the alert of a callback is still
+    attributed to the enclosing located call by containment (not fixed). With a filter rule that
+    would let a proof about the outer call filter the callback's alert. So the key is accepted
+    only on a config that can filter nothing: an empty adjudication block (no rule G1, G3, G4,
+    G5, G8 or G9, no partial-run scope, no ledger) and no Bandit (G2's second source). Called
+    when a profile is loaded and again before the reader runs. Absent key: nothing is checked.
+    """
+    if "javascript_locator" not in config:
+        return
+    locator = config["javascript_locator"]
+    if not isinstance(locator, str) or locator not in JAVASCRIPT_LOCATORS:
+        raise ProfileError(f"Unknown JavaScript locator: {locator!r}")
+    if config.get("language") != "javascript":
+        raise ProfileError("A JavaScript locator is defined for JavaScript configs only")
+    adjudication = config.get("adjudication", {})
+    if not isinstance(adjudication, Mapping) or adjudication:
+        keys = sorted(adjudication) if isinstance(adjudication, Mapping) else adjudication
+        raise ProfileError(
+            f"JavaScript locator {locator} is refused with a rule that can filter: the config's "
+            f"adjudication names {keys!r}; callback attribution is not fixed (CF-10)"
+        )
+    scanners = list(config.get("scanners", ()))
+    if "bandit" in config or not set(scanners) <= JAVASCRIPT_LOCATOR_SCANNERS:
+        raise ProfileError(
+            f"JavaScript locator {locator} runs only with Semgrep, ESLint and CodeQL; the config "
+            f"runs {sorted(scanners)} (Bandit configured: {'bandit' in config})"
+        )
+
+
 def _priority_query_pack(config: dict[str, Any], files: dict[str, bytes]) -> None:
     """Check the repository query pack a priority config may run instead of the standard pack.
 
@@ -1105,6 +1147,7 @@ def load_profile(root: Path, manifest: str) -> ScanProfile:
                     raise ProfileError(f"Unknown Python locator: {locator!r}")
                 if config.get("language") != "python":
                     raise ProfileError("A Python locator is defined for Python configs only")
+            check_javascript_locator(config)
             semgrep_evidence = config.get("adjudication", {}).get("semgrep_evidence")
             if semgrep_evidence is not None:
                 rules = semgrep_evidence["rules"]

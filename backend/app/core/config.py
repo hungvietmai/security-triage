@@ -84,6 +84,9 @@ class Settings(BaseSettings):
         "minimal-v0.1": "profiles/minimal-v0.1/profile.json",
         # minimal-v0.1 with rule G8 unable to filter (coordinator's decision, 2026-12-02).
         "minimal-v0.2": "profiles/minimal-v0.2/profile.json",
+        # minimal-v0.2 whose JavaScript CWE-78 member reads the sink locator with reader v2
+        # (CF-10, docs/plans/app-completion-cf10.md). Opt-in; no default names it.
+        "minimal-v0.3": "profiles/minimal-v0.3/profile.json",
     }
     # CodeQL bundle directory; query packs live under qlpacks/ (tools/install-scanners.sh).
     codeql_home: Path = Path("/opt/codeql")
