@@ -294,8 +294,9 @@ lưu và `ROLLBACK.md` ở `D:\st-audit\app-completion\deploy-2026-12-14\` (thư
 - Không lượt quét nào đang chờ hay đang chạy.
 - Dump CSDL 30 466 044 byte, SHA-256 `487FFAA2…16972C0`. Khôi phục thử cho đúng số dòng của bản đang chạy:
   340 / 1 252 / 1 826 / 38 407 / 38 407 / 57 859 / 17 288.
-- Tar volume `seaweed_data` khớp volume đang chạy, trừ các tệp chỉ mục xoay vòng `filerldb2`. Bản tar của lần
-  triển khai trước cũng được kiểm theo cách này.
+- Tar volume `seaweed_data` có đúng danh sách tệp dữ liệu của volume: 35/35 tệp ngoài chỉ mục xoay vòng
+  `filerldb2`. Chỉ so được tên tệp: sau khi sao lưu, volume đã lớn thêm do dữ liệu kiểm thử ghi sau đó (E2E,
+  đầu vào CF-10). Bản tar của lần triển khai trước được kiểm theo cùng cách, chỉ bằng tên tệp.
 
 **Triển khai.** Revision vẫn 0013, `alembic check` sạch, số dòng giống hệt trước khi thay. Image mới: api `180168c0…`,
 worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2.py` có mã băm `c8b7776b…` và
@@ -306,6 +307,8 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   `364cf17` trong `D:\security-triage-release`, rồi `up -d --no-build`.
 - B, về bản bảo vệ: theo `ROLLBACK.md` của lần triển khai 14/12.
 - C, đúng trạng thái trước khi thay: phục hồi dump và tar.
+- Cách A chưa được diễn tập. Cách đã diễn tập (mục 3.3) là đường về bản bảo vệ, vẫn áp dụng được vì schema không
+  đổi. Các tag quay lui đã được kiểm lại bằng `docker image inspect`: đúng các image ghi trong hai nhật ký.
 
 **Kiểm thử trên chính địa chỉ demo.**
 - `app-completion-full-stack` trên `:5173`: 3/3 đạt (4,8 phút); tạo thêm một dự án "E2E tải lên …".
@@ -313,6 +316,7 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
 - Đọc lại đầy đủ qua mọi endpoint: lượt quét `minimal-v0.2` của bản bảo vệ (02/12) và lượt quét `minimal-v0.3` tạo
   trước lần triển khai lại (14/12, bộ đọc cũ). Các endpoint gồm chi tiết, đơn vị, chi tiết đơn vị, hồ sơ, giả định,
   phiếu thẩm định, `/policy`, báo cáo và `report.sarif`.
+- Sau các phép kiểm, `api` và `worker` không có dòng lỗi nào trong nhật ký và không khởi động lại lần nào.
 - Đầu vào CF-10 tải lên dự án E2E mới nhất:
   - lượt quét không ghi profile chạy `minimal-v0.3`: `completed`, 1 đơn vị P2 `server.js:6` (CodeQL, ESLint,
     Semgrep) ở danh sách rà;
