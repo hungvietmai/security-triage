@@ -141,6 +141,42 @@ export async function installBrowserApi(page: Page, { failed = false } = {}) {
       (unit) => path === `/scans/${scan.id}/units/${unit.id}`,
     );
     if (unit) return reply(unit);
+    // A profile without a safety policy: the API answers 404 and the page shows no policy card.
+    if (path === `/scans/${scan.id}/policy`)
+      return reply(
+        {
+          detail:
+            "This scan's profile names no safety policy; no policy summary or evidence dossier was stored for it",
+        },
+        404,
+      );
+    // The review sheet (a reviewer's verdicts): none recorded in this fixture.
+    if (path === `/scans/${scan.id}/reviews`)
+      return reply({
+        scan_id: scan.id,
+        scan_status: scan.status,
+        profile: scan.profile,
+        counts: {
+          units: 0,
+          review_list: 0,
+          reviewed: 0,
+          reviewed_on_review_list: 0,
+          confirmed: 0,
+          false_positive: 0,
+          uncertain: 0,
+        },
+        items: [],
+      } satisfies Schemas["ScanReviewSheet"]);
+    const reviewed = units.find(
+      (unit) => path === `/scans/${scan.id}/units/${unit.id}/reviews`,
+    );
+    if (reviewed)
+      return reply({
+        unit_id: reviewed.id,
+        unit_key: reviewed.unit_key,
+        current: null,
+        history: [],
+      } satisfies Schemas["UnitReviewHistory"]);
     unhandled.push(`${request.method()} ${path}`);
     return reply({ detail: "Unexpected browser test API request" }, 500);
   });

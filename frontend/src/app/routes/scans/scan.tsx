@@ -1,5 +1,4 @@
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { PageHeader } from "@/components/common/page-header";
 import { QueryError } from "@/components/common/query-error";
 import { Button } from "@/components/ui/button";
@@ -21,6 +20,8 @@ import {
   PartialRunAlert,
 } from "@/features/scans/components/scan-incomplete";
 import { ScanLifecycle } from "@/features/scans/components/scan-lifecycle";
+import { ScanPolicyCard } from "@/features/scans/components/scan-policy-card";
+import { ReviewSheetCard } from "@/features/scans/components/review-sheet-card";
 import { ScanReportPanel } from "@/features/scans/components/scan-report";
 import { UnitDetailSheet } from "@/features/scans/components/unit-detail-sheet";
 import { UnitsTable } from "@/features/scans/components/units-table";
@@ -44,11 +45,14 @@ export function ScanRoute() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const navigateTo = useNavigate();
-  const [unitId, setUnitId] = useState<string | null>(null);
   const query = useScan({ scanId });
+  // A filter change closes the open unit (`unit` in the URL, so a link can open one).
   const updateSearch = (next: Partial<typeof search>) => {
-    setUnitId(null);
-    void navigate({ search: { ...search, ...next } });
+    void navigate({ search: { ...search, unit: undefined, ...next } });
+  };
+  // Opening or closing a unit's sheet keeps the page where it is.
+  const selectUnit = (unit: string | undefined) => {
+    void navigate({ search: { ...search, unit }, resetScroll: false });
   };
   if (query.isPending) return <p role="status">Đang tải scan…</p>;
   if (query.isError)
@@ -97,6 +101,8 @@ export function ScanRoute() {
         <>
           {scan.status === "partial" && <PartialRunAlert scan={scan} />}
           <IncompleteEvidenceAlert scan={scan} />
+          <ScanPolicyCard scanId={scanId} status={scan.status} />
+          <ReviewSheetCard scanId={scanId} status={scan.status} />
           <ScanFamilies
             families={scan.families}
             selected={search.family}
@@ -252,13 +258,13 @@ export function ScanRoute() {
                 : undefined)
             }
             onPageChange={(page) => updateSearch({ page })}
-            onSelect={setUnitId}
+            onSelect={selectUnit}
           />
           <ScanReportPanel scanId={scanId} />
           <UnitDetailSheet
             scanId={scanId}
-            unitId={unitId}
-            onClose={() => setUnitId(null)}
+            unitId={search.unit ?? null}
+            onClose={() => selectUnit(undefined)}
           />
         </>
       )}

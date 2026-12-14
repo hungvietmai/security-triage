@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Controller,
   useForm,
@@ -44,12 +44,114 @@ import {
   SCAN_PROFILES,
   useCreateScan,
 } from "@/features/scans/api/create-scan";
+import { useSnapshots } from "@/features/scans/api/get-snapshots";
+import {
+  shortHash,
+  snapshotName,
+  sourceKindLabel,
+  type Snapshot,
+} from "@/features/scans/types";
 import { isApiError } from "@/lib/api-client";
+import { formatBytes } from "@/features/scans/utils/format-bytes";
 
 const EMPTY: FormScanCreate = {
   source: { kind: "npm", package: "", version: "" },
   profile: DEFAULT_PROFILE,
 };
+
+function initialValues(snapshot?: Snapshot): FormScanCreate {
+  return snapshot
+    ? {
+        ...EMPTY,
+        source: { kind: "snapshot", snapshot_id: snapshot.id },
+      }
+    : EMPTY;
+}
+
+/** Read-only description of the snapshot a scan is opened for. */
+function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
+  return (
+    <Field>
+      <FieldLabel>Bản mã nguồn</FieldLabel>
+      <div
+        className="rounded-md border p-3 text-sm"
+        data-testid="snapshot-summary"
+      >
+        <p className="font-medium break-all">{snapshotName(snapshot)}</p>
+        <p className="text-muted-foreground">
+          {sourceKindLabel(snapshot.source_kind)} · {snapshot.file_count ?? "—"}{" "}
+          tệp · {formatBytes(snapshot.size_bytes)} · SHA-256{" "}
+          <span className="font-mono">{shortHash(snapshot.sha256)}</span>
+        </p>
+      </div>
+      <FieldDescription>
+        Quét lại đúng các byte này; không tải lại nguồn.
+      </FieldDescription>
+    </Field>
+  );
+}
+
+// One page of the newest snapshots; an older one is scanned from the project's "Mã nguồn" tab.
+const SNAPSHOT_CHOICES = 100;
+
+/** The project's ready snapshots as a select, for the source choice "Bản mã nguồn đã có". */
+function SnapshotPicker({
+  projectId,
+  value,
+  error,
+  disabled,
+  onChange,
+}: {
+  projectId: string;
+  value: string;
+  error?: string;
+  disabled: boolean;
+  onChange: (id: string) => void;
+}) {
+  const snapshots = useSnapshots({ projectId, pageSize: SNAPSHOT_CHOICES });
+  const ready = (snapshots.data?.items ?? []).filter(
+    (item) => item.status === "ready",
+  );
+  const truncated = (snapshots.data?.total ?? 0) > SNAPSHOT_CHOICES;
+  return (
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor="scan-snapshot">Bản mã nguồn</FieldLabel>
+      <Select value={value} disabled={disabled} onValueChange={onChange}>
+        <SelectTrigger id="scan-snapshot" aria-invalid={Boolean(error)}>
+          <SelectValue placeholder="Chọn một bản mã nguồn" />
+        </SelectTrigger>
+        <SelectContent>
+          {ready.map((item) => (
+            <SelectItem key={item.id} value={item.id}>
+              {snapshotName(item)} · {shortHash(item.sha256)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {truncated && (
+        <FieldDescription>
+          Hiện {SNAPSHOT_CHOICES} bản mới nhất (dự án có{" "}
+          {snapshots.data?.total.toLocaleString("vi-VN")} bản); bản cũ hơn quét
+          từ tab Mã nguồn.
+        </FieldDescription>
+      )}
+      {snapshots.isSuccess && ready.length === 0 && (
+        <FieldDescription>
+          Dự án chưa có bản mã nguồn sẵn sàng; tải lên ở tab Mã nguồn hoặc quét
+          một gói npm hoặc commit GitHub trước.
+        </FieldDescription>
+      )}
+      {snapshots.isError && (
+        <FieldDescription>
+          Không tải được danh sách bản mã nguồn.
+        </FieldDescription>
+      )}
+      {error && (
+        <FieldError id="scan-snapshot-error" errors={[{ message: error }]} />
+      )}
+    </Field>
+  );
+}
 
 // A 503 names which dependency failed; say it in the interface's language, keep the API's words.
 function submitErrorMessage(error: Error) {
@@ -64,16 +166,38 @@ function submitErrorMessage(error: Error) {
 export function CreateScanDialog({
   projectId,
   profilesWithoutJoern = [],
+  snapshot,
+  trigger,
+  returnFocusTo,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   projectId: string;
   /** Profiles whose rule G9 needs Joern while no live worker has it (from the system check). */
   profilesWithoutJoern?: readonly string[];
+  /** Scan this snapshot: the source fields give way to a read-only summary of it. */
+  snapshot?: Snapshot;
+  /** Replaces the default "Tạo scan" button; `null` renders none (the parent opens the dialog). */
+  trigger?: ReactNode;
+  /**
+   * Without a trigger Radix has nowhere to put focus back on close; the parent names the control
+   * that opened the dialog (read when the dialog closes, so a ref's current value).
+   */
+  returnFocusTo?: () => HTMLElement | null | undefined;
+  /** Controlled state, for a parent that opens the dialog from elsewhere. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = controlledOpen ?? innerOpen;
+  const setOpen = (next: boolean) => {
+    setInnerOpen(next);
+    onOpenChange?.(next);
+  };
   const navigate = useNavigate();
   const form = useForm<FormScanCreate>({
     resolver: zodResolver(createScanInputSchema),
-    defaultValues: EMPTY,
+    defaultValues: initialValues(snapshot),
   });
   const kind = useWatch({ control: form.control, name: "source.kind" });
   const profile = useWatch({ control: form.control, name: "profile" });
@@ -82,16 +206,18 @@ export function CreateScanDialog({
     label: string;
     maxLength: number;
   }[] =
-    kind === "npm"
-      ? [
-          { name: "source.package", label: "Tên npm", maxLength: 214 },
-          { name: "source.version", label: "Phiên bản", maxLength: 256 },
-        ]
-      : [
-          { name: "source.owner", label: "Owner GitHub", maxLength: 39 },
-          { name: "source.repo", label: "Repo GitHub", maxLength: 100 },
-          { name: "source.commit", label: "Commit", maxLength: 40 },
-        ];
+    kind === "snapshot"
+      ? []
+      : kind === "npm"
+        ? [
+            { name: "source.package", label: "Tên npm", maxLength: 214 },
+            { name: "source.version", label: "Phiên bản", maxLength: 256 },
+          ]
+        : [
+            { name: "source.owner", label: "Owner GitHub", maxLength: 39 },
+            { name: "source.repo", label: "Repo GitHub", maxLength: 100 },
+            { name: "source.commit", label: "Commit", maxLength: 40 },
+          ];
   const mutation = useCreateScan({
     mutationConfig: {
       meta: { handlesError: true },
@@ -128,7 +254,7 @@ export function CreateScanDialog({
 
   function close() {
     setOpen(false);
-    form.reset(EMPTY);
+    form.reset(initialValues(snapshot));
     mutation.reset();
   }
 
@@ -142,11 +268,22 @@ export function CreateScanDialog({
         }
       }}
     >
-      <DialogTrigger asChild>
-        <Button>Tạo scan</Button>
-      </DialogTrigger>
+      {trigger !== null && (
+        <DialogTrigger asChild>
+          {trigger ?? <Button>Tạo scan</Button>}
+        </DialogTrigger>
+      )}
       {/* Long profile descriptions must not push the submit button off a short screen. */}
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
+        onCloseAutoFocus={(event) => {
+          const opener = returnFocusTo?.();
+          // An opener that is gone (e.g. inside a dialog that has closed) leaves Radix's default.
+          if (!opener?.isConnected) return;
+          event.preventDefault();
+          opener.focus();
+        }}
+      >
         <form
           noValidate
           onSubmit={form.handleSubmit((data) => {
@@ -157,8 +294,9 @@ export function CreateScanDialog({
           <DialogHeader>
             <DialogTitle>Tạo scan mới</DialogTitle>
             <DialogDescription>
-              Quét phiên bản npm hoặc commit GitHub cố định bằng một profile đã
-              ghim phiên bản công cụ và luật.
+              {snapshot
+                ? "Quét một bản mã nguồn dự án đã giữ bằng một profile đã ghim phiên bản công cụ và luật."
+                : "Quét phiên bản npm, commit GitHub cố định hoặc một bản mã nguồn đã có bằng một profile đã ghim phiên bản công cụ và luật."}
             </DialogDescription>
           </DialogHeader>
           <FieldGroup className="py-6">
@@ -200,32 +338,59 @@ export function CreateScanDialog({
                 </Alert>
               )}
             </Field>
-            <Field>
-              <FieldLabel htmlFor="scan-source">Nguồn</FieldLabel>
-              <Select
-                value={kind}
-                disabled={mutation.isPending}
-                onValueChange={(value) => {
-                  form.reset({
-                    ...EMPTY,
-                    profile: form.getValues("profile"),
-                    source:
-                      value === "npm"
-                        ? EMPTY.source
-                        : { kind: "github", owner: "", repo: "", commit: "" },
-                  });
-                  mutation.reset();
-                }}
-              >
-                <SelectTrigger id="scan-source">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="npm">npm</SelectItem>
-                  <SelectItem value="github">GitHub</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
+            {snapshot ? (
+              <SnapshotSummary snapshot={snapshot} />
+            ) : (
+              <Field>
+                <FieldLabel htmlFor="scan-source">Nguồn</FieldLabel>
+                <Select
+                  value={kind}
+                  disabled={mutation.isPending}
+                  onValueChange={(value) => {
+                    form.reset({
+                      ...EMPTY,
+                      profile: form.getValues("profile"),
+                      source:
+                        value === "npm"
+                          ? EMPTY.source
+                          : value === "snapshot"
+                            ? { kind: "snapshot", snapshot_id: "" }
+                            : {
+                                kind: "github",
+                                owner: "",
+                                repo: "",
+                                commit: "",
+                              },
+                    });
+                    mutation.reset();
+                  }}
+                >
+                  <SelectTrigger id="scan-source">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="npm">npm</SelectItem>
+                    <SelectItem value="github">GitHub</SelectItem>
+                    <SelectItem value="snapshot">Bản mã nguồn đã có</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+            )}
+            {!snapshot && kind === "snapshot" && (
+              <Controller
+                name="source.snapshot_id"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <SnapshotPicker
+                    projectId={projectId}
+                    value={field.value ?? ""}
+                    error={fieldState.error?.message}
+                    disabled={mutation.isPending}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            )}
             {fields.map(({ name, label, maxLength }) => (
               <Controller
                 key={name}

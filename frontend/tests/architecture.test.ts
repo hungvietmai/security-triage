@@ -87,4 +87,11 @@ describe("architecture", () => {
       ),
     ).toEqual([]);
   });
+
+  it("configures zod before any module builds a schema", () => {
+    // Imports run in order and schemas are built at import time, so the CSP-safe (jitless) zod
+    // configuration only takes effect when it is the entry's first import.
+    const main = sourceFiles().find(({ path }) => path === "main.tsx");
+    expect(main?.specifiers[0]).toBe("@/lib/zod-config");
+  });
 });

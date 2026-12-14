@@ -1,11 +1,5 @@
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
-import {
-  ArrowLeftIcon,
-  FileArchiveIcon,
-  FolderXIcon,
-  ShieldAlertIcon,
-} from "lucide-react";
-import { NotImplemented } from "@/components/common/not-implemented";
+import { ArrowLeftIcon, FolderXIcon } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { QueryError } from "@/components/common/query-error";
 import { Button } from "@/components/ui/button";
@@ -32,6 +26,9 @@ import { useReadiness } from "@/features/health/api/get-readiness";
 import { useProject } from "@/features/projects/api/get-project";
 import { ProjectDetails } from "@/features/projects/components/project-details";
 import { CreateScanDialog } from "@/features/scans/components/create-scan-dialog";
+import { ProjectSources } from "@/features/scans/components/project-sources";
+import { ProjectScans } from "@/features/scans/components/project-scans";
+import { ProjectUnits } from "@/features/scans/components/project-units";
 import { isApiError } from "@/lib/api-client";
 
 const route = getRouteApi("/projects/$projectId");
@@ -171,44 +168,21 @@ export function ProjectRoute() {
           </div>
         </TabsContent>
         <TabsContent value="sources" className="pt-4">
-          <NotImplemented
-            icon={FileArchiveIcon}
-            title="Bản mã nguồn"
-            description="Mỗi lượt quét tạo một snapshot bất biến từ package npm hoặc commit GitHub, có SHA-256 và nguồn gốc; xem trên trang của lượt quét. API chưa hỗ trợ liệt kê snapshot theo dự án."
-            planned={[
-              "Danh sách snapshot của dự án và quét lại trên cùng snapshot.",
-              "Chọn thư mục, xem và lọc file, tự đóng gói ZIP rồi upload.",
-              "Kiểm tra kích thước, số file, path traversal và symlink trước khi giải nén.",
-            ]}
+          <ProjectSources
+            key={projectId}
+            projectId={projectId}
+            profilesWithoutJoern={profilesWithoutJoern}
           />
         </TabsContent>
         <TabsContent value="scans" className="pt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Lượt quét</CardTitle>
-              <CardDescription>
-                Tạo scan mới; trang kết quả sẽ mở khi yêu cầu được tiếp nhận.
-                API chưa hỗ trợ danh sách scan theo dự án.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <CreateScanDialog
-                projectId={projectId}
-                profilesWithoutJoern={profilesWithoutJoern}
-              />
-            </CardContent>
-          </Card>
+          <ProjectScans
+            key={projectId}
+            projectId={projectId}
+            profilesWithoutJoern={profilesWithoutJoern}
+          />
         </TabsContent>
         <TabsContent value="findings" className="pt-4">
-          <NotImplemented
-            icon={ShieldAlertIcon}
-            title="Cảnh báo"
-            description="Cảnh báo được xem theo từng lượt quét, gồm hàng đợi P1–P4 và bằng chứng. API chưa hỗ trợ tổng hợp cảnh báo theo dự án."
-            planned={[
-              "Tổng hợp cảnh báo của mọi lượt quét trong dự án.",
-              "Tách riêng: sự đồng thuận giữa công cụ, mức ưu tiên và nhãn đánh giá độc lập.",
-            ]}
-          />
+          <ProjectUnits key={projectId} projectId={projectId} />
         </TabsContent>
       </Tabs>
     </>

@@ -17,19 +17,12 @@ describe("Dashboard", () => {
     expect(main().getByText("7")).toBeInTheDocument();
   });
 
-  it("does not invent numbers the API cannot provide", async () => {
+  it("marks no pipeline step as missing", async () => {
     await renderApp("/");
     await main().findByText("Chưa có dự án");
-    expect(main().getAllByText(/^Chưa có API thống kê/)).toHaveLength(3);
-  });
-
-  it("marks only the unintegrated pipeline step as missing", async () => {
-    await renderApp("/");
-    await main().findByText("Chưa có dự án");
-    expect(main().getAllByText("Chưa có", { exact: true })).toHaveLength(1);
     expect(
-      main().getByText("Danh sách lượt quét theo dự án"),
-    ).toBeInTheDocument();
+      main().queryByText("Chưa có", { exact: true }),
+    ).not.toBeInTheDocument();
     // Audit E, D9: CWE-22 evidence runs in both scan modes; it is not "not integrated".
     expect(main().queryByText(/chưa tích hợp/)).not.toBeInTheDocument();
     expect(

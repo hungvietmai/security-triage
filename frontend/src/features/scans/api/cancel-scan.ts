@@ -17,6 +17,12 @@ export function useCancelScan({
     mutationFn: cancelScan,
     onSuccess: async (scan, ...args) => {
       queryClient.setQueryData(["scans", "detail", scan.id], scan);
+      // Its status changed in the lists, the totals and the snapshot's latest scan.
+      await Promise.all(
+        [["scans", "list"], ["overview"], ["snapshots", "list"]].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
       await onSuccess?.(scan, ...args);
     },
   });

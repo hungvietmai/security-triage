@@ -21,10 +21,15 @@ export function useRetryScan({
     ...restConfig,
     mutationFn: retryScan,
     onSuccess: async (accepted, variables, ...args) => {
-      // The scan now names the scan that repeats it.
-      await queryClient.invalidateQueries({
-        queryKey: ["scans", "detail", variables.scanId],
-      });
+      // The scan now names the scan that repeats it, and the new scan joins the lists and totals.
+      await Promise.all(
+        [
+          ["scans", "detail", variables.scanId],
+          ["scans", "list"],
+          ["overview"],
+          ["snapshots", "list"],
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
       await onSuccess?.(accepted, variables, ...args);
     },
   });

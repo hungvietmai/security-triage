@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { server } from "@test/support/server";
-import { api, ApiError, apiRequest } from "@/lib/api-client";
+import { api, ApiError, apiRequest, apiUpload } from "@/lib/api-client";
 
 function respondWith(response: () => Response) {
   server.use(http.all("/api/v1/probe", response));
@@ -105,5 +105,65 @@ describe("apiRequest", () => {
     await expect(
       apiRequest("/probe", { acceptStatus: [503] }),
     ).resolves.toEqual({ status: "degraded" });
+  });
+});
+
+describe("apiUpload", () => {
+  const form = () => {
+    const body = new FormData();
+    body.append("file", new Blob(["PK"]), "a.zip");
+    return body;
+  };
+
+  it("posts the form, reports progress and returns the parsed answer", async () => {
+    respondWith(() => HttpResponse.json({ ok: true }, { status: 201 }));
+    const progress: number[] = [];
+    await expect(
+      apiUpload("/probe", form(), {
+        onProgress: (fraction) => progress.push(fraction),
+      }),
+    ).resolves.toEqual({ ok: true });
+    expect(progress.at(-1)).toBe(1);
+  });
+
+  it("rejects with the signal's reason when the upload is cancelled, without waiting for the server", async () => {
+    let received!: () => void;
+    const started = new Promise<void>((resolve) => (received = resolve));
+    server.use(
+      http.all("/api/v1/probe", () => {
+        received();
+        // Never answers: only the cancellation can end the request.
+        return new Promise<Response>(() => {});
+      }),
+    );
+    const controller = new AbortController();
+    const upload = apiUpload("/probe", form(), { signal: controller.signal });
+    await started;
+    controller.abort();
+    await expect(upload).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("sends nothing for a signal that is already aborted", async () => {
+    let requests = 0;
+    respondWith(() => {
+      requests += 1;
+      return HttpResponse.json({});
+    });
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      apiUpload("/probe", form(), { signal: controller.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(requests).toBe(0);
+  });
+
+  it("turns an error answer into the same ApiError as apiRequest", async () => {
+    respondWith(() =>
+      HttpResponse.json({ detail: "Archive too big" }, { status: 413 }),
+    );
+    const error = await captureError(apiUpload("/probe", form()));
+    expect(error.status).toBe(413);
+    expect(error.message).toBe("Archive too big");
   });
 });

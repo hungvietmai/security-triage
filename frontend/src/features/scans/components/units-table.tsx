@@ -10,7 +10,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useReviewSheet } from "@/features/scans/api/get-review-sheet";
 import { useUnits } from "@/features/scans/api/get-units";
+import { VerdictBadge } from "@/features/scans/components/verdict-badge";
 import {
   DISPOSITIONS,
   EVIDENCE_STATES,
@@ -19,6 +21,7 @@ import {
   REVIEW_LISTS,
   SCREENING_TOOLS,
   UNITS_PAGE_SIZE,
+  VERDICT_COLUMN,
   type Disposition,
   type Family,
   type ReviewList,
@@ -73,6 +76,12 @@ export function UnitsTable({
       order,
     },
   });
+  // The reviewer's verdicts: one request per scan page (shared with the review card), merged by
+  // unit ID. Until it answers no row claims "not reviewed".
+  const sheet = useReviewSheet({ scanId });
+  const verdicts = sheet.data
+    ? new Map(sheet.data.items.map((item) => [item.unit_id, item.verdict]))
+    : null;
   if (query.isPending) return <p role="status">Đang tải đơn vị…</p>;
   if (query.isError)
     return (
@@ -116,6 +125,7 @@ export function UnitsTable({
                 "Bằng chứng",
                 "decision_id",
                 "Lý do",
+                VERDICT_COLUMN,
               ].map((heading) => (
                 <TableHead key={heading}>{heading}</TableHead>
               ))}
@@ -211,6 +221,13 @@ export function UnitsTable({
                 <TableCell>{unit.decision_id}</TableCell>
                 <TableCell className="max-w-80 truncate" title={unit.reason}>
                   {unit.reason}
+                </TableCell>
+                <TableCell>
+                  {verdicts ? (
+                    <VerdictBadge verdict={verdicts.get(unit.id)} />
+                  ) : (
+                    <span title="Phiếu thẩm định chưa tải được">—</span>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

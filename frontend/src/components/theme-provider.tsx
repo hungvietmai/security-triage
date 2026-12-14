@@ -24,8 +24,9 @@ const systemPrefersDark = () => window.matchMedia(DARK_QUERY).matches;
 
 /**
  * Light/dark/system theme via the `dark` class on <html> (Tailwind + shadcn).
- * The first paint is handled by the inline script in index.html, so nothing
- * here renders a <script> (React 19 warns about scripts in client renders).
+ * The first paint is handled by public/theme-init.js, which index.html loads as
+ * a file (the Content-Security-Policy forbids inline scripts), so nothing here
+ * renders a <script> (React 19 warns about scripts in client renders).
  */
 export function ThemeProvider({
   defaultTheme = "system",

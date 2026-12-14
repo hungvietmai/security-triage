@@ -11,7 +11,7 @@ export interface ThemeState {
   setTheme: (theme: Theme) => void;
 }
 
-/** Shared with the pre-paint script in index.html; keep both in sync. */
+/** Shared with the pre-paint script public/theme-init.js; keep both in sync. */
 export const THEME_STORAGE_KEY = "theme";
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 

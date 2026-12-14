@@ -30,7 +30,7 @@ describe("Project detail page", () => {
     expect(breadcrumb.getByText(project.name)).toBeInTheDocument();
   });
 
-  it("switches tabs through the URL and marks unbuilt features", async () => {
+  it("switches tabs through the URL and opens the project's sources", async () => {
     const project = makeProject();
     db.projects = [project];
     const { user, router } = await renderApp(`/projects/${project.id}`);
@@ -38,8 +38,11 @@ describe("Project detail page", () => {
     await user.click(await main().findByRole("tab", { name: "Mã nguồn" }));
 
     expect(router.state.location.search).toEqual({ tab: "sources" });
-    expect(await main().findByText("Bản mã nguồn")).toBeInTheDocument();
-    expect(main().getByText("Chưa triển khai")).toBeInTheDocument();
+    // The tab lists the project's source snapshots (project-sources.test.tsx covers it in depth).
+    expect(await main().findByText("Chưa có bản mã nguồn")).toBeInTheDocument();
+    expect(
+      main().getByRole("button", { name: "Tải mã nguồn lên" }),
+    ).toBeInTheDocument();
   });
 
   it("opens the requested tab from the URL", async () => {

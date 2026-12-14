@@ -3,6 +3,7 @@ import {
   ArrowRightIcon,
   CheckCircle2Icon,
   CircleDashedIcon,
+  ClipboardCheckIcon,
   FileArchiveIcon,
   FolderKanbanIcon,
   ScanSearchIcon,
@@ -10,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
+import { QueryError } from "@/components/common/query-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,9 +25,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { paths } from "@/config/paths";
 import { ServiceStatusList } from "@/features/health/components/service-status-list";
-import { useProjects } from "@/features/projects/api/get-projects";
 import { CreateProjectDialog } from "@/features/projects/components/create-project-dialog";
 import { RecentProjects } from "@/features/projects/components/recent-projects";
+import { useOverview } from "@/features/scans/api/get-overview";
+import { RecentScans } from "@/features/scans/components/recent-scans";
+import { OVERVIEW_SCOPE_NOTE } from "@/features/scans/types";
 
 // Mirrors docs/architecture.md; update as milestones land.
 const PIPELINE: { title: string; detail: string; done: boolean }[] = [
@@ -33,7 +37,7 @@ const PIPELINE: { title: string; detail: string; done: boolean }[] = [
   {
     title: "Nạp mã nguồn",
     detail:
-      "Package npm hoặc commit GitHub cố định, lưu snapshot có SHA-256; chưa có upload ZIP",
+      "Package npm, commit GitHub cố định hoặc ZIP/thư mục tải lên; lưu snapshot có SHA-256",
     done: true,
   },
   {
@@ -55,12 +59,16 @@ const PIPELINE: { title: string; detail: string; done: boolean }[] = [
     done: true,
   },
   {
-    title: "Danh sách lượt quét theo dự án",
+    title: "Danh sách lượt quét và số liệu tổng quan",
     detail:
-      "API chưa liệt kê lượt quét: mở lượt quét bằng liên kết của nó và ghi lại mã lượt quét",
-    done: false,
+      "Danh sách lượt quét theo dự án và toàn hệ thống, số liệu tổng quan; người rà ghi kết luận riêng, không lẫn với kết quả phân tích",
+    done: true,
   },
 ];
+
+// Vietnamese digit grouping (1.234), as in the rest of the interface.
+const num = (value: number) => value.toLocaleString("vi-VN");
+const NO_RESULT_HINT = "Chưa có lượt quét nào có kết quả";
 
 function StatCard({
   title,
@@ -83,7 +91,13 @@ function StatCard({
           <Icon className="size-4 text-muted-foreground" />
         </CardAction>
         <CardTitle className="text-2xl tabular-nums">
-          {loading ? <Skeleton className="h-8 w-12" /> : value}
+          {loading ? (
+            <Skeleton className="h-8 w-12" />
+          ) : typeof value === "number" ? (
+            num(value)
+          ) : (
+            value
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="text-xs text-muted-foreground">
@@ -95,7 +109,7 @@ function StatCard({
 
 function PipelineProgress() {
   return (
-    <ol className="grid gap-4 md:grid-cols-5">
+    <ol className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
       {PIPELINE.map((step, index) => (
         <li key={step.title} className="flex gap-3 md:flex-col md:gap-2">
           <div className="flex items-center gap-2">
@@ -126,7 +140,16 @@ function PipelineProgress() {
 }
 
 export function DashboardRoute() {
-  const projects = useProjects({ page: 1 });
+  const overview = useOverview();
+  const data = overview.data;
+  const loading = overview.isPending;
+  // The cause and the retry are in the alert above the cards; each card only says it has no number.
+  const unavailable = overview.isError ? "Không tải được" : null;
+  // Without a scan that holds a result there is nothing to count: "—", never a 0 that reads as
+  // "no findings".
+  const counted = data !== undefined && data.result_scans > 0;
+  const value = (read: (overview: NonNullable<typeof data>) => number) =>
+    data ? read(data) : "—";
 
   return (
     <>
@@ -136,31 +159,73 @@ export function DashboardRoute() {
         actions={<CreateProjectDialog />}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {overview.isError && (
+        <QueryError
+          error={overview.error}
+          title="Không tải được số liệu tổng quan"
+          onRetry={() => void overview.refetch()}
+          retrying={overview.isFetching}
+        />
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
           title="Dự án"
           icon={FolderKanbanIcon}
-          value={projects.data?.total ?? "—"}
-          hint={projects.isError ? "Không tải được" : "Tổng số dự án"}
-          loading={projects.isPending}
+          value={value((o) => o.projects)}
+          hint={unavailable ?? "Tổng số dự án"}
+          loading={loading}
         />
         <StatCard
           title="Bản mã nguồn"
           icon={FileArchiveIcon}
-          value="—"
-          hint="Chưa có API thống kê; xem trên trang lượt quét"
+          value={value((o) => o.snapshots)}
+          hint={unavailable ?? "Tổng số bản mã nguồn đã lưu"}
+          loading={loading}
         />
         <StatCard
           title="Lượt quét"
           icon={ScanSearchIcon}
-          value="—"
-          hint="Chưa có API thống kê; tạo lượt quét từ dự án"
+          value={value((o) => o.scans.total)}
+          hint={
+            unavailable ??
+            (data
+              ? `${num(data.scans.queued + data.scans.running)} đang chạy/chờ`
+              : "")
+          }
+          loading={loading}
         />
         <StatCard
-          title="Cảnh báo cần rà soát"
+          title="Mục cần rà"
           icon={ShieldAlertIcon}
-          value="—"
-          hint="Chưa có API thống kê; xem hàng đợi P1–P4 của từng lượt quét"
+          value={counted ? data.units.review : "—"}
+          hint={
+            unavailable ??
+            (!data
+              ? ""
+              : counted
+                ? `Tham khảo ${num(data.units.reference)} · Đã lọc ${num(data.units.filtered)} · Ngoài phạm vi ${num(data.units.out_of_scope)}. ${OVERVIEW_SCOPE_NOTE[data.scope]}`
+                : NO_RESULT_HINT)
+          }
+          loading={loading}
+        />
+        <StatCard
+          title="Đã thẩm định"
+          icon={ClipboardCheckIcon}
+          value={
+            counted
+              ? `${num(data.verdicts.reviewed_on_review_list)} / ${num(data.units.review)}`
+              : "—"
+          }
+          hint={
+            unavailable ??
+            (!data
+              ? ""
+              : counted
+                ? "Mục rà chính đã có kết luận của người rà, tách khỏi kết quả phân tích"
+                : NO_RESULT_HINT)
+          }
+          loading={loading}
         />
       </div>
 
@@ -198,6 +263,24 @@ export function DashboardRoute() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Lượt quét gần đây</CardTitle>
+          <CardDescription>5 lượt quét được tạo gần nhất</CardDescription>
+          <CardAction>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={paths.scans.path}>
+                Xem tất cả
+                <ArrowRightIcon data-icon="inline-end" />
+              </Link>
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <RecentScans />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

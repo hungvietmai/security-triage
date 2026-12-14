@@ -28,4 +28,6 @@ export const scanSearchSchema = z.object({
     .enum(Object.keys(REVIEW_ORDERS) as [keyof typeof REVIEW_ORDERS])
     .optional()
     .catch(undefined),
+  // The unit whose sheet is open, so a link (e.g. from the alerts page) opens it directly.
+  unit: z.uuid().optional().catch(undefined),
 });

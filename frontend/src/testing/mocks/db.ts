@@ -1,3 +1,6 @@
+import { resetListsDb } from "@/testing/mocks/lists-data";
+import { resetReviewDb } from "@/testing/mocks/review-data";
+import { resetSourcesDb } from "@/testing/mocks/sources-data";
 import type { Schemas } from "@/types/api";
 
 type Project = Schemas["ProjectRead"];
@@ -35,6 +38,9 @@ export function resetDb() {
   db.comparisons = {};
   db.sarif = {};
   db.assumptions = {};
+  resetListsDb();
+  resetSourcesDb();
+  resetReviewDb();
 }
 
 export function makeScan(overrides: Partial<Scan> = {}): Scan {

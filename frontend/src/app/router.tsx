@@ -7,6 +7,7 @@ import {
   lazyRouteComponent,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { findingsSearchSchema } from "@/app/routes/findings-search";
 import { ProjectCrumb } from "@/app/routes/projects/project-crumb";
 import {
   projectSearchSchema,
@@ -21,6 +22,7 @@ import { getProjectQueryOptions } from "@/features/projects/api/get-project";
 import { getProjectsQueryOptions } from "@/features/projects/api/get-projects";
 import { getComparisonQueryOptions } from "@/features/scans/api/get-comparison";
 import { getScanQueryOptions } from "@/features/scans/api/get-scan";
+import { scansListSearchSchema } from "@/app/routes/scans/list-search";
 import { scanSearchSchema } from "@/app/routes/scans/search";
 import "@/types/router";
 
@@ -92,6 +94,7 @@ const scansRoute = createRoute({
     "ScansRoute",
   ),
   staticData: { crumb: paths.scans.label },
+  validateSearch: scansListSearchSchema,
 });
 
 const findingsRoute = createRoute({
@@ -102,6 +105,7 @@ const findingsRoute = createRoute({
     "FindingsRoute",
   ),
   staticData: { crumb: paths.findings.label },
+  validateSearch: findingsSearchSchema,
 });
 
 const scanRoute = createRoute({

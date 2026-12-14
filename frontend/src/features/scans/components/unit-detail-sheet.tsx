@@ -20,7 +20,9 @@ import {
 } from "@/components/ui/table";
 import { useUnit } from "@/features/scans/api/get-unit";
 import { FilterAssumptions } from "@/features/scans/components/filter-assumptions";
+import { PolicyDossier } from "@/features/scans/components/policy-dossier";
 import { SarifResultSheet } from "@/features/scans/components/sarif-result-sheet";
+import { UnitReview } from "@/features/scans/components/unit-review";
 import {
   ASSUMPTION_STATUSES,
   CLAIM_FAMILIES,
@@ -396,9 +398,11 @@ function UnitEvidence({ scanId, unit }: { scanId: string; unit: UnitDetail }) {
   return (
     <div className="space-y-6 p-4 pt-0">
       <Adjudication unit={unit} />
+      <UnitReview scanId={scanId} unitId={unit.id} />
       {unit.disposition === "filtered" && (
         <FilterAssumptions scanId={scanId} unitId={unit.id} />
       )}
+      <PolicyDossier scanId={scanId} unitId={unit.id} />
       <section className="space-y-3">
         <h3 className="font-semibold">Quyết định</h3>
         <dl className="space-y-3">

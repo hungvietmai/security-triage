@@ -302,3 +302,8 @@ export const COMPARISON_GROUPS = {
   regrouped: "Chia lại: cảnh báo của nhiều mục cũ, hoặc một phần",
   removed: "Bị bỏ: mục của lượt mốc không còn cảnh báo nào",
 } as const satisfies Record<"new" | "merged" | "regrouped" | "removed", string>;
+
+export * from "@/features/scans/types/policy";
+export * from "@/features/scans/types/lists";
+export * from "@/features/scans/types/sources";
+export * from "@/features/scans/types/reviews";

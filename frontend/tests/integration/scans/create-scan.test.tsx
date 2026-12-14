@@ -198,7 +198,9 @@ describe("Create scan dialog", () => {
     const all = screen.getAllByRole("option").map((o) => o.textContent);
     // Since 2026-12-02 the first entry, and the default, is minimal-v0.2; the scan modes follow it.
     expect(all[0]).toMatch(/^Cấu hình tối giản \(mặc định\) · /);
-    const options = all.slice(1);
+    // Since 2026-12-14 the CF-10 variant of the default follows it (minimal-v0.3, never the default).
+    expect(all[1]).toMatch(/^Tối giản, sửa CF-10 \(minimal-v0\.3\) · /);
+    const options = all.slice(2);
     // The two modes since 2026-11-26: the CWE-78 member adds project rules and a review scope for
     // JavaScript/TypeScript; the Python side is that of the modes of 2026-11-25.
     expect(options[0]).toMatch(

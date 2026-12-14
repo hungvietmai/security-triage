@@ -117,3 +117,75 @@ export const api = {
   post: <T>(path: string, body?: unknown, options?: MethodOptions) =>
     apiRequest<T>(path, { ...options, method: "POST", json: body }),
 };
+
+const UPLOAD_TIMEOUT_MS = 180_000;
+
+export interface UploadOptions {
+  /** Called with the share of the request body sent so far, 0 to 1. */
+  onProgress?: (fraction: number) => void;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
+/**
+ * POST multipart form data. fetch cannot report upload progress, so this uses XMLHttpRequest;
+ * the browser sets the multipart boundary, so no Content-Type is given. Failures become the same
+ * `ApiError` as `apiRequest` (status 0 = the request never got an answer).
+ */
+export function apiUpload<T>(
+  path: string,
+  body: FormData,
+  { onProgress, signal, timeoutMs = UPLOAD_TIMEOUT_MS }: UploadOptions = {},
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const request = new XMLHttpRequest();
+    // Reject before `abort()`, which fires `onabort` synchronously: the caller sees its own reason.
+    const abort = () => {
+      reject(signal?.reason ?? new DOMException("Aborted", "AbortError"));
+      request.abort();
+    };
+    // Every way the request ends drops the listener, so a long-lived signal does not keep it.
+    const settle = () => signal?.removeEventListener("abort", abort);
+    request.open("POST", buildUrl(path));
+    request.timeout = timeoutMs;
+    request.responseType = "text";
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0)
+        onProgress?.(event.loaded / event.total);
+    };
+    request.onload = () => {
+      settle();
+      if (request.status >= 200 && request.status < 300) {
+        try {
+          resolve(JSON.parse(request.responseText) as T);
+        } catch {
+          reject(new ApiError("API trả về dữ liệu không đọc được.", 0));
+        }
+        return;
+      }
+      void responseError(
+        new Response(request.responseText, { status: request.status }),
+      ).then(reject);
+    };
+    request.onerror = () => {
+      settle();
+      reject(new ApiError("Không kết nối được API.", 0));
+    };
+    request.ontimeout = () => {
+      settle();
+      reject(new ApiError("Tải lên quá thời gian chờ.", 0));
+    };
+    // An abort that did not come from `signal` (the browser stopping the request) must still end
+    // the promise; after `abort` above the promise is already settled and this changes nothing.
+    request.onabort = () => {
+      settle();
+      reject(new ApiError("Tải lên đã bị hủy.", 0));
+    };
+    signal?.addEventListener("abort", abort, { once: true });
+    request.send(body);
+  });
+}

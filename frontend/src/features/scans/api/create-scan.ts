@@ -59,6 +59,10 @@ export const createScanInputSchema = z.object({
           "Commit phải có đúng 40 ký tự hex viết thường.",
         ),
     }),
+    z.object({
+      kind: z.literal("snapshot"),
+      snapshot_id: z.string().uuid("Chọn một bản mã nguồn."),
+    }),
   ]),
   profile: z.enum([
     "command-injection-v0.1",
@@ -104,6 +108,7 @@ export const createScanInputSchema = z.object({
     "multi-cwe-v0.26",
     "multi-cwe-v0.27",
     "minimal-v0.2",
+    "minimal-v0.3",
   ]),
 }) satisfies z.ZodType<FormScanCreate>;
 
@@ -152,6 +157,12 @@ export const SCAN_PROFILES: Record<
       "Cấu hình tối giản (mặc định) · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · không quy tắc nào lọc cảnh báo theo bằng chứng; mỗi mục có hồ sơ bằng chứng",
     description:
       "Cấu hình mặc định từ 02/12/2026 (minimal-v0.2). Phát hiện và gộp cảnh báo như các chế độ khác, nhưng thành viên CWE-78 Python không có bằng chứng đối số của Semgrep nên quy tắc G8 không lọc được gì, thành viên JavaScript/TypeScript không có quy tắc G4, và chính sách an toàn ở chế độ thận trọng xem xét mọi đề xuất lọc của các quy tắc còn lại và giữ lại những đề xuất chưa đủ bằng chứng. Không mục nào bị lọc theo bằng chứng trên các tập đã đối chiếu (vật mẫu, gate-v2, H7, H5-JS); kết quả là danh sách rà và danh sách tham chiếu, mỗi mục kèm hồ sơ bằng chứng tám phần. Đây là mô tả cấu hình, không phải bằng chứng rằng mọi cảnh báo trong danh sách là thật hay rằng danh sách đầy đủ.",
+  },
+  "minimal-v0.3": {
+    label:
+      "Tối giản, sửa CF-10 (minimal-v0.3) · như mặc định, thêm bộ đọc lời gọi JavaScript v2: lời gọi có chú thích, chuỗi hay biểu thức chính quy chứa dấu ngoặc không còn bị bỏ sót",
+    description:
+      "minimal-v0.2 với thành viên CWE-78 JavaScript/TypeScript đọc kết quả bộ định vị lời gọi bằng bộ đọc v2 (javascript-sinks-v2, 14/12/2026). Với lời gọi như cp.exec(req.query.cmd /* ) */, done), bộ đọc cũ bỏ lời gọi nên lượt chạy thành dở và các cảnh báo xuống danh sách tham khảo (lỗi CF-10); bộ đọc v2 tách đúng đối số, hoặc giữ lời gọi với đối số chưa xác định. Thành viên này không có quy tắc nào lọc được cảnh báo, và hệ thống từ chối mọi cấu hình kết hợp bộ đọc v2 với quy tắc lọc của JavaScript. Các profile cũ, kể cả minimal-v0.2, giữ nguyên bộ đọc cũ: trên 84 gói dữ liệu phát triển, kết quả của chúng giống hệt từng byte. Số liệu của đề án đo trên minimal-v0.2; cấu hình này chưa được đo trên tập kiểm nào.",
   },
   "multi-cwe-v0.26": {
     label:
@@ -423,7 +434,16 @@ export function useCreateScan({
     ...restConfig,
     mutationFn: createScan,
     onSuccess: async (scan, ...args) => {
-      await queryClient.invalidateQueries({ queryKey: ["scans", "list"] });
+      // A new scan changes the lists, the totals and (for a new source) the snapshots and modes.
+      await Promise.all(
+        [
+          ["scans", "list"],
+          ["overview"],
+          ["snapshots", "list"],
+          ["scans", "profiles"],
+          ["units", "list"],
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
       await onSuccess?.(scan, ...args);
     },
   });
