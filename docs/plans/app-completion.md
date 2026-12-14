@@ -173,7 +173,8 @@ hồi bản sao lưu thay vì downgrade.
   - R-TIME không có kết quả lưu.
 - Thay đổi duy nhất: 2/65 snapshot H5-JS ở hình học sản phẩm (đơn vị 197 → 194, rà 80 → 81, tham khảo 95 → 91,
   lọc 0). `node-wifi` có cả 6 vị trí có nhãn ở danh sách rà, trước là 5.
-- Thời gian bộ đọc như nhau: tổng 7,77 s và 7,73 s trên 65 snapshot.
+- Thời gian bộ đọc như nhau: tổng 7,77 s và 7,73 s trên 65 snapshot. Số này đo với bản v2 đầu tiên (`c49f6c22`), chưa đo lại
+  cho `c8b7776b` và `0b244270`. Quét thật theo cặp ở mục 3.9 và 3.10 cho thời gian chênh dưới 2 % trong mỗi cặp.
 - Quét thật theo cặp trên `st-app`: thời gian chênh dưới 2 % trên bốn đầu vào. Ba đầu vào cho đơn vị giống hệt; đầu
   vào CF-10 dựng sẵn được sửa.
 - **Khảo sát:** CF-10 có tính hệ thống. v1 bỏ 16 lời gọi ở 12/257 snapshot JS/TS; v2 bỏ 0. Còn một lỗi tách sai
@@ -262,6 +263,10 @@ Bản ghi đầy đủ ở mục 13 của [app-completion-cf10.md](app-completio
   - v1 giữ nguyên từng byte.
   - Sau khi sửa: 0 khác biệt trên cả hai tập và trên mọi seed.
   - Cái giá: 128 lời gọi sinh tự động (5,6 %) từ tách đúng sang chưa biết; trên dữ liệu đã lưu: 0.
+  - **Một lựa chọn được thêm sau khi thấy dữ liệu đã lưu.** Với riêng quy tắc trên, cái giá trên dữ liệu đã lưu là một
+    đơn vị P1 của H5-JS (`bwm-ng.js:17`) mất `strong_flow`. Vì vậy agent thêm cách đọc thứ hai (`heads=True`), chỉ để
+    xác nhận cách tách của v1, không bao giờ tự tạo cách tách. Lựa chọn này được đưa ra sau khi thấy kết quả, và phép
+    đối sánh với bộ phân tích là phép kiểm của nó (0 khác biệt).
 - **Ảnh hưởng trên dữ liệu đã lưu.** 3 bản ghi H3-JS nay có đúng đối số của bộ phân tích. Không bản ghi nào của
   H5-JS hay J1 đổi, nên các số của mục 3.8 vẫn đúng, cũng theo nghĩa suy ra như mục 3.9.
 - **Kiểm thử.**
@@ -276,6 +281,15 @@ Bản ghi đầy đủ ở mục 13 của [app-completion-cf10.md](app-completio
 
 CI của GitHub chỉ chạy khi push lên `main` hoặc khi có PR, nên chưa chạy trên nhánh này; chưa mở PR. Các job được chạy
 lại tại máy: script và đầu ra ở `D:\st-audit\app-completion\ci-local\`.
+- **Commit được kiểm.** Các job `docker-integration`, `scan-parity`, `reconciliation-integration` và `frontend` chạy ở
+  `7c6ab5f`, trước khi nâng `filelock` và trước bộ đọc `0b244270`. Ở `e3a4ab1` và sau đó đã chạy lại:
+  - toàn bộ backend trên PostgreSQL;
+  - `ruff`, `mypy`;
+  - `experiments`;
+  - pip-audit trong image kiểm thử dựng lại;
+  - `check_worker` trên demo;
+  - quét theo cặp.
+  Frontend không đổi sau `7c6ab5f`.
 - **Stack.** Các job Docker chạy trên một stack mới riêng `st-ci` (volume riêng, đã gỡ khi xong), vì bước migration
   của CI hạ xuống `base`.
 - **Đạt:**

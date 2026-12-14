@@ -933,6 +933,9 @@ Chi tiết: [bản thiết kế mục 5.2 và 8.1](plans/cwe78-py-both.md),
   - Trên dữ liệu đã lưu chỉ 1 lời gọi ở H4-JS đổi; H5-JS và J1 không đổi.
   - Các số ở trên vẫn đúng, nhưng đây là suy ra từ đầu ra giống nhau của bộ đọc, không phải phát lại mới.
   - Bản ghi: [plans/app-completion.md](plans/app-completion.md) mục 3.9.
+- Sau đó, đối sánh với `@babel/parser` tìm thêm cách tách sai. Bộ đọc hiện hành của `minimal-v0.3` là `0b244270`.
+  - Chỉ 3 bản ghi H3-JS đổi; H5-JS và J1 không đổi.
+  - Một quy tắc phụ được thêm sau khi thấy cái giá trên một đơn vị H5-JS; xem mục 3.10.
 
 ## 6. Quy tắc bất biến
 
