@@ -19,9 +19,16 @@ _TERM = re.compile("(?<!\\w)([gG])(?:ạ|ạ)n(?!\\w)")
 _REPLACEMENT = {"g": "lọc", "G": "Lọc"}  # "lọc" / "Lọc", precomposed
 
 # Keys whose string values are the application's own Vietnamese prose. Found on stored data
-# (unit_assessments.reason, evidence.adjudication.reason, evidence.review_list.reason) and in the
-# writers: filter_assumptions statements, review_scope labels, SARIF suppression justifications.
+# (unit_assessments.reason, evidence.adjudication.reason, evidence.review_list.reason), in the
+# writers (filter_assumptions statements, review_scope labels, SARIF suppression justifications)
+# and by crawling every served payload of 42 profiles: any key ending in "reason" (the dossier's
+# priority.list_reason) is prose too.
 TEXT_KEYS = frozenset({"reason", "justification", "statement", "label"})
+
+
+def _is_text_key(key: str | None) -> bool:
+    return key is not None and (key in TEXT_KEYS or key.endswith("_reason"))
+
 
 # Subtrees that quote the scanned code or a tool's own output: never entered, even under a text key.
 QUOTED_KEYS = frozenset(
@@ -52,7 +59,7 @@ def display_terms(value: Any, *, key: str | None = None) -> Any:
     """`value` with `display_text` applied to the strings under a key in `TEXT_KEYS`, at any depth;
     `QUOTED_KEYS` subtrees and every other string are returned as they are."""
     if isinstance(value, str):
-        return display_text(value) if key in TEXT_KEYS else value
+        return display_text(value) if _is_text_key(key) else value
     if isinstance(value, dict):
         return {
             name: item if name in QUOTED_KEYS else display_terms(item, key=name)
