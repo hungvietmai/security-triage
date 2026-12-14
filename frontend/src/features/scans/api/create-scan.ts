@@ -141,28 +141,37 @@ export const createScanInputSchema = z.object({
 // the standard mode until 2026-11-22 (CWE-22 without a reason ledger). multi-cwe-v0.8, the scan without G6,
 // follows, then multi-cwe-v0.10, the CWE-1471 pilot (§30), and multi-cwe-v0.11, the measured MCP SSRF
 // experiment, not integrated (§31).
-// The form's default since 2026-12-02: the configuration without a rule that may remove an alert on
-// evidence. The other profiles stay selectable and the form says they have known limitations; no profile
-// is claimed to be safe.
-export const DEFAULT_PROFILE: FormProfile = "minimal-v0.2";
+// The form's default since 2026-12-15: minimal-v0.3, the configuration without a rule that may remove
+// an alert on evidence and with the JavaScript sink reader v2 (CF-10, docs/plans/app-completion-v03.md).
+// minimal-v0.2 (the default from 2026-12-02 to 2026-12-15) follows it, kept to reproduce the thesis's
+// experiments. The other profiles stay selectable and the form says they have known limitations; no
+// profile is claimed to be safe.
+export const DEFAULT_PROFILE: FormProfile = "minimal-v0.3";
 export const KNOWN_LIMITATIONS_NOTE =
   "Đây không phải chế độ mặc định. Chế độ này có giới hạn đã biết: có những lời gọi mà một quy tắc lọc của nó có thể lọc bỏ nhầm một cảnh báo thật (ví dụ luồng dữ liệu vào lời gọi lồng trong tham số, hoặc tham số stdin/input do mã quyết định). Không chế độ nào được khẳng định là an toàn; cấu hình mặc định không có quy tắc lọc theo bằng chứng.";
+
+// A non-default profile shows KNOWN_LIMITATIONS_NOTE (filter rules with known bypasses), except
+// the profiles below, whose limitation is a different one.
+export const PROFILE_NOTES: Partial<Record<FormProfile, string>> = {
+  "minimal-v0.2":
+    "Đây không phải chế độ mặc định. Cấu hình này giữ lại để tái lập thực nghiệm của đề án. Nó không có quy tắc lọc theo bằng chứng, nhưng còn lỗi định vị CF-10 đã biết: lời gọi JavaScript/TypeScript có dấu ngoặc trong chú thích, chuỗi hay biểu thức chính quy của đối số có thể bị bỏ sót, khi đó lượt chạy thành dở và cảnh báo xuống danh sách tham khảo. Cấu hình mặc định (minimal-v0.3) đã sửa lỗi này.",
+};
 
 export const SCAN_PROFILES: Record<
   FormProfile,
   { label: string; description: string }
 > = {
-  "minimal-v0.2": {
+  "minimal-v0.3": {
     label:
       "Cấu hình tối giản (mặc định) · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · không quy tắc nào lọc cảnh báo theo bằng chứng; mỗi mục có hồ sơ bằng chứng",
     description:
-      "Cấu hình mặc định từ 02/12/2026 (minimal-v0.2). Phát hiện và gộp cảnh báo như các chế độ khác, nhưng thành viên CWE-78 Python không có bằng chứng đối số của Semgrep nên quy tắc G8 không lọc được gì, thành viên JavaScript/TypeScript không có quy tắc G4, và chính sách an toàn ở chế độ thận trọng xem xét mọi đề xuất lọc của các quy tắc còn lại và giữ lại những đề xuất chưa đủ bằng chứng. Không mục nào bị lọc theo bằng chứng trên các tập đã đối chiếu (vật mẫu, gate-v2, H7, H5-JS); kết quả là danh sách rà và danh sách tham chiếu, mỗi mục kèm hồ sơ bằng chứng tám phần. Đây là mô tả cấu hình, không phải bằng chứng rằng mọi cảnh báo trong danh sách là thật hay rằng danh sách đầy đủ.",
+      "Cấu hình mặc định từ 15/12/2026 (minimal-v0.3). Phát hiện và gộp cảnh báo như các chế độ khác; thành viên CWE-78 Python không có bằng chứng đối số của Semgrep nên quy tắc G8 không lọc được gì, thành viên JavaScript/TypeScript không có quy tắc lọc nào, và chính sách an toàn ở chế độ thận trọng xem xét mọi đề xuất lọc của các quy tắc còn lại và giữ lại những đề xuất chưa đủ bằng chứng. Khác minimal-v0.2 ở một điểm: thành viên CWE-78 JavaScript/TypeScript đọc kết quả bộ định vị lời gọi bằng bộ đọc v2, nên lời gọi có chú thích, chuỗi, biểu thức chính quy hay template chứa dấu ngoặc (ví dụ cp.exec(req.query.cmd /* ) */, done)) vẫn được định vị thay vì làm lượt chạy dở (lỗi CF-10). Kết quả là danh sách rà và danh sách tham chiếu, mỗi mục kèm hồ sơ bằng chứng tám phần. Phát lại trên dữ liệu đã lưu của gate-v2, H7 và H5-JS (15/12/2026): mọi số của bộ đánh giá 0.9.4 giống minimal-v0.2; chỉ 2 trong 65 snapshot H5-JS khác (ở node-wifi, 4 mục tham khảo gộp thành 1 mục rà), không mục nào bị lọc. Đây là mô tả cấu hình, không phải bằng chứng rằng mọi cảnh báo trong danh sách là thật hay rằng danh sách đầy đủ.",
   },
-  "minimal-v0.3": {
+  "minimal-v0.2": {
     label:
-      "Tối giản, sửa CF-10 (minimal-v0.3) · như mặc định, thêm bộ đọc lời gọi JavaScript v2: lời gọi có chú thích, chuỗi hay biểu thức chính quy chứa dấu ngoặc không còn bị bỏ sót",
+      "Cấu hình tối giản v0.2 · bản tái lập thực nghiệm của đề án · như mặc định nhưng dùng bộ đọc lời gọi JavaScript cũ (lỗi CF-10 đã biết)",
     description:
-      "minimal-v0.2 với thành viên CWE-78 JavaScript/TypeScript đọc kết quả bộ định vị lời gọi bằng bộ đọc v2 (javascript-sinks-v2, 14/12/2026). Với lời gọi như cp.exec(req.query.cmd /* ) */, done), bộ đọc cũ bỏ lời gọi nên lượt chạy thành dở và các cảnh báo xuống danh sách tham khảo (lỗi CF-10); bộ đọc v2 tách đúng đối số, hoặc giữ lời gọi với đối số chưa xác định. Thành viên này không có quy tắc nào lọc được cảnh báo, và hệ thống từ chối mọi cấu hình kết hợp bộ đọc v2 với quy tắc lọc của JavaScript. Các profile cũ, kể cả minimal-v0.2, giữ nguyên bộ đọc cũ: trên 84 gói dữ liệu phát triển, kết quả của chúng giống hệt từng byte. Số liệu của đề án đo trên minimal-v0.2; cấu hình này chưa được đo trên tập kiểm nào.",
+      "Cấu hình mặc định từ 02/12/2026 đến 15/12/2026 (minimal-v0.2), giữ lại để tái lập thực nghiệm của đề án: mọi số liệu của đề án đo trên cấu hình này. Phát hiện và gộp cảnh báo như các chế độ khác, nhưng thành viên CWE-78 Python không có bằng chứng đối số của Semgrep nên quy tắc G8 không lọc được gì, thành viên JavaScript/TypeScript không có quy tắc G4, và chính sách an toàn ở chế độ thận trọng xem xét mọi đề xuất lọc của các quy tắc còn lại và giữ lại những đề xuất chưa đủ bằng chứng. Không mục nào bị lọc theo bằng chứng trên các tập đã đối chiếu (vật mẫu, gate-v2, H7, H5-JS); kết quả là danh sách rà và danh sách tham chiếu, mỗi mục kèm hồ sơ bằng chứng tám phần. Đây là mô tả cấu hình, không phải bằng chứng rằng mọi cảnh báo trong danh sách là thật hay rằng danh sách đầy đủ.",
   },
   "multi-cwe-v0.26": {
     label:

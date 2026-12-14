@@ -138,7 +138,7 @@ describe("Project source snapshots", () => {
     ).toBeInTheDocument();
     expect(input).toEqual({
       source: { kind: "snapshot", snapshot_id: upload.id },
-      profile: "minimal-v0.2",
+      profile: "minimal-v0.3",
     });
     expect(router.state.location.pathname).toBe(`/scans/${db.scans[0].id}`);
   });

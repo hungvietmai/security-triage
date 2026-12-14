@@ -41,6 +41,7 @@ import {
   type FormScanCreate,
   DEFAULT_PROFILE,
   KNOWN_LIMITATIONS_NOTE,
+  PROFILE_NOTES,
   SCAN_PROFILES,
   useCreateScan,
 } from "@/features/scans/api/create-scan";
@@ -325,7 +326,9 @@ export function CreateScanDialog({
               </FieldDescription>
               {profile !== DEFAULT_PROFILE && (
                 <Alert>
-                  <AlertDescription>{KNOWN_LIMITATIONS_NOTE}</AlertDescription>
+                  <AlertDescription>
+                    {PROFILE_NOTES[profile] ?? KNOWN_LIMITATIONS_NOTE}
+                  </AlertDescription>
                 </Alert>
               )}
               {profilesWithoutJoern.includes(profile) && (

@@ -93,21 +93,37 @@ describe("Create scan dialog", () => {
         package: "@scope/package",
         version: "1.2.3-beta.1+build.2",
       },
-      // The form's default (2026-12-02): minimal-v0.2, the configuration that removes no alert on
-      // evidence. The scan modes multi-cwe-v0.26/v0.27 are no longer the default.
-      profile: "minimal-v0.2",
+      // The form's default since 2026-12-15: minimal-v0.3 (minimal-v0.2 with the JavaScript sink
+      // reader v2), the configuration that removes no alert on evidence.
+      profile: "minimal-v0.3",
     });
   });
 
-  it("offers minimal-v0.2 as the default and shows no limitation note for it", async () => {
+  it("offers minimal-v0.3 as the default and shows no limitation note for it", async () => {
     const { user, dialog } = await openForm();
     const select = dialog.getByRole("combobox", { name: "Profile" });
-    expect(select).toHaveTextContent(/Cấu hình tối giản/);
+    expect(select).toHaveTextContent(/^Cấu hình tối giản \(mặc định\)/);
     expect(dialog.queryByText(/giới hạn đã biết/)).not.toBeInTheDocument();
+    expect(
+      dialog.queryByText(/lỗi định vị CF-10 đã biết/),
+    ).not.toBeInTheDocument();
     await user.click(select);
     expect(
-      screen.getByRole("option", { name: /Cấu hình tối giản/ }),
+      screen.getByRole("option", { name: /^Cấu hình tối giản \(mặc định\)/ }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps minimal-v0.2 for reproducing the thesis and names its own limitation", async () => {
+    const { user, dialog } = await openForm();
+    await user.click(dialog.getByRole("combobox", { name: "Profile" }));
+    await user.click(
+      screen.getByRole("option", {
+        name: /^Cấu hình tối giản v0\.2 · bản tái lập/,
+      }),
+    );
+    expect(dialog.getByText(/lỗi định vị CF-10 đã biết/)).toBeInTheDocument();
+    // Not the note of the modes whose filter rules have known bypasses: v0.2 filters nothing.
+    expect(dialog.queryByText(/lọc bỏ nhầm/)).not.toBeInTheDocument();
   });
 
   it.each([
@@ -196,10 +212,13 @@ describe("Create scan dialog", () => {
     const { user, dialog } = await openForm();
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     const all = screen.getAllByRole("option").map((o) => o.textContent);
-    // Since 2026-12-02 the first entry, and the default, is minimal-v0.2; the scan modes follow it.
+    // The first entry, and the default, is minimal-v0.3 (2026-12-15); the scan modes follow v0.2.
     expect(all[0]).toMatch(/^Cấu hình tối giản \(mặc định\) · /);
-    // Since 2026-12-14 the CF-10 variant of the default follows it (minimal-v0.3, never the default).
-    expect(all[1]).toMatch(/^Tối giản, sửa CF-10 \(minimal-v0\.3\) · /);
+    // Since 2026-12-15 the default is minimal-v0.3; minimal-v0.2 follows it, kept to reproduce the
+    // thesis's experiments.
+    expect(all[1]).toMatch(
+      /^Cấu hình tối giản v0\.2 · bản tái lập thực nghiệm của đề án · /,
+    );
     const options = all.slice(2);
     // The two modes since 2026-11-26: the CWE-78 member adds project rules and a review scope for
     // JavaScript/TypeScript; the Python side is that of the modes of 2026-11-25.
