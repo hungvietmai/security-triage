@@ -49,11 +49,11 @@ function SourceCell({ unit }: { unit: AggregateUnit }) {
     ? (profileLabel(unit.scan.profile)?.short ?? unit.scan.profile)
     : "Không rõ chế độ";
   return (
-    <div className="max-w-64 space-y-0.5 whitespace-normal">
+    <div className="max-w-52 space-y-0.5">
       <p className="truncate" title={source.title}>
         {source.text}
       </p>
-      <p className="text-xs text-muted-foreground">
+      <p className="truncate text-xs text-muted-foreground">
         {profile} · {formatDateTime(unit.scan.created_at)}
         {/* A partial scan's list holds only what its completed steps found. */}
         {unit.scan.status === "partial" && ` · ${SCAN_STATUSES.partial}`}
@@ -162,7 +162,7 @@ export function AggregateUnitsTable({
             {data.items.map((unit) => (
               <TableRow key={`${unit.scan.id}/${unit.id}`}>
                 {showProject && (
-                  <TableCell className="max-w-48 truncate">
+                  <TableCell className="max-w-36 truncate">
                     <Link
                       to={paths.project.path}
                       params={{ projectId: unit.scan.project_id }}
@@ -182,7 +182,7 @@ export function AggregateUnitsTable({
                     params={{ scanId: unit.scan.id }}
                     search={{ unit: unit.id }}
                     aria-label={`Mở mục ${location(unit)}`}
-                    className="block max-w-80 font-mono text-xs break-all text-primary underline-offset-4 hover:underline"
+                    className="block max-w-56 font-mono text-xs break-all text-primary underline-offset-4 hover:underline"
                   >
                     {location(unit)}
                   </Link>
@@ -207,10 +207,10 @@ export function AggregateUnitsTable({
                 <TableCell className="whitespace-normal">
                   {bucketLabel(bucketOf(unit))}
                 </TableCell>
-                <TableCell className="max-w-40 whitespace-normal">
+                <TableCell className="max-w-32 text-xs whitespace-normal">
                   {toolNames(unit.tools) || "—"}
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   <VerdictCell unit={unit} />
                 </TableCell>
               </TableRow>

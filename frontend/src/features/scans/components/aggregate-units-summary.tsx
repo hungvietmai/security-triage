@@ -14,7 +14,9 @@ function Count({ label, value }: { label: string; value: number | undefined }) {
   return (
     <div className="flex gap-1">
       <dt className="text-muted-foreground">{label}:</dt>
-      <dd className="font-medium tabular-nums">{value ?? "—"}</dd>
+      <dd className="font-medium tabular-nums">
+        {value === undefined ? "—" : value.toLocaleString("vi-VN")}
+      </dd>
     </div>
   );
 }
@@ -56,7 +58,7 @@ export function AggregateUnitsSummary({
     >
       <p className="text-muted-foreground">
         {counted
-          ? `Tính trên ${overview.result_scans} lượt quét có kết quả. Các số này chỉ theo phạm vi${projectId ? " và dự án" : ""}, không theo các bộ lọc khác.`
+          ? `Tính trên ${overview.result_scans.toLocaleString("vi-VN")} lượt quét có kết quả. Các số này chỉ theo phạm vi${projectId ? " và dự án" : ""}, không theo các bộ lọc khác.`
           : `Chưa có lượt quét nào có kết quả trong phạm vi này${projectId ? " của dự án" : ""}.`}
       </p>
       <dl

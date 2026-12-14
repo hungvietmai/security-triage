@@ -47,7 +47,7 @@ const COUNT_LABELS = [
   ["filtered", "Đã lọc", "Mục bị lọc theo bằng chứng (vẫn xem lại được)"],
   [
     "out_of_scope",
-    "Ngoài phạm vi",
+    "Ngoài PV",
     "Mục nằm ngoài phạm vi rà đã khai báo (không phải đã lọc)",
   ],
 ] as const;
@@ -170,7 +170,7 @@ function ScanRow({
         )}
       </TableCell>
       {showProject && (
-        <TableCell className="hidden max-w-48 md:table-cell">
+        <TableCell className="hidden max-w-32 md:table-cell">
           <Link
             to={paths.project.path}
             params={{ projectId: scan.project_id }}
@@ -180,7 +180,7 @@ function ScanRow({
           </Link>
         </TableCell>
       )}
-      <TableCell className="max-w-64">
+      <TableCell className="max-w-44">
         <div className="flex items-center gap-2">
           <span
             className="truncate font-mono text-xs"
@@ -196,7 +196,7 @@ function ScanRow({
           )}
         </div>
       </TableCell>
-      <TableCell className="hidden max-w-48 lg:table-cell">
+      <TableCell className="hidden max-w-36 lg:table-cell">
         {!scan.profile ? (
           <span className="text-muted-foreground">—</span>
         ) : profile ? (

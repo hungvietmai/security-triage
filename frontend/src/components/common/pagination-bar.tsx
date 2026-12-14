@@ -25,11 +25,13 @@ export function PaginationBar({
       aria-label="Phân trang"
     >
       <span className="tabular-nums">
-        {first}–{last} / {total}
+        {first.toLocaleString("vi-VN")}–{last.toLocaleString("vi-VN")} /{" "}
+        {total.toLocaleString("vi-VN")}
       </span>
       <div className="flex items-center gap-2">
         <span className="tabular-nums">
-          Trang {Math.min(page, pageCount)} / {pageCount}
+          Trang {Math.min(page, pageCount).toLocaleString("vi-VN")} /{" "}
+          {pageCount.toLocaleString("vi-VN")}
         </span>
         <Button
           variant="outline"
