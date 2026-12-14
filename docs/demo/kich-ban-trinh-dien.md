@@ -12,7 +12,7 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
      `codeql`, `semgrep`, `bandit`, `eslint`.
 2. Chạy sẵn một lượt quét để không phải chờ trước hội đồng. Lượt quét `curling@0.2.0` mất khoảng 3 phút:
    tạo dự án "Trình diễn", tab **Lượt quét** → **Tạo scan** → nguồn npm `curling`, phiên bản `0.2.0`,
-   chế độ mặc định `minimal-v0.2`.
+   chế độ mặc định `minimal-v0.3`.
 3. Chuẩn bị thư mục mẫu [mau-tai-len/](mau-tai-len/README.md) để tải lên trực tiếp.
 4. Mở trình duyệt ở <http://127.0.0.1:5173>, cửa sổ rộng ≥ 1280 px, giao diện sáng.
 
@@ -51,7 +51,7 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 - **Thấy:**
   - kết quả tải lên với số tệp và SHA-256;
   - tải lại đúng thư mục đó sẽ báo "đã có trong dự án".
-- **Thao tác:** **Quét bản này** → giữ chế độ `minimal-v0.2` → **Tạo scan**.
+- **Thao tác:** **Quét bản này** → giữ chế độ mặc định `minimal-v0.3` → **Tạo scan**.
 - **Thấy:** trang lượt quét chuyển từ "Đang chờ" sang "Đang chạy", có nút **Hủy lượt quét**. Mẫu nhỏ quét
   xong trong khoảng 1–2 phút. Trong lúc chờ, chuyển sang lượt quét `curling` đã chạy sẵn (bước 4).
 
@@ -60,7 +60,7 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 - **Thao tác:** mở lượt quét `curling@0.2.0`.
 - **Thấy:**
   - bảng nhóm phân tích theo CWE;
-  - thẻ **Chính sách lọc theo bằng chứng** của `minimal-v0.2`: số đề xuất lọc, các trạng thái bằng chứng; số "lọc
+  - thẻ **Chính sách lọc theo bằng chứng** của `minimal-v0.3`: số đề xuất lọc, các trạng thái bằng chứng; số "lọc
     theo bằng chứng" đứng riêng, không cộng với số có điều kiện;
   - danh sách rà chính trước, danh sách tham khảo sau, mỗi danh sách theo mức P1–P4.
 - **Thao tác:** bấm vào mục P1.

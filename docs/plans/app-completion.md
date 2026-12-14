@@ -157,3 +157,34 @@ hồi bản sao lưu thay vì downgrade.
 | Lỗi bị che nguyên nhân (chính sách, dự án, tổng quan) | nhỏ | chỉ 404 mới là "không có"; lỗi khác hiện nguyên nhân và nút thử lại |
 | Khả năng truy cập (trả focus, nhãn nút từng dòng, chú giải chỉ có trong tooltip, vai trò) | nhỏ | đã sửa |
 | Mock lệch nhau; test đặt tên sai | test | mock dùng chung `scan-results.ts`; sửa các test cho đúng điều chúng khẳng định |
+
+### 3.8 Đặt `minimal-v0.3` làm mặc định (15/12, theo yêu cầu của chủ đề án)
+
+**Kiểm chứng trước khi đổi:** bản ghi đầy đủ ở [app-completion-v03.md](app-completion-v03.md).
+- Phát lại `minimal-v0.3` trên dữ liệu công cụ đã lưu của gate-v2, H7 và H5-JS, dùng cùng harness, rồi chấm bằng
+  bộ đánh giá 0.9.4 đóng băng. H8/H9 không đụng tới.
+- Đối chứng `minimal-v0.2` trên mã hiện tại tái lập đúng từng byte: 36/36, 33/33, 65/65.
+- **Không hồi quy nghiêm trọng.** Mọi số đề án trích từ `minimal-v0.2` giữ nguyên.
+- Thay đổi duy nhất: 2/65 snapshot H5-JS ở hình học sản phẩm (đơn vị 197 → 194, rà 80 → 81, tham khảo 95 → 91,
+  lọc 0). `node-wifi` có cả 6 vị trí có nhãn ở danh sách rà, trước là 5.
+- Thời gian bộ đọc như nhau: tổng 7,77 s và 7,73 s trên 65 snapshot.
+- Quét thật theo cặp trên `st-app`: thời gian chênh dưới 2 % trên bốn đầu vào. Ba đầu vào cho đơn vị giống hệt; đầu
+  vào CF-10 dựng sẵn được sửa.
+- **Khảo sát:** CF-10 có tính hệ thống. v1 bỏ 16 lời gọi ở 12/257 snapshot JS/TS; v2 bỏ 0. Còn một lỗi tách sai
+  của v1 ("dấu phẩy cuối + chú thích dòng", 3 lời gọi) mà v2 giữ nguyên; nó chỉ làm mất khả năng chứng minh literal,
+  tức nghiêng về phía thận trọng. Bộ định vị Python đọc bằng AST nên không mắc lỗi này.
+
+**Đổi:**
+- `ScanCreate.profile` mặc định `minimal-v0.3` (commit `feat(api)!`, BREAKING CHANGE cho lời gọi bỏ trống
+  `profile`). `scan_parity.py` và các test cần `command-injection-v0.1` giờ ghi rõ profile.
+- Biểu mẫu:
+  - mục đầu và mặc định là `minimal-v0.3` ("Cấu hình tối giản (mặc định)");
+  - `minimal-v0.2` theo sau, là "bản tái lập thực nghiệm của đề án", với ghi chú riêng về CF-10.
+
+**Giữ nguyên:** `minimal-v0.2`, dữ liệu thực nghiệm, bộ đánh giá đóng băng, tag `defence-2026-12-02`.
+
+**Đề án:** không số nào đổi. Nếu báo cáo `minimal-v0.3` là cấu hình cuối, chỉ phải viết lại lời văn các dòng CF-01,
+CF-02, CF-07, CF-10 của BANG-SO-LIEU (bảng đầy đủ ở mục 13 của bản ghi).
+
+**Ghi nhận:** khi định hướng, agent phát lại đã in ra một dòng của `artifacts/final-evidence-2026-12/H8H9-PROPOSAL.md`
+qua `grep`. Đó là đề xuất giao thức, không phải dữ liệu H8/H9; không đọc thêm gì.

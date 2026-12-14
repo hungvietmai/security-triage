@@ -16,9 +16,10 @@ và CodeQL. Repository gồm hai phần:
     `multi-cwe-v0.19` (từ 24/11), `multi-cwe-v0.18` (từ 23/11), `multi-cwe-v0.12` (từ 20/11) và `multi-cwe-v0.9` (từ
     18/11, sau phép đo của quy tắc G6). Chế độ rà sâu là `multi-cwe-v0.22` (từ 24/11 tới 25/11: `multi-cwe-v0.20`;
     trước 24/11: `multi-cwe-v0.13`).
-  - **Mặc định của API:** `command-injection-v0.1`, dùng khi lời gọi bỏ trống `profile`; giữ để không
-    đổi hành vi của các bên đang gọi API.
-  - **CI (`scan-parity`):** quét `curling` bằng mặc định của API và so với CLI; quét `pygoat` và
+  - **Mặc định từ 15/12/2026:** `minimal-v0.3`, cho cả biểu mẫu và lời gọi API bỏ trống `profile`.
+    Trước đó API dùng `command-injection-v0.1`. `minimal-v0.2` giữ lại để tái lập thực nghiệm của đề án;
+    so sánh hai bản ở [docs/plans/app-completion-v03.md](docs/plans/app-completion-v03.md).
+  - **CI (`scan-parity`):** quét `curling` với `profile=command-injection-v0.1` ghi rõ và so với CLI; quét `pygoat` và
     `visionmedia/send` với `profile=multi-cwe-v0.8` truyền rõ qua API
     ([docs/validation.md](docs/validation.md)).
 
@@ -445,7 +446,8 @@ nhanh nhưng không kiểm tra hành vi riêng của PostgreSQL. Muốn kiểm t
 service `test` ở trên. CI còn chạy `alembic downgrade base` rồi `upgrade head` để kiểm tra migration hai chiều.
 GitHub Actions có lint/build FE và kiểm tra toàn bộ stack Docker, readiness, proxy,
 worker, schema drift và test API. Job `scan-parity` quét qua API ba nguồn:
-- `curling`, không ghi profile: mặc định của API, `command-injection-v0.1`; kết quả phải bằng CLI.
+- `curling`, ghi rõ `profile=command-injection-v0.1` (cấu hình của CLI; từ 15/12/2026 mặc định của API là
+  `minimal-v0.3`); kết quả phải bằng CLI.
 - `pygoat` (Python và JS/TS), `profile=multi-cwe-v0.8`: một nhóm CWE-22, hai ngôn ngữ hoàn tất, các
   cảnh báo Python đã chốt có trong báo cáo và SARIF.
 - `visionmedia/send`, `profile=multi-cwe-v0.8`: bốn cảnh báo CWE-22 JS/TS đã chốt

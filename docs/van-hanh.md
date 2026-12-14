@@ -128,8 +128,10 @@ Biến môi trường chính nằm ở [README.md](../README.md#cấu-hình): `P
 `S3_SECRET_KEY`, `API_PORT`, `FRONTEND_PORT`, `SCANNER_WORKERS`, `JOERN_IMAGE`. Giá trị mặc định chỉ dành
 cho máy cục bộ.
 
-Một yêu cầu API tạo lượt quét mà không ghi `profile` sẽ chạy `command-injection-v0.1`, để tương thích với
-các script cũ. Biểu mẫu luôn gửi profile và mặc định là `minimal-v0.2`. Script mới nên ghi profile rõ ràng.
+Từ 15/12/2026, cấu hình mặc định là `minimal-v0.3`, cho cả biểu mẫu và một yêu cầu API không ghi `profile`.
+`minimal-v0.2` được giữ lại để tái lập thực nghiệm của đề án. Trước 15/12, yêu cầu API không ghi `profile`
+chạy `command-injection-v0.1`; script cũ cần cấu hình đó phải ghi nó ra, như `experiments/diagnostics/scan_parity.py`.
+So sánh hai phiên bản: [plans/app-completion-v03.md](plans/app-completion-v03.md).
 
 ## 7. Vận hành hằng ngày
 
