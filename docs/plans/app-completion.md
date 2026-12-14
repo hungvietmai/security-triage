@@ -219,6 +219,15 @@ Bản ghi đầy đủ ở mục 12 của [app-completion-cf10.md](app-completio
   - Con số đầu của khảo sát CF-10 thành: trong 35 lời gọi v1 không tách, v2 đọc được 29 (trước 30), 6 chưa biết
     (trước 5).
   - Không có cách viết nào thuộc ba lớp lỗi trên xuất hiện trong dữ liệu đã lưu.
+- **Rà lại sau khi sửa.** Người rà ban đầu chạy lại các ca của mình trên bản `c8b7776b`, từ bộ đọc qua reconcile,
+  evidence tới chính sách:
+  - Phát hiện 1 và 2 nay cho đối số chưa biết, P2, danh sách rà; trước đó là D10_LITERAL, P4, danh sách tham khảo.
+  - `cp.exec?.()` nay giữ vai trò lệnh shell.
+  - Không tìm được cách tách chắc chắn nào cho ra đúng một đối số literal sai. Hai lối đi của bộ đọc nay đều đòi
+    callee có hình dạng của bộ định vị, nên chỉ còn phụ thuộc vào việc span Semgrep đúng bằng biểu thức gọi.
+  - Cái giá, theo hướng an toàn: vài lời gọi trước tách được nay có đối số chưa biết. Ví dụ: `<!--` trong chuỗi,
+    `i-->0` ở dòng sau, `<<`, ép kiểu `<string>`, tên không phải ASCII.
+  - Đề xuất chưa làm: test đối sánh với một bộ phân tích JS thật (espree).
 - **Quét thật theo cặp ở HEAD trên `st-app`.**
   - Năm đầu vào: curling, mẫu tải lên, đầu vào CF-10, `visionmedia/send`, pygoat.
   - Đơn vị giống hệt kết quả của mục 3.8; đầu vào CF-10 vẫn là v0.2 `partial` / v0.3 `completed`, 1 đơn vị P2 ở danh
