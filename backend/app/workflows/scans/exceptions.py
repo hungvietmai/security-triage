@@ -24,6 +24,54 @@ class ScanWithoutResult(NotFoundError):
     detail = "The scan has no stored result"
 
 
+class ScanWithoutPolicy(NotFoundError):
+    """A scan whose profile names no safety policy: it never stored a policy summary or dossiers.
+
+    Kept apart from `UnitNotFound`, so a client can tell "this scan has no policy" from "no such
+    unit".
+    """
+
+    detail = (
+        "This scan's profile names no safety policy; no policy summary or evidence dossier "
+        "was stored for it"
+    )
+
+
+class DossierNotFound(NotFoundError):
+    """A unit of a policy scan whose stored assessment holds no evidence dossier."""
+
+    detail = "No evidence dossier was stored for this unit"
+
+
+class SnapshotNotFound(NotFoundError):
+    detail = "Source snapshot not found in this project"
+
+
+class SnapshotNotReady(ConflictError):
+    detail = "The source snapshot is not ready to be scanned"
+
+
+class UploadRejected(AppError):
+    """An uploaded archive that cannot become a snapshot; the detail says why."""
+
+    status_code = 422
+    detail = "The uploaded archive was rejected"
+
+
+class UploadTooLarge(AppError):
+    status_code = 413
+    detail = "The uploaded archive exceeds the size limit"
+
+
+class StorageUnavailable(AppError):
+    status_code = 503
+    detail = "The object store (SeaweedFS) is unavailable; the upload was not stored"
+
+
+class ReviewNotAllowed(ConflictError):
+    detail = "Only a unit of a completed or partial scan can be reviewed"
+
+
 class ScansNotComparable(ConflictError):
     """Two scans that cannot be compared: not finished, or not of the same snapshot."""
 

@@ -279,7 +279,9 @@ def test_g10_filters_what_both_sources_prove_and_keeps_the_rest_with_its_reason(
     assert proof["expression"] == _region(3)
     # The reason no longer says the family has no filter condition.
     assert "chưa có điều kiện gạn" not in filtered["reason"]
-    assert "Đã gạn khỏi danh sách rà chính" in filtered["reason"]
+    assert "chưa có điều kiện lọc" not in filtered["reason"]
+    # The API serves the stored "Đã gạn" as "Đã lọc" (app.workflows.scans.terms).
+    assert "Đã lọc khỏi danh sách rà chính" in filtered["reason"]
 
     assert _kept(units[4]) == ["sql_text_not_proven"]
     assert units[4]["adjudication"]["examined"]["proofs"][0]["not_proven"] == "parameter"

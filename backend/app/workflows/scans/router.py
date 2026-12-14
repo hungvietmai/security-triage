@@ -7,7 +7,7 @@ from fastapi import APIRouter, status
 from app.core.config import get_settings
 from app.core.database import SessionDep, get_or_raise
 from app.core.exceptions import ErrorResponse
-from app.core.pagination import PageParamsDep
+from app.core.pagination import PageParamsDep, PageResult
 from app.features.projects.dependencies import ProjectDep
 from app.features.scans.models import Scan
 from app.workflows.scans import compare, report, service
@@ -31,6 +31,7 @@ from app.workflows.scans.schemas import (
     UnitPage,
 )
 from app.workflows.scans.task import run_scan
+from app.workflows.scans.terms import display_sarif, display_terms
 
 router = APIRouter(tags=["scans"])
 NOT_FOUND: dict[int | str, dict[str, Any]] = {
@@ -50,11 +51,13 @@ def _accepted(scan: Scan) -> ScanAccepted:
     status_code=status.HTTP_202_ACCEPTED,
     responses={
         **NOT_FOUND,
+        409: {"model": ErrorResponse, "description": "The source snapshot is not ready"},
         503: {"model": ErrorResponse, "description": "The scan queue is unavailable"},
     },
 )
 def create_scan(project: ProjectDep, payload: ScanCreate, session: SessionDep) -> ScanAccepted:
-    """Queue a scan of a named npm package version or GitHub commit; the server builds the URL.
+    """Queue a scan of a named npm package version or GitHub commit (the server builds the URL),
+    or of a snapshot the project already holds (an uploaded archive, or a source scanned before).
 
     When the queue (Redis) cannot be reached the scan is recorded as failed with the reason and
     the answer is 503: no scan is left queued without a message.
@@ -151,7 +154,14 @@ def list_units(
         family=family,
         order=order,
     )
-    return UnitPage.from_result(units)
+    return UnitPage.from_result(
+        PageResult(
+            items=display_terms(list(units.items)),
+            total=units.total,
+            limit=units.limit,
+            offset=units.offset,
+        )
+    )
 
 
 @router.get("/scans/{scan_id}/units/{unit_id}", response_model=UnitDetail, responses=NOT_FOUND)
@@ -165,7 +175,7 @@ def get_unit(scan: ScanDep, unit_id: uuid.UUID, session: SessionDep) -> UnitDeta
         position = positions.get(finding["id"])
         finding["sarif_run_index"] = position[0] if position else None
         finding["sarif_result_index"] = position[1] if position else None
-    return UnitDetail.model_validate(detail)
+    return UnitDetail.model_validate(display_terms(detail))
 
 
 @router.get("/scans/{scan_id}/report", response_model=ScanReport, responses=NOT_FOUND)
@@ -178,7 +188,7 @@ def get_report(scan: ScanDep, session: SessionDep) -> ScanReport:
     built = report.build_report(session, scan)
     runs = service.scan_tool_runs(session, scan, read_object=_stored_object)
     built["incomplete_tool_runs"] = [run for run in runs if run["status"] != "completed"]
-    return ScanReport.model_validate(built, from_attributes=True)
+    return ScanReport.model_validate(display_terms(built), from_attributes=True)
 
 
 @router.get(
@@ -189,7 +199,7 @@ def get_report(scan: ScanDep, session: SessionDep) -> ScanReport:
 )
 def get_sarif(scan: ScanDep, session: SessionDep) -> SarifLog:
     """Every original alert as SARIF 2.1.0; filtered candidates carry a suppression."""
-    return SarifLog.model_validate(report.build_sarif(session, scan))
+    return SarifLog.model_validate(display_sarif(report.build_sarif(session, scan)))
 
 
 @router.get(
@@ -211,5 +221,5 @@ def compare_scans(scan: ScanDep, baseline_id: uuid.UUID, session: SessionDep) ->
     baseline = get_or_raise(session, Scan, baseline_id, ScanNotFound)
     reader = compare.object_reader(get_settings().s3_bucket)
     return ScanComparison.model_validate(
-        compare.compare_scans(session, scan, baseline, read_object=reader)
+        display_terms(compare.compare_scans(session, scan, baseline, read_object=reader))
     )

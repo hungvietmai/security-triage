@@ -18,7 +18,13 @@ from app.features.scans.models import Scan
 from app.features.triage.models import LocationUnit, UnitAssessment
 from app.workflows.scans import service
 from app.workflows.scans.dependencies import ScanDep
-from app.workflows.scans.exceptions import ScanWithoutResult, UnitNotFound
+from app.workflows.scans.exceptions import (
+    DossierNotFound,
+    ScanWithoutPolicy,
+    ScanWithoutResult,
+    UnitNotFound,
+)
+from app.workflows.scans.terms import display_terms
 
 # States in which a scan holds no stored result: queued and running scans have none yet,
 # and a failed, interrupted or cancelled one never stores any (lifecycle). A `partial`
@@ -105,7 +111,7 @@ def scan_policy(scan: Scan) -> dict[str, Any]:
     require_result(scan)
     languages: dict[str, dict[str, Any]] | None = scan.config.get("safety_policy")
     if not languages:
-        raise UnitNotFound()
+        raise ScanWithoutPolicy()
     first = next(iter(languages.values()))
 
     def total(key: str) -> int:
@@ -129,7 +135,7 @@ def scan_policy(scan: Scan) -> dict[str, Any]:
 def unit_dossier(session: Session, scan: Scan, unit_id: uuid.UUID) -> dict[str, Any]:
     require_result(scan)
     if not scan.config.get("safety_policy"):
-        raise UnitNotFound()
+        raise ScanWithoutPolicy()
     row = session.execute(
         select(LocationUnit.id, UnitAssessment.disposition, UnitAssessment.evidence)
         .join(UnitAssessment, UnitAssessment.unit_id == LocationUnit.id)
@@ -139,7 +145,7 @@ def unit_dossier(session: Session, scan: Scan, unit_id: uuid.UUID) -> dict[str, 
         raise UnitNotFound()
     evidence: dict[str, Any] = row.evidence or {}
     if not evidence.get("dossier"):
-        raise UnitNotFound()
+        raise DossierNotFound()
     return {
         "unit_id": row.id,
         "scan_status": scan.status,
@@ -155,7 +161,7 @@ def get_scan_policy(scan: ScanDep) -> ScanPolicy:
 
     404 for a scan of any profile that names no safety policy.
     """
-    return ScanPolicy.model_validate(scan_policy(scan))
+    return ScanPolicy.model_validate(display_terms(scan_policy(scan)))
 
 
 @router.get(
@@ -165,4 +171,4 @@ def get_unit_dossier(scan: ScanDep, unit_id: uuid.UUID, session: SessionDep) -> 
     """The evidence dossier of a unit: who reported it, where, on what code evidence, under
     which conditions and assumptions, with what coverage, why it has its place, and what was
     decided against what the rule proposed."""
-    return UnitDossier.model_validate(unit_dossier(session, scan, unit_id))
+    return UnitDossier.model_validate(display_terms(unit_dossier(session, scan, unit_id)))

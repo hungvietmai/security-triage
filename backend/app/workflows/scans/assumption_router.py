@@ -8,6 +8,7 @@ from app.core.exceptions import ErrorResponse
 from app.workflows.scans.assumption_schemas import Reading, UnitAssumptions
 from app.workflows.scans.assumption_service import unit_assumptions
 from app.workflows.scans.dependencies import ScanDep
+from app.workflows.scans.terms import display_terms
 
 router = APIRouter(tags=["scans"])
 NOT_FOUND: dict[int | str, dict[str, Any]] = {
@@ -29,4 +30,6 @@ def get_unit_assumptions(
     decision changes. `reading=strict` also counts the shell a platform chooses for a command
     string (COMSPEC on Windows).
     """
-    return UnitAssumptions.model_validate(unit_assumptions(session, scan, unit_id, reading=reading))
+    return UnitAssumptions.model_validate(
+        display_terms(unit_assumptions(session, scan, unit_id, reading=reading))
+    )
