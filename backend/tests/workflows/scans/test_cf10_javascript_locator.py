@@ -46,7 +46,7 @@ from app.scanners.profile import (
 )
 from app.scanners.provenance import pinned_file
 from app.scanners.semgrep import stage_rule
-from app.triage import sinks_javascript
+from app.triage import sinks_javascript, sinks_javascript_v2
 from app.workflows.scans import task as scan_module
 from app.workflows.scans.analysis import scan_language
 from app.workflows.scans.families import FAMILY_OF_PROFILE
@@ -68,6 +68,9 @@ PREDECESSOR_HASHES = {
 # Reader v1, which every profile without the key reads with: byte for byte as at the release tag.
 V1_READER = "backend/app/triage/sinks_javascript.py"
 V1_READER_SHA256 = "96f0bf2bbb3ee1689938260937ca0a943a0756385cd7c7ea26eba9dfc39279d3"
+# Reader v2 as reviewed on 2026-12-15 (cf10 doc section 12): the reader of the default minimal-v0.3.
+# Changing it changes what the default profile reports; record the change and update this pin.
+V2_READER_SHA256 = "c8b7776bfc1b7998e5c1135f78b98222d9d5beeef6536653ee409086d64ae1b4"
 FAMILY = "command-injection"
 PATH_FAMILY = "path-traversal"
 G6 = "G6_JS_SERVER_CHOSEN_PATH"
@@ -361,6 +364,11 @@ def test_reader_v1_is_byte_identical_so_every_old_profile_reads_as_before() -> N
     data = Path(sinks_javascript.__file__).read_bytes()
     assert Path(sinks_javascript.__file__).as_posix().endswith(V1_READER.removeprefix("backend/"))
     assert hashlib.sha256(data).hexdigest() == V1_READER_SHA256
+
+
+def test_reader_v2_is_the_reviewed_reader_of_the_default_profile() -> None:
+    data = Path(sinks_javascript_v2.__file__).read_bytes()
+    assert hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == V2_READER_SHA256
 
 
 def test_the_member_is_js_min_v0_1_with_only_the_reader_key_added() -> None:

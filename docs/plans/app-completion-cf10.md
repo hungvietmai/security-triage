@@ -432,7 +432,7 @@ Nhật ký ở `D:\security-triage\artifacts\app-completion-v03\survey-hardened\
   được đầu vào cho cách tách chắc chắn mà sai. Phép kiểm vẫn được thêm. Quy tắc `...` và `>` là phần thêm ngoài danh
   sách của lượt rà soát (mục 12.1, ý 5), mỗi quy tắc có test đỏ.
 - Đỏ, lần đầu (114 test, bộ đọc `c49f6c22…`): **17 failed, 97 passed**. Mọi thất bại ở chính khẳng định dự kiến; test
-  lượt quét HTML thất bại ở `('P4', 'reference') != ('P4', 'reference')`: dưới `minimal-v0.3` đơn vị hai công cụ của một
+  lượt quét HTML thất bại ở khẳng định `(tier, list) != ('P4', 'reference')`: dưới `minimal-v0.3` đơn vị hai công cụ của một
   lệnh chèn thật nằm ở P4, danh sách tham chiếu.
 - Khi chạy xanh lần đầu, hai điều được sửa: (a) giá trị kỳ vọng `value_kind` của `req.query.cmd` là `expression`, không
   phải `name` (test đó vốn đỏ ở khẳng định sink kind, trước khẳng định này); (b) lời gọi `cp.exec<string>(…/* ) */)` bị
