@@ -713,16 +713,21 @@ raises on such a call; use it only where losing a call silently is wrong.
 Reader v2 (`triage/sinks_javascript_v2.py`, CF-10, `docs/plans/app-completion-cf10.md`) is opt-in
 by the language-config key `"javascript_locator": "javascript-sinks-v2"`; only
 `command-injection-js-min-v0.2` (the JavaScript CWE-78 member of `minimal-v0.3`) names it, and
-without the key `analysis._locate_sinks` reads with v1, byte for byte. v2 reads every call v1 splits
-exactly as v1, except (review of 15/12, cf10 doc section 12) a call whose text holds an HTML-like
-comment (`<!--`, or `-->` at a line start) or whose split callee is not a locator shape
-(`_CALLEE_SHAPE`), which keeps `arguments_unknown`, and an optional call `cp.exec?.()`, whose `?.`
-is left out when the sink kind is resolved; v1 keeps those defects on purpose, for the old profiles.
-Any other located call is split by a lexer that follows strings, template literals, comments and
-regular expressions, and where any reading is uncertain (also non-ASCII text in code, a `<` where an
-operand is expected, a `/` after a postfix `!` or a type-argument `>` that reads differently both
-ways) the call stays located with `arguments_unknown`. No change may make v2 leave out a call it
-kept: a new guard only withholds arguments. Because a recovered call can turn a partial run
+without the key `analysis._locate_sinks` reads with v1, byte for byte. In v2 a lexer that follows
+strings, template literals, comments and regular expressions decides every argument boundary;
+v1's record is reused only where v1 cuts at the same places (cf10 doc section 13: a differential
+check against `@babel/parser` found v1 cuts that no parser shares, such as a quote inside a
+template's `${}` or a comment-only slot after a trailing comma). Where the lexer is uncertain (two
+readings that differ, non-ASCII text in code, a `<` where an operand is expected, a `<` that may
+open a JSX tag or a type after `)`, `}`, `await`, `yield` or `>`, an argument-list comma between a
+`<` and a `>`) the call stays located with `arguments_unknown`, unless a second lexer reading that
+knows which `)` ends a call or a statement head confirms v1's cut exactly. A call whose text holds
+an HTML-like comment (`<!--`, or `-->` at a line start) or whose callee is not a locator shape
+(`_CALLEE_SHAPE`) keeps `arguments_unknown` (review of 15/12, section 12), and an optional call
+`cp.exec?.()` has its `?.` left out when the sink kind is resolved; v1 keeps all these defects on
+purpose, for the old profiles. `experiments/tests/test_reader_v2_differential.py` checks a
+generated corpus against the parser in CI. No change may make v2 leave out a call it kept: a new
+guard only withholds arguments. Because a recovered call can turn a partial run
 complete while an alert inside a callback is still attributed to the enclosing call by containment,
 `profile.check_javascript_locator`
 refuses the key on a config with any `adjudication` key or Bandit, when the profile is loaded and

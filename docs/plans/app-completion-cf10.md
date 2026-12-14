@@ -513,3 +513,247 @@ H3-JS new 244/0/0; H2+J1 new 656/1/0.
   không dùng Docker ở lượt này); `experiments/tests`; đo lại thời gian bộ đọc.
 - v1 giữ các lỗi của mục 12.1 (hồ sơ cũ). Nếu muốn sửa cho hồ sơ cũ, phải làm qua phiên bản bộ đọc và hồ sơ mới.
 - Cách gắn cảnh báo theo lời gọi bao gần nhất (mục 10) vẫn chưa làm; quy tắc fail-closed giữ nguyên.
+
+## 13. Kiểm tra vi sai bộ đọc v2 với trình phân tích JavaScript thật (15/12/2026, lượt hai)
+
+Câu hỏi: bộ đọc v2 có bao giờ trả một cách tách **đã biết** khác danh sách đối số mà một trình phân tích JavaScript
+thật đọc ra không; và đóng lỗi còn lại của mục 12.1 ý 5 (cắt sai trên đường dùng lại cách tách của v1). Làm trên nhánh
+`fix/reader-v2-differential` (worktree riêng `D:\security-triage-app-diff`, tách từ `feat/app-completion` tại
+`7c6ab5f`), chưa đẩy, chưa gộp; bản đang triển khai vẫn chạy `c8b7776b…`.
+
+SHA-256 mới của `sinks_javascript_v2.py`: `0b244270d5cc8bcb6c06e9cfc58c8e07eea7b8094d4bfb4c597bc1d7d948b6f3`
+(trước: `c8b7776b…`, mục 12). Bộ đọc v1 không đổi một byte (`96f0bf2b…279d3`). Đầu ra, script và nhật ký ở
+`D:\security-triage\artifacts\app-completion-v03\differential\` (thư mục mới; không ghi đè gì của các lượt trước;
+`SHA256SUMS.txt`). Không mở gì thuộc H8/H9; không chạy công cụ quét, không Docker.
+
+### 13.1 Cách làm
+
+- **Oracle.** `experiments/locators/call-arguments-ast.cjs` gọi `@babel/parser` 7.29.9 (bản ghim trong
+  `experiments/locators/package-lock.json`, cùng gói mà `pair-javascript-ast.cjs` dùng): `parseExpression` trên chính
+  văn bản lời gọi, `errorRecovery: false`, `createParenthesizedExpressions: true`, các `allow*OutsideFunction` và
+  `allowSuperOutsideMethod` (văn bản cắt từ thân hàm có thể chứa `await`, `yield`, `super`). Tám cấu hình: `script` và
+  `module` × không plugin, `jsx`, `typescript`, `typescript`+`jsx`. Với mỗi cấu hình đọc được, helper trả về các
+  **ô đối số**: văn bản giữa `(` của danh sách đối số, các dấu phẩy phân cách và `)` của lời gọi ngoài cùng (ô sau dấu
+  phẩy cuối không phải đối số). Ô giữ chú thích và khoảng trắng quanh đối số như khoảng đối số của bộ đọc, nên so sánh
+  là **so khớp chính xác** sau khi cắt khoảng trắng hai đầu, không chuẩn hóa gì thêm. Độ lệch UTF-16 của Babel không
+  dùng tới: helper cắt văn bản trong JavaScript.
+- **Phân loại** (`experiments/reader_v2_differential.py`): `known_equal`; `known_different` (v2 trả đối số đã biết và
+  ít nhất một cấu hình đọc được cho danh sách khác, hoặc không đọc văn bản thành một lời gọi); `unknown`
+  (`arguments_unknown`); `dropped` (v2 bỏ ra); `parser_error` (không cấu hình nào đọc được; bỏ qua, có đếm). **Quy tắc
+  phán xét:** cách tách đã biết phải khớp **mọi** cấu hình đọc được văn bản, vì bộ định vị báo cả tệp JavaScript lẫn
+  TypeScript và bộ đọc không biết văn bản đến từ loại tệp nào. Văn bản mà các cấu hình đọc khác nhau được đếm riêng
+  (`dialect_ambiguous`). Cũng so callee (bỏ chú thích và khoảng trắng) của mọi bản ghi, kể cả bản ghi chưa biết đối số.
+- **Kho sinh:** xác định theo seed (mặc định 20261215), 5 000 văn bản duy nhất, 10 lớp đặc trưng chia đều: chuỗi
+  (nháy, backtick, dấu phẩy, ngoặc, thoát), template lồng `${}` có chuỗi và template bên trong, chú thích mọi kiểu (có
+  ngoặc, ô chỉ có chú thích), regex và phép chia sau nhiều loại token, TypeScript (generic, `as`, `satisfies`, `!`,
+  chú thích kiểu), JSX, lời gọi và literal (lời gọi tùy chọn, spread, hàm mũi tên, object, mảng), `after_tokens`
+  (toán hạng sau `await`, `yield`, `>`, `)`…), `parentheses` (`)` rồi `/`: đầu câu lệnh, lời gọi, biểu thức trong
+  ngoặc, hàm TypeScript không thân, kiểu TypeScript trong ngoặc) và tổ hợp. Đầu vào chỉ là cú pháp trung tính.
+- **Kho đã lưu:** mọi lời gọi được định vị trong H5-JS, H5 dev-check, H4-JS, H4 dev-check, H3-JS và H2+J1 (cùng tập,
+  danh sách việc, kiểm SHA-256 tệp nén và cách giải nén của `survey-hardened/scripts/reader_survey_hardened.py`; bản
+  ghi của bộ đọc lấy trên tệp nguồn đầy đủ): 2 007 văn bản lời gọi khác nhau. Hai snapshot H2 không giải nén được trên
+  Windows (như mục 12.5); một việc H4-JS không có đầu ra lưu. Script: `scripts/differential_stored.py`.
+
+### 13.2 Trước khi sửa (v2 `c8b7776b…`)
+
+| Kho | Văn bản | `known_equal` | `known_different` | `unknown` | `dropped` | `parser_error` |
+|---|---|---|---|---|---|---|
+| Sinh, seed 20261215 | 5 000 | 2 271 | **355** | 1 758 | 75 | 541 (10,8 %) |
+| Sinh, seed 1 / 2 / 3 / 4 / 5 | 5 000 mỗi seed | — | **342 / 313 / 310 / 344 / 334** | — | — | — |
+| Đã lưu (mọi tập, mọi nhánh) | 4 978 lời gọi (2 007 văn bản khác nhau) | 4 961 | **3** | 12 | 0 | 2 (một lời gọi, hai nhánh) |
+
+**Lớp lỗi** (kho sinh, seed 20261215; `scripts/defect_classes.py`, theo quy tắc nào chấm dứt nó):
+
+| Lớp | Số | Đường | Chỗ sửa |
+|---|---|---|---|
+| Ô chỉ có chú thích (sau dấu phẩy cuối, hoặc là toàn bộ nội dung) bị v1 tính là một đối số | 131 | v1 | cổng v1/bộ từ tố (l. 711–750) |
+| Bộ từ tố không chắc mà v1 vẫn tách: `<` ở chỗ cần toán hạng (`<T,>(x) => x`, JSX), `/` đọc hai cách | 87 | v1 | cổng |
+| Dấu phẩy mức danh sách đối số nằm giữa `<` và `>` (đối số kiểu TypeScript: `new Map<string, number>()`, `x as Record<A, B>`, `a < b, c > (d)`) | 67 + 47 | v1 + bộ từ tố | `_comma_in_angles` (l. 517), `_Split.certain` (l. 570) |
+| Dấu nháy hoặc backtick trong `${}` của template (lỗi còn lại của mục 12.1 ý 5) | 13 | v1 | cổng |
+| `<` có thể mở thẻ JSX hay kiểu sau `)`, `}`, `await`, `yield`, `>` (`await <p>a, b</p>`, `y > <p>a, b</p>`) | 6 + 3 | v1 + bộ từ tố | `_may_open_tag` (l. 255), `_Structure.loose` (l. 160, 431) |
+| Regex v1 không nhận ra (sau `typeof` và một khoảng trắng), chứa dấu phẩy | 1 | v1 | cổng |
+
+Thêm một lớp, dựng tay khi thử các ca (không có trong kho sinh trước khi thêm lớp `parentheses`): regex sau `if (x)` có
+dấu nháy, v1 đọc dấu nháy là đầu chuỗi (`cp.exec(a, function () { if (x) /'/.test(y); }, b, …)`: v1 hai đối số, thật
+bốn).
+
+**Trên dữ liệu đã lưu:** 3 lời gọi, cùng một lớp (ô chỉ có chú thích): H3-JS nhánh `new`,
+`h3-serverless__serverless-at-681ca039550c`, `packages/mcp/src/lib/project-finder.js` dòng 23, 58, 63,
+``execAsync(`find "${rootDir}" …`, { maxBuffer: … }, // Increase buffer size …\n)``: v1 (và v2 `c8b7776b`) trả ba đối
+số, đối số thứ ba là chú thích. Ảnh hưởng thực tế: không có. Kind là `exec` nên vai trò luôn là `shell_command`; không
+có chứng minh literal (đối số đầu là template, và có hơn một đối số); đối số 0 giữ nguyên span nên phép đối chiếu điểm
+cuối luồng không đổi. Không có lớp nào khác xuất hiện trong dữ liệu đã lưu.
+
+### 13.3 Sửa đổi (chỉ trong v2)
+
+1. **Bộ từ tố quyết định mọi ranh giới** (hàm `read_javascript_sink_output_v2`, l. 711–750). Bản ghi của v1 chỉ được
+   dùng khi `_split` chắc chắn, callee đúng hình dạng, và v1 cắt ở **cùng `(` và cùng các khoảng đối số**
+   (`_argument_ranges(...) == split.ranges`; so `(` riêng vì lời gọi không đối số không có khoảng nào). Khi bộ từ tố
+   chắc chắn mà v1 cắt chỗ khác, dùng cách tách của bộ từ tố, như với lời gọi v1 không tách được. Khi bộ từ tố không
+   chắc, xem ý 4; còn lại là `arguments_unknown`.
+2. **Đối số kiểu TypeScript** (`_Structure.angles`, `_comma_in_angles`, `_Split.certain`). Bộ từ tố ghi mọi `<` và
+   `>` trong mã (trừ `>` của `=>`) cùng ngoặc mở bao trong cùng. Một dấu phẩy của danh sách đối số mà trước nó còn một
+   `<` chưa được `>` nào đóng (đếm không xuống dưới 0) và sau nó có một `>` cùng mức thì cách tách không chắc. Trong
+   đối số kiểu, mọi `>` đều đóng một `<`, nên mọi dấu phẩy nằm trong đối số kiểu đều bị bắt. Quy tắc cố ý rộng hơn:
+   `a < b, c > d` cũng thành không chắc. Callee vẫn được lấy.
+3. **`<` sau token để ngỏ** (`_may_open_tag`, `_Structure.loose`). Sau `)`, `}`, `++`, `--`, từ khóa ngữ cảnh,
+   `!` hậu tố hoặc `>`, nếu sau `<` (bỏ khoảng trắng và chú thích) là một ký tự tên, `>` hoặc ký tự không phải ASCII,
+   thì cách tách không chắc. Cách đọc vẫn tiếp tục như cũ (coi `<` là toán tử) để vẫn tìm được callee: không lời gọi
+   nào bị bỏ ra vì quy tắc này. Cờ `loose` không tham gia so sánh hai cách đọc; một văn bản là `loose` nếu một trong hai
+   cách đọc là `loose`.
+4. **Cách đọc thứ hai, chỉ để xác nhận v1** (`_lex(..., heads=True)`, `_after_parenthesis` l. 453, `_HEAD_WORDS`,
+   `_NOT_CALLEES`). Khi bộ từ tố không chắc và v1 tách ra một callee đúng hình dạng, bản ghi của v1 vẫn được dùng nếu
+   một cách đọc thứ hai chắc chắn và cắt đúng chỗ v1 cắt. Cách đọc này biết `)` nào kết thúc cái gì:
+   - `)` của đầu câu lệnh `if`, `while`, `for`, `with`: sau đó là regex;
+   - `)` của danh sách đối số một lời gọi (`(` đứng sau một tên không phải từ khóa, hoặc sau tên thuộc tính), hoặc của
+     biểu thức trong ngoặc ở chỗ không thể là kiểu TypeScript (sau `(`, `,`, `[`, `{`, `;`, `}` hoặc toán tử số học hay
+     một ngôi): sau đó là phép chia;
+   - mọi `)` khác vẫn đọc cả hai cách, đặc biệt danh sách tham số của `function`, kiểu trong ngoặc (sau `:`, `=`, `|`,
+     `&`, `?`, `<`, `>`, `as`…) và `for await (`. Oracle xác nhận TypeScript đọc regex sau `function f(x: T)` (khai báo
+     không thân) và sau `let v: (T)` khi có xuống dòng.
+
+   Cách đọc này **không bao giờ tự đưa ra cách tách**. Nó chỉ để một cách tách mà `c8b7776b` vốn đã trả (của v1) đi
+   qua, nên không thể chuyển lời gọi nào từ chưa biết sang đã biết.
+
+   Lý do cần ý 4: chỉ với ý 1–3, cái giá trên dữ liệu đã lưu là một lời gọi H5-JS, `h5-npm-bwm-ng-at-0.1.1`
+   `bwm-ng.js:17` (`… parseInt(ifdata[3])/30 …` trong hàm gọi lại; v1 tách đúng, bộ từ tố rẽ nhánh ở `/` sau `)`).
+   Trong lượt phát lại đã ghi `runs/v03-plain-h5flow-jsmin02`, đơn vị này là P1, `strong_flow` (điểm cuối luồng CodeQL
+   khớp đối số 0). Khi đối số chưa biết, `_argument_span` không tìm được đối số, điểm cuối thành `endpoint_mismatch`,
+   mất `strong_flow` và hạ bậc. Có đo một biến thể dùng luật `)` này cho chính bộ từ tố
+   (`scratchpad`, không giữ). Trên kho sinh nó đưa 182 văn bản từ chưa biết sang đã biết và 11 văn bản từ bị bỏ sang
+   đã biết, vượt khỏi việc làm cứng nên không dùng.
+
+Không đổi: chú thích kiểu HTML, kiểm hình dạng callee, `?.` của lời gọi tùy chọn, quy tắc không-ASCII (mục 12.2); v1.
+
+### 13.4 Sau khi sửa (v2 `0b244270…`)
+
+**Kho sinh**, 6 seed × 5 000 văn bản, chuyển trạng thái so với `c8b7776b` (`generated-transitions-6-seeds.txt`):
+
+| Seed | `known_different` trước → sau | → `known_equal` | → `unknown` | Cái giá: `known_equal` → `unknown` | Các chuyển khác |
+|---|---|---|---|---|---|
+| 20261215 | 355 → **0** | 145 | 210 | 128 / 2 271 (5,6 %) | 0 |
+| 1 | 342 → **0** | 146 | 196 | 126 / 2 302 | 0 |
+| 2 | 313 → **0** | 126 | 187 | 121 / 2 317 | 0 |
+| 3 | 310 → **0** | 141 | 169 | 150 / 2 327 | 0 |
+| 4 | 344 → **0** | 139 | 205 | 128 / 2 322 | 0 |
+| 5 | 334 → **0** | 146 | 188 | 123 / 2 242 | 0 |
+
+"Các chuyển khác" gồm chưa biết → đã biết, bị bỏ → bất kỳ, đã biết → bị bỏ: đều 0 ở mọi seed. Số `dropped` giữ nguyên
+(75 ở seed 20261215). Callee lệch so với oracle: 0 ở cả bản ghi đã biết lẫn chưa biết (trước: 0 và 0). 36 văn bản đọc
+khác nhau giữa các phương ngữ. Cái giá trên kho sinh chủ yếu là văn bản TypeScript/JSX mà v1 tình cờ tách đúng
+(`<string>cmd`, `<T>x` sau `)`), các phép so sánh quanh dấu phẩy (`a < b, c > d`), và `/` sau `)` của lời gọi trên kết quả
+một lời gọi khác (`f(a)(b) / 2, g(c)(d) / 3`). Kho sinh được dựng để dồn các cú pháp khó, nên tỉ lệ 5–6 % không đại diện
+cho mã thật.
+
+**Kho đã lưu** (`stored-c8b7776b-vs-0b244270.json`):
+
+| Tập | Nhánh | Lời gọi | `c8b7776b`: đã biết đúng / khác / chưa biết | `0b244270` | Bản ghi đổi |
+|---|---|---|---|---|---|
+| H5-JS | base, flow | 1 279 mỗi nhánh | 1 275 / 0 / 4 | 1 275 / 0 / 4 | 0 |
+| H5 dev-check | base, flow | 14 | 14 / 0 / 0 | như cũ | 0 |
+| H4-JS | base, flow | 303 | 302 / 0 / 1 | như cũ | 0 |
+| H4 dev-check | flow | 14 | 14 / 0 / 0 | như cũ | 0 |
+| H3-JS | new | 244 | 241 / **3** / 0 | **244 / 0 / 0** | **3** |
+| H3-JS | base | 220 | 220 / 0 / 0 | như cũ | 0 |
+| H2+J1 | base | 651 | 649 / 0 / 1 (+1 parser_error) | như cũ | 0 |
+| H2+J1 | new | 657 | 655 / 0 / 1 (+1 parser_error) | như cũ | 0 |
+
+- `known_different` 3 → **0**; cái giá trên dữ liệu đã lưu: **0** lời gọi; không lời gọi nào chuyển chưa biết → đã biết
+  hay bị bỏ. Ba bản ghi đổi là ba lời gọi `serverless` ở mục 13.2: nay hai đối số, đúng như oracle.
+- **H5-JS và J1: 0 bản ghi đổi.** Đầu vào của `_locate_sinks` cho hai lượt phát lại đã ghi (`runs/v03-plain-h5flow-jsmin02`,
+  `artifacts/app-completion-cf10/replay/patched`) vì thế giống hệt, nên số hình học sản phẩm H5-JS của `minimal-v0.3`
+  (194 / 81 / 91 / 0 / 22) giữ nguyên. Đây là suy luận từ đầu vào bằng nhau, không phải lượt phát lại mới.
+- **Không kiểm được:** một lời gọi (H2, `h2-cloudflare__workers-sdk-at-99b1f328a9af`,
+  `packages/miniflare/src/runtime/index.ts:287`, hai nhánh). Văn bản dùng `this.#process`, mà Babel không đọc được
+  ngoài lớp khai báo nó. Hai bộ đọc trả cùng một bản ghi (đã biết, ba đối số). Mắt thường thấy cách tách đúng, nhưng
+  oracle không xác nhận được.
+
+### 13.5 Kiểm thử
+
+Lệnh: từ `backend/` với `PYTHONUTF8=1`; bộ experiments chạy như CI, bằng Python 3.12, `pyyaml==6.0.3` và
+`jsonschema==4.26.0`, cài offline từ bộ nhớ đệm của uv. Python 3.11 của máy báo thêm 4 lỗi import, vì cú pháp
+`type X = …` chỉ có từ 3.12. Nhật ký ở `differential\logs\`.
+
+- **Test CI mới** `experiments/tests/test_reader_v2_differential.py` (4 test, khoảng 2 giây) chạy kho sinh với seed
+  20261215, 5 000 văn bản, qua bộ đọc v2 của hồ sơ mặc định. Khẳng định:
+  - 0 `known_different`;
+  - mọi văn bản v2 bỏ ra thì v1 cũng bỏ ra;
+  - chống đạt rỗng: kho đủ lớn và đủ đọc được (`parser_error` ≤ 15 %, `known_equal` ≥ 1 800, `unknown` ≥ 1 000,
+    `dialect_ambiguous` ≥ 10), mỗi lớp có ≥ 150 văn bản đọc được và ≥ 30 `known_equal`;
+  - oracle bắt được ba cách đọc sai đã biết của v1.
+
+  Test chỉ bỏ qua, kèm lý do, khi thiếu `node` hoặc `@babel/parser`; helper lỗi thì test lỗi. Job `experiments` của CI
+  đã có sẵn bước `npm --prefix experiments/locators ci --ignore-scripts`.
+- **Mức bộ đọc** (`tests/triage/test_sinks_javascript_v2.py`, các test mới đều dựng tay, tối thiểu):
+  - `LEXER_OVER_V1` (5): template có nháy trong `${}`, cho `exec` và `spawn`; ba ô chỉ có chú thích;
+  - `NOW_UNCERTAIN` (8): hai ca đối số kiểu, `a < b, c > (d)`, JSX sau `await` và sau `>`, regex có nháy sau
+    `if (x)`, kiểu TypeScript trong ngoặc và hàm không thân (cách đọc thứ hai không được chấp nhận các ca này);
+  - `COST` (2): `a < b, c > d` và `f(a)(b) / 2, g(c)(d) / 3`;
+  - 2 test callee của văn bản `loose` có chú thích trong callee;
+  - `READ_BY_V1` thêm 3 ca mà cách đọc thứ hai xác nhận: `f(x) < y`, và hình dạng `parseInt(...)/30` của lời gọi
+    H5-JS (dựng tay).
+- **Mức lượt quét** (`test_cf10_javascript_locator.py`): `test_a_quote_in_a_template_substitution_does_not_decide_the_argument_role`.
+  Đầu vào ``cp.spawn(`${'`,`' + req.query.cmd}`)``. Dưới `minimal-v0.3` đơn vị của cảnh báo Semgrep trên
+  `req.query.cmd` có vai trò `executable` (đối số 0, đúng), không có `D10`, không có `blocker_proof`, không gì bị lọc.
+  Dưới `minimal-v0.2` vai trò vẫn là `argument_list`, lấy từ cách cắt sai của v1 (giữ để tái lập).
+- Ghim `V2_READER_SHA256` đổi sang `0b244270…`. Test ghim v1 (`96f0bf2b…`) giữ nguyên và xanh.
+- **Đỏ:** chạy hai tệp test với `c8b7776b` đặt tạm vào chỗ, rồi trả lại và kiểm SHA-256 sau khi trả. Kết quả
+  **19 failed, 118 passed**:
+  - 17 test bộ đọc mới;
+  - test ghim;
+  - test lượt quét, thất bại ở `'argument_list' == 'executable'`.
+- **Xanh:** hai tệp **137 passed**. Toàn bộ backend `uv run pytest -q -p no:cacheprovider`: **3 631 passed, 2 skipped,
+  62 xfailed**, rc 0, 184 giây. `ruff check`, `ruff format --check` (357 tệp) và `mypy` (354 tệp) đều sạch.
+- **Bộ experiments**, như CI: **190 test, 4 failures, 1 skipped**. Đúng 4 lỗi có từ trước, liên quan tệp đăng ký
+  `backend/app/triage/reconcile.py`, và giống hệt lần chạy trước khi sửa (186 test). Không có lỗi nào khác.
+
+### 13.6 Khảo sát lại trên dữ liệu đã lưu
+
+Script `scripts/reader_survey_differential.py` là bản chép của `survey-hardened/scripts/reader_survey_hardened.py`:
+giữ nguyên `SETS` (đã so khớp), danh sách việc, kiểm tệp nén, giải nén, trạng thái và phép so bản ghi; chỉ đổi
+`reasons()` để nêu các quy tắc của lượt này. Bộ đọc cũ là `c8b7776b…` (`baseline/`), bộ đọc mới là mã worktree
+(`0b244270…`). Đầu ra: `reader-survey-differential-all-sets.json`; nhật ký: `logs/reader-survey-differential.log`.
+
+| Tập | Nhánh (snapshot) | Lời gọi | `c8b7776b`: tách / chưa biết / bỏ | `0b244270` | Bản ghi đổi |
+|---|---|---|---|---|---|
+| H5-JS | base, flow (65) | 1 279 mỗi nhánh | 1 275 / 4 / 0 | như cũ | 0 |
+| H5 dev-check | base, flow (3) | 14 | 14 / 0 / 0 | như cũ | 0 |
+| H4-JS | base, flow (40) | 303 | 302 / 1 / 0 | như cũ | 0 |
+| H4 dev-check | flow (3) | 14 | 14 / 0 / 0 | như cũ | 0 |
+| H3-JS | base (30) | 220 | 220 / 0 / 0 | như cũ | 0 |
+| H3-JS | new (30) | 244 | 244 / 0 / 0 | 244 / 0 / 0 | **3** (tách → tách, đối số khác) |
+| H2 + J1 | base, new (122) | 651; 657 | 650 / 1 / 0; 656 / 1 / 0 | như cũ | 0 |
+
+- **Kiểm tái lập.** Số của `c8b7776b` khớp mục 12.5.
+- **Chuyển trạng thái.** Tách → chưa biết: **0**. Chưa biết → tách: **0**. Sang bị bỏ: **0**. Từ bị bỏ sang giữ:
+  **0**.
+- **Bản ghi đổi.** Chỉ 3, ở H3-JS nhánh `new`, lý do `v1_boundaries_differ_lexer_used`. Đó là ba lời gọi `serverless`
+  của mục 13.2, nay hai đối số thay cho ba.
+- **H5-JS và J1.** Không bản ghi nào đổi; J1 là 84 gói trong tập H2 + J1.
+- **Đối chiếu.** Khớp với `differential_stored.py` (mục 13.4).
+
+### 13.7 Lệch khỏi "giống v1 khi v1 tách được" (bổ sung mục 12.3)
+
+Ngoại lệ thứ tư: một lời gọi v1 tách được chỉ được đọc như v1 khi bộ từ tố, hoặc cách đọc thứ hai của nó (13.3 ý 4),
+cắt đúng chỗ v1 cắt. Nếu không, v2 dùng cách tách của bộ từ tố hoặc để đối số chưa biết. Câu "A located call whose
+arguments reader v1 splits is read exactly as v1 reads it" trong `profiles/command-injection-js-min-v0.2/PROFILE.md`
+(bị ghim, không sửa) càng không còn đúng tuyệt đối. Quyết định ở mục 12.6 vẫn chờ. Như mục 12.3, `profile.json` của
+thành viên không ghim mã bộ đọc: cùng tên hồ sơ `minimal-v0.3`, bộ đọc trên nhánh này là `0b244270…`.
+
+### 13.8 Việc còn lại
+
+- **Chưa gộp, chưa đẩy, chưa triển khai.** Bản demo vẫn chạy `c8b7776b…`.
+- **Giới hạn của oracle:**
+  - chỉ một trình phân tích (Babel 7.29.9);
+  - đọc văn bản lời gọi tách khỏi ngữ cảnh, nên tên riêng `#x` không đọc được và `await`/`yield` được cho phép ở mọi
+    chỗ;
+  - chỉ so ranh giới đối số và callee, không so `value_kind`, span hay `sequence_items`;
+  - kho sinh chỉ phủ những gì bộ sinh tạo ra. "0 khác" là bằng chứng trên hai kho này, không phải chứng minh hình
+    thức.
+- **Cái giá trên mã thật chưa đo ngoài các tập đã lưu.** Trên kho sinh, 5–6 % cách tách đúng thành chưa biết. Có thể
+  nới các quy tắc rộng (`a < b, c > d`; `)` của lời gọi trên kết quả lời gọi), nhưng mỗi lần nới phải đo lại bằng oracle.
+- **Lời gọi có chú thích trong callee** (`cp /* c */ .exec(…)`) mà cả v1 lẫn bộ từ tố không đọc được thì vẫn bị bỏ ra,
+  như ở `c8b7776b`; v1 cũng bỏ ra. Đã đo một cách giữ lại chúng: mẫu callee cho phép chú thích. Không dùng, vì như vậy
+  là thêm lời gọi được giữ, làm lượt quét chuyển từ dở dang sang hoàn chỉnh. Việc đó chờ quyết định.
+- Chưa chạy: test trong container (`docker compose --profile test run test`); đo lại thời gian bộ đọc.
+- Các mục 12.6 khác giữ nguyên: câu trong `PROFILE.md`, quy tắc không-ASCII, gắn cảnh báo theo lời gọi bao gần nhất.

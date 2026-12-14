@@ -38,6 +38,9 @@ frozen pairs or held-out data to validate tooling.
   uv run --project backend --with-requirements experiments/requirements-pairs.txt python -m unittest discover -s experiments/tests -p 'test_*.py' -v
   ```
 
+- The npm step also serves `reader_v2_differential.py` (`locators/call-arguments-ast.cjs`), which
+  checks the backend's JavaScript sink reader v2 against the pinned `@babel/parser` on a generated
+  corpus (`tests/test_reader_v2_differential.py`; skipped only without node or the npm packages).
 - Test-directory reorganization does not change frozen manifests, locks, reports
   or existing tags. Keep historical log commands intact; update current run guides
   and CI discovery paths when moving tests.
