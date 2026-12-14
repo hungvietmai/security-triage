@@ -3,9 +3,9 @@
 CF-10: a located call whose argument list holds a comment, a string or a regular expression with a
 bracket (the reviewer's `cp.exec(req.query.cmd /* ) */, done)`) is left out by reader v1, so the
 run becomes partial and the call's alerts fall apart. Reader v2 must split such calls correctly,
-keep every call v1 splits exactly as v1 reads it, and keep a call it cannot split with certainty
-located with `arguments_unknown`. Reader v1 itself must not change: the old profiles read stored
-output with it. The inputs are synthetic.
+keep every call v1 splits at its own lexer's boundaries exactly as v1 reads it, and keep a call it
+cannot split with certainty located with `arguments_unknown`. Reader v1 itself must not change:
+the old profiles read stored output with it. The inputs are synthetic.
 """
 
 import json
@@ -189,7 +189,10 @@ def test_the_argument_spans_of_a_split_call_cover_the_alert_regions():
     assert sink["callee"] == "cp.exec"
 
 
-# Calls v1 splits: v2 must give exactly v1's records (callee, arguments, kinds, spans).
+# Calls v1 splits where v2's lexer reads the same boundaries: v2 must give exactly v1's records
+# (callee, arguments, kinds, spans). Since the differential check of 15/12, the lexer must agree
+# (directly, or in its reading that knows which `)` ends a call or a statement head); `COST`
+# below lists calls v1 splits correctly that v2 no longer splits.
 READ_BY_V1 = [
     'cp.exec("ls -l")',
     'cp.exec("ls " + req.query.dir, (e, out) => done(out))',
@@ -198,13 +201,19 @@ READ_BY_V1 = [
     'cp.exec("curl http://example.com/a//b")',
     "cp.exec(`ls ${dir} // not a comment`)",
     'cp.exec("ls " + (s / 2) + "/ x")',
+    # `/` after a `)`: the lexer forks; its second reading settles a parenthesized expression's
+    # and a call's `)` as a division (the last one is the shape of an H5-JS call, cf10 doc 13).
     'cp.exec((a) / 2 + "/* ) */", done)',
+    'cp.exec("ls " + a.join(","), function (e) { cb(parseInt(d[3])/30, parseInt(d[2])/30); })',
     'cp.exec("ls", (e, out) => done(out.split("/")))',
     "cp.exec(`ls )` + req.query.dir, done)",
     "cp.exec(`x ${a /* ) */}`, done)",
     'cp.exec("echo ok", /* callback */ () => other.execFile("sh", ["-c", req.query.x]))',
     "require('child_process').exec(req.query.cmd)",
     "(0, cp.exec)(req.query.cmd, done)",
+    # `<` after a `)`: a comparison here (JSX could follow an `if (...)`).
+    "cp.exec(f(x) < 0, c)",
+    "cp.exec(f(x) < y, c)",
 ]
 
 
@@ -428,6 +437,99 @@ def test_non_ascii_text_outside_code_is_still_split(call):
     (sink,), unreadable = _read(call)
     assert unreadable == [] and "arguments_unknown" not in sink
     assert _args(sink) == NON_ASCII_OUTSIDE_CODE[call]
+
+
+# ----------------------------------------------------------- differential check (15/12, second)
+# A differential check against @babel/parser (`experiments/reader_v2_differential.py`, cf10 doc
+# section 13) compared every known split of v2 with the parser's argument list, on a generated
+# corpus and on every call located in the stored sets. Each class below was a known split that
+# differs from the parser's (red on c8b7776b). v2 now uses v1's split only where its lexer reads
+# the same boundaries, and its lexer no longer settles the TypeScript and JSX readings below.
+
+# v1's split differs from the lexer's, which is the parser's: the lexer's split is used.
+LEXER_OVER_V1 = {
+    # The residual of section 12.6: v1 takes the quote inside the template's `${}` for its end.
+    "cp.exec(`${a + '`,`'}`)": [(0, "`${a + '`,`'}`", "string")],
+    "cp.spawn(`${'`,`' + req.query.cmd}`)": [(0, "`${'`,`' + req.query.cmd}`", "string")],
+    # A slot holding only a comment (after a trailing comma, or the only content) is no argument;
+    # v1 made it one.
+    'cp.exec("ls", /* c */)': [(0, '"ls"', "string")],
+    "cp.exec(/* c */)": [],
+    'cp.execFile("ls", ["-l"], // c\n  )': [(0, '"ls"', "string"), (1, '["-l"]', "list")],
+}
+
+
+@pytest.mark.parametrize("call", sorted(LEXER_OVER_V1))
+def test_v1_s_split_is_used_only_where_the_lexer_reads_the_same_boundaries(call):
+    (old,), _ = _read(call, read_javascript_sink_output)
+    assert "arguments_unknown" not in old and _args(old) != LEXER_OVER_V1[call], "v1 as it was"
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and "arguments_unknown" not in sink
+    assert sink["span"] == _full_span(call) and sink["callee"] == old["callee"]
+    assert _args(sink) == LEXER_OVER_V1[call]
+
+
+# Readings a JavaScript, TypeScript or JSX parser does not share: no longer split.
+NOW_UNCERTAIN = [
+    # A comma between TypeScript type arguments (both readers cut there).
+    "cp.exec(new Map<string, number>(), done)",
+    "cp.exec(x as Record<string, number>, done)",
+    # Two arguments to a JavaScript parser, one (a call with type arguments) to a TypeScript one.
+    "cp.exec(a < b, c > (d))",
+    # JSX after `await` and after a comparison's `>` (the lexer read `<` as an operator there).
+    "cp.exec(await <p>a, b</p>, c, d / e)",
+    "cp.exec(y > <p>a, b</p>, c, d / e)",
+    # v1 reads the quote of a regular expression after `if (x)` as a string's start: two
+    # arguments instead of four. The lexer cannot settle the `/` (the second reading only
+    # confirms v1, and here differs from it).
+    "cp.exec(a, function () { if (x) /'/.test(y); }, b, function () { if (z) /'/.test(w); })",
+    # After a parenthesized TypeScript type and a bodiless `function` (an overload), a statement
+    # may begin with a regular expression: their `)` keeps both readings even in the second one.
+    "cp.exec(() => { let v: (T)\n/'/.test(a) }, b, () => { let w: (T)\n/'/.test(c) })",
+    "cp.exec(() => { function f(x: T)\n/'/.test(a) }, b, () => { function g(y: T)\n/'/.test(c) })",
+]
+
+
+@pytest.mark.parametrize("call", NOW_UNCERTAIN)
+def test_readings_a_parser_does_not_share_keep_arguments_unknown(call):
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and sink["args"] == [] and sink["arguments_unknown"] is True
+    assert sink["span"] == _full_span(call) and sink["callee"] == "cp.exec"
+
+
+# The cost: v1's split is right, but neither reading of the lexer settles it.
+COST = [
+    # A `<` and a `>` around a comma: comparisons here (the rule for type arguments is wider).
+    "cp.exec(a < b, c > d)",
+    # `/` after the `)` of a call's result being called: kept both ways in either reading.
+    "cp.exec(f(a)(b) / 2, g(c)(d) / 3)",
+]
+
+
+@pytest.mark.parametrize("call", COST)
+def test_a_split_the_lexer_cannot_settle_is_not_taken_from_v1(call):
+    (old,), _ = _read(call, read_javascript_sink_output)
+    assert "arguments_unknown" not in old and len(old["args"]) == 2
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and sink["args"] == [] and sink["arguments_unknown"] is True
+    assert sink["span"] == old["span"] and sink["callee"] == old["callee"]
+    assert sink["sink_kind"] == old["sink_kind"]
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        # c8b7776b split both (wrongly) with its lexer; v1 leaves them out (the `{` in the line
+        # comment), and v2's callee pattern does not allow a comment: the lexer's callee is used.
+        "cp /* c */ .exec(new Map<string, number>() // {\n  )",
+        "cp /* c */ .exec(await <p>a, b</p>, c, d / e // {\n  )",
+    ],
+)
+def test_a_call_whose_lexer_reading_is_loose_keeps_the_lexer_s_callee(call):
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and sink["args"] == [] and sink["arguments_unknown"] is True
+    assert sink["callee"] == "cp  .exec" and sink["sink_kind"] == "child_process.exec"
+    assert sink["span"] == _full_span(call)
 
 
 def test_malformed_locator_output_still_raises():

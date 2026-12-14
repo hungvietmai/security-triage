@@ -1,35 +1,45 @@
-"""JavaScript sink reader v2 (`javascript-sinks-v2`, CF-10): v1, and a lexer where v1 cannot split.
+"""JavaScript sink reader v2 (`javascript-sinks-v2`, CF-10): a lexer decides argument boundaries.
 
 Reader v1 (`app.triage.sinks_javascript`) splits a located call into callee and arguments by
 following quotes and brackets only. A comment, a string or a regular-expression literal holding a
 bracket in the argument list (`cp.exec(req.query.cmd /* ) */, done)`) makes v1 leave the call out,
 so the run becomes partial and the call's alerts fall apart, or keep it with unknown arguments.
 
-v2 reads every call whose arguments v1 splits exactly as v1 does: same callee, arguments, kinds and
-spans, with three exceptions added after an independent review (15/12/2026,
-docs/plans/app-completion-cf10.md section 12), each in the direction of fewer known arguments:
+v2 splits a located call with `_lex`, below, and gives v1's record (same callee, arguments, kinds
+and spans) where v1 splits the call at the same boundaries. After an independent review
+(15/12/2026, docs/plans/app-completion-cf10.md section 12) and a differential check against
+@babel/parser (section 13), a split is used only when:
 
-- a call whose text holds an HTML-like comment (ECMAScript Annex B: `<!--` anywhere, `-->` at the
-  start of a line) keeps its arguments unknown, even where v1 splits it: neither reader knows these
-  comments, and a `)` hidden in one pairs the call's last `)` with a bracket the comment also hides;
-- a split is used only when the text before its argument list (comments aside) is a callee shape
-  the locator reports (`_CALLEE_SHAPE`); v1 takes a quote inside a template's `${}` for the end of
-  the template, which can likewise put the real arguments into the "callee";
-- the `?.` of an optional call (`cp.exec?.(cmd)`) is left out when the sink kind is resolved.
+- the call's text holds no HTML-like comment (ECMAScript Annex B: `<!--` anywhere, `-->` at the
+  start of a line): neither reader knows these comments, and a `)` hidden in one pairs the call's
+  last `)` with a bracket the comment also hides;
+- the text before its argument list (comments aside) is a callee shape the locator reports
+  (`_CALLEE_SHAPE`);
+- `_lex` reads it with certainty. Where v1 cuts elsewhere, the lexer's split is used: v1 takes a
+  quote inside a template's `${}` for the end of the template, or inside a regular expression
+  after `if (x)` for the start of a string, and makes a slot holding only a comment
+  (`f(a, /* c */)`) an argument. Where `_lex` cannot settle the text, v1's record is still used
+  if a second reading that also knows which `)` ends a call's arguments, a parenthesized
+  expression or a statement head (`_lex(..., heads=True)`, `_after_parenthesis`) is certain and
+  cuts where v1 cuts; this reading only confirms v1, it never supplies a split of its own.
 
-The same defects stay in v1 on purpose: every profile without the reader key reads as before.
+The `?.` of an optional call (`cp.exec?.(cmd)`) is left out when the sink kind is resolved. The
+same defects stay in v1 on purpose: every profile without the reader key reads as before.
 
-Any other located call is split by `_lex`, which follows JavaScript's tokens: strings,
-template literals with nested substitutions, line and block comments, regular-expression literals
-and brackets of each kind. A `/` whose reading (division, or the start of a regular expression) the
-token before it does not settle (after `)`, `}`, `++`, `--`, a contextual keyword, a postfix `!` or
-a `>` that may close type arguments) is read both ways, and the text is split only when both
-readings give the same structure. Anything uncertain (two readings that differ, a bracket closing
-another kind, an unterminated string, comment, template or regular expression, a backslash or a
-non-ASCII character outside a literal, a `<` where an operand is expected, as in JSX) keeps the
-call LOCATED, with its span and `arguments_unknown`, so no proof can use its arguments. Only a
-located text in which no callee followed by an argument list can be found is still left out as
-unreadable (the caller then makes the run partial, as with v1).
+`_lex` follows JavaScript's tokens: strings, template literals with nested substitutions, line and
+block comments, regular-expression literals and brackets of each kind. A `/` whose reading
+(division, or the start of a regular expression) the token before it does not settle (after `)`,
+`}`, `++`, `--`, a contextual keyword, a postfix `!` or a `>` that may close type arguments) is read
+both ways, and the text is split only when both readings give the same structure. Anything
+uncertain keeps the call LOCATED, with its span and `arguments_unknown`, so no proof can use its
+arguments: two readings that differ, a bracket closing another kind, an unterminated string,
+comment, template or regular expression, a backslash or a non-ASCII character outside a literal, a
+`<` where an operand is expected (JSX, a TypeScript assertion), a `<` followed by what may open a
+JSX tag or a type after a token that leaves that open (`)`, `}`, `await`, `yield`, a comparison's
+`>`), and an argument-list comma between a `<` and a `>` (TypeScript type arguments:
+`new Map<string, number>()`); for the last two the lexer still gives the callee. Only a located
+text in which no callee followed by an argument list can be found is still left out as unreadable
+(the caller then makes the run partial, as with v1).
 
 Selected by the language-config key `"javascript_locator": "javascript-sinks-v2"`. The profile
 loader refuses that key on a config whose rules could filter (app.scanners.profile, CF-10): an
@@ -41,11 +51,12 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import cast
 
 from app.triage.sinks_javascript import (
     _LOCATOR_RULE,
+    _argument_ranges,
     _arguments,
     _call_parts,
     _canonical_kind,
@@ -92,6 +103,17 @@ _REGEX_WORDS = frozenset(
 _EITHER_WORDS = frozenset(
     {"of", "yield", "await", "break", "continue", "debugger", "extends", "default"}
 )
+# Statement heads after whose `)` a `/` starts a regular expression (`if (x) /re/.test(y)`).
+_HEAD_WORDS = frozenset({"if", "while", "for", "with"})
+# Words before a `(` that does not open a call's argument list, or whose `)` a TypeScript parser
+# may end a statement with: the `)` keeps both readings (`_lex(..., heads=True)`).
+_NOT_CALLEES = (
+    _REGEX_WORDS
+    | _EITHER_WORDS
+    | _HEAD_WORDS
+    | {"switch", "catch", "function", "class", "const", "let", "var", "import", "export"}
+    | {"as", "satisfies", "keyof", "infer", "is", "asserts", "readonly", "unique", "implements"}
+)
 # A text with more readings to compare than this is uncertain.
 _MAX_FORKS = 8
 # The callee shapes the locator reports: `cp.exec`, `exec`, `cp?.exec`, `(0, cp.exec)` or
@@ -128,6 +150,14 @@ class _Structure:
     pairs: tuple[tuple[int, int], ...]
     commas: tuple[tuple[int, int], ...]
     comments: tuple[tuple[int, int], ...]
+    # (position, position of the innermost enclosing opening bracket or -1, `<` or `>`) of each
+    # `<` and `>` in code, except the `>` of `=>`: TypeScript reads some of them as the brackets
+    # of type arguments (`new Map<string, number>()`), which this lexer does not pair.
+    angles: tuple[tuple[int, int, str], ...] = ()
+    # Whether a token was met whose reading may change the argument boundaries though the
+    # brackets pair as read (a `<` that may open a JSX tag or a type): only the callee is used.
+    # Readings are compared without it; a text is loose if any of its readings is.
+    loose: bool = field(default=False, compare=False)
 
 
 @dataclass(slots=True)
@@ -138,16 +168,40 @@ class _State:
     comments: list[tuple[int, int]]
     slash: str  # how a `/` met now reads: _REGEX, _DIVISION or _EITHER
     last: str  # the last significant character in code, for property names after `.`
+    angles: list[tuple[int, int, str]]
+    loose: bool = False
+    # Only with `_lex(..., heads=True)`: how a `/` after the `)` of each `(` reads, the last word
+    # (`.` for a property name) and whether a `function` keyword waits for its parameter list.
+    heads: dict[int, str] | None = None
+    word: str = ""
+    function: bool = False
 
     def copy(self, *, slash: str, last: str) -> _State:
         return _State(
-            list(self.stack), dict(self.pairs), list(self.commas), list(self.comments), slash, last
+            list(self.stack),
+            dict(self.pairs),
+            list(self.commas),
+            list(self.comments),
+            slash,
+            last,
+            list(self.angles),
+            self.loose,
+            None if self.heads is None else dict(self.heads),
+            self.word,
+            self.function,
         )
 
     def structure(self) -> _Structure:
         return _Structure(
-            tuple(sorted(self.pairs.items())), tuple(self.commas), tuple(self.comments)
+            tuple(sorted(self.pairs.items())),
+            tuple(self.commas),
+            tuple(self.comments),
+            tuple(self.angles),
+            self.loose,
         )
+
+    def owner(self) -> int:
+        return self.stack[-1][1] if self.stack else -1
 
 
 def _string_end(text: str, start: int) -> int:
@@ -196,6 +250,28 @@ def _regex_end(text: str, start: int) -> int | None:
 def _is_name_char(char: str) -> bool:
     # ASCII only: a non-ASCII character in code makes the reading uncertain (`_walk`).
     return char.isascii() and (char.isalnum() or char in "_$")
+
+
+def _may_open_tag(text: str, index: int) -> bool:
+    """Whether the code from `index` on (spaces and comments skipped) could continue a `<` into
+    a JSX tag (`<p`, `<>`) or a TypeScript type (`<T>x`): a name character, `>`, or anything not
+    ASCII."""
+    size = len(text)
+    while index < size:
+        char = text[index]
+        if char.isspace():
+            index += 1
+        elif text.startswith("//", index):
+            while index < size and text[index] not in _LINE_TERMINATORS:
+                index += 1
+        elif text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            if end < 0:
+                return True
+            index = end + 2
+        else:
+            return not char.isascii() or char.isalpha() or char in "_$>"
+    return True
 
 
 def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
@@ -255,9 +331,9 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
                     raise _Uncertain
                 divided = _try_walk(text, index + 1, state.copy(slash=_REGEX, last="/"), forks)
                 matched = _try_walk(text, regex_end, state.copy(slash=_DIVISION, last="/"), forks)
-                if divided is None or divided != matched:
+                if divided is None or matched is None or divided != matched:
                     raise _Uncertain
-                return divided
+                return replace(divided, loose=divided.loose or matched.loose)
             # Division (or `/=`): an operator, after which `/` starts a regular expression.
             state.slash, state.last = _REGEX, "/"
             index += 1
@@ -271,6 +347,8 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
             index += 1
             continue
         if char in "([{":
+            if char == "(" and state.heads is not None:
+                state.heads[index] = _after_parenthesis(state)
             state.stack.append((char, index))
             state.slash, state.last = _REGEX, char
             index += 1
@@ -287,11 +365,15 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
                 raise _Uncertain
             opened = state.stack.pop()[1]
             state.pairs[opened] = index
-            state.slash, state.last = (_DIVISION if char == "]" else _EITHER), char
+            if char == ")" and state.heads is not None:
+                state.slash = state.heads.get(opened, _EITHER)
+            else:
+                state.slash = _DIVISION if char == "]" else _EITHER
+            state.last = char
             index += 1
             continue
         if char == ",":
-            state.commas.append((index, state.stack[-1][1] if state.stack else -1))
+            state.commas.append((index, state.owner()))
             state.slash, state.last = _REGEX, char
             index += 1
             continue
@@ -310,6 +392,9 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
             while end < size and _is_name_char(text[end]):
                 end += 1
             word = text[index:end]
+            if state.heads is not None:
+                state.word = "." if state.last == "." else word
+                state.function = state.function or (word == "function" and state.last != ".")
             if state.last == ".":
                 state.slash = _DIVISION  # a property name
             elif state.last == "..." and (word in _REGEX_WORDS or word in _EITHER_WORDS):
@@ -338,9 +423,19 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
             # A `<` where an operand is expected is not JavaScript: JSX (whose text is not
             # tokens) or a TypeScript type assertion or type parameter list.
             raise _Uncertain
+        if char == "<" and state.slash in (_EITHER, _BOTH) and _may_open_tag(text, index + 1):
+            # After `)`, `}`, `await`, `yield` or a comparison's `>`, an operand may be expected
+            # too (`if (x) <p>a, b</p>`, `await <p>a, b</p>`, `y > <p>a, b</p>`): when what
+            # follows could be a JSX tag or a TypeScript type, the boundaries are uncertain.
+            # Read on as before (an operator), so that the callee is still found.
+            state.loose = True
+        if char == "<":
+            state.angles.append((index, state.owner(), char))
         if (char == "!" and state.slash != _REGEX) or (char == ">" and text[index - 1] != "="):
             # A `!` after an operand is TypeScript's non-null assertion (`x! / 2` divides); a `>`
             # that is not part of `=>` may close TypeScript type arguments.
+            if char == ">":
+                state.angles.append((index, state.owner(), char))
             state.slash, state.last = _BOTH, char
             index += 1
             continue
@@ -355,6 +450,30 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
     return state.structure()
 
 
+def _after_parenthesis(state: _State) -> str:
+    """How a `/` after the `)` of the `(` met now reads (`_lex(..., heads=True)` only).
+
+    After a statement head (`if (x) /re/`), a regular expression. After a call's argument list
+    (the `(` follows a name that is no keyword, or a property name) or a parenthesized expression
+    where no TypeScript type can stand (after `(`, `,`, `[`, `{`, `;`, `}` or an arithmetic or
+    unary operator), a division. Anything else keeps both readings: a `function`'s parameters
+    and a parenthesized type (after `:`, `=`, `|`, `&`, `?`, `<`, `>`, `as`...), which a
+    TypeScript parser may end a statement with, and `for await (`.
+    """
+    if state.function:
+        state.function = False
+        return _EITHER
+    if state.last in ("(", ",", "[", "{", ";", "}", "+", "-", "*", "%", "!", "~", "^"):
+        return _DIVISION
+    if state.last != "a":
+        return _EITHER
+    if state.word in _HEAD_WORDS:
+        return _REGEX
+    if state.word == "." or state.word not in _NOT_CALLEES:
+        return _DIVISION
+    return _EITHER
+
+
 def _try_walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure | None:
     try:
         return _walk(text, index, state, forks)
@@ -362,9 +481,22 @@ def _try_walk(text: str, index: int, state: _State, forks: list[int]) -> _Struct
         return None
 
 
-def _lex(text: str) -> _Structure | None:
-    """The structure of `text` when every reading of it gives the same one, else None."""
-    state = _State(stack=[], pairs={}, commas=[], comments=[], slash=_REGEX, last="")
+def _lex(text: str, *, heads: bool = False) -> _Structure | None:
+    """The structure of `text` when every reading of it gives the same one, else None.
+
+    With `heads`, the `)` of a statement head or of a call's argument list settles the reading of
+    a `/` after it (`_after_parenthesis`); used only to confirm v1's split.
+    """
+    state = _State(
+        stack=[],
+        pairs={},
+        commas=[],
+        comments=[],
+        slash=_REGEX,
+        last="",
+        angles=[],
+        heads={} if heads else None,
+    )
     return _try_walk(text, 0, state, [0])
 
 
@@ -382,6 +514,29 @@ def _without_comments(
     return "".join(kept)
 
 
+def _comma_in_angles(cuts: list[int], angles: list[tuple[int, int, str]]) -> bool:
+    """Whether an argument-list comma may lie inside TypeScript type arguments.
+
+    `new Map<string, number>()` and `x as Record<string, number>` are one argument to a
+    TypeScript parser, and so is `a < b, c > (d)` (a call with type arguments). Such a comma has a
+    `<` before it that no `>` has closed yet (inside type arguments every `>` closes a `<`), and
+    a `>` after it. Counted over the `<` and `>` of the argument list's own level (`angles`,
+    the `>` of `=>` left out), never below zero; an over-approximation on purpose: comparisons
+    such as `a < b, c > d` make the boundaries uncertain too.
+    """
+    events = sorted([(index, char) for index, _, char in angles] + [(cut, ",") for cut in cuts])
+    closing = [index for index, char in events if char == ">"]
+    depth = 0
+    for index, char in events:
+        if char == "<":
+            depth += 1
+        elif char == ">":
+            depth = max(depth - 1, 0)
+        elif depth and closing and closing[-1] > index:
+            return True
+    return False
+
+
 @dataclass(frozen=True, slots=True)
 class _Split:
     callee: str
@@ -390,11 +545,15 @@ class _Split:
     # Whether the callee is a locator shape; if not, the ranges are not used (only the callee,
     # so that a call kept before is not left out).
     shaped: bool
+    # The argument list's `(`: v1's split is used only when it opens the same list.
+    open_index: int
+    # Whether the ranges are certain; if not, only the callee is used.
+    certain: bool
 
 
-def _split(call: str) -> _Split | None:
+def _split(call: str, *, heads: bool = False) -> _Split | None:
     """Callee and argument ranges of a call, read by `_lex`; None when anything is uncertain."""
-    structure = _lex(call)
+    structure = _lex(call, heads=heads)
     if structure is None:
         return None
     pairs = dict(structure.pairs)
@@ -408,6 +567,9 @@ def _split(call: str) -> _Split | None:
     if not callee:
         return None
     cuts = [index for index, owner in structure.commas if owner == open_index]
+    certain = not structure.loose and not _comma_in_angles(
+        cuts, [a for a in structure.angles if a[1] == open_index]
+    )
     bounds = [open_index + 1, *(cut + 1 for cut in cuts)]
     ends = [*cuts, last]
     ranges: list[tuple[int, int]] = []
@@ -419,7 +581,14 @@ def _split(call: str) -> _Split | None:
             return None
         # A last range without a token is the trailing comma of `f(a, b,)`.
     shaped = _is_locator_callee(call[:open_index])
-    return _Split(callee=callee, ranges=ranges, pairs=pairs, shaped=shaped)
+    return _Split(
+        callee=callee,
+        ranges=ranges,
+        pairs=pairs,
+        shaped=shaped,
+        open_index=open_index,
+        certain=certain,
+    )
 
 
 def _split_arguments(
@@ -540,20 +709,45 @@ def read_javascript_sink_output_v2(
         # An HTML-like comment: no split, not even v1's (module docstring).
         html_like = _has_html_like_comment(call)
         if not html_like:
+            # The lexer decides every argument boundary: a call it cannot split with certainty,
+            # or whose callee is not a locator shape, keeps its arguments unknown. v1's record
+            # is used only where v1 splits at the same boundaries.
+            split = _split(call)
             parts = _call_parts(call, strict=False)
-            if (
+            v1_shaped = (
                 parts is not None
                 and not _has_unsplittable_syntax(call)
                 and _is_locator_callee(parts[0])
-            ):
-                # v1 splits it, at the argument list of a locator callee: read exactly as v1.
+            )
+            if parts is not None and v1_shaped:
                 callee = parts[0]
-                arguments = _arguments(source, call, start[2], parts[1], parts[2])
-            if arguments is None:
-                split = _split(call)
-                if split is not None and split.shaped:
+            if split is not None and split.shaped and split.certain:
+                if (
+                    parts is not None
+                    and v1_shaped
+                    and parts[1] == split.open_index
+                    and _argument_ranges(call, parts[1], parts[2]) == split.ranges
+                ):
+                    # v1 splits it at the same boundaries: read exactly as v1.
+                    arguments = _arguments(source, call, start[2], parts[1], parts[2])
+                if arguments is None:
                     callee = split.callee
                     arguments = _split_arguments(source, call, start[2], split)
+            elif parts is not None and v1_shaped:
+                # The lexer cannot settle the text. v1's split is used where a reading that also
+                # knows which `)` ends a statement head or a call's arguments is certain and cuts
+                # at the same places (`parseInt(x)/30` divides; `if (x) /re/` does not).
+                second = _split(call, heads=True)
+                if (
+                    second is not None
+                    and second.shaped
+                    and second.certain
+                    and second.open_index == parts[1]
+                    and _argument_ranges(call, parts[1], parts[2]) == second.ranges
+                ):
+                    arguments = _arguments(source, call, start[2], parts[1], parts[2])
+            elif callee is None and split is not None and split.shaped:
+                callee = split.callee
         if callee is None:
             callee = _unknown_callee(call)
         if callee is None and html_like:

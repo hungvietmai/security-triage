@@ -68,9 +68,10 @@ PREDECESSOR_HASHES = {
 # Reader v1, which every profile without the key reads with: byte for byte as at the release tag.
 V1_READER = "backend/app/triage/sinks_javascript.py"
 V1_READER_SHA256 = "96f0bf2bbb3ee1689938260937ca0a943a0756385cd7c7ea26eba9dfc39279d3"
-# Reader v2 as reviewed on 2026-12-15 (cf10 doc section 12): the reader of the default minimal-v0.3.
+# Reader v2 after the differential check against @babel/parser of 2026-12-15 (cf10 doc section 13;
+# before: c8b7776b..., section 12): the reader of the default minimal-v0.3.
 # Changing it changes what the default profile reports; record the change and update this pin.
-V2_READER_SHA256 = "c8b7776bfc1b7998e5c1135f78b98222d9d5beeef6536653ee409086d64ae1b4"
+V2_READER_SHA256 = "0b244270d5cc8bcb6c06e9cfc58c8e07eea7b8094d4bfb4c597bc1d7d948b6f3"
 FAMILY = "command-injection"
 PATH_FAMILY = "path-traversal"
 G6 = "G6_JS_SERVER_CHOSEN_PATH"
@@ -789,6 +790,40 @@ def test_an_html_like_comment_gives_no_literal_proof_under_minimal_v0_3(engine: 
     # The old reading, kept in v1 on purpose: the comment's literal is the proven command.
     _, old = results[OLD_COMPOSITE]
     assert old["blocker_proof"]["resolved_command"] == "ls" and old["priority"] == "P4"
+
+
+# Differential check of 15/12 (cf10 doc section 13): v1 takes the quote inside the template's
+# `${}` for the end of the template and cuts the one argument of this `spawn` in two. v2 used v1's
+# split (its callee is a locator shape), so the audit alert on `req.query.cmd` fell into the second
+# piece and the unit took the role `argument_list` from the wrong split. v2 now splits where a
+# JavaScript parser does: one argument, the executable. v1 keeps its reading (old profiles).
+TEMPLATE_SPAWN = "cp.spawn(`${'`,`' + req.query.cmd}`)"
+
+
+def test_a_quote_in_a_template_substitution_does_not_decide_the_argument_role(
+    engine: Engine,
+) -> None:
+    results = {}
+    for profile in (OLD_COMPOSITE, COMPOSITE):
+        tools = _composite_tools(TEMPLATE_SPAWN)
+        stored = _scan(engine, profile, tools)
+        assert stored.status == "completed" and _member_status(stored) == "completed", profile
+        assert not [a for a in stored.assessments if a["disposition"] == "filtered"], profile
+        # The Semgrep alert on `req.query.cmd` (the second scripted alert).
+        ((unit, assessment),) = [
+            (u, a) for u, a in stored.cwe78() if "semgrep:0:1" in u["raw_finding_ids"]
+        ]
+        assert unit["sink_span"] == _region(tools.source, TEMPLATE_SPAWN), profile
+        assert unit["sink_kind"] == "child_process.spawn", profile
+        assert assessment["blocker_proof"] is None, profile
+        assert "D10" not in json.dumps(assessment), profile
+        results[profile] = unit
+
+    unit = results[COMPOSITE]
+    assert "arguments_unknown" not in unit
+    assert unit["argument_role"] == "executable" and unit["mapping_status"] == "mapped"
+    # The old reading, kept in v1 on purpose.
+    assert results[OLD_COMPOSITE]["argument_role"] == "argument_list"
 
 
 def test_a_complete_run_lists_a_lone_single_tool_call_for_reference(engine: Engine) -> None:
