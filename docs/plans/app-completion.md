@@ -280,3 +280,40 @@ lưu và `ROLLBACK.md` ở `D:\st-audit\app-completion\deploy-2026-12-14\` (thư
     `minimal-v0.3` và ghi một kết luận.
 - Bộ Playwright dùng API giả: 4 đạt, 21 spec toàn stack bỏ qua.
 - Ảnh chụp các trang chính: không có lỗi console.
+
+### 4.1 Triển khai lại sau khi gia cố bộ đọc v2 (15/12/2026, 03:17–03:40)
+
+**Phiên bản.**
+- Commit `03b5996`, đã push. Demo chạy mã của `03b5996`; các commit sau đó chỉ đổi tài liệu.
+- Tag cục bộ `app-completion-2026-12-15` vẫn trỏ `364cf17` và không dời; nó không còn là bản đang chạy.
+- Không thêm migration: `git diff 364cf17..03b5996 -- backend/migrations` rỗng.
+
+**Sao lưu** (`D:\st-audit\app-completion\deploy-2026-12-15\`, thư mục riêng tư):
+- Image `364cf17` gắn tag `security-triage-*:pre-redeploy-2026-12-15`: api `37ef1fed…`, worker `3436880e…`,
+  frontend `e0911af6…`.
+- Không lượt quét nào đang chờ hay đang chạy.
+- Dump CSDL 30 466 044 byte, SHA-256 `487FFAA2…16972C0`. Khôi phục thử cho đúng số dòng của bản đang chạy:
+  340 / 1 252 / 1 826 / 38 407 / 38 407 / 59 859 / 17 288.
+- Tar volume `seaweed_data` khớp volume đang chạy, trừ các tệp chỉ mục xoay vòng `filerldb2`. Bản tar của lần
+  triển khai trước cũng được kiểm theo cách này.
+
+**Triển khai.** Revision vẫn 0013, `alembic check` sạch, số dòng giống hệt trước khi thay. Image mới: api `180168c0…`,
+worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2.py` có mã băm `c8b7776b…` và
+`sinks_javascript.py` có `96f0bf2b…`, đúng như hai test ghim.
+
+**Quay lui** (`ROLLBACK.md` trong thư mục sao lưu):
+- A, về `364cf17` mà giữ mọi dòng đã ghi (cùng schema): gắn lại tag `pre-redeploy-2026-12-15`, checkout
+  `364cf17` trong `D:\security-triage-release`, rồi `up -d --no-build`.
+- B, về bản bảo vệ: theo `ROLLBACK.md` của lần triển khai 14/12.
+- C, đúng trạng thái trước khi thay: phục hồi dump và tar.
+
+**Kiểm thử trên chính địa chỉ demo.**
+- `app-completion-full-stack` trên `:5173`: 3/3 đạt (4,8 phút); tạo thêm một dự án "E2E tải lên …".
+- `consistency_check.py` với 80 lượt quét mẫu: 174 phép so, 0 sai lệch.
+- Đọc lại đầy đủ qua mọi endpoint: lượt quét `minimal-v0.2` của bản bảo vệ (02/12) và lượt quét `minimal-v0.3` tạo
+  trước lần triển khai lại (14/12, bộ đọc cũ). Các endpoint gồm chi tiết, đơn vị, chi tiết đơn vị, hồ sơ, giả định,
+  phiếu thẩm định, `/policy`, báo cáo và `report.sarif`.
+- Đầu vào CF-10 tải lên dự án E2E mới nhất:
+  - lượt quét không ghi profile chạy `minimal-v0.3`: `completed`, 1 đơn vị P2 `server.js:6` (CodeQL, ESLint,
+    Semgrep) ở danh sách rà;
+  - lượt quét `minimal-v0.2`: `partial`, 3 đơn vị bậc U ở danh sách tham khảo, lý do dùng chữ "lọc".
