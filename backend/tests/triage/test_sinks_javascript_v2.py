@@ -26,7 +26,8 @@ def _point(source: str, offset: int) -> dict[str, int]:
     return {
         "line": before.count("\n") + 1,
         "col": len(before.rsplit("\n", 1)[-1]) + 1,
-        "offset": offset,
+        # Semgrep's offsets count bytes (the readers slice UTF-8); equal to `offset` for ASCII.
+        "offset": len(before.encode("utf-8")),
     }
 
 
@@ -288,6 +289,145 @@ def test_a_located_text_that_is_not_a_call_is_still_left_out():
     for text in ("cp.exec", "cp.exec(a) + 1"):
         sinks, unreadable = _read(text)
         assert sinks == [] and unreadable == [("index.js", LINE)], text
+
+
+# ----------------------------------------------------------------------------- review (15/12)
+# An independent review found readings of v2 that split a call where a JavaScript parser sees a
+# different argument list. The worst kind leaves one string literal as the only argument, which
+# the literal proof (`evidence._literal_proof`) turns into P4 on the reference list although the
+# real argument is `req.query.cmd`. Every input below is synthetic and minimal.
+
+# Annex B: in a script, `<!--` anywhere and `-->` at the start of a line begin a line comment.
+# The readers took them for operators, so the `)` hidden in the comment closed the real argument
+# list and `("ls"` (also hidden) became the "argument list". v2 now keeps every call whose text
+# holds `<!--`, or `-->` after a line break, located without arguments, even where v1 splits it.
+HTML_LIKE_COMMENTS = [
+    # v1 splits this one; v2 used to return v1's reading.
+    'cp.exec(req.query.cmd <!-- ).exec("ls"\n  )',
+    # v1 leaves this one out; v2's lexer used to split it the same wrong way.
+    'cp.exec(req.query.cmd /* ) */ <!-- ).exec("ls"\n  )',
+    # `-->` at the start of a line, and after a block comment that holds the line break.
+    'cp.exec(req.query.cmd\n  --> ).exec("ls"\n  )',
+    'cp.exec(req.query.cmd /*\n  */ --> ).exec("ls"\n  )',
+]
+
+
+@pytest.mark.parametrize("call", HTML_LIKE_COMMENTS)
+def test_an_html_like_comment_keeps_the_call_located_without_arguments(call):
+    sinks, unreadable = _read(call)
+    assert unreadable == [] and len(sinks) == 1
+    (sink,) = sinks
+    assert sink["args"] == [] and sink["arguments_unknown"] is True
+    assert sink["span"] == _full_span(call)
+    assert sink["callee"] == "cp.exec" and sink["sink_kind"] == "child_process.exec"
+
+
+def test_v1_keeps_its_reading_of_html_like_comments_for_the_old_profiles():
+    """The same defect is in v1 and stays there: every profile without the reader key (including
+    `minimal-v0.2`) must read stored output exactly as before. Recorded, not endorsed."""
+    for call in HTML_LIKE_COMMENTS:
+        sinks, unreadable = _read(call, read_javascript_sink_output)
+        if call == HTML_LIKE_COMMENTS[1]:
+            assert sinks == [] and unreadable == [("index.js", LINE)]
+            continue
+        (sink,) = sinks
+        assert sink["callee"].endswith(").exec") and _args(sink) == [(0, '"ls"', "string")]
+
+
+# A split is used only when the text before its argument list is a callee shape the locator
+# reports (`cp.exec`, `exec`, `cp?.exec`, `(0, cp.exec)`, `require('child_process').exec`, with
+# an optional call's `?.`), whichever reading found it. v1 takes a quote inside a template's
+# `${}` for the end of the template, so below it pairs the final `)` with `("ls"` in the line
+# comment; v2 now reads such a call with its lexer.
+def test_a_split_whose_callee_is_not_a_locator_shape_is_not_used():
+    call = "cp.exec(`${req.query.cmd + '`'}` // ').exec(\"ls\"\n  )"
+    (old,), _ = _read(call, read_javascript_sink_output)
+    assert old["callee"].endswith(").exec") and _args(old) == [(0, '"ls"', "string")]
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and "arguments_unknown" not in sink
+    assert sink["callee"] == "cp.exec" and sink["span"] == _full_span(call)
+    assert _args(sink) == [(0, "`${req.query.cmd + '`'}` // ').exec(\"ls\"", "string")]
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "cp.exec<string>(req.query.cmd /* ) */)",
+        # The same with an HTML-like comment: no reading of v1 or a locator shape finds a callee.
+        "cp.exec<string>(req.query.cmd /* ) */ <!-- x\n  )",
+    ],
+)
+def test_a_callee_outside_the_locator_shapes_keeps_arguments_unknown(call):
+    """A TypeScript type argument is not one of the locator's callee shapes: not split, even
+    where the split would be right. The call stays located (v2 kept it before the review)."""
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and sink["args"] == [] and sink["arguments_unknown"] is True
+    assert sink["span"] == _full_span(call) and sink["callee"] == "cp.exec<string>"
+
+
+# An optional call keeps its sink kind, so the command argument keeps the shell-command role.
+OPTIONAL_CALLS = {
+    "cp.exec?.(req.query.cmd)": [(0, "req.query.cmd", "expression")],
+    "cp.exec?.(req.query.cmd /* ) */, done)": [
+        (0, "req.query.cmd /* ) */", "expression"),
+        (1, "done", "name"),
+    ],
+}
+
+
+@pytest.mark.parametrize("call", sorted(OPTIONAL_CALLS))
+def test_an_optional_call_resolves_to_its_sink_kind(call):
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and "arguments_unknown" not in sink
+    assert sink["callee"] == "cp.exec?." and sink["sink_kind"] == "child_process.exec"
+    assert _args(sink) == OPTIONAL_CALLS[call]
+
+
+# Readings the lexer used to settle and a JavaScript or TypeScript parser does not read that way.
+# Each split the argument list definitely and wrongly; each is now uncertain. `/* ) */` makes v1
+# leave the call out, so the lexer reads it.
+LEXER_UNCERTAIN = [
+    # A non-ASCII character in code: NBSP or a BOM is a space to JavaScript, so `typeof` ends there
+    # and `/,/g` is a regular expression; the lexer read `typeof ` as one name.
+    "cp.exec(req.query.cmd /* ) */, typeof /,/g, a / b)",
+    "cp.exec(req.query.cmd /* ) */, typeof﻿/,/g, a / b)",
+    # A keyword after which `/` starts a regular expression (here `extends` of a class expression).
+    "cp.exec(req.query.cmd /* ) */, class extends /,/g {}, a / b)",
+    # A keyword after spread is not a property name.
+    "cp.exec(req.query.cmd /* ) */, ...await /,/g, a / b)",
+    # TypeScript's non-null `!` and a closing type argument `>`: `/` may be a division.
+    "cp.exec(req.query.cmd /* ) */, x! / 2, y / 3)",
+    "cp.exec(req.query.cmd /* ) */, x as Array<string> / 2, y / 3)",
+    # JSX: its text is not JavaScript (the comma, and `</p>` read as a regular expression).
+    "cp.exec(req.query.cmd /* ) */, () => <p>x, y</p>, z / 2)",
+]
+
+
+@pytest.mark.parametrize("call", LEXER_UNCERTAIN)
+def test_a_reading_the_lexer_cannot_settle_keeps_arguments_unknown(call):
+    sinks, unreadable = _read(call, read_javascript_sink_output)
+    assert sinks == [] and unreadable == [("index.js", LINE)], "v1 must stay as it was"
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and sink["args"] == [] and sink["arguments_unknown"] is True
+    assert sink["callee"] == "cp.exec" and sink["span"] == _full_span(call)
+
+
+# Non-ASCII text inside a string, a comment, a template or a regular expression is not code.
+NON_ASCII_OUTSIDE_CODE = {
+    'cp.exec("é" /* ) ü */, done)': [(0, '"é" /* ) ü */', "string"), (1, "done", "name")],
+    "cp.exec(`ä ${b} )`, s.replace(/[ö)]/g, ''), done)": [
+        (0, "`ä ${b} )`", "string"),
+        (1, "s.replace(/[ö)]/g, '')", "expression"),
+        (2, "done", "name"),
+    ],
+}
+
+
+@pytest.mark.parametrize("call", sorted(NON_ASCII_OUTSIDE_CODE))
+def test_non_ascii_text_outside_code_is_still_split(call):
+    (sink,), unreadable = _read(call)
+    assert unreadable == [] and "arguments_unknown" not in sink
+    assert _args(sink) == NON_ASCII_OUTSIDE_CODE[call]
 
 
 def test_malformed_locator_output_still_raises():

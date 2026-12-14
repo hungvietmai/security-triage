@@ -714,10 +714,17 @@ Reader v2 (`triage/sinks_javascript_v2.py`, CF-10, `docs/plans/app-completion-cf
 by the language-config key `"javascript_locator": "javascript-sinks-v2"`; only
 `command-injection-js-min-v0.2` (the JavaScript CWE-78 member of `minimal-v0.3`) names it, and
 without the key `analysis._locate_sinks` reads with v1, byte for byte. v2 reads every call v1 splits
-exactly as v1; any other located call is split by a lexer that follows strings, template literals,
-comments and regular expressions, and where any reading is uncertain the call stays located with
-`arguments_unknown`. Because a recovered call can turn a partial run complete while an alert inside a
-callback is still attributed to the enclosing call by containment, `profile.check_javascript_locator`
+exactly as v1, except (review of 15/12, cf10 doc section 12) a call whose text holds an HTML-like
+comment (`<!--`, or `-->` at a line start) or whose split callee is not a locator shape
+(`_CALLEE_SHAPE`), which keeps `arguments_unknown`, and an optional call `cp.exec?.()`, whose `?.`
+is left out when the sink kind is resolved; v1 keeps those defects on purpose, for the old profiles.
+Any other located call is split by a lexer that follows strings, template literals, comments and
+regular expressions, and where any reading is uncertain (also non-ASCII text in code, a `<` where an
+operand is expected, a `/` after a postfix `!` or a type-argument `>` that reads differently both
+ways) the call stays located with `arguments_unknown`. No change may make v2 leave out a call it
+kept: a new guard only withholds arguments. Because a recovered call can turn a partial run
+complete while an alert inside a callback is still attributed to the enclosing call by containment,
+`profile.check_javascript_locator`
 refuses the key on a config with any `adjudication` key or Bandit, when the profile is loaded and
 again before the reader runs. Do not lift that refusal before callback attribution is fixed. Tests:
 `tests/triage/test_sinks_javascript_v2.py`, `tests/workflows/scans/test_cf10_javascript_locator.py`.

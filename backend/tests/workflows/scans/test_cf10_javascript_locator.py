@@ -46,6 +46,7 @@ from app.scanners.profile import (
 )
 from app.scanners.provenance import pinned_file
 from app.scanners.semgrep import stage_rule
+from app.triage import sinks_javascript
 from app.workflows.scans import task as scan_module
 from app.workflows.scans.analysis import scan_language
 from app.workflows.scans.families import FAMILY_OF_PROFILE
@@ -81,6 +82,8 @@ CALLS = [
     "cp.exec(req.query.cmd // )\n    , done)",
     "cp.exec(build(req.query.cmd /* ) */), done)",
     "(0, cp.exec)(req.query.cmd /* ) */, done)",
+    # Review of 15/12: an optional call keeps its sink kind and the shell-command role.
+    "cp.exec?.(req.query.cmd /* ) */, done)",
 ]
 TAINTED = "req.query.cmd"
 
@@ -353,7 +356,10 @@ def test_predecessor_manifests_remain_byte_identical(name: str) -> None:
 
 
 def test_reader_v1_is_byte_identical_so_every_old_profile_reads_as_before() -> None:
-    data = (ROOT / V1_READER).read_bytes()
+    # Located through the imported module, not `triage_root`: in the test container the code
+    # lives under /app while triage_root is /.
+    data = Path(sinks_javascript.__file__).read_bytes()
+    assert Path(sinks_javascript.__file__).as_posix().endswith(V1_READER.removeprefix("backend/"))
     assert hashlib.sha256(data).hexdigest() == V1_READER_SHA256
 
 
@@ -739,6 +745,42 @@ def test_minimal_v0_2_keeps_the_old_partial_result(engine: Engine, call: str) ->
     # On a partial run evidence-list-v2 keeps v1's placement: the lone P2 call stays on review.
     (lone,) = [a for unit, a in found if (unit["sink_span"] or {}).get("startLine") == lone_line]
     assert lone["review_list"]["run_complete"] is False and _placement(lone) == "review"
+
+
+# Review of 15/12: `<!--` begins a line comment in a script, so the real argument is
+# `req.query.cmd`; both readers took `("ls"` inside the comment for the argument list, and the
+# literal proof made the call P4 on the reference list. v2 now keeps the call located without
+# arguments; v1 (every old profile, `minimal-v0.2` included) keeps its reading, for
+# reproducibility.
+HTML_LIKE = 'cp.exec(req.query.cmd <!-- ).exec("ls"\n    )'
+
+
+def test_an_html_like_comment_gives_no_literal_proof_under_minimal_v0_3(engine: Engine) -> None:
+    tools = _composite_tools(HTML_LIKE)
+    line = _region(tools.source, HTML_LIKE)["startLine"]
+    results = {}
+    for profile in (OLD_COMPOSITE, COMPOSITE):
+        stored = _scan(engine, profile, _composite_tools(HTML_LIKE))
+        assert stored.status == "completed" and _member_status(stored) == "completed", profile
+        ((unit, assessment),) = [
+            (u, a) for u, a in stored.cwe78() if (u["sink_span"] or {}).get("startLine") == line
+        ]
+        assert unit["tools"] == ["eslint", "semgrep"] and unit["sink_kind"] == "child_process.exec"
+        assert not [a for a in stored.assessments if a["disposition"] == "filtered"], profile
+        results[profile] = (unit, assessment)
+
+    unit, assessment = results[COMPOSITE]
+    assert (assessment["priority"], _placement(assessment)) != ("P4", "reference")
+    assert assessment["blocker_proof"] is None
+    assert assessment["predicate_values"]["verified_blocker"] is False
+    assert assessment["priority"] != "P4" and "D10" not in json.dumps(assessment)
+    assert assessment["disposition"] == "review" and _placement(assessment) == "review"
+    assert unit["sink_span"] == _region(tools.source, HTML_LIKE)
+    assert unit["arguments_unknown"] is True
+
+    # The old reading, kept in v1 on purpose: the comment's literal is the proven command.
+    _, old = results[OLD_COMPOSITE]
+    assert old["blocker_proof"]["resolved_command"] == "ls" and old["priority"] == "P4"
 
 
 def test_a_complete_run_lists_a_lone_single_tool_call_for_reference(engine: Engine) -> None:

@@ -265,6 +265,13 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
   `minimal-v0.3`. Hồ sơ cũ giữ v1 nên tái lập được. Còn một lỗi tách sai của v1 mà v2 giữ nguyên ("dấu phẩy cuối +
   chú thích dòng", 3 lời gọi trên H3-JS); xem [plans/app-completion-cf10.md](plans/app-completion-cf10.md) và
   [plans/app-completion-v03.md](plans/app-completion-v03.md).
+- **Bộ đọc v2 tách sai lời gọi có chú thích kiểu HTML hay dấu nháy trong `${}` của template (rà soát độc lập,
+  sửa 2026-12-15).** `<!--`/`-->` (Annex B) hay một dấu nháy trong `${}` làm cả v1 lẫn v2 lấy `("ls"` trong chú thích
+  làm danh sách đối số, nên một lệnh chèn thật có chứng minh literal (P4, danh sách tham chiếu) dưới `minimal-v0.3`.
+  Nay v2 để đối số chưa biết khi có chú thích kiểu HTML hoặc khi callee không phải hình dạng của bộ định vị, giải
+  sink kind của `cp.exec?.()`, và chặt hơn ở bộ từ tố. v1 giữ nguyên lỗi để hồ sơ cũ (kể cả `minimal-v0.2`) tái lập
+  được. Trên dữ liệu đã lưu chỉ 1 lời gọi đổi (H4-JS, tách → chưa biết), không đổi gì ở H5-JS và J1; xem mục 12 của
+  [plans/app-completion-cf10.md](plans/app-completion-cf10.md).
 - **Chữ "gạn" trong lý do do backend phục vụ (sửa 2026-12-14, commit `feffc88`).** API đổi thành "lọc" ở văn bản của
   ứng dụng; bản ghi đã lưu giữ nguyên.
 - **404 "Location unit not found" cho lượt quét không có chính sách (sửa 2026-12-14, commit `feffc88`).**

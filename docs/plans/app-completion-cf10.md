@@ -104,7 +104,7 @@ chính sách và hồ sơ bằng chứng) giống hệt; G6 đề xuất lọc, 
 | `profiles/command-injection-js-min-v0.2/profile.json` | `2f4dc678658514c95a81966dbe09d2a25f020fbb9149a43772e82d55af2edc4f` |
 | `profiles/minimal-v0.3/COMPOSITION.md` | `ec5a487988bbf358f6b263d4d21164aac414f5ffa2cbd2cc816459b3a50cd8b8` |
 | `profiles/minimal-v0.3/profile.json` | `8f34bb7a6d01321ba98ccd5004f10ac15701a6bcbf56627ac4396bdf33370775` |
-| `backend/app/triage/sinks_javascript_v2.py` | `c49f6c22395d3e927ca2dba7f942b5ef9e535a0a36e381530dd7d9af7ab9d50a` |
+| `backend/app/triage/sinks_javascript_v2.py` | `c49f6c22395d3e927ca2dba7f942b5ef9e535a0a36e381530dd7d9af7ab9d50a` (14/12; sau rà soát 15/12: xem mục 12.2) |
 
 - `command-injection-js-min-v0.2` = `command-injection-js-min-v0.1` + khóa `javascript_locator` (khác
   `config_id` và `purpose`; `adjudication` vẫn `{}`). Test so từng byte với bản trước.
@@ -317,3 +317,199 @@ Chạy sau thay đổi cuối cùng (worktree đang có thêm mô-đun mới c�
     trong hồ sơ tùy chọn `minimal-v0.3` (14/12/2026, chưa đo)". Không số nào phải đổi.
 - **Không dùng H2 hay tập kiểm khác để đo `minimal-v0.3`:** việc đo cần giao thức riêng và quyết định của
   chủ đề án.
+
+## 12. Rà soát độc lập bộ đọc v2 và các sửa đổi (15/12/2026)
+
+Một lượt rà soát độc lập bộ đọc v2 (`backend/app/triage/sinks_javascript_v2.py`) tìm thấy những cách đọc tách
+được một lời gọi theo cách mà trình phân tích JavaScript thật không đọc. Loại nặng nhất để lại **một literal chuỗi
+làm đối số duy nhất**: `evidence._literal_proof` biến nó thành `D10_LITERAL`, bậc P4, danh sách tham chiếu, trong
+khi đối số thật là `req.query.cmd`. Dưới `minimal-v0.3` không gì bị lọc (mục 3.3), nên đây là lỗi về bậc ưu tiên và
+danh sách, không phải lỗi lọc. Mọi sửa đổi chỉ ở v2 và luôn theo hướng thận trọng: khi không chắc, lời gọi vẫn được
+định vị với `arguments_unknown`, không bao giờ tách chắc chắn.
+
+### 12.1 Phát hiện
+
+1. **(Nặng) Chú thích kiểu HTML (ECMAScript Annex B).** Trong script (CommonJS), `<!--` ở bất kỳ đâu và `-->` ở đầu
+   dòng (sau khoảng trắng hoặc chú thích khối) mở một chú thích dòng. Cả v1 lẫn bộ từ tố của v2 đọc chúng như toán
+   tử. Với `cp.exec(req.query.cmd <!-- ).exec("ls"\n)`, dấu `)` trong chú thích đóng danh sách đối số thật; `("ls"`
+   (cũng trong chú thích) thành "danh sách đối số", callee thành `cp.exec(req.query.cmd <!-- ).exec`, sink kind vẫn
+   `child_process.exec` vì callee kết thúc bằng `.exec`. Lỗi có ở **cả hai đường**: đường v2 dùng lại cách tách của v1
+   (v1 tách được) và đường bộ từ tố (khi có thêm `/* ) */`, v1 bỏ ra).
+2. **(Nặng) Hình dạng callee.** v2 nhận mọi cách tách, kể cả khi phần trước danh sách đối số không phải callee mà bộ
+   định vị báo (mọi tiền tố kết thúc bằng `.exec` đều được nhận).
+3. **Lời gọi tùy chọn** `cp.exec?.(…)`: callee `cp.exec?.` làm `_canonical_kind` trả `child_process.unresolved`, nên
+   đối số lệnh mất vai trò `shell_command` (đơn vị `role_unresolved`).
+4. **Độ chắc của bộ từ tố (nhẹ):** ký tự không phải ASCII trong mã (NBSP, BOM, U+2028 bị đọc là một phần của tên, nên
+   `typeof` + NBSP + `/,/g` thành phép chia); các từ `break`, `continue`, `debugger`, `extends`, `default` bị đọc như tên; `!`
+   hậu tố của TypeScript (`x! / 2`) bị đọc như toán tử tiền tố; `<` ở chỗ cần toán hạng (JSX) bị đọc như phép so sánh.
+5. **Kiểm thêm theo yêu cầu (phát hiện mới, cùng lớp với 1–2):**
+   - v1 coi dấu nháy trong `${}` của template literal là hết template. Với ``cp.exec(`${req.query.cmd + '`'}` // ').exec("ls"\n)``
+     v1 (và v2, vì v2 dùng lại cách tách của v1) cũng trả callee `…).exec` và đối số duy nhất `"ls"`. Lớp này không cần
+     chú thích HTML.
+   - Bộ từ tố đọc một từ khóa sau `...` (spread) như tên thuộc tính (`...await /re/` thành phép chia), và đọc `/` sau
+     một `>` không thuộc `=>` (đóng đối số kiểu TypeScript) chắc chắn là biểu thức chính quy.
+   - Không tìm thấy đường nào khác **dẫn tới chứng minh literal một đối số**: khi callee đúng hình dạng thì `(` của v2
+     là `(` thật và dấu `)` cuối là `)` thật (bộ định vị báo nút lời gọi), nên nội dung giữa hai dấu ngoặc là nội dung
+     thật. `_js_literal` chỉ nhận chuỗi `'…'`/`"…"` (thoát giới hạn), `+`, ngoặc và khoảng trắng, nên một đối số được nó
+     chấp nhận không thể che chú thích, template hay biểu thức chính quy; trình phân tích thật đọc đúng các từ tố đó, kể
+     cả dấu phẩy giữa các đối số của `spawn` (literal, `[chuỗi]`, `{ shell: true }`).
+   - **Còn lại (không sửa ở đây):** trên đường dùng lại cách tách của v1, callee đúng hình dạng mà các đối số vẫn có thể
+     bị cắt sai. Ví dụ ``cp.exec(`${a + '`,`'}`)``: v1 và v2 cho hai đối số (``"`${a + '`"`` và ``"`'}`"``), trình phân
+     tích thật thấy một. Không thể thành chứng minh literal (cả hai văn bản mở bằng dấu backtick), nhưng vai trò đối số và
+     phép đối chiếu điểm cuối luồng có thể sai. Một cách sửa là chỉ dùng cách tách của v1 khi bộ từ tố cho cùng kết quả;
+     theo khảo sát trước (`app-completion-v03.md` mục 10.1) cái giá là 3 lời gọi khác và 1 lời gọi bộ từ tố bất định
+     trên 2 448 lời gọi v1 tách được. Chưa làm, chờ quyết định.
+
+### 12.2 Thay đổi trong v2
+
+SHA-256 mới của `sinks_javascript_v2.py`: `c8b7776bfc1b7998e5c1135f78b98222d9d5beeef6536653ee409086d64ae1b4`
+(trước: `c49f6c22…d50a`). Bộ đọc v1 không đổi một byte (`96f0bf2b…279d3`, test giữ).
+
+- `_has_html_like_comment` (l. 463): `<!--` ở bất kỳ đâu, hoặc `-->` sau bất kỳ dấu xuống dòng nào (`\n`, `\r`, U+2028,
+  U+2029), kể cả trong literal (cố ý xấp xỉ rộng). Gặp thì **không tách**, kể cả khi v1 tách được (l. 541).
+- `_SHAPES`, `_CALLEE_SHAPE`, `_is_locator_callee` (l. 101–109, 476): các hình dạng callee bộ định vị báo
+  (`cp.exec`, `exec`, `cp?.exec`, `(0, cp.exec)`, `require('child_process').exec`, cộng `?.` của lời gọi tùy chọn);
+  chú thích (do `_lex` tìm) được thay bằng một khoảng trắng, rồi `fullmatch` với cờ ASCII. Cách tách của v1 chỉ được dùng
+  khi callee của v1 đúng hình dạng; nếu không, v2 thử bộ từ tố. Cách tách của bộ từ tố chỉ được dùng khi
+  `_Split.shaped` (l. 421, 554).
+- Không lời gọi nào bị bỏ ra vì các kiểm mới: callee của lời gọi không tách lấy theo thứ tự `_CALLEE` ở đầu văn bản,
+  cách đọc của v1, rồi callee của bộ từ tố dù không đúng hình dạng (l. 489, 559–561). Đây là điều kiện "không lời gọi
+  nào v2 từng giữ bị bỏ ra".
+- `_OPTIONAL_CALL` (l. 112, 572): bỏ `?.` cuối callee trước khi gọi `_canonical_kind`. Trường `callee` của bản ghi giữ
+  nguyên văn bản (`cp.exec?.`).
+- Bộ từ tố (`_walk`):
+  - ký tự không ASCII trong mã → bất định (l. 222); `_is_name_char`, số và cờ regex chỉ nhận ASCII (l. 196);
+  - `break`, `continue`, `debugger`, `extends`, `default` vào `_EITHER_WORDS` (đọc cả hai cách, l. 92); từ khóa sau
+    `...` cũng đọc cả hai cách (l. 315, 332);
+  - trạng thái mới `_BOTH` (l. 72, 246, 341): sau `!` hậu tố và sau `>` không thuộc `=>`, `/` được đọc cả hai cách; nếu
+    không có biểu thức chính quy nào kết thúc được thì bất định như trước;
+  - `<` ở chỗ cần toán hạng (trạng thái `_REGEX`: sau `(`, `,`, `=>`, `return`, toán tử…) → bất định (l. 337). Đây là
+    tập lớn hơn "`<` + chữ cái sau `(`, `,`, `=>`, `return`": trong JavaScript thuần, `<` không bao giờ đứng ở chỗ đó.
+- Chọn "đọc cả hai cách" thay cho "chắc chắn là regex" ở mọi thay đổi của bộ từ tố để mỗi thay đổi **chỉ có thể thêm
+  bất định**: từ trước đây là tên (phép chia) nay đọc cả hai cách, nên khi hai cách cho cùng cấu trúc thì kết quả như
+  cũ; `!`/`>` trước đây là toán tử (regex) nay `_BOTH`, cũng bất định khi không có regex. Vì vậy, theo cấu tạo, không
+  lời gọi nào chuyển từ đối số chưa biết sang tách được, và không lời gọi nào bị bỏ ra.
+
+### 12.3 Lệch khỏi "giống v1 khi v1 tách được"
+
+Thiết kế ở mục 3.2 (ý 1) nói v2 trả đúng bản ghi của v1 cho mọi lời gọi v1 tách được. Từ nay có ba ngoại lệ, cố ý:
+
+1. văn bản lời gọi có chú thích kiểu HTML: `arguments_unknown`, dù v1 tách được;
+2. callee mà v1 tách ra không phải hình dạng của bộ định vị (ví dụ template có dấu nháy trong `${}`): bộ từ tố đọc lại,
+   hoặc `arguments_unknown`;
+3. lời gọi tùy chọn `x.exec?.(…)`: cùng đối số với v1, nhưng sink kind được giải (`child_process.exec` thay cho
+   `child_process.unresolved`).
+
+**Cùng lớp lỗi còn nguyên trong v1**, tức ở mọi hồ sơ cũ, kể cả `minimal-v0.2` và các chế độ `multi-cwe-v0.26/27`.
+Lỗi này cố ý không sửa ở v1, để các hồ sơ đó tái lập đúng kết quả đã lưu. Có test ghi lại điều này:
+`test_v1_keeps_its_reading_of_html_like_comments_for_the_old_profiles`, và ở mức lượt quét
+`test_an_html_like_comment_gives_no_literal_proof_under_minimal_v0_3` (dưới `minimal-v0.2` đơn vị vẫn có chứng minh
+literal `ls`, P4).
+
+Cần phiên điều phối quyết định: `profiles/command-injection-js-min-v0.2/PROFILE.md` (bị ghim SHA-256 trong
+`profile.json`, nên **không sửa**) có câu "A located call whose arguments reader v1 splits is read exactly as v1 reads
+it", nay không còn đúng tuyệt đối với ba ngoại lệ trên. Ngoài ra, `profile.json` của thành viên không ghim mã bộ đọc,
+nên cùng tên hồ sơ `minimal-v0.3` nay chạy bộ đọc `c8b7776b…` thay cho `c49f6c22…`; khác biệt trên dữ liệu đã lưu ở
+mục 12.5.
+
+### 12.4 Bằng chứng kiểm thử (đỏ trước, xanh sau)
+
+Lệnh từ `backend/`, `PYTHONUTF8=1`:
+`uv run pytest -q -p no:cacheprovider tests/triage/test_sinks_javascript_v2.py tests/workflows/scans/test_cf10_javascript_locator.py`.
+Nhật ký ở `D:\security-triage\artifacts\app-completion-v03\survey-hardened\logs\`.
+
+- Test mới (đều dựng tay, tối thiểu):
+  - mức bộ đọc: 4 chú thích kiểu HTML (đường v1, đường bộ từ tố, `-->` đầu dòng, `-->` sau chú thích khối có xuống
+    dòng); template có dấu nháy trong `${}` (đường v1); 2 callee ngoài hình dạng (đối số kiểu TypeScript, có và không
+    có chú thích HTML: vẫn được định vị); 2 lời gọi tùy chọn; 7 cách đọc bộ từ tố không chắc (NBSP, BOM, `extends`,
+    `...await`, `x!`, `as Array<string>`, JSX); 2 test chặn đọc quá tay (văn bản không ASCII trong chuỗi, chú thích,
+    template, regex vẫn tách được); 1 test ghi lại cách đọc cũ của v1;
+  - mức lượt quét: `cp.exec?.(…)` thêm vào `CALLS` (thành viên mới: một đơn vị gộp, vai trò `shell_command`); chú thích
+    HTML dưới `minimal-v0.3` (không `D10_LITERAL`, không P4, ở danh sách rà, `arguments_unknown`) và dưới `minimal-v0.2`
+    (giữ cách đọc cũ).
+- Không có test đỏ cho `break`, `continue`, `debugger`, `default`: ba từ đầu chỉ đứng ở vị trí câu lệnh (trong `{}`),
+  nơi một cách đọc sai bị bắt bởi phép kiểm loại ngoặc, còn `default` không đứng trước `/` trong biểu thức; không dựng
+  được đầu vào cho cách tách chắc chắn mà sai. Phép kiểm vẫn được thêm. Quy tắc `...` và `>` là phần thêm ngoài danh
+  sách của lượt rà soát (mục 12.1, ý 5), mỗi quy tắc có test đỏ.
+- Đỏ, lần đầu (114 test, bộ đọc `c49f6c22…`): **17 failed, 97 passed**. Mọi thất bại ở chính khẳng định dự kiến; test
+  lượt quét HTML thất bại ở `('P4', 'reference') != ('P4', 'reference')`: dưới `minimal-v0.3` đơn vị hai công cụ của một
+  lệnh chèn thật nằm ở P4, danh sách tham chiếu.
+- Khi chạy xanh lần đầu, hai điều được sửa: (a) giá trị kỳ vọng `value_kind` của `req.query.cmd` là `expression`, không
+  phải `name` (test đó vốn đỏ ở khẳng định sink kind, trước khẳng định này); (b) lời gọi `cp.exec<string>(…/* ) */)` bị
+  **bỏ ra** vì kiểm hình dạng: sửa mã để callee của bộ từ tố làm phương án cuối, và thêm một trường hợp test.
+- Đỏ, bộ test cuối (115 test) chạy với bộ đọc `c49f6c22…` đặt tạm vào chỗ rồi trả lại (kiểm SHA-256 sau khi trả):
+  **18 failed, 97 passed**.
+- Xanh, bộ đọc `c8b7776b…`: **115 passed**.
+- `ruff check`, `ruff format --check` (357 tệp), `mypy` (354 tệp): sạch.
+- Bộ đầy đủ `uv run pytest -q -p no:cacheprovider`: **3609 passed, 2 skipped, 62 xfailed**, rc 0, 178 giây.
+
+Cùng lượt: `test_reader_v1_is_byte_identical_so_every_old_profile_reads_as_before` nay đọc v1 qua
+`app.triage.sinks_javascript.__file__` thay cho `triage_root / "backend/…"`. Trong container test (`triage_root` là
+`/`, mã ở `/app`) đường cũ không tồn tại. Mã băm ghim giữ nguyên; các đường `ROOT / …` khác của tệp đều là
+`profiles/…` hay tệp mà `profile.json` ghim (không có `backend/…`).
+
+### 12.5 Khảo sát lại trên dữ liệu đã lưu
+
+Đầu ra ở `D:\security-triage\artifacts\app-completion-v03\survey-hardened\` (thư mục mới; không ghi đè gì của
+lượt 15/12 trước): `reader-hardened-all-sets.json`, `summary.json`, `scripts/`, `logs/`, `SHA256SUMS.txt`.
+
+**Cách làm.** `reader_survey.py` cũ không dùng được nguyên trạng: hàm `classify()` của nó tự cài lại luồng quyết định
+của v2 cũ (v1 tách được thì v2 "giống v1") và gọi thẳng `_split`, `_unknown_callee`. Script mới
+`scripts/reader_survey_hardened.py` chép nguyên bộ tập, danh sách việc, kiểm SHA-256 tệp nén và cách giải nén
+(`unpack`, `load_source_texts` của ứng dụng) của script cũ, nhưng lấy **mọi trạng thái từ chính bản ghi mà bộ đọc trả
+về**. Ba bộ đọc chạy trên cùng đầu ra đã lưu: v1 (`96f0bf2b…`), v2 cũ (`c49f6c22…`, lấy bằng
+`git show HEAD:backend/app/triage/sinks_javascript_v2.py`, đã kiểm SHA-256, nạp thành mô-đun riêng) và v2 mới
+(`c8b7776b…`, mã worktree). Mỗi lời gọi (theo span) có trạng thái tách / chưa biết / bỏ ở từng bộ đọc; mọi lời gọi có
+bản ghi v2 mới khác v2 cũ được liệt kê kèm lý do. `scripts/summarize_hardened.py` tổng hợp và đối chiếu với đơn vị
+của các lượt phát lại đã ghi.
+
+**Phạm vi:** như mục 10.1 của `docs/plans/app-completion-v03.md`: 257 snapshot đọc được (H5-JS 65, H4-JS 40, H3-JS 30,
+H2 38 + J1 84) cộng hai dev-check (3 snapshot H3 mỗi cái). Hai snapshot H2 không giải nén được trên Windows, như lần
+trước. Không mở gì thuộc H8/H9.
+
+**Kiểm tái lập:** số của v2 cũ khớp khảo sát trước: H5-JS flow 1 275 tách / 4 chưa biết / 0 bỏ; H4-JS flow 303/0/0;
+H3-JS new 244/0/0; H2+J1 new 656/1/0.
+
+| Tập | Nhánh (snapshot) | Lời gọi | v2 cũ tách / chưa biết / bỏ | v2 mới | Bản ghi đổi |
+|---|---|---|---|---|---|
+| H5-JS | base, flow (65) | 1 279 mỗi nhánh | 1 275 / 4 / 0 | 1 275 / 4 / 0 | 0 |
+| H5 dev-check | base, flow (3) | 14 | 14 / 0 / 0 | 14 / 0 / 0 | 0 |
+| H4-JS | base, flow (40) | 303 mỗi nhánh | 303 / 0 / 0 | **302 / 1 / 0** | **1** mỗi nhánh |
+| H4 dev-check | flow (3) | 14 | 14 / 0 / 0 | 14 / 0 / 0 | 0 |
+| H3-JS | base, new (30) | 220; 244 | 220 / 0 / 0; 244 / 0 / 0 | như cũ | 0 |
+| H2 + J1 | base, new (122) | 651; 657 | 650 / 1 / 0; 656 / 1 / 0 | như cũ | 0 |
+
+- Chuyển trạng thái: **tách → chưa biết 1** (một lời gọi, thấy ở hai nhánh của H4-JS); **chưa biết → tách 0; → bỏ 0**.
+  Ngoài lời gọi đó, mọi bản ghi giống hệt, kể cả 5 lời gọi vốn chưa biết (callee không đổi).
+- Lời gọi duy nhất đổi: `h4-npm-broccoli-compass-at-0.2.4`, `index.js:32–46`,
+  `exec(cmdLine, options, function(err, stdout, stderr) {…})`. Hàm gọi lại có một ký tự NBSP (U+00A0) thật trong mã,
+  giữa `||` và `'\n'`. v1 bỏ lời gọi này ra (chú thích có `it's`); v2 cũ tách đúng ba đối số; v2 mới để đối số chưa biết
+  theo quy tắc không-ASCII. Cách tách cũ là đúng (NBSP là khoảng trắng trong JavaScript), nên đây là **cái giá của quy
+  tắc thận trọng**, không phải sửa một lỗi: lời gọi vẫn được định vị, cùng span, callee và sink kind, chỉ mất đối số. Vì
+  vậy vị từ dựa trên đối số (đối chiếu điểm cuối luồng, `strong_flow`) có thể không còn khớp ở đơn vị tại đó; không có
+  lượt phát lại `minimal-v0.3` nào trên H4-JS để đo, và không gì lọc được.
+- Không bản ghi nào đổi vì chú thích kiểu HTML, callee ngoài hình dạng hay `?.`: trên dữ liệu đã lưu, các lớp lỗi 1, 2,
+  3 và 5 của mục 12.1 không gặp lần nào; lớp không-ASCII gặp đúng một lần.
+- **H5-JS và J1:** 0 bản ghi đổi ở mọi lời gọi của H5-JS (65 snapshot, cả hai nhánh; nhánh flow là đầu vào của lượt
+  phát lại đã ghi `runs/v03-plain-h5flow-jsmin02`) và của J1 (84 gói, nhánh new; đầu vào của
+  `artifacts/app-completion-cf10/replay/patched`). Bộ đọc là phần mã duy nhất đổi, nên đầu vào của `_locate_sinks`
+  giống hệt: không đơn vị, danh sách hay bậc nào của hai lượt phát lại đó có thể đổi. Đây là **suy luận từ đầu vào
+  bằng nhau, không phải lượt phát lại mới**. Số hình học sản phẩm H5-JS của `minimal-v0.3` ở
+  `app-completion-v03.md` (194 / 81 / 91 / 0 / 22) vì vậy giữ nguyên; không tính lại.
+- Không đo lại thời gian bộ đọc.
+
+### 12.6 Việc còn lại
+
+- Quyết định về câu "read exactly as v1" trong `PROFILE.md` bị ghim (mục 12.3).
+- Cắt đối số sai trên đường v1 khi callee đúng hình dạng (mục 12.1, ý 5): chưa sửa; phương án "chỉ dùng cách tách của
+  v1 khi bộ từ tố đồng ý" chờ quyết định.
+- Quy tắc không-ASCII làm mất một cách tách đúng (H4-JS, mục 12.5). Có thể nới: đọc các khoảng trắng và dấu xuống dòng
+  Unicode mà JavaScript định nghĩa (NBSP, BOM, U+2028, U+2029, Zs) đúng như JavaScript, chỉ để các ký tự không ASCII
+  khác bất định. Chưa làm: yêu cầu của lượt rà soát là "bất định".
+- Số khảo sát ở `app-completion-v03.md` mục 10.1 là của v2 `c49f6c22…`. Với v2 mới: trong 35 lời gọi v1 không tách,
+  v2 đọc được 29 (trước: 30), 6 chưa biết (trước: 5), 0 bỏ; hàng H4-JS thành 302 / 1 / 0. Bản ghi đó giữ nguyên như một
+  bản ghi có ngày. Số hình học sản phẩm H5-JS (194 / 81 / 91 / 0 / 22) không đổi (suy luận, mục 12.5).
+- Chưa chạy: test `test_reader_v1_is_byte_identical_…` trong container (`docker compose --profile test run test`,
+  không dùng Docker ở lượt này); `experiments/tests`; đo lại thời gian bộ đọc.
+- v1 giữ các lỗi của mục 12.1 (hồ sơ cũ). Nếu muốn sửa cho hồ sơ cũ, phải làm qua phiên bản bộ đọc và hồ sơ mới.
+- Cách gắn cảnh báo theo lời gọi bao gần nhất (mục 10) vẫn chưa làm; quy tắc fail-closed giữ nguyên.

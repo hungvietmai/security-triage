@@ -6,16 +6,30 @@ bracket in the argument list (`cp.exec(req.query.cmd /* ) */, done)`) makes v1 l
 so the run becomes partial and the call's alerts fall apart, or keep it with unknown arguments.
 
 v2 reads every call whose arguments v1 splits exactly as v1 does: same callee, arguments, kinds and
-spans. Any other located call is split by `_lex`, which follows JavaScript's tokens: strings,
+spans, with three exceptions added after an independent review (15/12/2026,
+docs/plans/app-completion-cf10.md section 12), each in the direction of fewer known arguments:
+
+- a call whose text holds an HTML-like comment (ECMAScript Annex B: `<!--` anywhere, `-->` at the
+  start of a line) keeps its arguments unknown, even where v1 splits it: neither reader knows these
+  comments, and a `)` hidden in one pairs the call's last `)` with a bracket the comment also hides;
+- a split is used only when the text before its argument list (comments aside) is a callee shape
+  the locator reports (`_CALLEE_SHAPE`); v1 takes a quote inside a template's `${}` for the end of
+  the template, which can likewise put the real arguments into the "callee";
+- the `?.` of an optional call (`cp.exec?.(cmd)`) is left out when the sink kind is resolved.
+
+The same defects stay in v1 on purpose: every profile without the reader key reads as before.
+
+Any other located call is split by `_lex`, which follows JavaScript's tokens: strings,
 template literals with nested substitutions, line and block comments, regular-expression literals
 and brackets of each kind. A `/` whose reading (division, or the start of a regular expression) the
-token before it does not settle (after `)`, `}`, `++`, `--` or a contextual keyword) is read both
-ways, and the text is split only when both readings give the same structure. Anything uncertain
-(two readings that differ, a bracket closing another kind, an unterminated string, comment,
-template or regular expression, a backslash outside a literal) keeps the call LOCATED, with its
-span and `arguments_unknown`, so no proof can use its arguments. Only a located text in which no
-callee followed by an argument list can be found is still left out as unreadable (the caller then
-makes the run partial, as with v1).
+token before it does not settle (after `)`, `}`, `++`, `--`, a contextual keyword, a postfix `!` or
+a `>` that may close type arguments) is read both ways, and the text is split only when both
+readings give the same structure. Anything uncertain (two readings that differ, a bracket closing
+another kind, an unterminated string, comment, template or regular expression, a backslash or a
+non-ASCII character outside a literal, a `<` where an operand is expected, as in JSX) keeps the
+call LOCATED, with its span and `arguments_unknown`, so no proof can use its arguments. Only a
+located text in which no callee followed by an argument list can be found is still left out as
+unreadable (the caller then makes the run partial, as with v1).
 
 Selected by the language-config key `"javascript_locator": "javascript-sinks-v2"`. The profile
 loader refuses that key on a config whose rules could filter (app.scanners.profile, CF-10): an
@@ -53,6 +67,9 @@ _LINE_TERMINATORS = "\n\r\u2028\u2029"
 _REGEX = "regex"  # an operator, an opening bracket, `,`, `;` or a keyword: a regular expression
 _DIVISION = "division"  # a name, a number, a literal or `]`: division
 _EITHER = "either"  # `)`, `}`, `++`, `--` or a contextual keyword: read both ways
+# A postfix `!` (TypeScript's non-null assertion) or a `>` that may close type arguments: read
+# both ways, and, as after an operator, uncertain when no regular expression can start here.
+_BOTH = "both"
 # Reserved words after which `/` starts a regular expression (not after `.`: then a property).
 _REGEX_WORDS = frozenset(
     {
@@ -69,21 +86,30 @@ _REGEX_WORDS = frozenset(
         "do",
     }
 )
-# Words that are keywords in some places and names in others.
-_EITHER_WORDS = frozenset({"of", "yield", "await"})
+# Words that are keywords in some places and names in others, and reserved words after which `/`
+# would start a regular expression but which this reader read as names before the review of 15/12
+# (read both ways, so the change can only make a reading uncertain).
+_EITHER_WORDS = frozenset(
+    {"of", "yield", "await", "break", "continue", "debugger", "extends", "default"}
+)
 # A text with more readings to compare than this is uncertain.
 _MAX_FORKS = 8
-# The callee of a call whose arguments cannot be split: `cp.exec`, `exec`, `(0, cp.exec)` or
-# `require('child_process').exec`, followed by the argument list's opening parenthesis.
+# The callee shapes the locator reports: `cp.exec`, `exec`, `cp?.exec`, `(0, cp.exec)` or
+# `require('child_process').exec`, with an optional call's `?.` after them.
 _NAME = r"[A-Za-z_$][\w$]*"
 _MEMBERS = rf"{_NAME}(?:\s*\??\.\s*{_NAME})*"
-_CALLEE = re.compile(
-    r"\s*(?P<callee>"
-    rf"\(\s*0\s*,\s*{_MEMBERS}\s*\)"
+_SHAPES = (
+    rf"(?:\(\s*0\s*,\s*{_MEMBERS}\s*\)"
     rf"|require\(\s*(?:'[^'\\\n]*'|\"[^\"\\\n]*\")\s*\)(?:\s*\.\s*{_NAME})+"
-    rf"|{_MEMBERS}"
-    r")\s*\("
+    rf"|{_MEMBERS})"
+    r"(?:\s*\?\.)?"
 )
+# A callee as a whole (comments replaced by a space), and the callee of a call whose arguments
+# cannot be split, followed by the argument list's opening parenthesis.
+_CALLEE_SHAPE = re.compile(_SHAPES, re.ASCII)
+_CALLEE = re.compile(rf"\s*(?P<callee>{_SHAPES})\s*\(")
+# The `?.` of an optional call, left out when the sink kind is resolved.
+_OPTIONAL_CALL = re.compile(r"\s*\?\.\s*\Z")
 
 
 class _Uncertain(Exception):
@@ -160,7 +186,7 @@ def _regex_end(text: str, start: int) -> int | None:
             in_class = False
         elif char == "/" and not in_class:
             index += 1
-            while index < len(text) and (text[index].isalnum() or text[index] in "_$"):
+            while index < len(text) and _is_name_char(text[index]):
                 index += 1
             return index
         index += 1
@@ -168,7 +194,8 @@ def _regex_end(text: str, start: int) -> int | None:
 
 
 def _is_name_char(char: str) -> bool:
-    return char.isalnum() or char in "_$" or ord(char) > 127
+    # ASCII only: a non-ASCII character in code makes the reading uncertain (`_walk`).
+    return char.isascii() and (char.isalnum() or char in "_$")
 
 
 def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
@@ -192,6 +219,11 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
             else:
                 index += 1
             continue
+        if not char.isascii():
+            # A Unicode space or line terminator (NBSP, U+2028, a BOM) can end a word or a line
+            # comment where this reader would not, and hide a keyword; other non-ASCII text in
+            # code is not read either.
+            raise _Uncertain
         if char.isspace():
             index += 1
             continue
@@ -211,13 +243,13 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
             continue
         if char == "/":
             regex_end = _regex_end(text, index) if state.slash != _DIVISION else None
-            if state.slash == _REGEX:
+            if state.slash == _REGEX or (state.slash == _BOTH and regex_end is None):
                 if regex_end is None:
                     raise _Uncertain
                 state.slash, state.last = _DIVISION, "/"
                 index = regex_end
                 continue
-            if state.slash == _EITHER and regex_end is not None:
+            if state.slash in (_EITHER, _BOTH) and regex_end is not None:
                 forks[0] += 1
                 if forks[0] > _MAX_FORKS:
                     raise _Uncertain
@@ -267,17 +299,22 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
             char == "." and index + 1 < size and text[index + 1].isdigit() and state.last != "."
         ):
             index += 1
-            while index < size and (text[index].isalnum() or text[index] in "_."):
+            while index < size and (
+                (text[index].isascii() and text[index].isalnum()) or text[index] in "_."
+            ):
                 index += 1
             state.slash, state.last = _DIVISION, "0"
             continue
-        if char.isalpha() or char in "_$#" or ord(char) > 127:
+        if char.isalpha() or char in "_$#":
             end = index + 1
             while end < size and _is_name_char(text[end]):
                 end += 1
             word = text[index:end]
             if state.last == ".":
                 state.slash = _DIVISION  # a property name
+            elif state.last == "..." and (word in _REGEX_WORDS or word in _EITHER_WORDS):
+                # A keyword after spread (`...await /re/`): before 15/12 read as a property name.
+                state.slash = _EITHER
             elif word in _REGEX_WORDS:
                 state.slash = _REGEX
             elif word in _EITHER_WORDS:
@@ -291,6 +328,21 @@ def _walk(text: str, index: int, state: _State, forks: list[int]) -> _Structure:
             # `x++ / 2` divides; `++/re/.lastIndex` would not: read both ways.
             state.slash, state.last = _EITHER, char
             index += 2
+            continue
+        if text.startswith("...", index):
+            # Spread or rest: an operator, after which a word is not a property name.
+            state.slash, state.last = _REGEX, "..."
+            index += 3
+            continue
+        if char == "<" and state.slash == _REGEX:
+            # A `<` where an operand is expected is not JavaScript: JSX (whose text is not
+            # tokens) or a TypeScript type assertion or type parameter list.
+            raise _Uncertain
+        if (char == "!" and state.slash != _REGEX) or (char == ">" and text[index - 1] != "="):
+            # A `!` after an operand is TypeScript's non-null assertion (`x! / 2` divides); a `>`
+            # that is not part of `=>` may close TypeScript type arguments.
+            state.slash, state.last = _BOTH, char
+            index += 1
             continue
         if char == "\\":
             # A Unicode escape in a name (a backslash, then `u` and hex digits): not read here.
@@ -335,6 +387,9 @@ class _Split:
     callee: str
     ranges: list[tuple[int, int]]
     pairs: dict[int, int]
+    # Whether the callee is a locator shape; if not, the ranges are not used (only the callee,
+    # so that a call kept before is not left out).
+    shaped: bool
 
 
 def _split(call: str) -> _Split | None:
@@ -363,7 +418,8 @@ def _split(call: str) -> _Split | None:
             # `f(a, , b)` is not JavaScript: nothing here is certain.
             return None
         # A last range without a token is the trailing comma of `f(a, b,)`.
-    return _Split(callee=callee, ranges=ranges, pairs=pairs)
+    shaped = _is_locator_callee(call[:open_index])
+    return _Split(callee=callee, ranges=ranges, pairs=pairs, shaped=shaped)
 
 
 def _split_arguments(
@@ -404,18 +460,45 @@ def _split_arguments(
     return args
 
 
+def _has_html_like_comment(call: str) -> bool:
+    """Whether a script could read part of `call` as an HTML-like comment (ECMAScript Annex B).
+
+    `<!--` begins a line comment anywhere, and `-->` does at the start of a line (after spaces or
+    block comments). Neither reader knows them. Over-approximated on purpose: any `<!--`, and any
+    `-->` after a line break, even inside a literal.
+    """
+    if "<!--" in call:
+        return True
+    breaks = [found for found in (call.find(char) for char in _LINE_TERMINATORS) if found >= 0]
+    return bool(breaks) and "-->" in call[min(breaks) :]
+
+
+def _is_locator_callee(callee: str) -> bool:
+    """Whether `callee`, its comments read by `_lex`, is a callee shape the locator reports."""
+    structure = _lex(callee)
+    if structure is None:
+        return False
+    pieces, index = [], 0
+    for left, right in structure.comments:
+        pieces += [callee[index:left], " "]
+        index = right
+    pieces.append(callee[index:])
+    return _CALLEE_SHAPE.fullmatch("".join(pieces).strip()) is not None
+
+
 def _unknown_callee(call: str) -> str | None:
-    """The callee of a call whose arguments are uncertain: v1's reading, else a plain prefix.
+    """The callee of a call whose arguments are uncertain: a locator shape at the start of the
+    text, else v1's reading (whose last group may not be the real argument list).
 
     A call expression ends with its argument list: a text that does not end with `)` is none.
     """
     if not call.rstrip().endswith(")"):
         return None
-    parts = _call_parts(call, strict=False)
-    if parts is not None:
-        return parts[0]
     match = _CALLEE.match(call)
-    return match.group("callee").strip() if match else None
+    if match:
+        return match.group("callee").strip()
+    parts = _call_parts(call, strict=False)
+    return parts[0] if parts is not None else None
 
 
 def read_javascript_sink_output_v2(
@@ -453,18 +536,31 @@ def read_javascript_sink_output_v2(
 
         arguments: list[SinkArgument] | None = None
         callee: str | None = None
-        parts = _call_parts(call, strict=False)
-        if parts is not None and not _has_unsplittable_syntax(call):
-            # v1 splits it: read exactly as v1 reads it.
-            callee = parts[0]
-            arguments = _arguments(source, call, start[2], parts[1], parts[2])
-        if arguments is None:
+        split: _Split | None = None
+        # An HTML-like comment: no split, not even v1's (module docstring).
+        html_like = _has_html_like_comment(call)
+        if not html_like:
+            parts = _call_parts(call, strict=False)
+            if (
+                parts is not None
+                and not _has_unsplittable_syntax(call)
+                and _is_locator_callee(parts[0])
+            ):
+                # v1 splits it, at the argument list of a locator callee: read exactly as v1.
+                callee = parts[0]
+                arguments = _arguments(source, call, start[2], parts[1], parts[2])
+            if arguments is None:
+                split = _split(call)
+                if split is not None and split.shaped:
+                    callee = split.callee
+                    arguments = _split_arguments(source, call, start[2], split)
+        if callee is None:
+            callee = _unknown_callee(call)
+        if callee is None and html_like:
             split = _split(call)
-            if split is not None:
-                callee = split.callee
-                arguments = _split_arguments(source, call, start[2], split)
-            elif callee is None:
-                callee = _unknown_callee(call)
+        if callee is None and split is not None:
+            # The lexer's callee, though not a locator shape: the call stays located.
+            callee = split.callee
         if callee is None:
             # Not a call at all: left out, and the caller makes the run partial (as v1).
             unreadable.append((path, start[0]))
@@ -473,7 +569,7 @@ def read_javascript_sink_output_v2(
             "path": path,
             "span": _span(start, end),
             "callee": callee,
-            "sink_kind": _canonical_kind(check_id, callee, source),
+            "sink_kind": _canonical_kind(check_id, _OPTIONAL_CALL.sub("", callee), source),
             "args": arguments or [],
         }
         if arguments is None:
