@@ -243,6 +243,56 @@ Bản ghi đầy đủ ở mục 12 của [app-completion-cf10.md](app-completio
     `${}`). Theo agent sửa lỗi, nó không tạo được chứng minh literal, chỉ có thể làm sai vai trò đối số; chưa có test
     mức lượt quét cho ý này.
 
+### 3.10 Đối sánh bộ đọc v2 với một bộ phân tích JavaScript thật (15/12, sau mục 3.9)
+
+Bản ghi đầy đủ ở mục 13 của [app-completion-cf10.md](app-completion-cf10.md); đầu ra ở
+`artifacts/app-completion-v03/differential/`.
+- **Cách làm.** So mỗi cách tách đối số mà v2 trả về chắc chắn với `@babel/parser` đã ghim của repo, ở 8 cấu hình
+  (script/module × thường, JSX, TypeScript, TypeScript + JSX). Chạy trên 5 000 lời gọi sinh tự động (seed
+  20261215, thêm năm seed khác) và trên 4 978 lời gọi đã định vị trong dữ liệu đã lưu.
+- **Kết quả với bản đang triển khai (`c8b7776b`).**
+  - Cách tách chắc chắn mà khác bộ phân tích: 355/5 000 lời gọi sinh tự động.
+  - Trên dữ liệu đã lưu: 3 lời gọi, ở H3-JS `serverless`. Không có hệ quả về sau: là lời gọi `exec`, đối số 0 không
+    đổi, không có chứng minh literal.
+  - Các lớp lỗi: ô đối số chỉ có chú thích, dấu phẩy giữa tham số kiểu TypeScript, `<` có thể mở JSX, dấu nháy trong
+    `${}` (ca còn lại của mục 3.9), biểu thức chính quy mà v1 không nhận ra.
+- **Sửa (commit `d6c597c`, bộ đọc `0b244270…`).**
+  - v2 chỉ dùng lại cách tách của v1 khi bộ từ tố của chính nó chắc chắn và cắt ở đúng các chỗ đó; nếu không thì dùng
+    cách tách của bộ từ tố, hoặc để đối số là chưa biết.
+  - v1 giữ nguyên từng byte.
+  - Sau khi sửa: 0 khác biệt trên cả hai tập và trên mọi seed.
+  - Cái giá: 128 lời gọi sinh tự động (5,6 %) từ tách đúng sang chưa biết; trên dữ liệu đã lưu: 0.
+- **Ảnh hưởng trên dữ liệu đã lưu.** 3 bản ghi H3-JS nay có đúng đối số của bộ phân tích. Không bản ghi nào của
+  H5-JS hay J1 đổi, nên các số của mục 3.8 vẫn đúng, cũng theo nghĩa suy ra như mục 3.9.
+- **Kiểm thử.**
+  - Test mới `experiments/tests/test_reader_v2_differential.py`: CI chạy nó, khoảng 2 s; nó chỉ bỏ qua khi thiếu node
+    hoặc `@babel/parser`.
+  - 137 test của bộ đọc và lượt quét: 19 đỏ với `c8b7776b`, xanh với bản sửa. Có thêm test mức lượt quét cho ca còn lại
+    của mục 3.9.
+- **Quét thật theo cặp trên `st-app` ở bản đã ghép.** Năm đầu vào cho đơn vị giống mục 3.8 và 3.9. Đầu vào CF-10 vẫn
+  là v0.2 `partial` / v0.3 `completed`, 1 đơn vị P2. Thời gian trong mỗi cặp chênh dưới 2 %.
+
+### 3.11 Chạy lại các job CI tại máy (15/12)
+
+CI của GitHub chỉ chạy khi push lên `main` hoặc khi có PR, nên chưa chạy trên nhánh này; chưa mở PR. Các job được chạy
+lại tại máy: script và đầu ra ở `D:\st-audit\app-completion\ci-local\`.
+- **Stack.** Các job Docker chạy trên một stack mới riêng `st-ci` (volume riêng, đã gỡ khi xong), vì bước migration
+  của CI hạ xuống `base`.
+- **Đạt:**
+  - `docker-integration`: cấu hình compose, khởi động, `ruff`, `mypy`, `alembic check` / `downgrade base` /
+    `upgrade head` / `check`, `openapi.json` khớp API, `check_worker`, readiness, celery ping, trang qua nginx HTTP 200;
+  - `scan-parity`: CLI và API trên curling, pygoat, send;
+  - `reconciliation-integration`: định danh cảnh báo khớp bản trước khi tái cấu trúc, P1/P1, 6/7 cảnh báo, 1 đơn vị;
+  - `frontend`: `npm ci`, lint, định dạng, kiểu API sinh ra khớp, Vitest, build, E2E HTTP giả (4 đạt, 21 bỏ qua);
+  - `experiments`: 190 test, 4 thất bại (xem dưới), 0 lỗi; gồm test đối sánh mới.
+- **pip-audit tìm thấy 30 lỗ hổng** của `filelock 4.2.10`. Gói này chỉ vào qua công cụ dev `pip-audit`, không có
+  trong image ứng dụng. Đã nâng lên 4.6.0 (commit `2b0e57b`); pip-audit nay không còn lỗ hổng nào.
+- **4 thất bại của `experiments` có từ trước:** đúng 4 thất bại đó xuất hiện khi chạy cùng bộ ở tag
+  `defence-2026-12-02`. Chúng là phép kiểm tệp đã đăng ký `reconcile.py`, tệp đã đổi ở các commit trước tag mà không có
+  ghi nhận sai lệch; nhánh này không sửa nó. Muốn cho đạt phải sửa sổ đăng ký nghiên cứu, việc dành cho chủ đề án.
+- **Workflow `research-publication`** (lần chạy ở tag bảo vệ thất bại) vẫn thất bại ở HEAD vì cùng một lý do có từ
+  trước: khóa Wave C (21/10) ghim `.gitattributes`, tệp đã đổi ở hai commit trước tag. Nhánh này không sửa tệp đó.
+
 ## 4. Triển khai lên bản demo (15/12/2026)
 
 **Phiên bản triển khai.**
