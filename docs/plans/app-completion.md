@@ -293,7 +293,7 @@ lưu và `ROLLBACK.md` ở `D:\st-audit\app-completion\deploy-2026-12-14\` (thư
   frontend `e0911af6…`.
 - Không lượt quét nào đang chờ hay đang chạy.
 - Dump CSDL 30 466 044 byte, SHA-256 `487FFAA2…16972C0`. Khôi phục thử cho đúng số dòng của bản đang chạy:
-  340 / 1 252 / 1 826 / 38 407 / 38 407 / 59 859 / 17 288.
+  340 / 1 252 / 1 826 / 38 407 / 38 407 / 57 859 / 17 288.
 - Tar volume `seaweed_data` khớp volume đang chạy, trừ các tệp chỉ mục xoay vòng `filerldb2`. Bản tar của lần
   triển khai trước cũng được kiểm theo cách này.
 
