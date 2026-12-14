@@ -43,7 +43,12 @@ def project_id(client: TestClient) -> str:
 
 
 def _npm(package: str = "demo", version: str = "1.0.0") -> dict[str, Any]:
-    return {"source": {"kind": "npm", "package": package, "version": version}}
+    # These tests exercise the command-injection-v0.1 pipeline (fake_pipeline): name it, since a
+    # request without a profile runs the application's default.
+    return {
+        "source": {"kind": "npm", "package": package, "version": version},
+        "profile": "command-injection-v0.1",
+    }
 
 
 def _run(
@@ -203,7 +208,10 @@ def test_path_traversal_scan_ranks_baseline_alerts_by_safety_evidence(
 
 
 def test_github_scan_checks_the_archive_root(client, engine, project_id, queued):
-    body = {"source": {"kind": "github", "owner": "o", "repo": "r", "commit": COMMIT}}
+    body = {
+        "source": {"kind": "github", "owner": "o", "repo": "r", "commit": COMMIT},
+        "profile": "command-injection-v0.1",
+    }
     good = make_archive({"app.py": PYTHON_SOURCE}, f"r-{COMMIT}")
     scan_id = client.post(f"/api/v1/projects/{project_id}/scans", json=body).json()["scan_id"]
     assert _run(engine, scan_id, lambda url, limit: good) == "completed"
@@ -532,3 +540,10 @@ def test_codeql_evidence_that_still_reports_the_flow_blocks_the_dead_branch_rule
     detail = client.get(f"/api/v1/scans/{scan_id}/units/{unit['id']}").json()
     assert detail["disposition"] == "review"
     assert detail["adjudication"]["kept_because"] == ["evidence_query_still_reports_flow"]
+
+
+def test_a_request_without_a_profile_runs_the_application_default(client, project_id, queued):
+    """minimal-v0.3 is the default since 2026-12-15; another profile must be named."""
+    body = {"source": {"kind": "npm", "package": "demo", "version": "1.0.0"}}
+    scan_id = client.post(f"/api/v1/projects/{project_id}/scans", json=body).json()["scan_id"]
+    assert client.get(f"/api/v1/scans/{scan_id}").json()["profile"] == "minimal-v0.3"

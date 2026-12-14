@@ -35,7 +35,14 @@ def call(api, method, path, body=None):
 def scan_through_api(api, case, timeout_seconds):
     project = call(api, "POST", "/projects", {"name": f"parity {case['case_id']}"})
     source = {"kind": "npm", "package": case["package_name"], "version": case["package_version"]}
-    accepted = call(api, "POST", f"/projects/{project['id']}/scans", {"source": source})
+    # The CLI run it is compared with is the command-injection-v0.1 configuration: name it, since
+    # a request without a profile runs the application's default (minimal-v0.3 since 2026-12-15).
+    accepted = call(
+        api,
+        "POST",
+        f"/projects/{project['id']}/scans",
+        {"source": source, "profile": "command-injection-v0.1"},
+    )
     deadline = time.monotonic() + timeout_seconds
     while True:
         scan = call(api, "GET", f"/scans/{accepted['scan_id']}")
@@ -65,7 +72,7 @@ def compare(case, scan, details, cli_run):
     }
     checks = {
         "scan_completed": scan["status"] == "completed",
-        # The request named no profile: the API keeps its default for compatibility.
+        # The request names the profile of the CLI configuration it is compared with.
         "api_default_profile": scan["profile"] == "command-injection-v0.1",
         "snapshot_is_the_pinned_archive": scan["snapshot"]["sha256"] == case["artifact_sha256"],
         "snapshot_publisher_verified": scan["snapshot"]["provenance_kind"] == "publisher_verified",

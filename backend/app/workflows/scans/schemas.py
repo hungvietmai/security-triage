@@ -142,7 +142,9 @@ class ScanCreate(InputSchema):
         "minimal-v0.2",
         "minimal-v0.3",
     ] = Field(
-        default="command-injection-v0.1",
+        # The application's default since 2026-12-15 (before: command-injection-v0.1, which a
+        # client that relies on it must now name).
+        default="minimal-v0.3",
         description="command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and "
         "CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit "
         "(Python) and eslint-plugin-security (JavaScript/TypeScript) added to the "
@@ -295,7 +297,9 @@ class ScanCreate(InputSchema):
         "reads the sink locator's output with reader v2 (javascript-sinks-v2), so a located "
         "call whose arguments hold a comment, a string or a regular expression with a bracket "
         "stays located instead of making the run partial; no rule of that member can filter. "
-        "A request without a profile runs command-injection-v0.1, for older clients.",
+        "minimal-v0.3 is the default since 2026-12-15 (a request without a profile runs it; "
+        "before, command-injection-v0.1); minimal-v0.2 stays available to reproduce the "
+        "thesis's experiments.",
     )
 
 

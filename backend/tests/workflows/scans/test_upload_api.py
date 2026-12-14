@@ -124,7 +124,11 @@ def test_an_uploaded_snapshot_is_scanned_end_to_end(
     ]["id"]
     created = client.post(
         f"/api/v1/projects/{project_id}/scans",
-        json={"source": {"kind": "snapshot", "snapshot_id": snapshot_id}},
+        # The fake pipeline stands in for the command-injection-v0.1 tools: name that profile.
+        json={
+            "source": {"kind": "snapshot", "snapshot_id": snapshot_id},
+            "profile": "command-injection-v0.1",
+        },
     )
     assert created.status_code == 202, created.text
     scan_id = created.json()["scan_id"]
