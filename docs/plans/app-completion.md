@@ -195,6 +195,45 @@ CF-02, CF-07, CF-10 của BANG-SO-LIEU (bảng đầy đủ ở mục 13 của b
 **Ghi nhận:** khi định hướng, agent phát lại đã in ra một dòng của `artifacts/final-evidence-2026-12/H8H9-PROPOSAL.md`
 qua `grep`. Đó là đề xuất giao thức, không phải dữ liệu H8/H9; không đọc thêm gì.
 
+### 3.9 Gia cố bộ đọc v2 sau rà độc lập (15/12, sau khi đổi mặc định)
+
+Bản ghi đầy đủ ở mục 12 của [app-completion-cf10.md](app-completion-cf10.md).
+- **Phát hiện.** Một lượt rà độc lập (Opus, chỉ đọc) tìm ra hai cách viết làm bộ đọc tách sai lời gọi:
+  - chú thích kiểu HTML (`<!--`, `-->` đầu dòng, Annex B);
+  - dấu nháy trong `${}` của template.
+  Khi đó một chuỗi hằng trở thành danh sách đối số, nên một lệnh chèn thật nhận chứng minh literal: P4, danh sách
+  tham khảo. Lỗi có ở `minimal-v0.3`, và ở v1 nên cũng có ở mọi profile cũ, kể cả `minimal-v0.2`.
+- **Sửa (commit `21ae21f`).**
+  - Bộ đọc v2 để đối số là chưa biết khi lời gọi có chú thích kiểu HTML hoặc callee không đúng hình dạng của bộ định
+    vị; giải sink kind của `cp.exec?.()`; coi văn bản không phải ASCII trong mã, `<` ở chỗ cần toán hạng và `/` sau
+    `!` là không chắc.
+  - v1 giữ nguyên từng byte để tái lập; `minimal-v0.2` giữ lỗi này, ghi chú trên biểu mẫu nói rõ.
+  - Mã băm v2 được ghim bằng test (`c8b7776b…`, commit `587bf98`).
+- **Kiểm thử.** 115 test của bộ đọc và lượt quét: đỏ 18 trước khi sửa, xanh sau khi sửa. Toàn bộ backend: 3 609 đạt.
+- **Ảnh hưởng trên dữ liệu đã lưu** (`artifacts/app-completion-v03/survey-hardened/`):
+  - 1 lời gọi đổi: H4-JS, `broccoli-compass` `index.js:32`, từ tách đúng sang chưa biết, vì có NBSP trong mã. Đây là
+    cái giá của quy tắc, không phải sửa lỗi.
+  - H5-JS và J1: 0 bản ghi đổi.
+  - Vì vậy các số của mục 3.8 vẫn đúng. Đây là **suy ra từ đầu ra giống nhau của bộ đọc**, không phải phát lại mới:
+    lượt phát lại của mục 3.8 chạy bản `c49f6c22`, bản đang triển khai là `c8b7776b`.
+  - Con số đầu của khảo sát CF-10 thành: trong 35 lời gọi v1 không tách, v2 đọc được 29 (trước 30), 6 chưa biết
+    (trước 5).
+  - Không có cách viết nào thuộc ba lớp lỗi trên xuất hiện trong dữ liệu đã lưu.
+- **Quét thật theo cặp ở HEAD trên `st-app`.**
+  - Năm đầu vào: curling, mẫu tải lên, đầu vào CF-10, `visionmedia/send`, pygoat.
+  - Đơn vị giống hệt kết quả của mục 3.8; đầu vào CF-10 vẫn là v0.2 `partial` / v0.3 `completed`, 1 đơn vị P2 ở danh
+    sách rà.
+  - Thời gian trong mỗi cặp chênh ≤ 3,2 %. Hai cặp đầu chạy lâu hơn (khoảng 220 s) vì bộ kiểm thử PostgreSQL chạy
+    cùng lúc.
+- **Còn lại.**
+  - Cùng tên `minimal-v0.3` nay ứng với hai bản bộ đọc. Các lượt quét `minimal-v0.3` trên demo trước lần triển khai
+    lại dùng `c49f6c22`; kết quả đã lưu của chúng giữ nguyên.
+  - `profiles/command-injection-js-min-v0.2/PROFILE.md` bị khóa băm, còn câu "đọc đúng như v1" không còn chính xác.
+    Không sửa tệp đó; mục này là phần đính chính.
+  - Một lỗi tách sai còn lại trên nhánh dùng lại cách tách của v1: callee đúng nhưng đối số chia sai (dấu nháy trong
+    `${}`). Theo agent sửa lỗi, nó không tạo được chứng minh literal, chỉ có thể làm sai vai trò đối số; chưa có test
+    mức lượt quét cho ý này.
+
 ## 4. Triển khai lên bản demo (15/12/2026)
 
 **Phiên bản triển khai.**

@@ -928,6 +928,11 @@ Chi tiết: [bản thiết kế mục 5.2 và 8.1](plans/cwe78-py-both.md),
   - Chỉ 2/65 snapshot H5-JS khác ở hình học sản phẩm.
 - `minimal-v0.2` giữ lại để tái lập thực nghiệm của đề án.
 - Bản ghi: [plans/app-completion-v03.md](plans/app-completion-v03.md).
+- Cùng ngày, sau một lượt rà độc lập, bộ đọc v2 được gia cố: chú thích kiểu HTML hay dấu nháy trong `${}` từng làm
+  một lệnh chèn thật nhận chứng minh literal. v1, tức `minimal-v0.2`, giữ nguyên lỗi để tái lập.
+  - Trên dữ liệu đã lưu chỉ 1 lời gọi ở H4-JS đổi; H5-JS và J1 không đổi.
+  - Các số ở trên vẫn đúng, nhưng đây là suy ra từ đầu ra giống nhau của bộ đọc, không phải phát lại mới.
+  - Bản ghi: [plans/app-completion.md](plans/app-completion.md) mục 3.9.
 
 ## 6. Quy tắc bất biến
 
