@@ -188,3 +188,50 @@ CF-02, CF-07, CF-10 của BANG-SO-LIEU (bảng đầy đủ ở mục 13 của b
 
 **Ghi nhận:** khi định hướng, agent phát lại đã in ra một dòng của `artifacts/final-evidence-2026-12/H8H9-PROPOSAL.md`
 qua `grep`. Đó là đề xuất giao thức, không phải dữ liệu H8/H9; không đọc thêm gì.
+
+## 4. Triển khai lên bản demo (15/12/2026)
+
+**Phiên bản triển khai.**
+- Commit `364cf17`, nhánh `feat/app-completion` (đã push). Tag cục bộ `app-completion-2026-12-15`.
+- Dựng từ worktree cố định `D:\security-triage-release`. Không xóa worktree này khi stack đang chạy.
+- Tag `defence-2026-12-02` và worktree `D:\security-triage-defence` giữ nguyên. Stack `rtime` vẫn dùng worktree đó,
+  và đó cũng là đường quay lui.
+
+**Script.** `D:\st-audit\app-completion\deploy-demo.ps1`, ba pha `backup`, `deploy`, `verify`. Nhật ký, bản sao
+lưu và `ROLLBACK.md` ở `D:\st-audit\app-completion\deploy-2026-12-14\` (thư mục riêng tư, ngoài kho).
+
+**Sao lưu trước khi thay** (01:31–01:33, 15/12):
+- Image đang chạy gắn tag `security-triage-*:pre-app-completion-2026-12-14`, tức là các image của bản bảo vệ:
+  api `38ed22c2…`, worker `de20c1cf…`, frontend `dfd3c44a…`.
+- Không lượt quét nào đang chờ hay đang chạy.
+- Dump CSDL 30 440 873 byte, SHA-256 `50FD4884…D031FE593`. Volume `seaweed_data` (4,8 GB) và `redis_data` được
+  nén tar.
+- Khôi phục thử bản dump vào một PostgreSQL tạm cho đúng số dòng của bản đang chạy: 338 dự án, 1 250 bản mã
+  nguồn, 1 824 lượt quét, 38 401 đơn vị, 38 401 đánh giá, 57 843 cảnh báo, 17 252 lượt chạy công cụ.
+
+**Triển khai.**
+- `migrate` chạy 0011 → 0012 → 0013; `alembic check` sạch.
+- Số dòng ngay sau khi thay giống hệt trước khi thay.
+- Image mới: api `37ef1fed…`, worker `3436880e…`, frontend `e0911af6…`. Frontend được dựng lại một lần nữa ở
+  `364cf17` cho bản sửa bố cục bảng; API và worker giữ nguyên.
+
+**Quay lui** (đã diễn tập trên `st-app`, mục 3.3):
+- Cách 1, giữ dữ liệu mới nhưng mất phiếu thẩm định và nhãn bản tải lên:
+  1. dừng `api`, `worker`, `frontend`;
+  2. `alembic downgrade 0011` bằng image migrate mới;
+  3. gắn lại các tag `pre-app-completion-2026-12-14` thành `latest`;
+  4. chạy từ `D:\security-triage-defence` với `--no-build`.
+- Cách 2, trở về đúng trạng thái trước khi thay: phục hồi `triage-before.dump` và `seaweed_data.tar`.
+
+**Kiểm thử trên chính địa chỉ demo** (`http://127.0.0.1:5173`, API `:8000`):
+- `/health/ready` ok, worker có đủ công cụ, CSP có ở trang ứng dụng; `/api/docs` HTTP 200.
+- Đối chiếu ba tầng `consistency_check.py`: 0 sai lệch, gồm 60 lượt quét đếm bằng SQL so với `/scans` và
+  `/scans/{id}`, và tổng `/units` so với `/overview`.
+- Lượt quét `minimal-v0.2` cũ của bản bảo vệ đọc được đầy đủ: chi tiết, đơn vị, báo cáo, SARIF, `/policy`, hồ sơ,
+  giả định, phiếu thẩm định. Lý do cũ hiện chữ "lọc".
+- Spec trình duyệt `app-completion-full-stack` trên `:5173`:
+  - 3/3 đạt, chạy hai lần (4,8 phút, rồi 1,2 phút sau khi dựng lại frontend);
+  - mỗi lần tạo một dự án tên "E2E tải lên <thời điểm>" trong CSDL demo, quét mẫu `mau-tai-len` bằng
+    `minimal-v0.3` và ghi một kết luận.
+- Bộ Playwright dùng API giả: 4 đạt, 21 spec toàn stack bỏ qua.
+- Ảnh chụp các trang chính: không có lỗi console.
