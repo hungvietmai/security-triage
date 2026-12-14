@@ -154,7 +154,7 @@ export const KNOWN_LIMITATIONS_NOTE =
 // the profiles below, whose limitation is a different one.
 export const PROFILE_NOTES: Partial<Record<FormProfile, string>> = {
   "minimal-v0.2":
-    "Đây không phải chế độ mặc định. Cấu hình này giữ lại để tái lập thực nghiệm của đề án. Nó không có quy tắc lọc theo bằng chứng, nhưng còn lỗi định vị CF-10 đã biết: lời gọi JavaScript/TypeScript có dấu ngoặc trong chú thích, chuỗi hay biểu thức chính quy của đối số có thể bị bỏ sót, khi đó lượt chạy thành dở và cảnh báo xuống danh sách tham khảo. Bộ đọc cũ còn có thể tách sai lời gọi có chú thích kiểu HTML (<!--) hay template lồng nhau, và khi đó coi nhầm một lệnh là hằng. Cấu hình mặc định (minimal-v0.3) đã sửa các lỗi này.",
+    "Đây không phải chế độ mặc định. Cấu hình này giữ lại để tái lập thực nghiệm của đề án. Nó không có quy tắc lọc theo bằng chứng, nhưng còn lỗi định vị CF-10 đã biết: lời gọi JavaScript/TypeScript có dấu ngoặc trong chú thích, chuỗi hay biểu thức chính quy của đối số có thể bị bỏ sót, khi đó lượt chạy thành dở và cảnh báo xuống danh sách tham khảo. Bộ đọc cũ còn có thể tách sai lời gọi có chú thích kiểu HTML (<!--) hay template lồng nhau, và khi đó coi nhầm một lệnh là hằng. Cấu hình mặc định (minimal-v0.3) giữ những lời gọi này và để đối số là chưa biết khi không chắc cách đọc.",
 };
 
 export const SCAN_PROFILES: Record<
