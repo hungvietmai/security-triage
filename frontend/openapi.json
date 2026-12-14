@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Security Triage API",
-    "description": "Scans a named npm package version or GitHub commit with Semgrep, CodeQL, Bandit and ESLint (and Joern when the worker has it), merges the alerts into location units, filters only on recorded evidence and exports every original alert as SARIF. Scans run in the Celery worker; a scan ends completed, partial, failed, interrupted or cancelled.",
+    "description": "Scans a named npm package version, a GitHub commit or an uploaded archive with Semgrep, CodeQL, Bandit and ESLint (and Joern when the worker has it), merges the alerts into location units, filters only on recorded evidence and exports every original alert as SARIF. Scans run in the Celery worker; a scan ends completed, partial, failed, interrupted or cancelled.",
     "version": "0.1.0"
   },
   "paths": {
@@ -251,7 +251,7 @@
           "scans"
         ],
         "summary": "Create Scan",
-        "description": "Queue a scan of a named npm package version or GitHub commit; the server builds the URL.\n\nWhen the queue (Redis) cannot be reached the scan is recorded as failed with the reason and\nthe answer is 503: no scan is left queued without a message.",
+        "description": "Queue a scan of a named npm package version or GitHub commit (the server builds the URL),\nor of a snapshot the project already holds (an uploaded archive, or a source scanned before).\n\nWhen the queue (Redis) cannot be reached the scan is recorded as failed with the reason and\nthe answer is 503: no scan is left queued without a message.",
         "operationId": "create_scan_api_v1_projects__project_id__scans_post",
         "parameters": [
           {
@@ -296,8 +296,177 @@
               }
             }
           },
+          "409": {
+            "description": "The source snapshot is not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "The scan queue is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "List Project Scans",
+        "description": "The project's scans, newest first; as `GET /scans?project_id=`.",
+        "operationId": "list_project_scans_api_v1_projects__project_id__scans_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "queued",
+                    "running",
+                    "completed",
+                    "partial",
+                    "failed",
+                    "interrupted",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scans of this profile",
+              "title": "Profile"
+            },
+            "description": "Scans of this profile"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring match",
+              "title": "Q"
+            },
+            "description": "Case-insensitive substring match"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "-created_at",
+                "created_at"
+              ],
+              "type": "string",
+              "description": "`-created_at` (default): newest first; `created_at`: oldest first",
+              "default": "-created_at",
+              "title": "Sort"
+            },
+            "description": "`-created_at` (default): newest first; `created_at`: oldest first"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of items to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of items to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of items to skip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanListPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1166,10 +1335,1220 @@
           }
         }
       }
+    },
+    "/api/v1/scans": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "List Scans",
+        "description": "Every scan, newest first, with its project, snapshot and, for a scan with a result, its\nunits by list and its reviewer verdicts (counted as on the scan page).\n\n`q` matches the project name, the source coordinate, the uploaded name or the profile.",
+        "operationId": "list_scans_api_v1_scans_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "queued",
+                    "running",
+                    "completed",
+                    "partial",
+                    "failed",
+                    "interrupted",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Scans of this profile",
+              "title": "Profile"
+            },
+            "description": "Scans of this profile"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring match",
+              "title": "Q"
+            },
+            "description": "Case-insensitive substring match"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "-created_at",
+                "created_at"
+              ],
+              "type": "string",
+              "description": "`-created_at` (default): newest first; `created_at`: oldest first",
+              "default": "-created_at",
+              "title": "Sort"
+            },
+            "description": "`-created_at` (default): newest first; `created_at`: oldest first"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of items to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of items to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of items to skip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanListPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan-profiles": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "List Scan Profiles",
+        "description": "The profiles stored scans used, sorted; for a filter control.",
+        "operationId": "list_scan_profiles_api_v1_scan_profiles_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response List Scan Profiles Api V1 Scan Profiles Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/snapshots": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "List Project Snapshots",
+        "description": "The project's source snapshots (npm package versions, GitHub commits and uploads), newest\nfirst, each with its number of scans and its latest scan.",
+        "operationId": "list_project_snapshots_api_v1_projects__project_id__snapshots_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of items to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of items to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of items to skip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "Upload Snapshot",
+        "description": "Store a ZIP archive as a source snapshot of the project, ready to scan.\n\nThe archive is checked before anything is stored: at most 50 MB, at most 20,000 files and\n200 MB unpacked, no absolute or `..` paths, no encrypted members; symbolic links are skipped.\nNothing in it is executed. The same bytes uploaded again return the existing snapshot (200).\nScan it with `POST /projects/{project_id}/scans` and the source `{\"kind\": \"snapshot\", ...}`.",
+        "operationId": "upload_snapshot_api_v1_projects__project_id__snapshots_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_snapshot_api_v1_projects__project_id__snapshots_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotUploaded"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The project already had these exact bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotUploaded"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The archive is larger than the limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The archive was rejected (`{\"detail\": \"<reason>\"}`), or the form fields are invalid (FastAPI's validation list)"
+          },
+          "503": {
+            "description": "The object store is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "Get Overview",
+        "description": "Counts of projects, snapshots and scans by state, and the units of the counted results by\nlist with the reviewer verdicts on them. `project_id` limits every count to one project.",
+        "operationId": "get_overview_api_v1_overview_get",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "latest",
+                "all"
+              ],
+              "type": "string",
+              "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result",
+              "default": "latest",
+              "title": "Scope"
+            },
+            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result"
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/units": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "summary": "List Units",
+        "description": "Location units of many scans' results with their scan and current verdict: the review list\nfirst, then the reference list, then filtered and out-of-scope units; each by tier, newest\nscan first. `q` matches the file path. A unit's verdict is a reviewer's conclusion, never part\nof the analysis.",
+        "operationId": "list_units_api_v1_units_get",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "latest",
+                "all"
+              ],
+              "type": "string",
+              "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result",
+              "default": "latest",
+              "title": "Scope"
+            },
+            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result"
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "review",
+                    "reference",
+                    "filtered",
+                    "out_of_scope"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "review, reference, filtered or out_of_scope",
+              "title": "List"
+            },
+            "description": "review, reference, filtered or out_of_scope"
+          },
+          {
+            "name": "family",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "command-injection",
+                    "path-traversal",
+                    "sql-injection",
+                    "cross-site-scripting",
+                    "ssrf",
+                    "path-traversal-js",
+                    "parser-differential",
+                    "unassigned"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Family"
+            }
+          },
+          {
+            "name": "tier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "P1",
+                    "P2",
+                    "U",
+                    "P3",
+                    "P4"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tier"
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "semgrep",
+                    "bandit",
+                    "eslint",
+                    "codeql"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tool"
+            }
+          },
+          {
+            "name": "verdict",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "confirmed",
+                    "false_positive",
+                    "uncertain",
+                    "unreviewed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verdict"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring match",
+              "title": "Q"
+            },
+            "description": "Case-insensitive substring match"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of items to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of items to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of items to skip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AggregateUnitPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}/units/{unit_id}/reviews": {
+      "post": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Create Unit Review",
+        "description": "Record the reviewer's verdict on a unit; it becomes the unit's current verdict and the\nearlier ones stay as its history. Only a completed or partial scan's units can be reviewed.",
+        "operationId": "create_unit_review_api_v1_scans__scan_id__units__unit_id__reviews_post",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Unit Id"
+            }
+          },
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitReviewCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitReviewRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The scan holds no result to review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Get Unit Reviews",
+        "description": "The unit's current verdict and its history, newest first.",
+        "operationId": "get_unit_reviews_api_v1_scans__scan_id__units__unit_id__reviews_get",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Unit Id"
+            }
+          },
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitReviewHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}/reviews": {
+      "get": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Get Scan Review Sheet",
+        "description": "The scan's review sheet: every reviewed unit with its current verdict, in queue order, and\nthe counts of verdicts (also on the main review list).",
+        "operationId": "get_scan_review_sheet_api_v1_scans__scan_id__reviews_get",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanReviewSheet"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AggregateUnit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "unit_key": {
+            "type": "string",
+            "title": "Unit Key",
+            "description": "Canonical unit ID, comparable with the experiment CLI"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "start_line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Line"
+          },
+          "end_line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Line"
+          },
+          "start_column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Column"
+          },
+          "end_column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Column"
+          },
+          "sink_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sink Kind"
+          },
+          "argument_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Argument Role"
+          },
+          "mapping_status": {
+            "type": "string",
+            "title": "Mapping Status"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2",
+              "U",
+              "P3",
+              "P4"
+            ],
+            "title": "Priority"
+          },
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "review",
+              "filtered",
+              "out_of_scope"
+            ],
+            "title": "Disposition"
+          },
+          "candidate_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Key",
+            "description": "Shared by units of the same call"
+          },
+          "filter_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter Rule",
+            "description": "Rule that filtered the candidate, if any"
+          },
+          "analysis_family": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "command-injection",
+                  "path-traversal",
+                  "sql-injection",
+                  "cross-site-scripting",
+                  "ssrf",
+                  "path-traversal-js",
+                  "parser-differential",
+                  "unassigned"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Family",
+            "description": "The family that assessed the unit; follows from the profile for a single-profile scan"
+          },
+          "cwe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cwe",
+            "description": "The family's CWE"
+          },
+          "evidence_state": {
+            "type": "string",
+            "enum": [
+              "refuted",
+              "not_refuted",
+              "insufficient",
+              "unavailable",
+              "not_applicable",
+              "not_assessed"
+            ],
+            "title": "Evidence State"
+          },
+          "kept_because": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Kept Because",
+            "description": "Why the unit stays in the review list"
+          },
+          "review_list": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewListRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The list of a review unit; none when the scan has no lists"
+          },
+          "scan": {
+            "$ref": "#/components/schemas/ScanContext"
+          },
+          "current_verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrentVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reviewer's current verdict on the unit, if any"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "unit_key",
+          "path",
+          "start_line",
+          "end_line",
+          "start_column",
+          "end_column",
+          "sink_kind",
+          "argument_role",
+          "mapping_status",
+          "priority",
+          "decision_id",
+          "reason",
+          "tools",
+          "disposition",
+          "candidate_key",
+          "filter_rule",
+          "analysis_family",
+          "cwe",
+          "evidence_state",
+          "kept_because",
+          "scan",
+          "current_verdict"
+        ],
+        "title": "AggregateUnit",
+        "description": "A unit of one scan's result, listed across scans."
+      },
+      "AggregateUnitPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AggregateUnit"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "AggregateUnitPage",
+        "description": "Units of many scans: review list first, then reference, then the others; each by tier."
+      },
       "AssumptionItem": {
         "properties": {
           "id": {
@@ -1213,6 +2592,34 @@
         ],
         "title": "AssumptionItem",
         "description": "One typed assumption or gap, and the stored field or command word it comes from."
+      },
+      "Body_upload_snapshot_api_v1_projects__project_id__snapshots_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "A ZIP archive of the source code"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "The folder name when the browser packed a folder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_snapshot_api_v1_projects__project_id__snapshots_post"
       },
       "CheckedCondition": {
         "properties": {
@@ -1618,6 +3025,54 @@
           "invariant_holds"
         ],
         "title": "ComparisonFamily"
+      },
+      "CurrentVerdict": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "false_positive",
+              "uncertain"
+            ],
+            "title": "Verdict"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verdict",
+          "note",
+          "reviewer",
+          "created_at"
+        ],
+        "title": "CurrentVerdict"
       },
       "ErrorResponse": {
         "properties": {
@@ -2172,6 +3627,52 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "LatestScanRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "partial",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "profile",
+          "created_at"
+        ],
+        "title": "LatestScanRead"
+      },
       "Liveness": {
         "properties": {
           "status": {
@@ -2296,6 +3797,53 @@
           "version"
         ],
         "title": "NpmSource"
+      },
+      "Overview": {
+        "properties": {
+          "projects": {
+            "type": "integer",
+            "title": "Projects"
+          },
+          "snapshots": {
+            "type": "integer",
+            "title": "Snapshots"
+          },
+          "scans": {
+            "$ref": "#/components/schemas/ScanStatusCounts"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "all"
+            ],
+            "title": "Scope",
+            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result"
+          },
+          "result_scans": {
+            "type": "integer",
+            "title": "Result Scans",
+            "description": "Scans whose results the unit counts below include"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitCounts"
+          },
+          "verdicts": {
+            "$ref": "#/components/schemas/VerdictCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "projects",
+          "snapshots",
+          "scans",
+          "scope",
+          "result_scans",
+          "units",
+          "verdicts"
+        ],
+        "title": "Overview",
+        "description": "Counts of the whole system, or of one project with `project_id`."
       },
       "ProjectCreate": {
         "properties": {
@@ -3191,6 +4739,207 @@
         "title": "ReviewOrderRead",
         "description": "Why a unit has its place in the evidence order (`app.triage.review_order`)."
       },
+      "ReviewSheetCounts": {
+        "properties": {
+          "reviewed": {
+            "type": "integer",
+            "title": "Reviewed",
+            "description": "Units with a current verdict"
+          },
+          "reviewed_on_review_list": {
+            "type": "integer",
+            "title": "Reviewed On Review List",
+            "description": "Units of the main review list with a current verdict"
+          },
+          "confirmed": {
+            "type": "integer",
+            "title": "Confirmed"
+          },
+          "false_positive": {
+            "type": "integer",
+            "title": "False Positive"
+          },
+          "uncertain": {
+            "type": "integer",
+            "title": "Uncertain"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units",
+            "description": "Units of the scan's result"
+          },
+          "review_list": {
+            "type": "integer",
+            "title": "Review List",
+            "description": "Units on the main review list"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reviewed",
+          "reviewed_on_review_list",
+          "confirmed",
+          "false_positive",
+          "uncertain",
+          "units",
+          "review_list"
+        ],
+        "title": "ReviewSheetCounts"
+      },
+      "ReviewSheetItem": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Unit Id"
+          },
+          "unit_key": {
+            "type": "string",
+            "title": "Unit Key"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "start_line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Line"
+          },
+          "analysis_family": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "command-injection",
+                  "path-traversal",
+                  "sql-injection",
+                  "cross-site-scripting",
+                  "ssrf",
+                  "path-traversal-js",
+                  "parser-differential",
+                  "unassigned"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Family"
+          },
+          "cwe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cwe"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2",
+              "U",
+              "P3",
+              "P4"
+            ],
+            "title": "Priority"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "review",
+              "filtered",
+              "out_of_scope"
+            ],
+            "title": "Disposition"
+          },
+          "bucket": {
+            "type": "string",
+            "title": "Bucket",
+            "description": "The list the unit sits on: review, reference, filtered or out_of_scope"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "false_positive",
+              "uncertain"
+            ],
+            "title": "Verdict"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reviewed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "unit_key",
+          "path",
+          "start_line",
+          "analysis_family",
+          "cwe",
+          "priority",
+          "disposition",
+          "bucket",
+          "tools",
+          "verdict",
+          "note",
+          "reviewer",
+          "reviewed_at"
+        ],
+        "title": "ReviewSheetItem",
+        "description": "The current verdict on one unit, with where the unit is and how the analysis placed it."
+      },
       "SarifLog": {
         "properties": {
           "$schema": {
@@ -3316,6 +5065,68 @@
         "title": "ScanComparison",
         "description": "What one scan reports beyond another scan of the same snapshot (two scan modes)."
       },
+      "ScanContext": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "partial",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "profile",
+          "created_at",
+          "project_id",
+          "project_name",
+          "snapshot"
+        ],
+        "title": "ScanContext",
+        "description": "The scan a unit of a cross-scan list belongs to."
+      },
       "ScanCreate": {
         "properties": {
           "source": {
@@ -3325,6 +5136,9 @@
               },
               {
                 "$ref": "#/components/schemas/GitHubSource"
+              },
+              {
+                "$ref": "#/components/schemas/SnapshotSource"
               }
             ],
             "title": "Source",
@@ -3332,7 +5146,8 @@
               "propertyName": "kind",
               "mapping": {
                 "github": "#/components/schemas/GitHubSource",
-                "npm": "#/components/schemas/NpmSource"
+                "npm": "#/components/schemas/NpmSource",
+                "snapshot": "#/components/schemas/SnapshotSource"
               }
             }
           },
@@ -3384,10 +5199,11 @@
               "multi-cwe-v0.26",
               "multi-cwe-v0.27",
               "minimal-v0.1",
-              "minimal-v0.2"
+              "minimal-v0.2",
+              "minimal-v0.3"
             ],
             "title": "Profile",
-            "description": "command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). command-injection-v0.5: v0.3 with Bandit writing JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the run; a file Bandit skipped makes the pass partial). command-injection-v0.6 (experimental): v0.5 where a partial Python run is adjudicated per candidate: the local rule G2 (whole command a string literal) may filter a candidate whose file every detection scanner and the sink locator analysed, when every partial step names the files it skipped; anything else on a partial run is kept. command-injection-v0.7 (experimental): v0.6 adjudicated reason by reason on Python: every alert of a candidate is a reason with its own status, and a candidate is filtered only when every reason is refuted (flow claims by G1 or G3, pattern claims by a constant-command proof); rule G8 refutes pattern claims at a subprocess call whose argument list is constant, by the project's parser and Semgrep evidence rules. command-injection-v0.8 (experimental): v0.7 plus rule G9 on Python: a pattern claim is refuted when the project proves the command is built from constants only (literals, formatting of constants, a name bound once to a constant) and Joern, run after the merge on its own graph of the source, confirms the same call; without Joern in the worker image the step fails and G9 filters nothing. command-injection-v0.9 and command-injection-v0.10 (experimental): v0.7 and v0.8 with a review scope for Python (review-scope-v1): after adjudication, a unit still under review that lies in test code gets the disposition out_of_scope; it is stored, exported and counted apart, and a unit filtered by evidence keeps its record. path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. path-traversal-v0.4 (experimental): v0.2 with a reason ledger: each baseline alert and each of its flows (source) records whether the evidence query still reports it; decisions are v0.2's, and a location is kept when the run is incomplete or the comparison is not possible. path-traversal-v0.5 (experimental): v0.4 whose ledger also keeps a location where a flow cannot be named (an alert or evidence result without sources), even when the evidence query reports nothing there. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload). multi-cwe-v0.10 (experimental): multi-cwe-v0.9 plus parser-differential-js-v0.1 (CWE-1471, JavaScript/TypeScript): a query of the project reports each validation or security step that decides on the request Content-Type value together with the body readers of the same package, and filter rule G7 cross-checks the two on probe values of the media-type grammar; a step is kept for review with the value it does not recognise while a reader still accepts it. multi-cwe-v0.11 (experimental): multi-cwe-v0.9 with ssrf-v0.2 as the CWE-918 member: the standard queries of ssrf-v0.1 (byte copies) plus a query of the project that follows the input of an MCP tool call (Python MCP SDK and FastMCP, MCP TypeScript SDK) to the URL of an outbound request; every alert is kept for review. multi-cwe-v0.12: the standard scan mode until 2026-11-22, v0.9 with sql-injection-v0.4 as the CWE-89 member: CodeQL and Semgrep on the same file selection, merged inside one located SQL call, without Bandit. multi-cwe-v0.13: the deep-review mode until 2026-11-24, v0.9 with sql-injection-v0.5 as the CWE-89 member: it also runs Bandit, which writes JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the whole run), and joins a B608 alert to the call that runs its SQL string. multi-cwe-v0.9 is the measured deep-review profile, with Bandit writing SARIF itself. multi-cwe-v0.14 (experimental): multi-cwe-v0.13 whose review list is in evidence order by default (evidence-order-v1: a tool-reported data flow to the location, then an alert on a located execution call, then the number of tools; ties keep the queue order); units, tiers and filter decisions are those of multi-cwe-v0.13. multi-cwe-v0.15 and multi-cwe-v0.16 (experimental): multi-cwe-v0.12 and multi-cwe-v0.13 whose CWE-89 member (sql-injection-v0.6, sql-injection-v0.7) declares its file scope: its Semgrep pass reads the files the first member selects (the whole tree but node_modules), alone or in the composite, and its Python units in test code (review-scope-v1) are out of scope: stored and traceable to SARIF, but not in the review list. multi-cwe-v0.17 (experimental): multi-cwe-v0.16 whose CWE-89 member (sql-injection-v0.8) merges with sql-call-site-v3: a Bandit B608 alert the v2 merge leaves alone joins the one CodeQL or Semgrep unit at the same point of execution (the same expression outside a located call, or the one call its SQL text reaches); nothing leaves the review list. multi-cwe-v0.18 (the standard scan mode from 2026-11-23 to 2026-11-24): multi-cwe-v0.12 whose CWE-22 members carry a reason ledger: path-traversal-v0.5 for Python (a location with a flow that cannot be named is kept) and path-traversal-js-v0.4 for JavaScript/TypeScript (rule G6 with a ledger per alert; a call that still holds an unrefuted alert is kept). multi-cwe-v0.19 (the standard scan mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.18 whose CWE-78 member is command-injection-v0.7 (Python: Bandit read from its JSON report, a reason ledger per alert and rule G8). multi-cwe-v0.20 (the deep-review mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.13 whose CWE-78 member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker without Joern keeps every such candidate). multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode from 2026-11-25 to 2026-11-26): multi-cwe-v0.19 and multi-cwe-v0.20 whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 Python units of test code that are still under review leave the review list (out_of_scope, a decision about files, not evidence); every other family is unchanged. multi-cwe-v0.23 and multi-cwe-v0.24 (experimental): multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-89 members are sql-injection-v0.6 and sql-injection-v0.7, so the review scope for Python test code covers both families that run pattern tools (CWE-78 and CWE-89); every other family is unchanged. multi-cwe-v0.25 (experimental): multi-cwe-v0.24 whose CWE-89 member is sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that holds only Bandit B608 alerts when the system proves that no value put into the reported SQL text is data and a CodeQL evidence query confirms the same expression; accepted on development data, not measured on new data. multi-cwe-v0.31 (experimental): multi-cwe-v0.27 with sql-injection-v0.10, Python SQL value evidence L1 and bandit-base-list-v1; review units with only Semgrep alerts or proven non-data SQL values enter the reference list. multi-cwe-v0.32 (experimental): multi-cwe-v0.28 with command-injection-js-v0.2 as the CWE-78 JavaScript/TypeScript member (evidence-list-v2): a review unit at P1 or P2 stays on the review list only when two tools or a non-audit flow query report it; otherwise it enters the reference list. Measured once on the held-out set H5-JS. command-injection-v0.11 and multi-cwe-v0.26 (experimental): command-injection-v0.9, and multi-cwe-v0.21 with it as the CWE-78 member, whose JavaScript/TypeScript config adds four project Semgrep rules for shell commands built from non-literal parts (audit claims), sink locator v2 and the review scope for test folders; Python and every other family are unchanged. The member was measured once on a held-out set of 21 cases (2026-11-26): eligible by the pre-registered rule, 18 cases found against 13 for command-injection-v0.9, with a longer review list that holds more false positives than a single tool's. multi-cwe-v0.26 and multi-cwe-v0.27 are the standard scan mode and the deep-review mode since 2026-11-26: multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-78 members are command-injection-v0.11 and command-injection-v0.12 (the Python config of command-injection-v0.10 with the JavaScript/TypeScript config of v0.11).",
+            "description": "command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and CodeQL, priority policy v0.1. command-injection-v0.2: the same with Bandit (Python) and eslint-plugin-security (JavaScript/TypeScript) added to the screening step, priority policy v0.2. command-injection-v0.3: v0.2 with the JavaScript sink locator v1, a Semgrep target selection the scanned source cannot change, and a constant-command filter rule for JavaScript/TypeScript. command-injection-v0.4 (experimental): v0.3 with a CodeQL evidence pack for JavaScript/TypeScript that proves an exec or execSync command line built only from constants and numbers (filter rule G5). command-injection-v0.5: v0.3 with Bandit writing JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the run; a file Bandit skipped makes the pass partial). command-injection-v0.6 (experimental): v0.5 where a partial Python run is adjudicated per candidate: the local rule G2 (whole command a string literal) may filter a candidate whose file every detection scanner and the sink locator analysed, when every partial step names the files it skipped; anything else on a partial run is kept. command-injection-v0.7 (experimental): v0.6 adjudicated reason by reason on Python: every alert of a candidate is a reason with its own status, and a candidate is filtered only when every reason is refuted (flow claims by G1 or G3, pattern claims by a constant-command proof); rule G8 refutes pattern claims at a subprocess call whose argument list is constant, by the project's parser and Semgrep evidence rules. command-injection-v0.8 (experimental): v0.7 plus rule G9 on Python: a pattern claim is refuted when the project proves the command is built from constants only (literals, formatting of constants, a name bound once to a constant) and Joern, run after the merge on its own graph of the source, confirms the same call; without Joern in the worker image the step fails and G9 filters nothing. command-injection-v0.9 and command-injection-v0.10 (experimental): v0.7 and v0.8 with a review scope for Python (review-scope-v1): after adjudication, a unit still under review that lies in test code gets the disposition out_of_scope; it is stored, exported and counted apart, and a unit filtered by evidence keeps its record. path-traversal-v0.2: CWE-22, Python, CodeQL safety evidence. path-traversal-v0.4 (experimental): v0.2 with a reason ledger: each baseline alert and each of its flows (source) records whether the evidence query still reports it; decisions are v0.2's, and a location is kept when the run is incomplete or the comparison is not possible. path-traversal-v0.5 (experimental): v0.4 whose ledger also keeps a location where a flow cannot be named (an alert or evidence result without sources), even when the evidence query reports nothing there. multi-cwe-v0.1: command-injection-v0.3 and path-traversal-v0.2 in one scan on one CodeQL database; each alert is routed to one analysis family and assessed by that member profile. multi-cwe-v0.2: the same two members plus sql-injection-v0.1 (CWE-89, Python and JavaScript/TypeScript, CodeQL only), whose alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.3: the same three families, with sql-injection-v0.2 running Semgrep (unchanged upstream rules), Bandit (Python) and CodeQL for CWE-89; their alerts are merged only inside one located SQL execution call and are all kept for review. multi-cwe-v0.4 (experimental): as multi-cwe-v0.3, with sql-injection-v0.3, which also joins a Bandit B608 alert on the statement that builds a SQL string to the CodeQL or Semgrep alert at the one execution call that runs it (Python). multi-cwe-v0.5 (experimental): the three families of multi-cwe-v0.4 plus cross-site-scripting-v0.1 (CWE-79, JavaScript/TypeScript), the seven standard CodeQL queries under Security/CWE-079 run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.6 (experimental): the four families of multi-cwe-v0.5 plus ssrf-v0.1 (CWE-918, server-side request forgery, Python and JavaScript/TypeScript), the standard CodeQL queries py/full-ssrf, py/partial-ssrf and js/request-forgery run on the same databases; their alerts are detected and kept for review: nothing ranks or filters them. multi-cwe-v0.7 (experimental): the five families of multi-cwe-v0.6 plus path-traversal-js-v0.1 (CWE-22, path traversal, JavaScript/TypeScript), the standard CodeQL queries js/path-injection and js/zipslip run on the same database; their alerts are detected and kept for review: nothing ranks or filters them. It is the measured experiment, kept to read and reproduce it: CWE-22 appears as two families. multi-cwe-v0.8 (experimental): the five families of multi-cwe-v0.6, with CWE-22 as one family (path-traversal) that has a member per language: path-traversal-v0.2 for Python (unchanged safety evidence) and path-traversal-js-v0.2 for JavaScript/TypeScript (the two queries of multi-cwe-v0.7, every alert kept for review). multi-cwe-v0.9 (experimental): multi-cwe-v0.8 with path-traversal-js-v0.3 as the JavaScript/TypeScript CWE-22 member: the same two queries, then a CodeQL evidence pack on the same database, and filter rule G6, which takes a js/path-injection alert out of the review list only when the pack proves its whole path chosen by the server (constants, server directories and the location a proven multer storage gave an upload). multi-cwe-v0.10 (experimental): multi-cwe-v0.9 plus parser-differential-js-v0.1 (CWE-1471, JavaScript/TypeScript): a query of the project reports each validation or security step that decides on the request Content-Type value together with the body readers of the same package, and filter rule G7 cross-checks the two on probe values of the media-type grammar; a step is kept for review with the value it does not recognise while a reader still accepts it. multi-cwe-v0.11 (experimental): multi-cwe-v0.9 with ssrf-v0.2 as the CWE-918 member: the standard queries of ssrf-v0.1 (byte copies) plus a query of the project that follows the input of an MCP tool call (Python MCP SDK and FastMCP, MCP TypeScript SDK) to the URL of an outbound request; every alert is kept for review. multi-cwe-v0.12: the standard scan mode until 2026-11-22, v0.9 with sql-injection-v0.4 as the CWE-89 member: CodeQL and Semgrep on the same file selection, merged inside one located SQL call, without Bandit. multi-cwe-v0.13: the deep-review mode until 2026-11-24, v0.9 with sql-injection-v0.5 as the CWE-89 member: it also runs Bandit, which writes JSON that the pass converts to SARIF (Bandit 1.9.4's SARIF formatter can fail and lose the whole run), and joins a B608 alert to the call that runs its SQL string. multi-cwe-v0.9 is the measured deep-review profile, with Bandit writing SARIF itself. multi-cwe-v0.14 (experimental): multi-cwe-v0.13 whose review list is in evidence order by default (evidence-order-v1: a tool-reported data flow to the location, then an alert on a located execution call, then the number of tools; ties keep the queue order); units, tiers and filter decisions are those of multi-cwe-v0.13. multi-cwe-v0.15 and multi-cwe-v0.16 (experimental): multi-cwe-v0.12 and multi-cwe-v0.13 whose CWE-89 member (sql-injection-v0.6, sql-injection-v0.7) declares its file scope: its Semgrep pass reads the files the first member selects (the whole tree but node_modules), alone or in the composite, and its Python units in test code (review-scope-v1) are out of scope: stored and traceable to SARIF, but not in the review list. multi-cwe-v0.17 (experimental): multi-cwe-v0.16 whose CWE-89 member (sql-injection-v0.8) merges with sql-call-site-v3: a Bandit B608 alert the v2 merge leaves alone joins the one CodeQL or Semgrep unit at the same point of execution (the same expression outside a located call, or the one call its SQL text reaches); nothing leaves the review list. multi-cwe-v0.18 (the standard scan mode from 2026-11-23 to 2026-11-24): multi-cwe-v0.12 whose CWE-22 members carry a reason ledger: path-traversal-v0.5 for Python (a location with a flow that cannot be named is kept) and path-traversal-js-v0.4 for JavaScript/TypeScript (rule G6 with a ledger per alert; a call that still holds an unrefuted alert is kept). multi-cwe-v0.19 (the standard scan mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.18 whose CWE-78 member is command-injection-v0.7 (Python: Bandit read from its JSON report, a reason ledger per alert and rule G8). multi-cwe-v0.20 (the deep-review mode from 2026-11-24 to 2026-11-25): multi-cwe-v0.13 whose CWE-78 member is command-injection-v0.8 (v0.7 plus rule G9, confirmed by Joern; a worker without Joern keeps every such candidate). multi-cwe-v0.21 and multi-cwe-v0.22 (the standard scan mode and the deep-review mode from 2026-11-25 to 2026-11-26): multi-cwe-v0.19 and multi-cwe-v0.20 whose CWE-78 members are command-injection-v0.9 and command-injection-v0.10: CWE-78 Python units of test code that are still under review leave the review list (out_of_scope, a decision about files, not evidence); every other family is unchanged. multi-cwe-v0.23 and multi-cwe-v0.24 (experimental): multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-89 members are sql-injection-v0.6 and sql-injection-v0.7, so the review scope for Python test code covers both families that run pattern tools (CWE-78 and CWE-89); every other family is unchanged. multi-cwe-v0.25 (experimental): multi-cwe-v0.24 whose CWE-89 member is sql-injection-v0.9: the same units and alerts, and rule G10 filters a Python unit that holds only Bandit B608 alerts when the system proves that no value put into the reported SQL text is data and a CodeQL evidence query confirms the same expression; accepted on development data, not measured on new data. multi-cwe-v0.31 (experimental): multi-cwe-v0.27 with sql-injection-v0.10, Python SQL value evidence L1 and bandit-base-list-v1; review units with only Semgrep alerts or proven non-data SQL values enter the reference list. multi-cwe-v0.32 (experimental): multi-cwe-v0.28 with command-injection-js-v0.2 as the CWE-78 JavaScript/TypeScript member (evidence-list-v2): a review unit at P1 or P2 stays on the review list only when two tools or a non-audit flow query report it; otherwise it enters the reference list. Measured once on the held-out set H5-JS. command-injection-v0.11 and multi-cwe-v0.26 (experimental): command-injection-v0.9, and multi-cwe-v0.21 with it as the CWE-78 member, whose JavaScript/TypeScript config adds four project Semgrep rules for shell commands built from non-literal parts (audit claims), sink locator v2 and the review scope for test folders; Python and every other family are unchanged. The member was measured once on a held-out set of 21 cases (2026-11-26): eligible by the pre-registered rule, 18 cases found against 13 for command-injection-v0.9, with a longer review list that holds more false positives than a single tool's. multi-cwe-v0.26 and multi-cwe-v0.27 are the standard scan mode and the deep-review mode since 2026-11-26: multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-78 members are command-injection-v0.11 and command-injection-v0.12 (the Python config of command-injection-v0.10 with the JavaScript/TypeScript config of v0.11). minimal-v0.2: the form's default since 2026-12-02, five families with no rule that can filter a CWE-78 unit and the cautious safety policy, every unit with an evidence dossier. minimal-v0.3 (CF-10): minimal-v0.2 whose JavaScript/TypeScript CWE-78 member reads the sink locator's output with reader v2 (javascript-sinks-v2), so a located call whose arguments hold a comment, a string or a regular expression with a bracket stays located instead of making the run partial; no rule of that member can filter. A request without a profile runs command-injection-v0.1, for older clients.",
             "default": "command-injection-v0.1"
           }
         },
@@ -3397,6 +5213,175 @@
           "source"
         ],
         "title": "ScanCreate"
+      },
+      "ScanListItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "partial",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "retry_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry Of"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotSummary"
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnitCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for a scan without a result (queued, running, failed, interrupted, cancelled)"
+          },
+          "verdicts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerdictCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for a scan without a result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "project_name",
+          "status",
+          "profile",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "error_message",
+          "retry_of",
+          "snapshot",
+          "counts",
+          "verdicts"
+        ],
+        "title": "ScanListItem",
+        "description": "One scan in a list. Counts are present only for a scan that holds a result."
+      },
+      "ScanListPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScanListItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ScanListPage",
+        "description": "One page of scans, newest first unless sorted otherwise."
       },
       "ScanPolicy": {
         "properties": {
@@ -3923,6 +5908,284 @@
         "title": "ScanReport",
         "description": "Before/after report of one scan: detection, merging, filtering, timing."
       },
+      "ScanReviewSheet": {
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "scan_status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "partial",
+              "failed",
+              "interrupted",
+              "cancelled"
+            ],
+            "title": "Scan Status"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ReviewSheetCounts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewSheetItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scan_id",
+          "scan_status",
+          "profile",
+          "counts",
+          "items"
+        ],
+        "title": "ScanReviewSheet",
+        "description": "The review sheet of a scan: the current verdict of each reviewed unit, in queue order.\n\nVerdicts are a reviewer's conclusions. No filter, list, priority, report count or SARIF\nsuppression reads them."
+      },
+      "ScanStatusCounts": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "running": {
+            "type": "integer",
+            "title": "Running"
+          },
+          "completed": {
+            "type": "integer",
+            "title": "Completed"
+          },
+          "partial": {
+            "type": "integer",
+            "title": "Partial"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "interrupted": {
+            "type": "integer",
+            "title": "Interrupted"
+          },
+          "cancelled": {
+            "type": "integer",
+            "title": "Cancelled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "queued",
+          "running",
+          "completed",
+          "partial",
+          "failed",
+          "interrupted",
+          "cancelled"
+        ],
+        "title": "ScanStatusCounts"
+      },
+      "SnapshotListItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "source_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Kind",
+            "description": "npm_tarball, github_tarball or upload (a ZIP file or folder a user uploaded)"
+          },
+          "source_coordinate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Coordinate"
+          },
+          "upload_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Name"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "file_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Count"
+          },
+          "provenance_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance Kind"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "scan_count": {
+            "type": "integer",
+            "title": "Scan Count"
+          },
+          "latest_scan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatestScanRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "status",
+          "source_kind",
+          "source_coordinate",
+          "upload_name",
+          "sha256",
+          "size_bytes",
+          "file_count",
+          "provenance_kind",
+          "error_message",
+          "created_at",
+          "scan_count",
+          "latest_scan"
+        ],
+        "title": "SnapshotListItem",
+        "description": "A source snapshot of a project: what was scanned, and how often."
+      },
+      "SnapshotPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SnapshotListItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "SnapshotPage",
+        "description": "One page of a project's source snapshots, newest first."
+      },
       "SnapshotRead": {
         "properties": {
           "id": {
@@ -4001,6 +6264,125 @@
           "error_message"
         ],
         "title": "SnapshotRead"
+      },
+      "SnapshotSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "snapshot",
+            "title": "Kind"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "snapshot_id"
+        ],
+        "title": "SnapshotSource",
+        "description": "A source snapshot the project already holds: an upload, or a named source scanned before."
+      },
+      "SnapshotSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "source_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Kind"
+          },
+          "source_coordinate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Coordinate"
+          },
+          "upload_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Name"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "source_kind",
+          "source_coordinate",
+          "upload_name",
+          "sha256"
+        ],
+        "title": "SnapshotSummary"
+      },
+      "SnapshotUploaded": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotListItem"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created",
+            "description": "False when the project already had a snapshot with exactly these bytes; that snapshot is returned"
+          },
+          "skipped_symlinks": {
+            "type": "integer",
+            "title": "Skipped Symlinks",
+            "description": "Symbolic links in the archive, never extracted or followed",
+            "default": 0
+          },
+          "skipped_metadata": {
+            "type": "integer",
+            "title": "Skipped Metadata",
+            "description": "macOS metadata entries (__MACOSX/, ._*, .DS_Store) left out of the snapshot",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot",
+          "created"
+        ],
+        "title": "SnapshotUploaded"
       },
       "SourceContribution": {
         "properties": {
@@ -4272,6 +6654,44 @@
         ],
         "title": "UnitAssumptions",
         "description": "What a unit's filter decision rests on, derived at read time from the stored record.\n\nNothing is stored and no decision changes. `state` is set only for a filtered unit whose\nrules the derivation models: safe_on_evidence (no assumption, no gap), conditional\n(assumptions only) or not_enough_evidence (a gap; this does not mean unsafe)."
+      },
+      "UnitCounts": {
+        "properties": {
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "review": {
+            "type": "integer",
+            "title": "Review",
+            "description": "Units on the main review list"
+          },
+          "reference": {
+            "type": "integer",
+            "title": "Reference",
+            "description": "Review units on the reference list"
+          },
+          "filtered": {
+            "type": "integer",
+            "title": "Filtered",
+            "description": "Units filtered on evidence (kept on file)"
+          },
+          "out_of_scope": {
+            "type": "integer",
+            "title": "Out Of Scope",
+            "description": "Units outside the declared review scope"
+          }
+        },
+        "type": "object",
+        "required": [
+          "units",
+          "review",
+          "reference",
+          "filtered",
+          "out_of_scope"
+        ],
+        "title": "UnitCounts",
+        "description": "Units of a scan's result by list, counted as on the scan page."
       },
       "UnitDetail": {
         "properties": {
@@ -4989,6 +7409,160 @@
         "title": "UnitPage",
         "description": "One page of a scan's location units, in queue order or in evidence order."
       },
+      "UnitReviewCreate": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "false_positive",
+              "uncertain"
+            ],
+            "title": "Verdict",
+            "description": "confirmed: a real weakness; false_positive: not one; uncertain: looked at, no conclusion yet"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdict"
+        ],
+        "title": "UnitReviewCreate"
+      },
+      "UnitReviewHistory": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Unit Id"
+          },
+          "unit_key": {
+            "type": "string",
+            "title": "Unit Key"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnitReviewRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/UnitReviewRead"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit_id",
+          "unit_key",
+          "current",
+          "history"
+        ],
+        "title": "UnitReviewHistory",
+        "description": "A unit's current verdict and every earlier one, newest first."
+      },
+      "UnitReviewRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Unit Id"
+          },
+          "unit_key": {
+            "type": "string",
+            "title": "Unit Key"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "false_positive",
+              "uncertain"
+            ],
+            "title": "Verdict"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "scan_id",
+          "unit_id",
+          "unit_key",
+          "verdict",
+          "note",
+          "reviewer",
+          "created_at"
+        ],
+        "title": "UnitReviewRead"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -5070,6 +7644,42 @@
           "not_recorded"
         ],
         "title": "ValidityScope"
+      },
+      "VerdictCounts": {
+        "properties": {
+          "reviewed": {
+            "type": "integer",
+            "title": "Reviewed",
+            "description": "Units with a current verdict"
+          },
+          "reviewed_on_review_list": {
+            "type": "integer",
+            "title": "Reviewed On Review List",
+            "description": "Units of the main review list with a current verdict"
+          },
+          "confirmed": {
+            "type": "integer",
+            "title": "Confirmed"
+          },
+          "false_positive": {
+            "type": "integer",
+            "title": "False Positive"
+          },
+          "uncertain": {
+            "type": "integer",
+            "title": "Uncertain"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reviewed",
+          "reviewed_on_review_list",
+          "confirmed",
+          "false_positive",
+          "uncertain"
+        ],
+        "title": "VerdictCounts",
+        "description": "Current verdicts of a reviewer on a scan's units; never part of any analysis count."
       },
       "WeaknessScope": {
         "properties": {

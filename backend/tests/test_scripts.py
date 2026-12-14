@@ -38,6 +38,13 @@ def test_openapi_export_is_deterministic_json_with_every_route():
         "/api/v1/scans/{scan_id}/units/{unit_id}",
         "/api/v1/scans/{scan_id}/units/{unit_id}/assumptions",
         "/api/v1/scans/{scan_id}/units/{unit_id}/dossier",
+        "/api/v1/scans",
+        "/api/v1/scan-profiles",
+        "/api/v1/overview",
+        "/api/v1/units",
+        "/api/v1/projects/{project_id}/snapshots",
+        "/api/v1/scans/{scan_id}/reviews",
+        "/api/v1/scans/{scan_id}/units/{unit_id}/reviews",
     }
     assert "ErrorResponse" in spec["components"]["schemas"]
 

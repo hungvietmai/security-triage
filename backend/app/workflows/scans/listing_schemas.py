@@ -1,0 +1,180 @@
+"""API models of the lists across scans: scans, snapshots, the overview and units of many scans."""
+
+import uuid
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from app.core.pagination import Page
+from app.workflows.scans.schemas import ScanStatus, UnitSummary
+
+Verdict = Literal["confirmed", "false_positive", "uncertain"]
+VerdictFilter = Literal["confirmed", "false_positive", "uncertain", "unreviewed"]
+# The list a unit sits on, as counted on the scan page: the main review list, the reference
+# list, filtered on evidence, or outside the declared review scope.
+UnitBucket = Literal["review", "reference", "filtered", "out_of_scope"]
+Scope = Literal["latest", "all"]
+SCOPE_DESCRIPTION = (
+    "`latest` (default): only the newest scan with a result (completed or partial) of each "
+    "(source snapshot, profile), so the same code is never counted twice; `all`: every scan "
+    "with a result"
+)
+
+
+class UnitCounts(BaseModel):
+    """Units of a scan's result by list, counted as on the scan page."""
+
+    units: int
+    review: int = Field(description="Units on the main review list")
+    reference: int = Field(description="Review units on the reference list")
+    filtered: int = Field(description="Units filtered on evidence (kept on file)")
+    out_of_scope: int = Field(description="Units outside the declared review scope")
+
+
+class VerdictCounts(BaseModel):
+    """Current verdicts of a reviewer on a scan's units; never part of any analysis count."""
+
+    reviewed: int = Field(description="Units with a current verdict")
+    reviewed_on_review_list: int = Field(
+        description="Units of the main review list with a current verdict"
+    )
+    confirmed: int
+    false_positive: int
+    uncertain: int
+
+
+class SnapshotSummary(BaseModel):
+    id: uuid.UUID
+    status: str
+    source_kind: str | None
+    source_coordinate: str | None
+    upload_name: str | None
+    sha256: str | None
+
+
+class ScanListItem(BaseModel):
+    """One scan in a list. Counts are present only for a scan that holds a result."""
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    project_name: str
+    status: ScanStatus
+    profile: str | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    error_message: str | None
+    retry_of: uuid.UUID | None
+    snapshot: SnapshotSummary
+    counts: UnitCounts | None = Field(
+        description="None for a scan without a result (queued, running, failed, interrupted, "
+        "cancelled)"
+    )
+    verdicts: VerdictCounts | None = Field(description="None for a scan without a result")
+
+
+class ScanListPage(Page[ScanListItem]):
+    """One page of scans, newest first unless sorted otherwise."""
+
+
+class LatestScanRead(BaseModel):
+    id: uuid.UUID
+    status: ScanStatus
+    profile: str | None
+    created_at: datetime
+
+
+class SnapshotListItem(BaseModel):
+    """A source snapshot of a project: what was scanned, and how often."""
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    status: str
+    source_kind: str | None = Field(
+        description="npm_tarball, github_tarball or upload (a ZIP file or folder a user uploaded)"
+    )
+    source_coordinate: str | None
+    upload_name: str | None
+    sha256: str | None
+    size_bytes: int | None
+    file_count: int | None
+    provenance_kind: str | None
+    error_message: str | None
+    created_at: datetime
+    scan_count: int
+    latest_scan: LatestScanRead | None
+
+
+class SnapshotPage(Page[SnapshotListItem]):
+    """One page of a project's source snapshots, newest first."""
+
+
+class SnapshotUploaded(BaseModel):
+    snapshot: SnapshotListItem
+    created: bool = Field(
+        description="False when the project already had a snapshot with exactly these bytes; "
+        "that snapshot is returned"
+    )
+    skipped_symlinks: int = Field(
+        default=0, description="Symbolic links in the archive, never extracted or followed"
+    )
+    skipped_metadata: int = Field(
+        default=0,
+        description="macOS metadata entries (__MACOSX/, ._*, .DS_Store) left out of the snapshot",
+    )
+
+
+class ScanStatusCounts(BaseModel):
+    total: int
+    queued: int
+    running: int
+    completed: int
+    partial: int
+    failed: int
+    interrupted: int
+    cancelled: int
+
+
+class Overview(BaseModel):
+    """Counts of the whole system, or of one project with `project_id`."""
+
+    projects: int
+    snapshots: int
+    scans: ScanStatusCounts
+    scope: Scope = Field(description=SCOPE_DESCRIPTION)
+    result_scans: int = Field(description="Scans whose results the unit counts below include")
+    units: UnitCounts
+    verdicts: VerdictCounts
+
+
+class ScanContext(BaseModel):
+    """The scan a unit of a cross-scan list belongs to."""
+
+    id: uuid.UUID
+    status: ScanStatus
+    profile: str | None
+    created_at: datetime
+    project_id: uuid.UUID
+    project_name: str
+    snapshot: SnapshotSummary
+
+
+class CurrentVerdict(BaseModel):
+    verdict: Verdict
+    note: str | None
+    reviewer: str | None
+    created_at: datetime
+
+
+class AggregateUnit(UnitSummary):
+    """A unit of one scan's result, listed across scans."""
+
+    scan: ScanContext
+    current_verdict: CurrentVerdict | None = Field(
+        description="The reviewer's current verdict on the unit, if any"
+    )
+
+
+class AggregateUnitPage(Page[AggregateUnit]):
+    """Units of many scans: review list first, then reference, then the others; each by tier."""

@@ -1,0 +1,421 @@
+"""Lists across scans: scans, a project's snapshots, the overview and the units of many scans.
+
+Reads only. Counts come from `aggregate`, which selects and buckets units exactly as a scan's own
+page does, so every number here equals the sum of the corresponding scan pages.
+"""
+
+import uuid
+from collections.abc import Sequence
+from typing import Any
+
+from sqlalchemy import and_, case, exists, func, or_, select
+from sqlalchemy.orm import Session
+
+from app.core.filtering import escape_like
+from app.core.pagination import PageParams, PageResult
+from app.features.findings.models import Finding
+from app.features.projects.models import Project
+from app.features.scans.models import SCAN_STATUSES, Scan, ToolRun
+from app.features.sources.models import SourceSnapshot
+from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
+from app.workflows.scans import aggregate, service
+from app.workflows.scans.aggregate import RESULT_STATES, ScanRow, Scope
+from app.workflows.scans.families import FAMILY_OF_PROFILE
+from app.workflows.scans.schemas import FamilyName, Tier, Tool
+
+# Queue order of tiers, as the scan page (`service._QUEUE_ORDER`).
+_TIER_ORDER = case({"P1": 0, "P2": 1, "U": 2, "P3": 3, "P4": 4}, value=UnitAssessment.priority)
+# Placement order (W5) across scans: review list, then reference list, then the others.
+_PLACEMENT = case(
+    (
+        and_(
+            UnitAssessment.disposition == "review",
+            or_(UnitAssessment.review_list.is_(None), UnitAssessment.review_list == "review"),
+        ),
+        0,
+    ),
+    (and_(UnitAssessment.disposition == "review", UnitAssessment.review_list == "reference"), 1),
+    else_=2,
+)
+
+
+def _snapshot_summaries(
+    session: Session, snapshot_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, dict[str, Any]]:
+    if not snapshot_ids:
+        return {}
+    rows = session.execute(
+        select(
+            SourceSnapshot.id,
+            SourceSnapshot.status,
+            SourceSnapshot.source_kind,
+            SourceSnapshot.source_coordinate,
+            SourceSnapshot.upload_name,
+            SourceSnapshot.sha256,
+        ).where(SourceSnapshot.id.in_(set(snapshot_ids)))
+    ).all()
+    return {row.id: row._asdict() for row in rows}
+
+
+def _scan_items(session: Session, rows: Sequence[ScanRow]) -> list[dict[str, Any]]:
+    snapshots = _snapshot_summaries(session, [row.snapshot_id for row in rows])
+    counts = aggregate.unit_counts(session, rows)
+    verdicts = aggregate.verdict_counts(session, rows)
+    return [
+        {
+            "id": row.id,
+            "project_id": row.project_id,
+            "project_name": row.project_name,
+            "status": row.status,
+            "profile": row.profile,
+            "created_at": row.created_at,
+            "started_at": row.started_at,
+            "finished_at": row.finished_at,
+            "error_message": row.error_message,
+            "retry_of": row.retry_of,
+            "snapshot": snapshots[row.snapshot_id],
+            "counts": counts.get(row.id),
+            "verdicts": verdicts.get(row.id),
+        }
+        for row in rows
+    ]
+
+
+def list_scans(
+    session: Session,
+    *,
+    page: PageParams,
+    project_id: uuid.UUID | None = None,
+    status: str | None = None,
+    profile: str | None = None,
+    search: str | None = None,
+    descending: bool = True,
+) -> PageResult[dict[str, Any]]:
+    """Scans, newest first (`descending=False`: oldest first), with their result counts."""
+    statement = aggregate.scan_rows_statement()
+    if project_id is not None:
+        statement = statement.where(SourceSnapshot.project_id == project_id)
+    if status is not None:
+        statement = statement.where(Scan.status == status)
+    if profile is not None:
+        statement = statement.where(aggregate.PROFILE == profile)
+    if search:
+        pattern = f"%{escape_like(search.lower())}%"
+        statement = statement.where(
+            or_(
+                func.lower(Project.name).like(pattern, escape="\\"),
+                func.lower(func.coalesce(SourceSnapshot.source_coordinate, "")).like(
+                    pattern, escape="\\"
+                ),
+                func.lower(func.coalesce(SourceSnapshot.upload_name, "")).like(
+                    pattern, escape="\\"
+                ),
+                func.lower(aggregate.PROFILE).like(pattern, escape="\\"),
+            )
+        )
+    total = session.scalar(select(func.count()).select_from(statement.order_by(None).subquery()))
+    order = (Scan.created_at.desc(), Scan.id.desc()) if descending else (Scan.created_at, Scan.id)
+    rows = aggregate.to_rows(
+        session.execute(statement.order_by(*order).limit(page.limit).offset(page.offset)).all()
+    )
+    return PageResult(
+        items=_scan_items(session, rows), total=total or 0, limit=page.limit, offset=page.offset
+    )
+
+
+def scan_profiles(session: Session, *, project_id: uuid.UUID | None = None) -> list[str]:
+    """The profiles that scans used, for a filter control."""
+    statement = (
+        select(aggregate.PROFILE)
+        .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
+        .distinct()
+    )
+    if project_id is not None:
+        statement = statement.where(SourceSnapshot.project_id == project_id)
+    profiles: list[str | None] = list(session.scalars(statement))
+    return sorted(profile for profile in profiles if profile)
+
+
+def snapshot_item(
+    snapshot: SourceSnapshot, *, scan_count: int, latest: dict[str, Any] | None
+) -> dict[str, Any]:
+    return {
+        "id": snapshot.id,
+        "project_id": snapshot.project_id,
+        "status": snapshot.status,
+        "source_kind": snapshot.source_kind,
+        "source_coordinate": snapshot.source_coordinate,
+        "upload_name": snapshot.upload_name,
+        "sha256": snapshot.sha256,
+        "size_bytes": snapshot.size_bytes,
+        "file_count": snapshot.file_count,
+        "provenance_kind": snapshot.provenance_kind,
+        "error_message": snapshot.error_message,
+        "created_at": snapshot.created_at,
+        "scan_count": scan_count,
+        "latest_scan": latest,
+    }
+
+
+def snapshot_items(session: Session, snapshots: Sequence[SourceSnapshot]) -> list[dict[str, Any]]:
+    ids = [snapshot.id for snapshot in snapshots]
+    scans: dict[uuid.UUID, list[dict[str, Any]]] = {}
+    if ids:
+        for row in session.execute(
+            select(Scan.id, Scan.snapshot_id, Scan.status, aggregate.PROFILE.label("profile"))
+            .add_columns(Scan.created_at)
+            .where(Scan.snapshot_id.in_(ids))
+            .order_by(Scan.created_at.desc(), Scan.id.desc())
+        ):
+            scans.setdefault(row.snapshot_id, []).append(
+                {
+                    "id": row.id,
+                    "status": row.status,
+                    "profile": row.profile,
+                    "created_at": row.created_at,
+                }
+            )
+    return [
+        snapshot_item(
+            snapshot,
+            scan_count=len(scans.get(snapshot.id, [])),
+            latest=next(iter(scans.get(snapshot.id, [])), None),
+        )
+        for snapshot in snapshots
+    ]
+
+
+def list_snapshots(
+    session: Session, project_id: uuid.UUID, *, page: PageParams
+) -> PageResult[dict[str, Any]]:
+    statement = select(SourceSnapshot).where(SourceSnapshot.project_id == project_id)
+    total = session.scalar(select(func.count()).select_from(statement.subquery()))
+    snapshots = session.scalars(
+        statement.order_by(SourceSnapshot.created_at.desc(), SourceSnapshot.id.desc())
+        .limit(page.limit)
+        .offset(page.offset)
+    ).all()
+    return PageResult(
+        items=snapshot_items(session, snapshots),
+        total=total or 0,
+        limit=page.limit,
+        offset=page.offset,
+    )
+
+
+def overview(
+    session: Session, *, scope: Scope = "latest", project_id: uuid.UUID | None = None
+) -> dict[str, Any]:
+    """Counts of projects, snapshots and scans, and of the units of the counted results."""
+    projects = select(func.count()).select_from(Project)
+    snapshots = select(func.count()).select_from(SourceSnapshot)
+    statuses = (
+        select(Scan.status, func.count())
+        .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
+        .group_by(Scan.status)
+    )
+    if project_id is not None:
+        projects = projects.where(Project.id == project_id)
+        snapshots = snapshots.where(SourceSnapshot.project_id == project_id)
+        statuses = statuses.where(SourceSnapshot.project_id == project_id)
+    by_status = dict.fromkeys(SCAN_STATUSES, 0) | {
+        status: count for status, count in session.execute(statuses).all()
+    }
+    results = aggregate.result_scans(session, scope=scope, project_id=project_id)
+    units = aggregate.total(
+        aggregate.unit_counts(session, results).values(), aggregate.empty_counts()
+    )
+    verdicts = aggregate.total(
+        aggregate.verdict_counts(session, results).values(), aggregate.empty_verdicts()
+    )
+    return {
+        "projects": session.scalar(projects) or 0,
+        "snapshots": session.scalar(snapshots) or 0,
+        "scans": {"total": sum(by_status.values()), **by_status},
+        "scope": scope,
+        "result_scans": len(results),
+        "units": units,
+        "verdicts": verdicts,
+    }
+
+
+def list_units(
+    session: Session,
+    *,
+    page: PageParams,
+    scope: Scope = "latest",
+    project_id: uuid.UUID | None = None,
+    bucket: str | None = None,
+    family: FamilyName | None = None,
+    tier: Tier | None = None,
+    tool: Tool | None = None,
+    verdict: str | None = None,
+    search: str | None = None,
+) -> PageResult[dict[str, Any]]:
+    """Units of the counted results: review list first, then reference, then the others; each
+    by tier, then newest scan, then unit key. Every unit is one unit of one scan's own page."""
+    scans = aggregate.result_scans(session, scope=scope, project_id=project_id)
+    by_id = {scan.id: scan for scan in scans}
+    current = aggregate.latest_reviews([scan.id for scan in scans] if scans else [])
+    statement = (
+        select(LocationUnit.id, LocationUnit.scan_id)
+        .join(UnitAssessment, UnitAssessment.unit_id == LocationUnit.id)
+        .join(Scan, Scan.id == LocationUnit.scan_id)
+        .outerjoin(
+            current,
+            and_(
+                current.c.scan_id == LocationUnit.scan_id,
+                current.c.unit_key == LocationUnit.unit_key,
+            ),
+        )
+        .where(aggregate.results_condition(scans))
+    )
+    if bucket == "review":
+        statement = statement.where(
+            UnitAssessment.disposition == "review",
+            or_(UnitAssessment.review_list.is_(None), UnitAssessment.review_list == "review"),
+        )
+    elif bucket == "reference":
+        statement = statement.where(
+            UnitAssessment.disposition == "review", UnitAssessment.review_list == "reference"
+        )
+    elif bucket is not None:
+        statement = statement.where(UnitAssessment.disposition == bucket)
+    if family is not None:
+        # A composite scan's units name their family; a single-profile scan's follow its profile.
+        single = [
+            scan.id
+            for scan in scans
+            if not scan.composite and FAMILY_OF_PROFILE.get(scan.profile or "") == family
+        ]
+        statement = statement.where(
+            or_(
+                LocationUnit.analysis_family == family,
+                and_(LocationUnit.analysis_family.is_(None), LocationUnit.scan_id.in_(single)),
+            )
+        )
+    if tier is not None:
+        statement = statement.where(UnitAssessment.priority == tier)
+    if tool is not None:
+        statement = statement.where(
+            exists()
+            .where(UnitFinding.unit_id == LocationUnit.id)
+            .where(Finding.id == UnitFinding.finding_id)
+            .where(ToolRun.id == Finding.tool_run_id)
+            .where(or_(ToolRun.tool == tool, ToolRun.tool.like(f"{tool}-%")))
+        )
+    if verdict == "unreviewed":
+        statement = statement.where(current.c.verdict.is_(None))
+    elif verdict is not None:
+        statement = statement.where(current.c.verdict == verdict)
+    if search:
+        pattern = f"%{escape_like(search.lower())}%"
+        statement = statement.where(
+            func.lower(func.coalesce(LocationUnit.path, "")).like(pattern, escape="\\")
+        )
+    total = session.scalar(select(func.count()).select_from(statement.subquery()))
+    window = session.execute(
+        statement.order_by(
+            _PLACEMENT,
+            _TIER_ORDER,
+            Scan.created_at.desc(),
+            LocationUnit.scan_id,
+            LocationUnit.unit_key,
+            LocationUnit.id,
+        )
+        .limit(page.limit)
+        .offset(page.offset)
+    ).all()
+    return PageResult(
+        items=_unit_items(session, [(row.id, by_id[row.scan_id]) for row in window]),
+        total=total or 0,
+        limit=page.limit,
+        offset=page.offset,
+    )
+
+
+def _unit_items(
+    session: Session, window: Sequence[tuple[uuid.UUID, ScanRow]]
+) -> list[dict[str, Any]]:
+    if not window:
+        return []
+    unit_ids = [unit_id for unit_id, _ in window]
+    scan_ids = {row.id for _, row in window}
+    units = {
+        unit.id: unit
+        for unit in session.scalars(select(LocationUnit).where(LocationUnit.id.in_(unit_ids)))
+    }
+    assessments = {
+        row.unit_id: row
+        for row in session.execute(
+            select(
+                UnitAssessment.unit_id,
+                UnitAssessment.priority,
+                UnitAssessment.decision_id,
+                UnitAssessment.reason,
+                UnitAssessment.evidence["tools"].label("tools"),
+                UnitAssessment.disposition,
+                UnitAssessment.evidence["adjudication"].label("adjudication"),
+                UnitAssessment.review_list,
+                UnitAssessment.evidence["review_list"].label("review_list_evidence"),
+                UnitAssessment.policy_version,
+            ).where(UnitAssessment.unit_id.in_(unit_ids))
+        )
+    }
+    # The scan objects give each unit its family exactly as the scan page does.
+    scans = {scan.id: scan for scan in session.scalars(select(Scan).where(Scan.id.in_(scan_ids)))}
+    snapshots = _snapshot_summaries(session, [row.snapshot_id for _, row in window])
+    current = aggregate.latest_reviews(list(scan_ids))
+    verdicts = {
+        (row.scan_id, row.unit_key): row
+        for row in session.execute(
+            select(current).where(
+                current.c.unit_key.in_([units[unit_id].unit_key for unit_id in unit_ids])
+            )
+        )
+    }
+    items = []
+    for unit_id, row in window:
+        unit = units[unit_id]
+        assessment = assessments[unit_id]
+        verdict = verdicts.get((row.id, unit.unit_key))
+        items.append(
+            service._summary(
+                scans[row.id],
+                unit,
+                priority=assessment.priority,
+                decision_id=assessment.decision_id,
+                reason=assessment.reason,
+                tools=assessment.tools or [],
+                disposition=assessment.disposition,
+                adjudication=assessment.adjudication,
+                review_list=service.review_list_record(
+                    assessment.review_list, assessment.review_list_evidence
+                ),
+            )
+            | {
+                "scan": {
+                    "id": row.id,
+                    "status": row.status,
+                    "profile": row.profile,
+                    "created_at": row.created_at,
+                    "project_id": row.project_id,
+                    "project_name": row.project_name,
+                    "snapshot": snapshots[row.snapshot_id],
+                },
+                "current_verdict": (
+                    {
+                        "verdict": verdict.verdict,
+                        "note": verdict.note,
+                        "reviewer": verdict.reviewer,
+                        "created_at": verdict.created_at,
+                    }
+                    if verdict is not None
+                    else None
+                ),
+            }
+        )
+    return items
+
+
+__all__ = ["RESULT_STATES", "list_scans", "list_snapshots", "list_units", "overview"]

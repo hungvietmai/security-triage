@@ -84,8 +84,15 @@ class GitHubSource(InputSchema):
         return self
 
 
+class SnapshotSource(InputSchema):
+    """A source snapshot the project already holds: an upload, or a named source scanned before."""
+
+    kind: Literal["snapshot"]
+    snapshot_id: uuid.UUID
+
+
 class ScanCreate(InputSchema):
-    source: Annotated[NpmSource | GitHubSource, Field(discriminator="kind")]
+    source: Annotated[NpmSource | GitHubSource | SnapshotSource, Field(discriminator="kind")]
     profile: Literal[
         "command-injection-v0.1",
         "command-injection-v0.2",
@@ -133,6 +140,7 @@ class ScanCreate(InputSchema):
         "multi-cwe-v0.27",
         "minimal-v0.1",
         "minimal-v0.2",
+        "minimal-v0.3",
     ] = Field(
         default="command-injection-v0.1",
         description="command-injection-v0.1: CWE-78, JavaScript and Python, Semgrep and "
@@ -280,7 +288,14 @@ class ScanCreate(InputSchema):
         "multi-cwe-v0.26 and multi-cwe-v0.27 are the standard scan mode and the deep-review mode "
         "since 2026-11-26: multi-cwe-v0.21 and multi-cwe-v0.22 whose CWE-78 members are "
         "command-injection-v0.11 and command-injection-v0.12 (the Python config of "
-        "command-injection-v0.10 with the JavaScript/TypeScript config of v0.11).",
+        "command-injection-v0.10 with the JavaScript/TypeScript config of v0.11). "
+        "minimal-v0.2: the form's default since 2026-12-02, five families with no rule that can "
+        "filter a CWE-78 unit and the cautious safety policy, every unit with an evidence "
+        "dossier. minimal-v0.3 (CF-10): minimal-v0.2 whose JavaScript/TypeScript CWE-78 member "
+        "reads the sink locator's output with reader v2 (javascript-sinks-v2), so a located "
+        "call whose arguments hold a comment, a string or a regular expression with a bracket "
+        "stays located instead of making the run partial; no rule of that member can filter. "
+        "A request without a profile runs command-injection-v0.1, for older clients.",
     )
 
 

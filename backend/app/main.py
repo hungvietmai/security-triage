@@ -12,8 +12,11 @@ from app.features.projects.router import router as projects_router
 from app.workers.celery_app import celery_app  # noqa: F401  (scan requests are sent through it)
 from app.workflows.scans.assumption_router import router as assumptions_router
 from app.workflows.scans.lifecycle import start_api_reconciler
+from app.workflows.scans.listing_router import router as listing_router
 from app.workflows.scans.policy_router import router as policy_router
+from app.workflows.scans.review_router import router as review_router
 from app.workflows.scans.router import router as scans_router
+from app.workflows.scans.upload_router import router as upload_router
 
 API_PREFIX = "/api/v1"
 
@@ -37,7 +40,8 @@ def create_app() -> FastAPI:
         title="Security Triage API",
         version="0.1.0",
         description=(
-            "Scans a named npm package version or GitHub commit with Semgrep, CodeQL, Bandit and "
+            "Scans a named npm package version, a GitHub commit or an uploaded archive with "
+            "Semgrep, CodeQL, Bandit and "
             "ESLint (and Joern when the worker has it), merges the alerts into location units, "
             "filters only on recorded evidence and exports every original alert as SARIF. Scans "
             "run in the Celery worker; a scan ends completed, partial, failed, interrupted or "
@@ -57,6 +61,9 @@ def create_app() -> FastAPI:
     api.include_router(scans_router)
     api.include_router(assumptions_router)
     api.include_router(policy_router)
+    api.include_router(listing_router)
+    api.include_router(review_router)
+    api.include_router(upload_router)
     app.include_router(api)
     return app
 

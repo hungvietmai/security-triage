@@ -20,7 +20,13 @@ from app.scanners.sarif import unanalysed_files
 from app.scanners.sources import github_coordinate, npm_coordinate
 from app.triage.review_order import EVIDENCE_ORDER, Ranked, order_by_evidence
 from app.workflows.scans.detection import NO_FILTER_CONDITION
-from app.workflows.scans.exceptions import ScanNotCancellable, ScanNotRetryable, UnitNotFound
+from app.workflows.scans.exceptions import (
+    ScanNotCancellable,
+    ScanNotRetryable,
+    SnapshotNotFound,
+    SnapshotNotReady,
+    UnitNotFound,
+)
 from app.workflows.scans.families import (
     COMPOSITION_VERSION,
     FAMILIES,
@@ -36,10 +42,12 @@ from app.workflows.scans.schemas import (
     TIERS,
     Disposition,
     FamilyName,
+    GitHubSource,
     NpmSource,
     ReviewListName,
     ReviewOrder,
     ScanCreate,
+    SnapshotSource,
     Tier,
     Tool,
 )
@@ -78,8 +86,7 @@ def default_order(scan: Scan) -> ReviewOrder:
     return "evidence" if profile in EVIDENCE_ORDER_PROFILES else "queue"
 
 
-def _snapshot_fields(data: ScanCreate) -> dict[str, Any]:
-    source = data.source
+def _snapshot_fields(source: NpmSource | GitHubSource) -> dict[str, Any]:
     if isinstance(source, NpmSource):
         return {
             "source_kind": "npm_tarball",
@@ -96,9 +103,33 @@ def _snapshot_fields(data: ScanCreate) -> dict[str, Any]:
     }
 
 
+def _held_snapshot(session: Session, project: Project, snapshot_id: uuid.UUID) -> SourceSnapshot:
+    """A snapshot the project already holds, ready to scan (an upload, or a named source)."""
+    snapshot = session.get(SourceSnapshot, snapshot_id)
+    if snapshot is None or snapshot.project_id != project.id:
+        raise SnapshotNotFound()
+    if snapshot.status == "failed" and snapshot.source_coordinate is not None:
+        snapshot.status, snapshot.error_message = "validating", None  # try the download again
+    elif snapshot.status not in ("ready", "validating") or (
+        snapshot.status == "validating" and snapshot.source_coordinate is None
+    ):
+        raise SnapshotNotReady()
+    return snapshot
+
+
 def create_scan(session: Session, project: Project, data: ScanCreate, *, bucket: str) -> Scan:
-    """Queue a scan, reusing the project's snapshot of the same named source when one exists."""
-    fields = _snapshot_fields(data)
+    """Queue a scan, reusing the project's snapshot of the same named source when one exists.
+
+    A `snapshot` source scans a snapshot the project already holds: an uploaded archive, or a
+    named source scanned before (in another mode, for example).
+    """
+    if isinstance(data.source, SnapshotSource):
+        held = _held_snapshot(session, project, data.source.snapshot_id)
+        scan = Scan(snapshot_id=held.id, config={"profile": data.profile})
+        session.add(scan)
+        session.commit()
+        return scan
+    fields = _snapshot_fields(data.source)
     lookup = select(SourceSnapshot).where(
         SourceSnapshot.project_id == project.id,
         SourceSnapshot.source_coordinate == fields["source_coordinate"],
