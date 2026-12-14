@@ -380,3 +380,26 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - lượt quét không ghi profile chạy `minimal-v0.3`: `completed`, 1 đơn vị P2 `server.js:6` (CodeQL, ESLint,
     Semgrep) ở danh sách rà;
   - lượt quét `minimal-v0.2`: `partial`, 3 đơn vị bậc U ở danh sách tham khảo, lý do dùng chữ "lọc".
+
+### 4.2 Triển khai lại sau phép đối sánh bộ đọc (15/12/2026, 05:16–05:35)
+
+- **Phiên bản.** Commit `eed288c`, đã push. Không có migration mới; image frontend không đổi (`90106fca…`).
+- **Sao lưu** (`D:\st-audit\app-completion\deploy-2026-12-15b\`):
+  - image `03b5996` gắn tag `security-triage-*:pre-redeploy-2026-12-15b` (api `180168c0…`, worker `e432f806…`);
+  - dump CSDL 30 482 814 byte, SHA-256 `20D68CF5…5C9B41198`, khôi phục thử cho đúng số dòng: 341 / 1 254 / 1 829 /
+    38 414 / 38 414 / 57 873 / 17 324;
+  - tar volume có đúng 35/35 tệp dữ liệu;
+  - `ROLLBACK.md` có ba cách như mục 4.1, với `03b5996` là bản trước.
+- **Triển khai.** Revision 0013, `alembic check` sạch, số dòng giống hệt trước khi thay. Image mới: api `3536cb9c…`,
+  worker `827b164d…`. Trong worker: v2 `0b244270…`, v1 `96f0bf2b…`.
+- **Kiểm thử trên chính địa chỉ demo.**
+  - `app-completion-full-stack` trên `:5173`: 3/3 đạt (5,8 phút).
+  - `consistency_check.py`: 174 phép so, 0 sai lệch.
+  - Đầu vào CF-10:
+    - không ghi profile → `minimal-v0.3`, `completed`, 1 đơn vị P2 `server.js:6` ở danh sách rà;
+    - `minimal-v0.2` → `partial`, 3 đơn vị bậc U ở danh sách tham khảo.
+  - Ba lượt quét cũ đọc đầy đủ qua 10 endpoint (đều HTTP 200): `minimal-v0.2` của bản bảo vệ, `minimal-v0.3` với bộ
+    đọc `c49f6c22`, và `minimal-v0.3` với bộ đọc `c8b7776b`.
+  - Từ lúc triển khai, `api` và `worker` không có dòng lỗi nào và không khởi động lại lần nào.
+- **Cùng tên `minimal-v0.3` nay ứng với ba bản bộ đọc:** `c49f6c22`, `c8b7776b`, và `0b244270` từ 05:17. Kết quả đã
+  lưu của các lượt quét cũ giữ nguyên.
