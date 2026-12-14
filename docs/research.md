@@ -920,6 +920,15 @@ Chi tiết: [bản thiết kế mục 5.2 và 8.1](plans/cwe78-py-both.md),
 
 **2026-12-02 - cấu hình mặc định của ứng dụng demo.** Biểu mẫu tạo lượt quét mặc định dùng `minimal-v0.2` (cấu hình tối giản: không quy tắc nào được phép gạn cảnh báo theo bằng chứng; mỗi mục có hồ sơ bằng chứng); các chế độ `multi-cwe-v0.26` và `multi-cwe-v0.27` vẫn chọn được nhưng không còn là mặc định và hiện dòng ghi chú về giới hạn đã biết (không chế độ nào được khẳng định là an toàn). Bảng đơn vị mặc định của giao diện hiển thị danh sách rà chính trước, rồi danh sách tham khảo, rồi các mục còn lại, mỗi nhóm theo mức ưu tiên (W5; chỉ là thứ tự hiển thị, không đổi danh sách, không đổi số liệu đã đóng băng). Giá trị `order` của API: `queue` (mức ưu tiên rồi khóa đơn vị, như trước), `evidence` (như trước, kể cả khi hòa), `placement` (mới, bổ sung); khi bỏ `order`, mặc định không đổi. Hạn chế đã biết: một yêu cầu API không nêu profile vẫn mặc định là `command-injection-v0.1`; chỉ biểu mẫu luôn gửi profile tường minh.
 
+**2026-12-15 - mặc định chuyển sang `minimal-v0.3`.**
+- `minimal-v0.3` là `minimal-v0.2` với bộ đọc lời gọi JavaScript v2, sửa lỗi CF-10.
+- Trước khi đổi, đã phát lại trên đầu ra công cụ đã lưu của gate-v2, H7-flow và H5-JS, bằng bộ đánh giá 0.9.4:
+  mọi số đề án trích từ `minimal-v0.2` giống nhau.
+  - Quần thể đóng băng không chứa hai snapshot mà bản sửa có tác dụng, nên điều này không phải phép đo của bản sửa.
+  - Chỉ 2/65 snapshot H5-JS khác ở hình học sản phẩm.
+- `minimal-v0.2` giữ lại để tái lập thực nghiệm của đề án.
+- Bản ghi: [plans/app-completion-v03.md](plans/app-completion-v03.md).
+
 ## 6. Quy tắc bất biến
 
 - Không thực thi source của dự án được quét, không cài dependency của nó, không chạy exploit.

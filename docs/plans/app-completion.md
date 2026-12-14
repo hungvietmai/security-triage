@@ -164,7 +164,13 @@ hồi bản sao lưu thay vì downgrade.
 - Phát lại `minimal-v0.3` trên dữ liệu công cụ đã lưu của gate-v2, H7 và H5-JS, dùng cùng harness, rồi chấm bằng
   bộ đánh giá 0.9.4 đóng băng. H8/H9 không đụng tới.
 - Đối chứng `minimal-v0.2` trên mã hiện tại tái lập đúng từng byte: 36/36, 33/33, 65/65.
-- **Không hồi quy nghiêm trọng.** Mọi số đề án trích từ `minimal-v0.2` giữ nguyên.
+- **Không hồi quy nghiêm trọng.**
+  - Mọi số của bộ đánh giá 0.9.4 tính lại được (gate-v2, H7-flow, H5-JS) giữ nguyên.
+  - Các số OR, SUP, LO, W5C được suy ra từ đầu vào bằng nhau, không tính lại.
+  - RealVuln và các lượt nghiệm thu chỉ có đầu ra API nên không phát lại được.
+  - Số bằng nhau **không phải phép đo của bản sửa**: quần thể 52 snapshot đóng băng không chứa hai snapshot mà
+    bản sửa có tác dụng (`node-wifi`, `ai-sdlc`).
+  - R-TIME không có kết quả lưu.
 - Thay đổi duy nhất: 2/65 snapshot H5-JS ở hình học sản phẩm (đơn vị 197 → 194, rà 80 → 81, tham khảo 95 → 91,
   lọc 0). `node-wifi` có cả 6 vị trí có nhãn ở danh sách rà, trước là 5.
 - Thời gian bộ đọc như nhau: tổng 7,77 s và 7,73 s trên 65 snapshot.
