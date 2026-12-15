@@ -4,6 +4,11 @@
 > **Building the demonstration stack (2026-12-01):** [demo-build.md](demo-build.md) and
 > [build_demo_stack.py](build_demo_stack.py) build it from one identified commit under its own Compose
 > project, record tool versions and image IDs, and describe the live scan and the pre-recorded fallback.
+>
+> **Addresses (2026-12-15):** the sections below use the Compose defaults `localhost:5173` (UI) and `:8000`
+> (API) of a stack started from a checkout. The frozen defence demo (project `st-defence`) holds the stored
+> scans named here and runs on `127.0.0.1:5180` and `:8080`; only read-only steps may point at it. See
+> [kich-ban-trinh-dien.md](kich-ban-trinh-dien.md) and [../van-hanh.md](../van-hanh.md) section 5.
 
 # Real-stack demo: scanning curling@0.2.0 from the UI
 
