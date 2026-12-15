@@ -665,3 +665,26 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
 - Ba dự án trình diễn không có đơn vị nào bị lọc, và `minimal-v0.3` cho cùng kết quả với `minimal-v0.2` trên cả ba.
   Vì vậy buổi trình diễn không cho thấy trực tiếp việc lọc theo bằng chứng hay bản sửa CF-10. Kịch bản nói rõ điều
   này và trỏ tới bản ghi đo riêng.
+
+### 4.4 Triển khai lại ở commit cuối `7e38ce9` (15/12/2026, 15:44–15:50)
+
+- **Lý do:** demo chạy đúng commit cuối đã push. Từ `bd3001a` đến `7e38ce9` chỉ đổi tài liệu, `ci.yml` và mã kiểm
+  thử. Mã giả lập không vào bản build vì bị loại khỏi bản production.
+- **Kiểm trước, trên `st-app` dựng ở `7e38ce9`:**
+  - `app-completion-full-stack` 7/7, `data-management-full-stack` 1/1, `demo-smoke` 2/2;
+  - các spec tự dọn dự án chúng tạo: còn 0 dự án E2E;
+  - `check_integrity`: sạch.
+- **Sao lưu** (`D:\st-audit\app-completion\deploy-2026-12-15d\`):
+  - image `bd3001a` gắn tag `security-triage-*:pre-redeploy-2026-12-15d`;
+  - dump CSDL SHA-256 `553C8823…09561068`, khôi phục thử cho đúng số dòng 300 / 1 213 / 1 784 / 36 749 / 36 749 / 55 208
+    / 16 733;
+  - `ROLLBACK.md`: cách A (về `bd3001a`, cùng schema `0015`) và cách C (phục hồi dump và tar).
+- **Triển khai:**
+  - image dựng từ `7e38ce9` trùng ID với image của `bd3001a` (api `bc7e925c…`, worker `db9506e2…`, frontend
+    `a779a30a…`). Đây là xác nhận rằng mã ứng dụng không đổi;
+  - revision vẫn `0015`, số dòng không đổi.
+- **Kiểm trên chính địa chỉ demo:**
+  - `consistency_check_v2.py`: 43 phép so, 0 sai lệch;
+  - `check_integrity`: sạch;
+  - `demo-smoke`: 2/2;
+  - `api`, `worker`, `frontend` không có dòng lỗi nào và không khởi động lại.
