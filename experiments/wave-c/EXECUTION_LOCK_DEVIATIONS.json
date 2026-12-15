@@ -1,0 +1,85 @@
+{
+  "schema": "wave-c-execution-lock-deviations-v1",
+  "manifest": {
+    "path": "experiments/wave-c/EXECUTION_LOCK.sha256",
+    "sha256": "ceb3a51e13ad7e9b1c94cc2f82f64c9c766c4ae6ab81b1923622dec8b5f6ec1b",
+    "published_commit": "2600de1acf8dfbea17e6b7fc85ac4ca0ecc6eb03",
+    "workflow_run_id": 39541591513
+  },
+  "recorded": "2026-12-15",
+  "approval": {
+    "date": "2026-12-15",
+    "by": "repository owner",
+    "scope": "The owner approved the procedure on 2026-12-15: keep the current .gitattributes and the Wave C EXECUTION_LOCK.sha256 unchanged, verify what the .gitattributes changes do to line-ending normalisation, hashes, data, source and the Wave C results, and only if they are verified not to affect the validity of the results, record the deviation and check it in the research-publication workflow with a mechanism limited to the verified file and hashes. The approval covers the procedure, not the findings recorded here."
+  },
+  "deviations": [
+    {
+      "path": ".gitattributes",
+      "locked_sha256": "bc6cd6a0d84b530c1882e12a171049973e2ae3049bb586e231fb14d0e2d883ac",
+      "current_sha256": "f8762a2148f56061d78589840d9ecf7e113c08380421b55b4cc809555e322fc8",
+      "locked_blob": "c4d858cc1088c28cd5615b35541d0d63b92699d6",
+      "current_blob": "2b49305ccdc8b833da2a91c3a1770113384b2d9a",
+      "last_commit_with_locked_bytes": "efcd0f87adba533a866bedebf7916c8c8a3b2ea8",
+      "changed_by": [
+        {
+          "commit": "328fc5709bc03e433e1b705a8999d2a9581dc56d",
+          "date": "2026-11-17T22:20:28+07:00",
+          "subject": "chore(research): version the evidence behind the CWE-918 and multi-family figures",
+          "sha256_after": "095735b11ae4decb757abc220b20c6e6b11f97703e6490c3601224041b6d38ba",
+          "lines_added": 6,
+          "lines_deleted": 0
+        },
+        {
+          "commit": "6d1eee9a7a483379d0fde9b8e70ea495f7c07141",
+          "date": "2026-11-18T21:59:09+07:00",
+          "subject": "chore: keep measured bundles, pinned profiles and evidence packs byte-for-byte",
+          "sha256_after": "d369bc69dcdbfbb5480daf6311460915827e752616e316b9a9a700594d532696",
+          "lines_added": 14,
+          "lines_deleted": 0
+        },
+        {
+          "commit": "fe9b47b138d95feb16ef6669b167ca2d37e2debc",
+          "date": "2026-11-25T22:44:52+07:00",
+          "subject": "chore(research): version the evidence of the CWE-1471 pilot",
+          "sha256_after": "a8d9bc03646dbf0396fa320de248787a3e6a5bb7f913503b391b7b98f9878ec2",
+          "lines_added": 20,
+          "lines_deleted": 0
+        },
+        {
+          "commit": "1a36230c59c4a3047641d57eeb7d791551a42167",
+          "date": "2026-11-30T23:34:35+07:00",
+          "subject": "feat(research): add the rule packs and JS locator of the late-November rounds",
+          "sha256_after": "8364728afa634588da579fa7e839ca17b3d55ec2056b688db63eab79c3963a4f",
+          "lines_added": 8,
+          "lines_deleted": 0
+        },
+        {
+          "commit": "1bf5cdaed0ed83f9b5dfb04238b17c45fe8f8fb1",
+          "date": "2026-11-30T23:35:44+07:00",
+          "subject": "feat: add review lists, Python call locators and the late-November family members",
+          "sha256_after": "f27f64b45eb9c6ba412d585bf5dcde5b90329a3e84a7c84f0d3884c2088c93a7",
+          "lines_added": 5,
+          "lines_deleted": 0
+        },
+        {
+          "commit": "24533acc37cada18c38aad21006110ef2a05cc99",
+          "date": "2026-12-02T13:23:13+07:00",
+          "subject": "feat(research): add the minimal-v0.2 profile, cell manifests and their member profiles",
+          "sha256_after": "f8762a2148f56061d78589840d9ecf7e113c08380421b55b4cc809555e322fc8",
+          "lines_added": 2,
+          "lines_deleted": 0
+        }
+      ],
+      "cause": "Six research commits after the lock appended 34 rules of the form '<folder>/** -text' (55 lines, nothing removed or edited; the locked bytes are a prefix of the current file) so that Git keeps the measured bytes, some with CRLF, of later evidence folders, profiles and CodeQL packs under experiments/evaluation/, profiles/ and rules/codeql/. The Wave C execution lock pins .gitattributes because the file decides how Git normalises the locked inputs. The research-publication workflow runs only when the lock or the workflow changes, so the drift was not caught when it happened.",
+      "effect": "None found on Wave C. Checked on 2026-12-15 at 14ad5aaf43ee28cf62fca0487e9a43f7a761c282: of the 98 locked entries only .gitattributes differs from its locked hash (Git blob, Windows work tree, and checkouts simulated for a Linux CI runner and for core.autocrlf=true); the other 97 match, and their blobs equal those of the published commit 2600de1. All 98 have the same Git attributes under the locked and the current root .gitattributes and in the published tree. The added rules change attributes (text=auto to -text) of 2084 tracked paths, none of them among the 611 protected paths: the 98 of EXECUTION_LOCK.sha256, the 510 in Git named by the ten other Wave B, Wave C, v0.3 and pilot manifests, and every tracked file under experiments/wave-c, wave-b, v03-interprocedural-guard and owasp-bp-pilot. git add --renormalize changes no protected path under either version. No commit from 328fc57 onwards touches those four folders. The Wave C run checked all 98 inputs against the published commit at 2026-10-21T04:01Z, its sources and toolchain are hashed outside Git (artifacts/), and the last Wave C commit (0c91482, 2026-10-28) precedes the first change (2026-11-17).",
+      "evidence": {
+        "path": "artifacts/wave-c-gitattributes-deviation-2026-12-15/",
+        "versioned": false,
+        "sha256sums_sha256": "a374882d350ce8726ab7c669348f1ee040d8028582258ef017c962b278efe971",
+        "checker": "scripts/check_gitattributes_deviation.py",
+        "summary": "outputs/summary.json",
+        "checked_at_commit": "14ad5aaf43ee28cf62fca0487e9a43f7a761c282"
+      }
+    }
+  ]
+}
