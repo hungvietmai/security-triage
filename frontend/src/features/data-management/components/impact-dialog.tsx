@@ -108,7 +108,8 @@ function Results({ result }: { result: ActionResult }) {
           <li key={`${item.kind}:${item.id}`} data-outcome={item.outcome}>
             <span className="font-medium">{item.label ?? item.id}</span>:{" "}
             <span>{OUTCOME_LABELS[item.outcome]}</span>
-            {item.detail && item.outcome !== "done" && (
+            {/* A done record has a detail only when it went, or came back, with its holder. */}
+            {item.detail && (
               <span className="text-muted-foreground"> — {item.detail}</span>
             )}
           </li>
