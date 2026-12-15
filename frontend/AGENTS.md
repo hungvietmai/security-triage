@@ -554,7 +554,9 @@ The plan and its contract are in `../docs/plans/frontend-redesign.md`.
   - On phones the sidebar is a sheet that closes once a link is chosen.
   - Content is at most 1440 px wide.
 - **Contract.** A redesign or restyle keeps every visible text, `aria-label`, role, field label, route and
-  search parameter. You may add wrappers, headings and text.
+  search parameter that tests, the full-stack specs or the demo script use. You may add wrappers, headings and
+  text. The deliberate wording changes of 2026-12-16 are listed in `../docs/plans/frontend-redesign.md` section 1.
+  Playwright matches names as substrings, so a new name must not contain an old one (the close icons are "Thoát").
 
 ## UI components
 

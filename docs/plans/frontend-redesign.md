@@ -20,6 +20,15 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
   - Đây là những gì kiểm thử Vitest, spec Playwright, lượt duyệt kịch bản trình diễn và chính kịch bản dựa vào.
   - Được thêm phần tử bao, nhóm, tiêu đề phụ và chữ mới. Không bỏ hay đổi chữ cũ.
   - Mọi kiểm thử phải sửa đều được ghi ở mục 5, kèm lý do: đổi tên, hay đổi hành vi.
+  - **Chỗ đổi chữ có chủ đích.** Không kiểm thử nào dựa vào các chỗ này, và lượt duyệt 24 điểm vẫn đạt:
+    - danh sách dự án: hai cột "Tên dự án" và "Mô tả" gộp thành một, đầu cột "Tên dự án · Mô tả"; dự án không có
+      mô tả không còn hiện "—";
+    - trang dự án: bước tiếp theo thứ nhất rút gọn thành "Chọn nguồn và tạo scan."; nút "Tạo scan" chuyển từ thẻ
+      tổng quan và tab lượt quét lên đầu trang;
+    - lượt chạy công cụ: trạng thái tách sang cột riêng, không còn ở cuối dòng "… · completed";
+    - "Tạo lúc" của snapshot hiện dạng tương đối, ngày giờ đầy đủ trong tooltip;
+    - tên cho trình đọc màn hình: các nút đóng dạng biểu tượng là "Thoát" (trước là "Close"), nút thanh bên
+      "Ẩn/hiện thanh bên" (trước là "Toggle Sidebar"), liên kết của lượt quét gần đây mang tên dự án.
 - **CSP của nginx** (`default-src 'self'`, `style-src 'self' 'unsafe-inline'`, `font-src 'self' data:`):
   - không dùng phông, ảnh hay script từ nguồn ngoài;
   - phông được đóng gói qua `@fontsource-variable`;
@@ -129,8 +138,18 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
     - số liệu trang Cảnh báo thu gọn;
     - tên tiếng Việt cho các nút;
     - tên liên kết, độ tương phản, tiêu đề h1 của trang 404.
-  - Bảng đơn vị vẫn nhiều cột trên điện thoại (cuộn ngang trong khung). Danh sách ở trang Cảnh báo vẫn bắt đầu dưới
-    màn hình đầu ở cỡ nhỏ.
+  - Vòng 2, trên bản sau các sửa đổi, vẫn kết luận "đạt một phần" vì một lỗi chặn mới: ở 1024–1279 px, nhãn nhóm vô
+    hình của thanh bên thu gọn đè lên hai biểu tượng. Kèm theo hai hồi quy:
+    - các bảng không cuộn cũng thành điểm dừng Tab;
+    - dịch chuyển bố cục lúc tải ở 768 và 390 px.
+  - Đã sửa cả ba.
+  - Dịch chuyển còn lại (0,08–0,16 ở trang lượt quét và tab Cảnh báo của dự án ở 768 px) chỉ có ở lần tải đầu: khi
+    phông đã trong bộ đệm, trang lượt quét còn khoảng 0,05. Đó là lúc phông Geist tự lưu trữ thay phông dự phòng.
+  - Còn lại:
+    - bảng đơn vị và bảng Cảnh báo cuộn ngang trên điện thoại (cột "Nguồn" được giữ theo bản rà mã);
+    - ở 1024 px và nhỏ hơn, danh sách ở trang Cảnh báo bắt đầu dưới màn hình đầu;
+    - mã thô như `D20_STRONG` vẫn hiện trong ngăn đơn vị;
+    - "Profile", "Tạo scan" và "Không tìm thấy scan." giữ nguyên vì kiểm thử và kịch bản dùng chúng.
 - **Rà mã:** một tác tử khác nhận diff `2d6c079..HEAD -- frontend/src`.
   - Một lỗi quan trọng (yêu cầu theo từng dòng), đã sửa.
   - Sáu điểm nhỏ, đã sửa:
@@ -141,20 +160,56 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
     - mã trùng lặp;
     - một câu hướng dẫn lệch với vị trí nút.
 
-**Kiểm chứng trên bản cuối `7ec1d79`.**
+**Kiểm chứng trên bản cuối `4d59997`.**
 - Vitest: 39 tệp, 305 kiểm thử đạt.
-- Image frontend `st-rehearsal-frontend:redesign` (`b9816ca8ac44`) trên `st-rehearsal`:
+- Image frontend `st-rehearsal-frontend:redesign` (`69d73f17ca84`) trên `st-rehearsal`:
   - lượt duyệt kịch bản bảo vệ 24/24;
   - spec chỉ đọc (so sánh, sổ lý do CWE-22, phạm vi rà, `demo-smoke`) 10/10;
   - 44 tổ hợp trang × độ rộng không tràn ngang;
   - trang nào cũng có đúng một h1;
-  - `/projects` gọi 2 yêu cầu API.
+  - `/projects` gọi 2 yêu cầu API;
+  - bấm chuột thật vào giữa sáu biểu tượng của thanh bên thu gọn ở 1024 và 1279 px: cả sáu mở đúng trang;
+  - không còn bảng không cuộn nào nhận Tab;
+  - ở 1440 px, dòng kết quả đầu tiên của trang Cảnh báo ở y = 773 (trước khi thiết kế lại khoảng 720) và của tab
+    Cảnh báo trong trang dự án ở y = 883 (trước khoảng 750), đều trong màn hình đầu cao 900 px.
 - `st-test`, cùng mã:
   - `app-completion-full-stack` 7/7 và `data-management-full-stack` 1/1;
   - các spec dùng HTTP giả 4/4.
 - Ảnh trước/sau: `D:\st-audit\redesign\before` và `D:\st-audit\redesign\after`, 62 ảnh mỗi bộ, cùng script.
+- CI trên `64c230c`: cả năm job xanh (run 49629865117). Các commit sau đó chỉ đổi giao diện và tài liệu; CI của commit
+  cuối được ghi ở `docs/validation.md`.
+- **Chưa chạy:** chín spec `multi-cwe-*-full-stack`, trước cũng như sau đợt này. Chúng tạo lượt quét bằng các cấu hình
+  nghiên cứu cũ. Biểu mẫu tạo lượt quét được kiểm bằng Vitest (`create-scan`, `standard-profiles`, `families`,
+  `lifecycle`) và bằng spec toàn stack `app-completion`.
+- **Kích thước bundle** (gzip, trước → sau):
+  - trang lượt quét 17,9 → 23,7 kB, trang dự án 17,6 → 20,1 kB, Tổng quan 4,4 → 5,0 kB;
+  - phần chung (React, TanStack, form, UI) gần như không đổi: 65,4 → 66,9 kB cho `ui`;
+  - thêm phông Geist Mono, tự lưu trữ.
 - Backend, `compose.yaml`, `infra/`, `openapi.json`, `nginx.conf`, profile, quy tắc và thực nghiệm: không đổi so với
   `2d6c079`.
 
 **Chờ chủ đề án.** Nghiệm thu trên `st-rehearsal` (`rehearsal.ps1 -Action start -Ui redesign`,
 <http://127.0.0.1:25173>). `st-defence` vẫn chạy giao diện đóng băng cho tới khi chủ đề án cho cập nhật.
+
+## 8. Tinh gọn cây bàn giao: bản kê
+
+- **Đã gỡ:**
+  - `docs/thesis/`: 28 tệp bản nháp đề án và công cụ dựng Word, ở `cf06e32`. Nhánh không còn tệp DOCX, PDF hay PPTX.
+  - Mã frontend không dùng, theo knip: `NotImplemented`, `ui/card`, `ui/pagination`, hai export và một cột với các
+    yêu cầu theo từng dòng.
+- **knip còn báo hai tệp, đều được dùng:** `public/theme-init.js` (`index.html` nạp nó) và `lint-staged.config.js`
+  (hook pre-commit gọi `npx lint-staged`).
+- **Giữ, kèm lý do:**
+  - `backend/`, `profiles/`, `rules/`, `experiments/`, `tools/`: ứng dụng, cấu hình đã đăng ký và minh chứng tái lập.
+    Đợt này không đụng tới.
+  - Các script demo cũ trong `docs/demo/` (`adjudication-demo.mjs`, `js-matching-demo.mjs`, `multi-cwe-v06-demo.mjs`,
+    `real-stack-demo.mjs`, `seed_local_scan.py`, `build_demo_stack.py`): không bị khóa. Các dòng có ngày của
+    `docs/validation.md` và `docs/demo/README.md` dẫn tới chúng làm bản ghi các lần trình diễn trước, nên giữ như bản
+    ghi lịch sử.
+  - Mẫu tải lên `docs/demo/mau-tai-len/`, `docs/demo/five-families/` và `docs/demo/demo_projects.py`: kịch bản bảo vệ
+    và kiểm thử dùng chúng.
+  - Hai tệp bị khóa: `experiments/wave-c/results/review-001/THESIS_RESULTS_DRAFT.md` và
+    `SECURITY_TRIAGE_AGENT_HANDOFF_2026-10-20.md`.
+  - `.vscode/`, `pyrightconfig.json`, `compose.dev.yaml`: cấu hình phát triển mà tài liệu và CI dẫn tới.
+- **Ngoài nhánh:** bản nháp vẫn có trong lịch sử Git, tag `defence-2026-12-02` và bốn nhánh từ xa (biên bản nghiệm thu
+  16/12, mục 7).
