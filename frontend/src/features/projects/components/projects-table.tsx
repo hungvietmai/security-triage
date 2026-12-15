@@ -25,17 +25,26 @@ export interface ProjectSelection {
   onToggle: (project: Project, checked: boolean) => void;
 }
 
-function SkeletonRow({ selectable }: { selectable: boolean }) {
+function SkeletonRow({
+  selectable,
+  withSource,
+}: {
+  selectable: boolean;
+  withSource: boolean;
+}) {
   return (
     <TableRow>
       {selectable && <TableCell />}
       <TableCell>
-        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-4 w-48 max-w-full" />
+        <Skeleton className="mt-2 h-3 w-72 max-w-full" />
       </TableCell>
-      <TableCell className="hidden md:table-cell">
-        <Skeleton className="h-4 w-64" />
-      </TableCell>
-      <TableCell className="hidden sm:table-cell">
+      {withSource && (
+        <TableCell className="hidden lg:table-cell">
+          <Skeleton className="h-4 w-40 max-w-full" />
+        </TableCell>
+      )}
+      <TableCell className="hidden xl:table-cell">
         <Skeleton className="h-4 w-16" />
       </TableCell>
       <TableCell>
@@ -49,44 +58,68 @@ function ProjectRow({
   project,
   selection,
   badges,
+  source,
+  withSource,
 }: {
   project: Project;
   selection?: ProjectSelection;
   badges?: ReactNode;
+  source?: ReactNode;
+  withSource: boolean;
 }) {
+  const selected = selection?.selected.has(project.id) ?? false;
   return (
-    <TableRow>
+    <TableRow data-state={selected ? "selected" : undefined}>
       {selection && (
-        <TableCell className="w-10">
+        <TableCell className="w-10 align-top">
           <Checkbox
+            className="mt-0.5"
             aria-label={`Chọn dự án ${project.name}`}
-            checked={selection.selected.has(project.id)}
+            checked={selected}
             onCheckedChange={(checked) =>
               selection.onToggle(project, checked === true)
             }
           />
         </TableCell>
       )}
-      <TableCell className="max-w-0 font-medium">
+      <TableCell className="max-w-0 align-top whitespace-normal">
         <Link
           to={paths.project.path}
           params={{ projectId: project.id }}
-          className="block truncate hover:underline"
+          className="line-clamp-2 font-medium break-words text-foreground underline-offset-2 hover:text-primary hover:underline"
         >
           {project.name}
         </Link>
-        {badges && <div className="flex flex-wrap gap-1 pt-1">{badges}</div>}
+        {project.description && (
+          <p
+            className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-1"
+            title={project.description}
+          >
+            {project.description}
+          </p>
+        )}
+        {badges && (
+          // The slot may render nothing (a project in use, unprotected).
+          <div className="flex flex-wrap gap-1 pt-1.5 empty:hidden">
+            {badges}
+          </div>
+        )}
       </TableCell>
-      <TableCell className="hidden max-w-0 truncate text-muted-foreground md:table-cell">
-        {project.description || "—"}
-      </TableCell>
-      <TableCell className="hidden font-mono text-xs text-muted-foreground sm:table-cell">
+      {withSource && (
+        <TableCell className="hidden max-w-0 align-top whitespace-normal lg:table-cell">
+          {source}
+        </TableCell>
+      )}
+      <TableCell className="hidden align-top font-mono text-xs leading-5 text-muted-foreground xl:table-cell">
         {shortId(project.id)}
       </TableCell>
-      <TableCell className="text-right text-muted-foreground">
+      <TableCell className="text-right align-top text-muted-foreground">
         <Tooltip>
           <TooltipTrigger asChild>
-            <time dateTime={project.created_at}>
+            <time
+              dateTime={project.created_at}
+              className="text-sm whitespace-nowrap tabular-nums"
+            >
               {formatRelative(project.created_at)}
             </time>
           </TooltipTrigger>
@@ -102,6 +135,7 @@ export function ProjectsTable({
   loading = false,
   selection,
   renderBadges,
+  renderSource,
 }: {
   projects: Project[];
   loading?: boolean;
@@ -109,12 +143,15 @@ export function ProjectsTable({
   selection?: ProjectSelection;
   /** State and protection badges under the name (a slot the page fills). */
   renderBadges?: (project: Project) => ReactNode;
+  /** What the project holds (its newest source snapshot): a column the page fills. */
+  renderSource?: (project: Project) => ReactNode;
 }) {
+  const withSource = Boolean(renderSource);
   const allSelected =
     projects.length > 0 &&
     projects.every((project) => selection?.selected.has(project.id));
   return (
-    <Table className="[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4">
+    <Table className="table-fixed [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-5 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-5 [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-5 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-5">
       <TableHeader>
         <TableRow>
           {selection && (
@@ -130,16 +167,29 @@ export function ProjectsTable({
               />
             </TableHead>
           )}
-          <TableHead className="md:w-[40%]">Tên dự án</TableHead>
-          <TableHead className="hidden md:table-cell">Mô tả</TableHead>
-          <TableHead className="hidden w-28 sm:table-cell">Mã</TableHead>
-          <TableHead className="w-36 text-right">Ngày tạo</TableHead>
+          <TableHead>
+            Tên dự án{" "}
+            <span className="font-normal text-muted-foreground/80">
+              · Mô tả
+            </span>
+          </TableHead>
+          {withSource && (
+            <TableHead className="hidden w-[32%] lg:table-cell">
+              Mã nguồn mới nhất
+            </TableHead>
+          )}
+          <TableHead className="hidden w-24 xl:table-cell">Mã</TableHead>
+          <TableHead className="w-28 text-right sm:w-32">Ngày tạo</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {loading
           ? Array.from({ length: 5 }, (_, index) => (
-              <SkeletonRow key={index} selectable={Boolean(selection)} />
+              <SkeletonRow
+                key={index}
+                selectable={Boolean(selection)}
+                withSource={withSource}
+              />
             ))
           : projects.map((project) => (
               <ProjectRow
@@ -147,6 +197,8 @@ export function ProjectsTable({
                 project={project}
                 selection={selection}
                 badges={renderBadges?.(project)}
+                source={renderSource?.(project)}
+                withSource={withSource}
               />
             ))}
       </TableBody>
