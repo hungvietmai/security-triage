@@ -309,6 +309,8 @@ xóa (mục đang ở Thùng rác hiện lại như thường); dữ liệu đã
   ```
   `app-completion-full-stack.spec.ts` hủy, chuyển vào Thùng rác rồi xóa vĩnh viễn mọi dự án nó tạo sau lần
   chạy (kể cả khi một bước thất bại), nên kiểm tra toàn vẹn sau đó phải sạch.
+  `data-management-full-stack.spec.ts` làm việc đó qua giao diện thật: chọn hai dự án, chuyển vào Thùng rác
+  (dự án được bảo vệ bị từ chối kèm lý do), rồi xóa vĩnh viễn từ trang Thùng rác sau khi gõ tên.
 - Trên stack trình diễn chỉ chạy spec **chỉ đọc**: `DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test
   demo-smoke`. Nó mở các trang chính, một đơn vị và hồ sơ của nó, kiểm tra tải SARIF; mọi yêu cầu khác
   GET/HEAD bị chặn và làm spec thất bại, nên nó không ghi gì.

@@ -377,6 +377,14 @@ single alert or unit: a verdict on an alert stays in the review sheet.
   snapshot and scan list handlers honour the states.
 - **Tests:** `tests/integration/data-management/` (impact dialog, protection, bulk on the project
   list, trash restore and typed purge confirmation, scan list toggle and bulk trash, scan page banner).
+  Against the complete stack: `tests/e2e/data-management-full-stack.spec.ts` (bulk trash with a
+  protected project refused, typed purge from the trash page).
+- **Test data stays out of the demo.** Every full-stack spec that writes calls
+  `demoStackRefusal` (`tests/e2e/support/stack-guard.ts`, unit test `tests/unit/stack-guard.test.ts`)
+  and is skipped on loopback ports 5173/8000 unless `FULL_STACK_ALLOW_DEMO=1`; specs that create
+  projects delete them in `afterAll` through the data-management API. `tests/e2e/demo-smoke.spec.ts`
+  (`DEMO_SMOKE_URL`) is the only spec meant for the demo: it aborts every request other than GET/HEAD
+  and fails if one was attempted.
 
 ### Evidence-state block on the unit page (trial integration, 2026-12-01)
 

@@ -35,7 +35,11 @@ test.afterAll(() => {
   expect(writes, "requests other than GET/HEAD were attempted").toEqual([]);
 });
 
-type ScanItem = { id: string; counts: null | { units: number } };
+type ScanItem = {
+  id: string;
+  profile: string | null;
+  counts: null | { units: number };
+};
 
 test("the main pages open", async ({ page }) => {
   for (const [path, heading] of [
@@ -89,6 +93,13 @@ test("a scan's unit sheet and SARIF answer", async ({ page, request }) => {
   const sheet = page.getByRole("dialog", { name: "Chi tiết đơn vị" });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText("Phiếu thẩm định").first()).toBeVisible();
+  // A profile with a safety policy (minimal-v0.x) gives every unit an evidence dossier.
+  if (scan!.profile?.startsWith("minimal-"))
+    await expect(
+      sheet.getByRole("region", {
+        name: "Hồ sơ bằng chứng và trạng thái chính sách",
+      }),
+    ).toBeVisible({ timeout: 30_000 });
 
   const sarif = await request.get(
     `${stack}/api/v1/scans/${scanId}/report.sarif`,
