@@ -185,11 +185,15 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
 - Ảnh trước/sau: `D:\st-audit\redesign\before` và `D:\st-audit\redesign\after`, 62 ảnh mỗi bộ, cùng script.
 - CI trên `64c230c`: cả năm job xanh (run 49629865117). Các commit sau đó chỉ đổi giao diện và tài liệu; CI của commit
   cuối được ghi ở `docs/validation.md`.
-- Chín spec `multi-cwe-*-full-stack` chạy trên `st-test` với bản cuối: 10 phép đạt, 2 bỏ qua.
-  - Mỗi spec tạo lượt quét thật trên kho phát triển, từ biểu mẫu tới tệp SARIF tải về; hết 9,9 phút.
-  - Hai phép bỏ qua thuộc `multi-cwe-v08-full-stack`. Chúng cần hai lượt quét chuẩn bị riêng: `FULL_STACK_MIXED_SCAN`,
-    và `FULL_STACK_PARTIAL_SCAN` với bước CWE-22 JavaScript cố ý bị làm dở ở ranh giới công cụ. Đợt này không dựng hai
-    lượt đó.
+- Chín spec `multi-cwe-*-full-stack` chạy trên `st-test` với bản cuối, đủ 12/12 phép.
+  - Mỗi spec tạo lượt quét thật trên kho phát triển, từ biểu mẫu tới tệp SARIF tải về.
+  - Lần chạy đầu: 10 đạt, 2 bỏ qua. Hai phép bỏ qua thuộc `multi-cwe-v08-full-stack`, vì thiếu hai lượt quét chuẩn bị
+    trên đầu vào phát triển `experiments/evaluation/cwe22js-ghsa-v0.7/dev-input/six-families`.
+  - Hai lượt đó đã dựng trên `st-test`:
+    - một lượt `multi-cwe-v0.8` sạch;
+    - một lượt chạy trên worker tiêm lỗi riêng, theo cách của đợt CWE-22 (trình bao `codeql` của
+      `cwe22js-ghsa-v0.7/fault/`, chế độ "báo chưa hoàn tất" cho bước CWE-22 JavaScript). Lượt này ra `partial`.
+  - Sau đó `multi-cwe-v08-full-stack` đạt 3/3. Worker tiêm lỗi đã gỡ.
   - Đầu ra ở `D:\st-audit\redesign\e2e-multi-cwe`.
 - **Kích thước bundle** (gzip, trước → sau):
   - trang lượt quét 17,9 → 23,7 kB, trang dự án 17,6 → 20,1 kB, Tổng quan 4,4 → 5,0 kB;
