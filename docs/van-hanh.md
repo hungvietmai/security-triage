@@ -188,6 +188,8 @@ So sánh hai phiên bản: [plans/app-completion-v03.md](plans/app-completion-v0
     - Bỏ `profile` thì mọi cấu hình được tính, kể cả lượt quét không ghi cấu hình, mỗi cấu hình riêng trong
       `by_profile`. `by_profile` luôn đủ mọi cấu hình, dù lọc thế nào.
     - Profile không tồn tại (bất kỳ tên nào trong tập) trả 404 (`Scan profile not found`), không trả 0.
+      Kèm `project_id`, một profile chưa đăng ký chỉ được nhận khi lượt quét của chính dự án đó đã dùng nó
+      (như `GET /scan-profiles?project_id=`), kể cả khi dự án đang lưu trữ hay ở Thùng rác.
   - Kết luận người rà gắn với từng lượt quét. Quét lại một bản mã nguồn thì lượt quét mới chưa có kết luận
     nào, và số "đã có kết luận" của cấu hình đó tính theo lượt quét mới. Kết luận cũ vẫn xem được ở trang
     của lượt quét cũ.

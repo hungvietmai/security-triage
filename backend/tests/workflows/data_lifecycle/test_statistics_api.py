@@ -206,3 +206,31 @@ def test_a_profile_only_trashed_or_archived_scans_ran_is_unknown_to_the_filters(
     assert client.get(f"{API}/units", params={"profile": "retired-v0.1"}).status_code == 404
     act(client, "projects", tree.project_id, "restore")
     assert client.get(f"{API}/units", params={"profile": "retired-v0.1"}).json()["total"] == 3
+
+
+def test_the_page_of_an_archived_or_trashed_project_knows_the_profiles_its_scans_ran(
+    client: TestClient, session: Session, store: MemoryStore
+) -> None:
+    """Scoped to one project, a profile is known as `/scan-profiles?project_id=` lists it: from
+    that project's scans whatever the project's own state, and only from them."""
+    tree = seed_tree(session, store, profile="retired-v0.1")
+    other = seed_tree(session, store, name="Khác", coordinate="npm:o@1.0.0", profile="other-v0.1")
+    for state, back in (("archive", "unarchive"), ("trash", "restore")):
+        act(client, "projects", tree.project_id, state)
+        scoped = {"project_id": str(tree.project_id), "profile": "retired-v0.1"}
+        listed = client.get(f"{API}/scan-profiles", params={"project_id": str(tree.project_id)})
+        assert listed.json() == ["retired-v0.1"]
+        overview = client.get(f"{API}/overview", params=scoped)
+        assert overview.status_code == 200, overview.text
+        assert overview.json()["result_scans"] == 1
+        units = client.get(f"{API}/units", params={**scoped, "limit": 100})
+        assert units.status_code == 200 and units.json()["total"] == 3
+        # Unscoped, the project's state still hides the profile.
+        assert client.get(f"{API}/overview", params={"profile": "retired-v0.1"}).status_code == 404
+        act(client, "projects", tree.project_id, back)
+    # A profile only another project ran is not one of this project's.
+    response = client.get(
+        f"{API}/overview", params={"project_id": str(tree.project_id), "profile": "other-v0.1"}
+    )
+    assert response.status_code == 404
+    assert other.project_id != tree.project_id

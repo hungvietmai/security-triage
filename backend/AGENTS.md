@@ -152,7 +152,8 @@ write path.
     `projects_shown`; `include_archived` adds archived records; a list scoped to one project ignores
     that project's own state). Today: `aggregate.scan_rows_statement` (so `result_scans`,
     `list_scans`, every unit and verdict count), `listing_service.overview` (project and snapshot
-    counts, `_scan_states` for `scans` and `by_profile`), `is_known_profile`, `list_snapshots`,
+    counts, `_scan_states` for `scans` and `by_profile`), `is_known_profile` (scoped to `project_id`
+    as `scan_profiles` is), `list_snapshots`,
     `snapshot_items`, `scan_profiles`, and `features/projects/service.list_projects` (own columns
     through `core.lifecycle.shown`).
   - Protection (`projects.protection`: `research` set by migration 0014, `user` through

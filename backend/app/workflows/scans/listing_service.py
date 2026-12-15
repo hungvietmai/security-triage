@@ -231,10 +231,18 @@ def list_snapshots(
 
 
 def is_known_profile(
-    session: Session, profile: str, *, registered: Iterable[str], include_archived: bool = False
+    session: Session,
+    profile: str,
+    *,
+    registered: Iterable[str],
+    project_id: uuid.UUID | None = None,
+    include_archived: bool = False,
 ) -> bool:
     """A profile the application registers, or one that a shown stored scan ran (a scan in the
-    trash, or an archived one without `include_archived`, does not make it known)."""
+    trash, or an archived one without `include_archived`, does not make it known).
+
+    With `project_id`, as `scan_profiles` lists them: a scan of that project, whatever the
+    project's own state (the page of an archived project or one in the trash), and only one."""
     if profile in registered:
         return True
     shown = (
@@ -242,9 +250,14 @@ def is_known_profile(
         .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
         .join(Project, Project.id == SourceSnapshot.project_id)
         .where(
-            aggregate.PROFILE == profile, visibility.scans_shown(include_archived=include_archived)
+            aggregate.PROFILE == profile,
+            visibility.scans_shown(
+                include_archived=include_archived, project_scoped=project_id is not None
+            ),
         )
     )
+    if project_id is not None:
+        shown = shown.where(SourceSnapshot.project_id == project_id)
     return bool(session.scalar(select(exists(shown))))
 
 

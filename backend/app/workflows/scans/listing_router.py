@@ -58,18 +58,27 @@ def _project(session: SessionDep, project_id: uuid.UUID | None) -> uuid.UUID | N
 
 
 def _profiles(
-    session: SessionDep, profiles: list[str] | None, *, include_archived: bool = False
+    session: SessionDep,
+    profiles: list[str] | None,
+    *,
+    project_id: uuid.UUID | None = None,
+    include_archived: bool = False,
 ) -> list[str] | None:
     """The profiles statistics are limited to, sorted and each named once; every one must be
     registered or used by a stored scan that is shown (not in the trash; archived only with
-    `include_archived`), 404 otherwise. None: every profile."""
+    `include_archived`), 404 otherwise; with `project_id`, a scan of that project as
+    `/scan-profiles?project_id=` lists them. None: every profile."""
     if profiles is None:
         return None
     names = sorted(set(profiles))
     registered = get_settings().scan_profiles
     if not all(
         listing_service.is_known_profile(
-            session, name, registered=registered, include_archived=include_archived
+            session,
+            name,
+            registered=registered,
+            project_id=project_id,
+            include_archived=include_archived,
         )
         for name in names
     ):
@@ -173,12 +182,15 @@ def get_overview(
     list with the reviewer verdicts on them. `project_id` limits every count to one project,
     `profile` (repeatable) the scans and units to one profile or a set of profiles;
     `by_profile` always gives every profile apart."""
+    scoped = _project(session, project_id)
     return Overview.model_validate(
         listing_service.overview(
             session,
             scope=scope,
-            project_id=_project(session, project_id),
-            profiles=_profiles(session, profile, include_archived=include_archived),
+            project_id=scoped,
+            profiles=_profiles(
+                session, profile, project_id=scoped, include_archived=include_archived
+            ),
             include_archived=include_archived,
         )
     )
@@ -208,12 +220,13 @@ def list_units(
     or of a set of profiles, as `/overview` counts them (a location scanned under two of the
     profiles is listed once per profile). A unit's verdict is a reviewer's conclusion, never part
     of the analysis."""
+    scoped = _project(session, project_id)
     units = listing_service.list_units(
         session,
         page=page,
         scope=scope,
-        project_id=_project(session, project_id),
-        profiles=_profiles(session, profile, include_archived=include_archived),
+        project_id=scoped,
+        profiles=_profiles(session, profile, project_id=scoped, include_archived=include_archived),
         bucket=list_name,
         family=family,
         tier=tier,
