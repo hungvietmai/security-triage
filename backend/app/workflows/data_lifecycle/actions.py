@@ -10,6 +10,7 @@ records it would delete.
 import logging
 import uuid
 from collections.abc import Sequence
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.orm import Session
@@ -139,7 +140,13 @@ def run(
             outcomes[index] = (
                 "not_found" if not target.found else "refused" if target.blockers else "done"
             )
-        purged = service.purge_rows(session, targets, bucket=get_settings().s3_bucket)
+        settings = get_settings()
+        purged = service.purge_rows(
+            session,
+            targets,
+            bucket=settings.s3_bucket,
+            resweep=timedelta(seconds=settings.storage_resweep_seconds),
+        )
         session.commit()
         pending = _after_purge(session, purged)
     else:

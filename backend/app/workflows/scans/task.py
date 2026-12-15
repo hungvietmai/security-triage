@@ -4,9 +4,11 @@ Only infrastructure errors (database, object storage) are retried. Scanner, arch
 and triage failures are final: the pinned tools would produce the same result again.
 """
 
+import functools
 import json
 import logging
 import tempfile
+import threading
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -229,6 +231,10 @@ def load_scan_profile(settings: Settings, profile_id: str | None) -> LoadedProfi
     return load_any_profile(settings.triage_root, manifest)
 
 
+def _keep_going() -> None:
+    """The checkpoint of a standalone call: nothing can take the scan away."""
+
+
 def scan_snapshot(
     scan_id: uuid.UUID,
     snapshot: SourceSnapshot,
@@ -240,8 +246,12 @@ def scan_snapshot(
     invoke_fn: InvokeCallable = invoke,
     analyze_fn: AnalyzePass = run_codeql_evidence,
     pass_fn: MemberPass = run_member_pass,
+    checkpoint: Callable[[], None] = _keep_going,
 ) -> ScanResult:
-    """Scan, triage and upload artifacts in a work directory that never outlives the call."""
+    """Scan, triage and upload artifacts in a work directory that never outlives the call.
+
+    `checkpoint` runs before each language and before its uploads; it raises to stop the scan
+    there (`execute_scan`: the attempt no longer holds its scan)."""
     profile = load_scan_profile(settings, profile_id)
     # A composite profile that names a safety policy has every rule's proposal to filter a
     # unit reviewed by it, and every unit gets its evidence dossier. Any other profile
@@ -266,6 +276,7 @@ def scan_snapshot(
         results: list[LanguageResult] = []
         artifacts: dict[str, dict[str, Any]] = {}
         for language in languages:
+            checkpoint()
             output = work / language
             output.mkdir()
             if isinstance(profile, CompositeProfile):
@@ -374,6 +385,7 @@ def scan_snapshot(
                             json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
                         )
             results.append(language_result)
+            checkpoint()
             artifacts.update(
                 _upload(
                     storage,
@@ -485,6 +497,19 @@ def _versions(profile: LoadedProfile, families: dict[str, list[dict[str, Any]]])
     }
 
 
+def _until_lost[**P, R](function: Callable[P, R], lost: threading.Event) -> Callable[P, R]:
+    """`function`, refused once the attempt lost its scan: a step that has not started yet does
+    not start (the scanners of a cancelled scan stop at the next tool)."""
+
+    @functools.wraps(function)
+    def guarded(*args: P.args, **kwargs: P.kwargs) -> R:
+        if lost.is_set():
+            raise ScanClaimLost("The scan is no longer held by this attempt")
+        return function(*args, **kwargs)
+
+    return guarded
+
+
 def execute_scan(
     scan_id: uuid.UUID,
     *,
@@ -527,17 +552,21 @@ def execute_scan(
             try:
                 storage = storage or get_s3_client()
                 acquire_snapshot(session, snapshot_id, storage=storage, fetch=fetch, now=_now())
+                # Artifacts are written only while this attempt holds the scan, and once it no
+                # longer does (the lease's renewal or a check found it), the scan stops at the
+                # next tool, language or upload: it is not run to its end for nothing.
+                fenced = FencedStorage(storage, factory, scan_id, claim, lost=lease.lost)
                 result = scan_snapshot(
                     scan_id,
                     session.get_one(SourceSnapshot, snapshot_id),
                     settings=settings,
-                    # Artifacts are written only while this attempt holds the scan.
-                    storage=cast("S3Client", FencedStorage(storage, factory, scan_id, claim)),
+                    storage=cast("S3Client", fenced),
                     profile_id=profile_id,
-                    run_pipeline_fn=run_pipeline_fn,
-                    invoke_fn=invoke_fn,
-                    analyze_fn=analyze_fn,
-                    pass_fn=pass_fn,
+                    run_pipeline_fn=_until_lost(run_pipeline_fn, lease.lost),
+                    invoke_fn=_until_lost(invoke_fn, lease.lost),
+                    analyze_fn=_until_lost(analyze_fn, lease.lost),
+                    pass_fn=_until_lost(pass_fn, lease.lost),
+                    checkpoint=fenced.ensure_held,
                 )
                 persist_scan_result(session, scan_id, result, now=_now(), claim=claim)
             except ScanClaimLost:

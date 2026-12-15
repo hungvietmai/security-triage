@@ -113,6 +113,11 @@ class Settings(BaseSettings):
     # removals of permanent deletions that could not be done at once, every this many seconds
     # (0: only right after a deletion and through `scripts.check_integrity --repair`).
     storage_drain_interval_seconds: int = Field(default=60, ge=0)
+    # A worker may still be uploading an artifact of a scan when it is cancelled and then deleted
+    # permanently (the upload checked the claim just before). The deletion of a scan a worker held
+    # recently therefore sweeps the scan's folder once more after this many seconds; it must
+    # exceed the longest single upload (the S3 client gives up after a few seconds). 0: no sweep.
+    storage_resweep_seconds: int = Field(default=900, ge=0)
 
     @model_validator(mode="after")
     def check_scan_lease(self) -> "Settings":

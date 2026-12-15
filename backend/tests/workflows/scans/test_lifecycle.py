@@ -598,3 +598,61 @@ def test_a_partial_run_names_the_files_it_did_not_analyse(client, engine, make_s
     monkeypatch.setattr(scans_router, "_stored_object", unreadable)
     runs = {r["tool"]: r for r in client.get(f"/api/v1/scans/{scan_id}").json()["tool_runs"]}
     assert runs["codeql"]["unanalysed_files"] is None
+
+
+def test_a_cancelled_scan_stops_before_its_next_tool(
+    client: TestClient, engine, storage, make_scan, monkeypatch: pytest.MonkeyPatch
+):
+    """Once the lease's renewal finds the scan cancelled, no further tool starts: the worker
+    does not run its scanners to the end for nothing, and lets go of the queue message."""
+    leases: list[lifecycle.LeaseKeeper] = []
+
+    class QuickLease(lifecycle.LeaseKeeper):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **{**kwargs, "heartbeat_seconds": 0.02})
+            leases.append(self)
+
+    monkeypatch.setattr(scan_task, "LeaseKeeper", QuickLease)
+    scan_id = make_scan()
+    started: list[list[str]] = []
+
+    def tool(command: list[str], **kwargs: Any) -> Any:
+        started.append(command)
+        raise AssertionError("no tool may start after the cancel")
+
+    def cancelled_then_next_tool(**kwargs: Any) -> PipelineResult:
+        response = client.post(f"/api/v1/scans/{scan_id}/cancel")
+        assert response.status_code == 200
+        assert leases[0].lost.wait(5)  # the next renewal notices the cancel
+        kwargs["invoke_fn"](["semgrep", "--version"])
+        raise AssertionError("the next tool was not refused")
+
+    status = _execute(
+        engine, storage, scan_id, run_pipeline_fn=cancelled_then_next_tool, invoke_fn=tool
+    )
+    assert status == "discarded" and started == []
+    assert _scan(engine, scan_id).status == "cancelled"
+
+
+def test_fenced_storage_stops_asking_once_the_attempt_lost_its_scan(engine, storage, make_scan):
+    scan_id = make_scan()
+    claim = _claim(engine, scan_id, at=datetime.now(UTC))
+    lost = threading.Event()
+    fenced = lifecycle.FencedStorage(storage, lambda: Session(engine), scan_id, claim, lost=lost)
+    fenced.put_object(Bucket="b", Key="k", Body=b"1")
+    with Session(engine) as session:
+        mark_scan_failed(session, scan_id, "stopped", now=datetime.now(UTC))
+    with pytest.raises(ScanClaimLost):
+        fenced.ensure_held()
+    assert lost.is_set()  # found by the check: the attempt's other steps see it at once
+
+    asked: list[str] = []
+
+    def database() -> Session:
+        asked.append("db")
+        return Session(engine)
+
+    fenced = lifecycle.FencedStorage(storage, database, scan_id, claim, lost=lost)
+    with pytest.raises(ScanClaimLost):
+        fenced.put_object(Bucket="b", Key="k", Body=b"2")
+    assert asked == [] and storage.objects[("b", "k")] == b"1"

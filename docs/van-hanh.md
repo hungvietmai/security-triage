@@ -132,6 +132,8 @@ lệnh thiếu `-p` sẽ chạm vào stack chính và dữ liệu của nó.
 | Dung lượng sau giải nén | ≤ 200 MB | `MAX_UNPACKED` |
 | Thời gian xử lý một lượt quét | giới hạn mềm tính sẵn, hoặc `SCAN_TIME_LIMIT_SECONDS` | API và worker phải cùng giá trị |
 | Lease của lượt quét đang chạy | `SCAN_LEASE_SECONDS`, mặc định 180 s | quá hạn → "bị gián đoạn" |
+| Thử lại xóa tệp chờ | `STORAGE_DRAIN_INTERVAL_SECONDS`, mặc định 60 s | API, mục 8.4 |
+| Quét dọn lại thư mục lượt quét vừa xóa | `STORAGE_RESWEEP_SECONDS`, mặc định 900 s | API, mục 8.4 |
 
 Biến môi trường chính nằm ở [README.md](../README.md#cấu-hình): `POSTGRES_PASSWORD`, `S3_ACCESS_KEY`,
 `S3_SECRET_KEY`, `API_PORT`, `FRONTEND_PORT`, `SCANNER_WORKERS`, `JOERN_IMAGE`. Giá trị mặc định chỉ dành
@@ -254,6 +256,12 @@ nguồn khác dùng, sẽ được giữ), cùng lý do bị chặn: dữ liệu
   (lượt quét đã hủy khi còn chờ vẫn để lại thông điệp). Tệp xóa không được (kho S3 hỏng) vẫn nằm trong
   `storage_deletions` kèm lỗi; API thử lại mỗi `STORAGE_DRAIN_INTERVAL_SECONDS` (mặc định 60 giây).
 - Giao dịch thất bại thì không dòng nào bị xóa và không tệp nào bị xóa.
+- Lượt quét đang chờ hay đang chạy không bao giờ bị xóa: phải hủy trước. Worker của một lượt quét đã hủy
+  dừng ở bước kế tiếp (trước công cụ, ngôn ngữ hay lần tải tệp kế tiếp) khi tín hiệu sống của nó thấy lượt
+  quét không còn thuộc về nó, rồi trả thông điệp hàng đợi. Một lần tải tệp mà worker đã kiểm tra ngay trước
+  khi bị hủy vẫn có thể đến kho sau khi thư mục `scans/<id>/` đã bị xóa. Vì vậy xóa vĩnh viễn một lượt quét
+  có worker giữ trong `STORAGE_RESWEEP_SECONDS` (mặc định 900 giây) gần nhất còn ghi thêm một lần quét dọn
+  thư mục đó, đến hạn sau `STORAGE_RESWEEP_SECONDS`. Trước hạn, kiểm tra toàn vẹn chỉ ghi chú nó.
 - Mỗi archive chỉ thuộc một bản mã nguồn (`snapshots/<id-bản>.tgz`); cùng nội dung tải lên lại trong cùng
   dự án dùng lại bản cũ, ở dự án khác là một archive riêng. Archive được dòng khác tham chiếu thì giữ lại.
 
@@ -272,7 +280,9 @@ dòng nào (cũ hơn 10 phút, để không tính bản đang tải lên hay lư
 vụ worker đang giữ của lượt quét không còn; lượt quét đang chờ mà mất thông điệp; tệp chờ xóa. Nó ghi
 **ghi chú** (không lỗi) cho: tệp lượt quét chưa được ghi nhận (lần chạy thất bại hay bị gián đoạn, sẽ đi
 cùng thư mục của lượt quét khi xóa), thông điệp của lượt quét đã kết thúc (worker bỏ qua), lượt quét đang
-chạy đã hết hạn tín hiệu sống.
+chạy đã hết hạn tín hiệu sống, lần quét dọn lại thư mục của lượt quét vừa xóa chưa đến hạn
+(`scheduled_deletions`), và tác vụ worker còn giữ của chính lượt quét đó (`held_messages_for_deleted_scans`:
+worker đang dừng, không ghi gì).
 
 ### 8.6 Nâng cấp stack trình diễn lên bản có quản lý dữ liệu
 

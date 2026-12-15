@@ -6,9 +6,14 @@ removed and their rows deleted; a removal that fails keeps its row, with the err
 of attempts, and is tried again (app.workflows.data_lifecycle.outbox). A crash between the commit
 and the removal therefore leaves a record that is retried, never an object that no row names and
 no row that names a missing object.
+
+`not_before` delays a removal: the second sweep of a deleted scan's folder waits until a worker
+that held the scan can no longer be uploading into it (migration 0015).
 """
 
-from sqlalchemy import CheckConstraint, String, Text
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, DateTime, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -32,3 +37,5 @@ class StorageDeletion(Identity, Base):
     origin: Mapped[str] = mapped_column(Text)
     attempts: Mapped[int] = mapped_column(default=0, server_default="0")
     last_error: Mapped[str | None] = mapped_column(Text)
+    # Not removed before this time (None: at once).
+    not_before: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

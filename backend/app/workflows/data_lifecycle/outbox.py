@@ -9,6 +9,10 @@ Before removing, the object is checked again against the rows that may name it: 
 archive or manifest, a tool run's SARIF or log, or (for a scan's folder) the scan itself. One that
 is named again is left in place and its record dropped.
 
+A removal with `not_before` in the future (the second sweep of a deleted scan's folder, see
+`service.purge_rows`) is not due yet: `drain` leaves it for a later round and `due`/`scheduled`
+tell the two apart.
+
 Drained right after the deletion's commit (the request), every `STORAGE_DRAIN_SECONDS` by the API
 (`start_drainer`), and on demand by `python -m scripts.check_integrity --repair`.
 """
@@ -17,9 +21,10 @@ import logging
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import or_, select
+from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -91,10 +96,23 @@ def remove(storage: "S3Client", deletion: StorageDeletion) -> int:
             return removed
 
 
+def due(now: datetime) -> ColumnElement[bool]:
+    """Removals to carry out at `now`; the others wait for their `not_before`."""
+    return or_(StorageDeletion.not_before.is_(None), StorageDeletion.not_before <= now)
+
+
+def scheduled(now: datetime) -> ColumnElement[bool]:
+    return StorageDeletion.not_before > now
+
+
 def _next(
-    session: Session, ids: Sequence[uuid.UUID] | None, skip: set[uuid.UUID]
+    session: Session, ids: Sequence[uuid.UUID] | None, skip: set[uuid.UUID], now: datetime
 ) -> StorageDeletion | None:
-    statement = select(StorageDeletion).order_by(StorageDeletion.created_at, StorageDeletion.id)
+    statement = (
+        select(StorageDeletion)
+        .where(due(now))
+        .order_by(StorageDeletion.created_at, StorageDeletion.id)
+    )
     if ids is not None:
         statement = statement.where(StorageDeletion.id.in_(ids))
     if skip:
@@ -108,13 +126,16 @@ def drain(
     *,
     ids: Sequence[uuid.UUID] | None = None,
     limit: int = 500,
+    now: datetime | None = None,
 ) -> Drained:
-    """Carry out recorded removals (all, or those in `ids`), each in its own transaction."""
+    """Carry out the recorded removals that are due (all, or those in `ids`), each in its own
+    transaction."""
+    now = now or datetime.now(UTC)
     result = Drained()
     seen: set[uuid.UUID] = set()
     for _ in range(limit):
         with session_factory() as session:
-            deletion = _next(session, ids, seen)
+            deletion = _next(session, ids, seen, now)
             if deletion is None:
                 return result
             seen.add(deletion.id)
@@ -165,6 +186,9 @@ def pending(session: Session) -> list[dict[str, Any]]:
             "attempts": row.attempts,
             "last_error": row.last_error,
             "created_at": row.created_at,
+            "not_before": row.not_before,
         }
-        for row in session.scalars(select(StorageDeletion).order_by(StorageDeletion.created_at))
+        for row in session.scalars(
+            select(StorageDeletion).order_by(StorageDeletion.created_at, StorageDeletion.id)
+        )
     ]

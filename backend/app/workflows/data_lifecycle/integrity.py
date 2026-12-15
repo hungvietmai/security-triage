@@ -7,11 +7,13 @@
   under `snapshots/` that no snapshot names, or under `scans/<id>/` of a scan that does not exist
   (older than `grace`, so an upload or a scan writing now is not counted); queue messages, waiting
   or held by a worker, of scans that do not exist; queued scans older than `grace` with no message
-  (the task was lost); removals recorded by a permanent deletion and not done yet.
+  (the task was lost); removals recorded by a permanent deletion that are due and not done yet.
 - **notes** (exit 0): files a scan wrote but never recorded (a failed or interrupted attempt; they
   go with the scan's folder when it is deleted), waiting messages of scans that already ended (the
   worker skips them), running scans whose lease has expired (the API interrupts them), objects
-  outside the application's folders.
+  outside the application's folders, and the second sweeps of deleted scans' folders that are not
+  due yet. While such a sweep waits, a worker may still hold the deleted scan's message (it stops
+  at its next step and writes nothing): that is a note too, and the folder is not an orphan.
 
 `repair` first retries the recorded removals, removes the orphan objects and the queue messages of
 scans that do not exist; then the caller checks again.
@@ -233,6 +235,16 @@ def inventory(
     return result
 
 
+def _utc(when: datetime) -> datetime:
+    """A stored time in UTC (a SQLite row reads back naive: it was stored in UTC)."""
+    return when.replace(tzinfo=UTC) if when.tzinfo is None else when.astimezone(UTC)
+
+
+def _later(when: datetime | None, now: datetime) -> bool:
+    """Whether a removal's `not_before` is still ahead."""
+    return when is not None and _utc(when) > now
+
+
 def _orphan_rows(session: Session) -> dict[str, list[str]]:
     return {
         relation: [str(row[0]) for row in session.execute(text(query))]
@@ -304,8 +316,11 @@ def check(
         [f"{item.bucket}/{item.key}" for item in stored.other],
     )
 
-    pending = outbox.pending(session)
+    rows = outbox.pending(session)
+    delayed = [row for row in rows if _later(row["not_before"], now)]
+    pending = [row for row in rows if not _later(row["not_before"], now)]
     report.checked["pending_deletions"] = len(pending)
+    report.checked["scheduled_deletions"] = len(delayed)
     report.problem(
         "pending_deletions",
         "Tệp chờ xóa sau khi xóa vĩnh viễn (chạy lại với --repair)",
@@ -315,6 +330,15 @@ def check(
             for row in pending
         ],
     )
+    report.note(
+        "scheduled_deletions",
+        "Thư mục của lượt quét vừa xóa vĩnh viễn sẽ được quét dọn lại khi worker chắc chắn đã dừng",
+        [
+            f"{row['bucket']}/{row['key']} (lúc {_utc(row['not_before']):%Y-%m-%d %H:%M:%S} UTC)"
+            for row in delayed
+        ],
+    )
+    stopping = {scan for row in delayed if (scan := _scan_of_key(row["key"])) is not None}
 
     scans = {str(ident): status for ident, status in session.execute(select(Scan.id, Scan.status))}
     report.checked["scans"] = len(scans)
@@ -331,7 +355,21 @@ def check(
         report.problem(
             "held_messages_for_missing_scans",
             "Tác vụ worker đang giữ của lượt quét không còn tồn tại",
-            [item.scan_id for item in held if item.scan_id not in scans],
+            [
+                item.scan_id
+                for item in held
+                if item.scan_id not in scans and item.scan_id not in stopping
+            ],
+        )
+        report.note(
+            "held_messages_for_deleted_scans",
+            "Worker còn giữ tác vụ của lượt quét vừa xóa vĩnh viễn; nó dừng ở bước kế tiếp và "
+            "không ghi gì",
+            [
+                item.scan_id
+                for item in held
+                if item.scan_id not in scans and item.scan_id in stopping
+            ],
         )
         report.note(
             "messages_for_ended_scans",

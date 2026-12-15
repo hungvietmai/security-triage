@@ -24,7 +24,7 @@ import logging
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Select, delete, func, or_, select
@@ -538,9 +538,39 @@ class Purged:
     deletion_ids: list[uuid.UUID]
 
 
-def purge_rows(session: Session, targets: Sequence[Target], *, bucket: str) -> Purged:
+def recently_held(
+    session: Session, scan_ids: Sequence[uuid.UUID], *, since: datetime
+) -> list[uuid.UUID]:
+    """Scans a worker claimed that ended after `since` (or never recorded their end): their
+    worker may still be finishing an upload it started while it held the scan."""
+    held: list[uuid.UUID] = []
+    for part in chunks(scan_ids):
+        held += session.scalars(
+            select(Scan.id).where(
+                Scan.id.in_(part),
+                Scan.started_at.is_not(None),
+                or_(Scan.finished_at.is_(None), Scan.finished_at > since),
+            )
+        )
+    return held
+
+
+def purge_rows(
+    session: Session,
+    targets: Sequence[Target],
+    *,
+    bucket: str,
+    resweep: timedelta = timedelta(0),
+    when: datetime | None = None,
+) -> Purged:
     """Delete the allowed targets' rows and record their stored objects, in the caller's
-    transaction. The caller commits; nothing is removed from the object store here."""
+    transaction. The caller commits; nothing is removed from the object store here.
+
+    A queued or running scan is never deleted, but its worker may have started an upload just
+    before the scan was cancelled; such an upload can land after the folder is removed. So the
+    folder of a scan held within `resweep` is recorded a second time, due only after `resweep`:
+    by then the upload has landed or failed, and the second sweep removes what landed."""
+    when = when or now()
     allowed = [target for target in targets if target.found and not target.blockers]
     scan_ids = sorted({ident for t in allowed for ident in t.scan_ids}, key=str)
     snapshot_ids = sorted({ident for t in allowed for ident in t.snapshot_ids}, key=str)
@@ -552,6 +582,17 @@ def purge_rows(session: Session, targets: Sequence[Target], *, bucket: str) -> P
                 bucket=bucket, key=f"scans/{scan_id}/", kind="prefix", origin=f"scan {scan_id}"
             )
         )
+    if resweep > timedelta(0):
+        for scan_id in sorted(recently_held(session, scan_ids, since=when - resweep), key=str):
+            deletions.append(
+                StorageDeletion(
+                    bucket=bucket,
+                    key=f"scans/{scan_id}/",
+                    kind="prefix",
+                    origin=f"scan {scan_id}: quét lại sau khi worker dừng",
+                    not_before=when + resweep,
+                )
+            )
     for key, item in scan_objects(session, scan_ids, bucket).items():
         # Every artifact the worker writes lies under its scan's folder; one that does not is
         # removed on its own, unless a remaining tool run still names it.

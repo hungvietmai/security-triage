@@ -168,6 +168,13 @@ write path.
     (the scan folder `scans/<id>/` as a prefix, unshared snapshot archives) in the same
     transaction; `outbox.drain` removes them after the commit (and the API retries every
     `STORAGE_DRAIN_INTERVAL_SECONDS`); `queue.py` takes deleted scans' messages off the Celery list.
+    A worker checks its claim before each upload, but an upload that passed the check just before
+    a cancel can land after the purge: the folder of a scan a worker held within
+    `STORAGE_RESWEEP_SECONDS` is recorded a second time with `not_before` (migration `0015`), which
+    `drain` skips until due and `check_integrity` reports as a note. The worker itself stops at the
+    next tool, language or upload once `LeaseKeeper.lost` is set (`task._until_lost`,
+    `FencedStorage.ensure_held`), so it neither runs its scanners on nor holds the queue message
+    (`tests/workflows/data_lifecycle/test_late_uploads.py`, `test_lifecycle.py`).
   - `scripts/check_integrity.py` (`integrity.py`) checks rows, objects, queue messages and pending
     removals; `--repair` fixes what it can.
   - Tests: `tests/workflows/data_lifecycle/` (fakes for S3 and Redis in `support.py`),

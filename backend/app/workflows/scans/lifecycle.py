@@ -134,8 +134,10 @@ def enqueue(
 class LeaseKeeper:
     """Renews a running attempt's lease from a daemon thread while the attempt runs.
 
-    `lost` is set once a renewal finds the scan no longer held by this attempt (cancelled,
-    interrupted or claimed again); the attempt's later writes are refused anyway.
+    `lost` is set once a renewal (or a fenced write) finds the scan no longer held by this
+    attempt (cancelled, interrupted, claimed again or deleted). The attempt reads it before each
+    tool, language and upload (`task.execute_scan`) and stops there, so it neither keeps its
+    scanners running nor keeps the queue message held; its later writes are refused anyway.
     """
 
     def __init__(
@@ -194,7 +196,10 @@ class FencedStorage:
     """The object store for one attempt: an upload is refused once the attempt lost the scan.
 
     Artifact keys are per scan (`scans/<id>/...`), so without this a process that lost its scan
-    could overwrite the artifacts of the attempt that holds it, or of a finished result.
+    could overwrite the artifacts of the attempt that holds it, or of a finished result. The
+    check and the upload are not atomic: an upload that passed the check just before the scan
+    was cancelled may still land, even after the scan was deleted permanently; the deletion
+    sweeps the folder a second time for that (`data_lifecycle.service.purge_rows`).
     """
 
     def __init__(
@@ -203,6 +208,8 @@ class FencedStorage:
         session_factory: SessionFactory,
         scan_id: uuid.UUID,
         claim: uuid.UUID,
+        *,
+        lost: threading.Event | None = None,
     ) -> None:
         self._storage, self._factory, self._scan_id, self._claim = (
             storage,
@@ -211,17 +218,28 @@ class FencedStorage:
             claim,
         )
         self._lock = threading.Lock()
+        # Shared with the attempt's LeaseKeeper: once set, nothing more is uploaded or asked.
+        self.lost = lost if lost is not None else threading.Event()
 
     def holds(self) -> bool:
+        if self.lost.is_set():
+            return False
         with self._lock, self._factory() as session:
-            return (
+            held = (
                 session.scalar(select(Scan.id).where(Scan.id == self._scan_id, owns(self._claim)))
                 is not None
             )
+        if not held:
+            self.lost.set()
+        return held
 
-    def put_object(self, **kwargs: Any) -> Any:
+    def ensure_held(self) -> None:
+        """Raise `ScanClaimLost` once the attempt no longer holds its scan (asks the database)."""
         if not self.holds():
             raise ScanClaimLost(f"Scan {self._scan_id} is no longer held by this attempt")
+
+    def put_object(self, **kwargs: Any) -> Any:
+        self.ensure_held()
         return self._storage.put_object(**kwargs)
 
     def __getattr__(self, name: str) -> Any:
