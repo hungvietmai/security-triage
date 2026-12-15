@@ -17,8 +17,14 @@ UnitBucket = Literal["review", "reference", "filtered", "out_of_scope"]
 Scope = Literal["latest", "all"]
 SCOPE_DESCRIPTION = (
     "`latest` (default): only the newest scan with a result (completed or partial) of each "
-    "(source snapshot, profile), so the same code is never counted twice; `all`: every scan "
-    "with a result"
+    "(source snapshot, profile), so repeated scans of the same snapshot under one profile are "
+    "never added up; `all`: every scan with a result, repeated scans included (cumulative)"
+)
+PROFILE_DESCRIPTION = (
+    "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. "
+    "Omitted: every profile, each counted on its own; units of different profiles are never "
+    "merged, so a location scanned under two profiles is counted once per profile. A profile "
+    "that is neither registered nor used by any stored scan answers 404"
 )
 
 
@@ -136,16 +142,54 @@ class ScanStatusCounts(BaseModel):
     cancelled: int
 
 
+class ProfileTotals(BaseModel):
+    """The scans and counted results of one profile (analysis configuration)."""
+
+    profile: str | None = Field(description="The profile; null for scans that recorded none")
+    scans: ScanStatusCounts = Field(
+        description="Scans of this profile by state, with or without a result"
+    )
+    result_scans: int = Field(description="Scans of this profile whose results are counted")
+    snapshots_with_result: int = Field(
+        description="Source snapshots with a counted result under this profile"
+    )
+    units: UnitCounts = Field(description="Units of the counted results of this profile")
+    verdicts: VerdictCounts
+
+
 class Overview(BaseModel):
-    """Counts of the whole system, or of one project with `project_id`."""
+    """Counts of the whole system, or of one project with `project_id`.
+
+    A project, a source snapshot, a scan and a unit are different things: `snapshots` counts stored
+    snapshots whatever scanned them, `scans` counts runs, `result_scans` the runs whose results are
+    counted, and `units` the location units of those results.
+    """
 
     projects: int
-    snapshots: int
-    scans: ScanStatusCounts
+    snapshots: int = Field(
+        description="Every stored source snapshot (of the project), whatever profile scanned it"
+    )
+    profile: str | None = Field(
+        description="The profile the counts below are limited to; null: every profile"
+    )
+    scans: ScanStatusCounts = Field(description="Scans of the selected profile (or of every one)")
     scope: Scope = Field(description=SCOPE_DESCRIPTION)
     result_scans: int = Field(description="Scans whose results the unit counts below include")
+    snapshots_with_result: int = Field(
+        description="Distinct source snapshots with at least one counted result; a snapshot "
+        "scanned under two profiles is one snapshot here"
+    )
+    spans_profiles: bool = Field(
+        description="True when `units` and `verdicts` add up the results of more than one "
+        "profile: the same location is then counted once per profile, so the totals are not a "
+        "number of distinct locations (read `by_profile` instead)"
+    )
     units: UnitCounts
     verdicts: VerdictCounts
+    by_profile: list[ProfileTotals] = Field(
+        description="The same counts for each profile that has a scan (in the project), whatever "
+        "`profile` is; sorted by profile name, scans without a profile last"
+    )
 
 
 class ScanContext(BaseModel):

@@ -1,3 +1,4 @@
+import { SCAN_PROFILES } from "@/features/scans/api/create-scan";
 import { db } from "@/testing/mocks/db";
 import { reviewsOf } from "@/testing/mocks/review-data";
 import type { Schemas } from "@/types/api";
@@ -25,16 +26,39 @@ export function resultUnits(scan: Scan): Unit[] {
   return HAS_RESULT.has(scan.status) ? (db.units[scan.id] ?? []) : [];
 }
 
+// Profiles the API registers (backend core/config.py scan_profiles): the form's and the API-only
+// ones. A profile filter naming none of them and no profile of a stored scan answers 404.
+const REGISTERED_PROFILES = new Set<string>([
+  ...Object.keys(SCAN_PROFILES),
+  "minimal-v0.1",
+  "multi-cwe-v0.31",
+  "multi-cwe-v0.32",
+]);
+
+/** As the backend's `is_known_profile`: registered, or run by a stored scan. */
+export function isKnownProfile(profile: string) {
+  return (
+    REGISTERED_PROFILES.has(profile) ||
+    db.scans.some((scan) => scan.profile === profile)
+  );
+}
+
 /**
  * The newest scan with a result of each (snapshot, profile), ties on `created_at` broken by the
  * higher id as the backend's `ORDER BY created_at DESC, id DESC`; `all` keeps every such scan.
- * The same code is never counted twice in the default scope.
+ * Repeated scans of one snapshot under one profile are never added up in the default scope;
+ * `profile` keeps that profile's scans (null: every profile, each counted on its own).
  */
-export function countedScans(scope: string, projectId: string | null): Scan[] {
+export function countedScans(
+  scope: string,
+  projectId: string | null,
+  profile: string | null = null,
+): Scan[] {
   const withResult = db.scans.filter(
     (scan) =>
       HAS_RESULT.has(scan.status) &&
-      (!projectId || scan.project_id === projectId),
+      (!projectId || scan.project_id === projectId) &&
+      (!profile || scan.profile === profile),
   );
   if (scope === "all") return withResult;
   const newest = new Map<string, Scan>();

@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
 
+from app.core.config import get_settings
 from app.core.database import SessionDep, get_or_raise
 from app.core.exceptions import ErrorResponse
 from app.core.filtering import SearchQuery
@@ -14,7 +15,9 @@ from app.features.projects.dependencies import ProjectDep
 from app.features.projects.exceptions import ProjectNotFound
 from app.features.projects.models import Project
 from app.workflows.scans import listing_service
+from app.workflows.scans.exceptions import ScanProfileNotFound
 from app.workflows.scans.listing_schemas import (
+    PROFILE_DESCRIPTION,
     SCOPE_DESCRIPTION,
     AggregateUnitPage,
     Overview,
@@ -37,6 +40,7 @@ ScanSort = Annotated[
 ]
 ProfileFilter = Annotated[str | None, Query(max_length=80, description="Scans of this profile")]
 ScopeQuery = Annotated[Scope, Query(description=SCOPE_DESCRIPTION)]
+CountedProfile = Annotated[str | None, Query(max_length=80, description=PROFILE_DESCRIPTION)]
 
 
 def _project(session: SessionDep, project_id: uuid.UUID | None) -> uuid.UUID | None:
@@ -44,6 +48,15 @@ def _project(session: SessionDep, project_id: uuid.UUID | None) -> uuid.UUID | N
     if project_id is not None:
         get_or_raise(session, Project, project_id, ProjectNotFound)
     return project_id
+
+
+def _profile(session: SessionDep, profile: str | None) -> str | None:
+    """A profile that statistics are limited to must be registered or used by a stored scan."""
+    if profile is not None and not listing_service.is_known_profile(
+        session, profile, registered=get_settings().scan_profiles
+    ):
+        raise ScanProfileNotFound()
+    return profile
 
 
 @router.get("/scans", response_model=ScanListPage, responses=NOT_FOUND)
@@ -115,12 +128,21 @@ def list_project_snapshots(
 
 @router.get("/overview", response_model=Overview, responses=NOT_FOUND)
 def get_overview(
-    session: SessionDep, scope: ScopeQuery = "latest", project_id: uuid.UUID | None = None
+    session: SessionDep,
+    scope: ScopeQuery = "latest",
+    project_id: uuid.UUID | None = None,
+    profile: CountedProfile = None,
 ) -> Overview:
     """Counts of projects, snapshots and scans by state, and the units of the counted results by
-    list with the reviewer verdicts on them. `project_id` limits every count to one project."""
+    list with the reviewer verdicts on them. `project_id` limits every count to one project,
+    `profile` the scans and units to one profile; `by_profile` always gives each profile apart."""
     return Overview.model_validate(
-        listing_service.overview(session, scope=scope, project_id=_project(session, project_id))
+        listing_service.overview(
+            session,
+            scope=scope,
+            project_id=_project(session, project_id),
+            profile=_profile(session, profile),
+        )
     )
 
 
@@ -130,6 +152,7 @@ def list_units(
     page: PageParamsDep,
     scope: ScopeQuery = "latest",
     project_id: uuid.UUID | None = None,
+    profile: CountedProfile = None,
     list_name: Annotated[
         UnitBucket | None,
         Query(alias="list", description="review, reference, filtered or out_of_scope"),
@@ -142,13 +165,15 @@ def list_units(
 ) -> AggregateUnitPage:
     """Location units of many scans' results with their scan and current verdict: the review list
     first, then the reference list, then filtered and out-of-scope units; each by tier, newest
-    scan first. `q` matches the file path. A unit's verdict is a reviewer's conclusion, never part
-    of the analysis."""
+    scan first. `q` matches the file path; `profile` keeps one profile's units (without it, a
+    location scanned under two profiles is listed once per profile). A unit's verdict is a
+    reviewer's conclusion, never part of the analysis."""
     units = listing_service.list_units(
         session,
         page=page,
         scope=scope,
         project_id=_project(session, project_id),
+        profile=_profile(session, profile),
         bucket=list_name,
         family=family,
         tier=tier,

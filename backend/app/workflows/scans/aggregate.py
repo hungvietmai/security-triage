@@ -110,13 +110,20 @@ def to_rows(rows: Iterable[Any]) -> list[ScanRow]:
 
 
 def result_scans(
-    session: Session, *, scope: Scope = "latest", project_id: uuid.UUID | None = None
+    session: Session,
+    *,
+    scope: Scope = "latest",
+    project_id: uuid.UUID | None = None,
+    profile: str | None = None,
 ) -> list[ScanRow]:
     """The scans whose results count: every scan with a result, or (`latest`) the newest scan
-    with a result of each (snapshot, profile)."""
+    with a result of each (snapshot, profile). `profile` keeps one profile's scans only; results
+    of different profiles are never merged, whatever the filter."""
     statement = scan_rows_statement().where(Scan.status.in_(RESULT_STATES))
     if project_id is not None:
         statement = statement.where(SourceSnapshot.project_id == project_id)
+    if profile is not None:
+        statement = statement.where(PROFILE == profile)
     if scope == "latest":
         rank = (
             func.row_number()

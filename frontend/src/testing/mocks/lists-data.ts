@@ -16,6 +16,8 @@ export const listsDb = {
   uploadNames: {} as Record<string, string>,
   /** Full URL (path and query) of every list request, so a test can assert the filters sent. */
   requests: [] as string[],
+  /** The same for `/overview`, kept apart so the scan-list assertions read only list requests. */
+  overviewRequests: [] as string[],
 };
 
 export function resetListsDb() {
@@ -24,6 +26,7 @@ export function resetListsDb() {
   listsDb.retryOf = {};
   listsDb.uploadNames = {};
   listsDb.requests = [];
+  listsDb.overviewRequests = [];
 }
 
 export const NO_VERDICTS: Verdicts = {

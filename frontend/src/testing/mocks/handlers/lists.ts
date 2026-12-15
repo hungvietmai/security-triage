@@ -5,6 +5,7 @@ import { listsDb, NO_VERDICTS } from "@/testing/mocks/lists-data";
 import {
   countedScans,
   HAS_RESULT,
+  isKnownProfile,
   verdictCounts,
 } from "@/testing/mocks/scan-results";
 import type { Schemas } from "@/types/api";
@@ -112,20 +113,17 @@ function listScans(
   };
 }
 
-function overview(url: URL): Schemas["Overview"] {
-  const projectId = url.searchParams.get("project_id");
-  const scope = url.searchParams.get("scope") === "all" ? "all" : "latest";
-  const scans = db.scans.filter(
-    (scan) => !projectId || scan.project_id === projectId,
-  );
-  const result = countedScans(scope, projectId);
-  const units = {
-    units: 0,
-    review: 0,
-    reference: 0,
-    filtered: 0,
-    out_of_scope: 0,
-  };
+const NO_UNITS: Schemas["UnitCounts"] = {
+  units: 0,
+  review: 0,
+  reference: 0,
+  filtered: 0,
+  out_of_scope: 0,
+};
+
+/** Scans by state and the counted results of `result` (backend `listing_service._totals`). */
+function totals(scans: Scan[], result: Scan[]) {
+  const units = { ...NO_UNITS };
   const verdicts = { ...NO_VERDICTS };
   for (const scan of result) {
     const counts = countsOf(scan);
@@ -143,13 +141,44 @@ function overview(url: URL): Schemas["Overview"] {
     ]),
   ) as Record<Scan["status"], number>;
   return {
-    projects: projectId ? 1 : db.projects.length,
-    snapshots: new Set(scans.map((scan) => scan.snapshot.id)).size,
     scans: { total: scans.length, ...byStatus },
-    scope,
     result_scans: result.length,
+    snapshots_with_result: new Set(result.map((scan) => scan.snapshot.id)).size,
     units,
     verdicts,
+  };
+}
+
+function overview(url: URL): Schemas["Overview"] {
+  const projectId = url.searchParams.get("project_id");
+  const profile = url.searchParams.get("profile");
+  const scope = url.searchParams.get("scope") === "all" ? "all" : "latest";
+  const scans = db.scans.filter(
+    (scan) => !projectId || scan.project_id === projectId,
+  );
+  const result = countedScans(scope, projectId);
+  const profiles = [...new Set(scans.map((scan) => scan.profile))].sort(
+    (a, b) =>
+      Number(a === null) - Number(b === null) ||
+      (a ?? "").localeCompare(b ?? ""),
+  );
+  const of = (name: string | null) => ({
+    scans: scans.filter((scan) => scan.profile === name),
+    result: result.filter((scan) => scan.profile === name),
+  });
+  const selected = profile ? of(profile) : { scans, result };
+  return {
+    projects: projectId ? 1 : db.projects.length,
+    snapshots: new Set(scans.map((scan) => scan.snapshot.id)).size,
+    profile,
+    scope,
+    spans_profiles:
+      !profile && new Set(result.map((scan) => scan.profile)).size > 1,
+    ...totals(selected.scans, selected.result),
+    by_profile: profiles.map((name) => {
+      const own = of(name);
+      return { profile: name, ...totals(own.scans, own.result) };
+    }),
   };
 }
 
@@ -182,7 +211,15 @@ export const listsHandlers = [
       .filter((profile): profile is string => Boolean(profile));
     return HttpResponse.json([...new Set(profiles)].sort());
   }),
-  http.get(`${env.API_URL}/overview`, ({ request }) =>
-    HttpResponse.json(overview(new URL(request.url))),
-  ),
+  http.get(`${env.API_URL}/overview`, ({ request }) => {
+    const url = new URL(request.url);
+    listsDb.overviewRequests.push(`${url.pathname}${url.search}`);
+    const profile = url.searchParams.get("profile");
+    if (profile && !isKnownProfile(profile))
+      return HttpResponse.json(
+        { detail: "Scan profile not found" },
+        { status: 404 },
+      );
+    return HttpResponse.json(overview(url));
+  }),
 ];

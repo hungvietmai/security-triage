@@ -5,7 +5,7 @@ page does, so every number here equals the sum of the corresponding scan pages.
 """
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 from sqlalchemy import and_, case, exists, func, or_, select
@@ -203,39 +203,101 @@ def list_snapshots(
     )
 
 
-def overview(
-    session: Session, *, scope: Scope = "latest", project_id: uuid.UUID | None = None
+def is_known_profile(session: Session, profile: str, *, registered: Iterable[str]) -> bool:
+    """A profile the application registers, or one that a stored scan ran."""
+    if profile in registered:
+        return True
+    return bool(session.scalar(select(exists().where(aggregate.PROFILE == profile))))
+
+
+def _scan_states(
+    session: Session, project_id: uuid.UUID | None
+) -> dict[str | None, dict[str, int]]:
+    """Scans by profile and state. Grouped over a subquery: PostgreSQL does not group by a JSON
+    expression whose key is a bound parameter."""
+    scans = select(aggregate.PROFILE.label("profile"), Scan.status.label("status")).join(
+        SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id
+    )
+    if project_id is not None:
+        scans = scans.where(SourceSnapshot.project_id == project_id)
+    rows = scans.subquery()
+    states: dict[str | None, dict[str, int]] = {}
+    for profile, status, count in session.execute(
+        select(rows.c.profile, rows.c.status, func.count()).group_by(rows.c.profile, rows.c.status)
+    ):
+        states.setdefault(profile, dict.fromkeys(SCAN_STATUSES, 0))[status] = count
+    return states
+
+
+def _totals(
+    states: Iterable[dict[str, int]],
+    rows: Sequence[ScanRow],
+    counts: dict[uuid.UUID, dict[str, int]],
+    verdicts: dict[uuid.UUID, dict[str, int]],
 ) -> dict[str, Any]:
-    """Counts of projects, snapshots and scans, and of the units of the counted results."""
+    """Scans by state and the counted results of `rows`, each scan's units counted once."""
+    by_state = aggregate.total(states, dict.fromkeys(SCAN_STATUSES, 0))
+    return {
+        "scans": {"total": sum(by_state.values()), **by_state},
+        "result_scans": len(rows),
+        "snapshots_with_result": len({row.snapshot_id for row in rows}),
+        "units": aggregate.total((counts[row.id] for row in rows), aggregate.empty_counts()),
+        "verdicts": aggregate.total((verdicts[row.id] for row in rows), aggregate.empty_verdicts()),
+    }
+
+
+def overview(
+    session: Session,
+    *,
+    scope: Scope = "latest",
+    project_id: uuid.UUID | None = None,
+    profile: str | None = None,
+) -> dict[str, Any]:
+    """Counts of projects, snapshots and scans, and of the units of the counted results, for one
+    profile or every profile, with the same counts for each profile apart (`by_profile`).
+
+    Results of different profiles are never merged: `by_profile` is computed per profile from the
+    same scans, so each entry equals the overview filtered to that profile.
+    """
     projects = select(func.count()).select_from(Project)
     snapshots = select(func.count()).select_from(SourceSnapshot)
-    statuses = (
-        select(Scan.status, func.count())
-        .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
-        .group_by(Scan.status)
-    )
     if project_id is not None:
         projects = projects.where(Project.id == project_id)
         snapshots = snapshots.where(SourceSnapshot.project_id == project_id)
-        statuses = statuses.where(SourceSnapshot.project_id == project_id)
-    by_status = dict.fromkeys(SCAN_STATUSES, 0) | {
-        status: count for status, count in session.execute(statuses).all()
-    }
+    states = _scan_states(session, project_id)
     results = aggregate.result_scans(session, scope=scope, project_id=project_id)
-    units = aggregate.total(
-        aggregate.unit_counts(session, results).values(), aggregate.empty_counts()
-    )
-    verdicts = aggregate.total(
-        aggregate.verdict_counts(session, results).values(), aggregate.empty_verdicts()
-    )
+    counts = aggregate.unit_counts(session, results)
+    verdicts = aggregate.verdict_counts(session, results)
+    by_profile = [
+        {"profile": name}
+        | _totals(
+            [states.get(name, {})],
+            [row for row in results if row.profile == name],
+            counts,
+            verdicts,
+        )
+        for name in sorted(
+            set(states) | {row.profile for row in results},
+            key=lambda name: (name is None, name or ""),
+        )
+    ]
+    if profile is None:
+        selected = _totals(states.values(), results, counts, verdicts)
+    else:
+        selected = _totals(
+            [states.get(profile, {})],
+            [row for row in results if row.profile == profile],
+            counts,
+            verdicts,
+        )
     return {
         "projects": session.scalar(projects) or 0,
         "snapshots": session.scalar(snapshots) or 0,
-        "scans": {"total": sum(by_status.values()), **by_status},
+        "profile": profile,
         "scope": scope,
-        "result_scans": len(results),
-        "units": units,
-        "verdicts": verdicts,
+        "spans_profiles": profile is None and len({row.profile for row in results}) > 1,
+        **selected,
+        "by_profile": by_profile,
     }
 
 
@@ -245,6 +307,7 @@ def list_units(
     page: PageParams,
     scope: Scope = "latest",
     project_id: uuid.UUID | None = None,
+    profile: str | None = None,
     bucket: str | None = None,
     family: FamilyName | None = None,
     tier: Tier | None = None,
@@ -253,8 +316,9 @@ def list_units(
     search: str | None = None,
 ) -> PageResult[dict[str, Any]]:
     """Units of the counted results: review list first, then reference, then the others; each
-    by tier, then newest scan, then unit key. Every unit is one unit of one scan's own page."""
-    scans = aggregate.result_scans(session, scope=scope, project_id=project_id)
+    by tier, then newest scan, then unit key. Every unit is one unit of one scan's own page; with
+    no `profile`, a location scanned under two profiles is listed once per profile."""
+    scans = aggregate.result_scans(session, scope=scope, project_id=project_id, profile=profile)
     by_id = {scan.id: scan for scan in scans}
     current = aggregate.latest_reviews([scan.id for scan in scans] if scans else [])
     statement = (
@@ -418,4 +482,11 @@ def _unit_items(
     return items
 
 
-__all__ = ["RESULT_STATES", "list_scans", "list_snapshots", "list_units", "overview"]
+__all__ = [
+    "RESULT_STATES",
+    "is_known_profile",
+    "list_scans",
+    "list_snapshots",
+    "list_units",
+    "overview",
+]

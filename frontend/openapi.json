@@ -1741,7 +1741,7 @@
           "lists"
         ],
         "summary": "Get Overview",
-        "description": "Counts of projects, snapshots and scans by state, and the units of the counted results by\nlist with the reviewer verdicts on them. `project_id` limits every count to one project.",
+        "description": "Counts of projects, snapshots and scans by state, and the units of the counted results by\nlist with the reviewer verdicts on them. `project_id` limits every count to one project,\n`profile` the scans and units to one profile; `by_profile` always gives each profile apart.",
         "operationId": "get_overview_api_v1_overview_get",
         "parameters": [
           {
@@ -1754,11 +1754,11 @@
                 "all"
               ],
               "type": "string",
-              "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result",
+              "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so repeated scans of the same snapshot under one profile are never added up; `all`: every scan with a result, repeated scans included (cumulative)",
               "default": "latest",
               "title": "Scope"
             },
-            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result"
+            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so repeated scans of the same snapshot under one profile are never added up; `all`: every scan with a result, repeated scans included (cumulative)"
           },
           {
             "name": "project_id",
@@ -1776,6 +1776,25 @@
               ],
               "title": "Project Id"
             }
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404",
+              "title": "Profile"
+            },
+            "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404"
           }
         ],
         "responses": {
@@ -1818,7 +1837,7 @@
           "lists"
         ],
         "summary": "List Units",
-        "description": "Location units of many scans' results with their scan and current verdict: the review list\nfirst, then the reference list, then filtered and out-of-scope units; each by tier, newest\nscan first. `q` matches the file path. A unit's verdict is a reviewer's conclusion, never part\nof the analysis.",
+        "description": "Location units of many scans' results with their scan and current verdict: the review list\nfirst, then the reference list, then filtered and out-of-scope units; each by tier, newest\nscan first. `q` matches the file path; `profile` keeps one profile's units (without it, a\nlocation scanned under two profiles is listed once per profile). A unit's verdict is a\nreviewer's conclusion, never part of the analysis.",
         "operationId": "list_units_api_v1_units_get",
         "parameters": [
           {
@@ -1831,11 +1850,11 @@
                 "all"
               ],
               "type": "string",
-              "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result",
+              "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so repeated scans of the same snapshot under one profile are never added up; `all`: every scan with a result, repeated scans included (cumulative)",
               "default": "latest",
               "title": "Scope"
             },
-            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result"
+            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so repeated scans of the same snapshot under one profile are never added up; `all`: every scan with a result, repeated scans included (cumulative)"
           },
           {
             "name": "project_id",
@@ -1853,6 +1872,25 @@
               ],
               "title": "Project Id"
             }
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404",
+              "title": "Profile"
+            },
+            "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404"
           },
           {
             "name": "list",
@@ -3806,10 +3844,24 @@
           },
           "snapshots": {
             "type": "integer",
-            "title": "Snapshots"
+            "title": "Snapshots",
+            "description": "Every stored source snapshot (of the project), whatever profile scanned it"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile",
+            "description": "The profile the counts below are limited to; null: every profile"
           },
           "scans": {
-            "$ref": "#/components/schemas/ScanStatusCounts"
+            "$ref": "#/components/schemas/ScanStatusCounts",
+            "description": "Scans of the selected profile (or of every one)"
           },
           "scope": {
             "type": "string",
@@ -3818,15 +3870,86 @@
               "all"
             ],
             "title": "Scope",
-            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so the same code is never counted twice; `all`: every scan with a result"
+            "description": "`latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so repeated scans of the same snapshot under one profile are never added up; `all`: every scan with a result, repeated scans included (cumulative)"
           },
           "result_scans": {
             "type": "integer",
             "title": "Result Scans",
             "description": "Scans whose results the unit counts below include"
           },
+          "snapshots_with_result": {
+            "type": "integer",
+            "title": "Snapshots With Result",
+            "description": "Distinct source snapshots with at least one counted result; a snapshot scanned under two profiles is one snapshot here"
+          },
+          "spans_profiles": {
+            "type": "boolean",
+            "title": "Spans Profiles",
+            "description": "True when `units` and `verdicts` add up the results of more than one profile: the same location is then counted once per profile, so the totals are not a number of distinct locations (read `by_profile` instead)"
+          },
           "units": {
             "$ref": "#/components/schemas/UnitCounts"
+          },
+          "verdicts": {
+            "$ref": "#/components/schemas/VerdictCounts"
+          },
+          "by_profile": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileTotals"
+            },
+            "type": "array",
+            "title": "By Profile",
+            "description": "The same counts for each profile that has a scan (in the project), whatever `profile` is; sorted by profile name, scans without a profile last"
+          }
+        },
+        "type": "object",
+        "required": [
+          "projects",
+          "snapshots",
+          "profile",
+          "scans",
+          "scope",
+          "result_scans",
+          "snapshots_with_result",
+          "spans_profiles",
+          "units",
+          "verdicts",
+          "by_profile"
+        ],
+        "title": "Overview",
+        "description": "Counts of the whole system, or of one project with `project_id`.\n\nA project, a source snapshot, a scan and a unit are different things: `snapshots` counts stored\nsnapshots whatever scanned them, `scans` counts runs, `result_scans` the runs whose results are\ncounted, and `units` the location units of those results."
+      },
+      "ProfileTotals": {
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile",
+            "description": "The profile; null for scans that recorded none"
+          },
+          "scans": {
+            "$ref": "#/components/schemas/ScanStatusCounts",
+            "description": "Scans of this profile by state, with or without a result"
+          },
+          "result_scans": {
+            "type": "integer",
+            "title": "Result Scans",
+            "description": "Scans of this profile whose results are counted"
+          },
+          "snapshots_with_result": {
+            "type": "integer",
+            "title": "Snapshots With Result",
+            "description": "Source snapshots with a counted result under this profile"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitCounts",
+            "description": "Units of the counted results of this profile"
           },
           "verdicts": {
             "$ref": "#/components/schemas/VerdictCounts"
@@ -3834,16 +3957,15 @@
         },
         "type": "object",
         "required": [
-          "projects",
-          "snapshots",
+          "profile",
           "scans",
-          "scope",
           "result_scans",
+          "snapshots_with_result",
           "units",
           "verdicts"
         ],
-        "title": "Overview",
-        "description": "Counts of the whole system, or of one project with `project_id`."
+        "title": "ProfileTotals",
+        "description": "The scans and counted results of one profile (analysis configuration)."
       },
       "ProjectCreate": {
         "properties": {

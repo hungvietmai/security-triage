@@ -47,6 +47,16 @@ class SnapshotNotFound(NotFoundError):
     detail = "Source snapshot not found in this project"
 
 
+class ScanProfileNotFound(NotFoundError):
+    """A profile filter naming no registered profile and no profile of a stored scan.
+
+    Statistics answer it with 404 rather than zeros, so a mistyped profile never reads as a
+    configuration without findings.
+    """
+
+    detail = "Scan profile not found"
+
+
 class SnapshotNotReady(ConflictError):
     detail = "The source snapshot is not ready to be scanned"
 
