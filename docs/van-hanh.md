@@ -333,7 +333,8 @@ worker đang dừng, không ghi gì).
 
 1. Sao lưu CSDL và volume S3 (mục 4); ghi tag `pre-upgrade` cho image (mục 3).
 2. Dựng bản mới: `docker compose up --build -d`; `docker compose logs migrate` phải có
-   `Running upgrade 0013 -> 0014`; `docker compose exec api alembic current` là `0014 (head)`.
+   `Running upgrade 0013 -> 0014` và `Running upgrade 0014 -> 0015`; `docker compose exec api alembic current`
+   là `0015 (head)`.
 3. Kiểm tra cờ bảo vệ đã đặt đúng:
    ```bash
    docker compose exec postgres psql -U triage -d triage -c \

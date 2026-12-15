@@ -477,7 +477,7 @@ chứng: [plans/multi-cwe.md](plans/multi-cwe.md).
 | `location_units`, `unit_findings` | Đơn vị vị trí, khóa ứng viên (`candidate_key`), nhóm phân tích (`analysis_family`, chỉ lượt quét ghép ghi) và liên kết tới cảnh báo |
 | `unit_assessments` | Mức ưu tiên, quyết định, lý do, hash của chính sách, `disposition` (`review`/`filtered`/`out_of_scope`, migration 0009) và bản ghi gạn hay phạm vi trong `evidence` |
 | `unit_reviews` | Kết luận của người thẩm định (migration 0012), chỉ thêm |
-| `storage_deletions` | (Migration 0014.) Tệp còn phải xóa khỏi SeaweedFS sau một lần xóa vĩnh viễn: một khóa hay một tiền tố (`scans/<id>/`), số lần thử, lỗi gần nhất |
+| `storage_deletions` | (Migration 0014.) Tệp còn phải xóa khỏi SeaweedFS sau một lần xóa vĩnh viễn: một khóa hay một tiền tố (`scans/<id>/`), số lần thử, lỗi gần nhất; `not_before` (migration 0015): lần quét dọn lại thư mục của lượt quét vừa có worker giữ, chỉ đến hạn sau `STORAGE_RESWEEP_SECONDS` |
 
 `projects`, `source_snapshots` và `scans` có `archived_at` và `trashed_at` (migration 0014); `projects` có
 thêm `protection` (`research` hay `user`) và `protection_reason`. Xem mục "Vòng đời dữ liệu" dưới đây.
