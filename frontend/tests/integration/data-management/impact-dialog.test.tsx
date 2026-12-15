@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { db, makeScan, makeUnit } from "@/testing/mocks/db";
+import { makeSnapshot, sourcesDb } from "@/testing/mocks/sources-data";
+import {
+  mainContent as main,
+  makeProject,
+  renderApp,
+  screen,
+  within,
+} from "@test/support/test-utils";
+
+function seed({ running = false } = {}) {
+  const project = makeProject({ name: "Ứng dụng web" });
+  db.projects = [project];
+  const snapshot = makeSnapshot({ project_id: project.id });
+  sourcesDb.snapshots = [snapshot];
+  const source = { ...makeScan().snapshot, id: snapshot.id };
+  const completed = makeScan({ project_id: project.id, snapshot: source });
+  const other = makeScan({
+    project_id: project.id,
+    snapshot: source,
+    status: running ? "running" : "failed",
+    tool_runs: [],
+  });
+  db.scans = [completed, other];
+  db.units[completed.id] = [makeUnit(), makeUnit(), makeUnit()];
+  return { project, completed, other };
+}
+
+describe("Impact dialog", () => {
+  it("shows everything a project holds before it goes to the trash", async () => {
+    const { project } = seed();
+    const { user } = await renderApp(`/projects/${project.id}`);
+
+    await user.click(
+      await main().findByRole("button", {
+        name: "Chuyển vào Thùng rác: Ứng dụng web",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Chuyển vào Thùng rác",
+    });
+    const counts = await within(dialog).findByLabelText("Phạm vi ảnh hưởng");
+    const row = (label: string) =>
+      within(counts).getByText(label).closest("div") as HTMLElement;
+    expect(within(row("Bản mã nguồn")).getByText("1")).toBeInTheDocument();
+    expect(
+      within(row("Lượt quét")).getByText("2 (Hoàn tất 1, Thất bại 1)"),
+    ).toBeInTheDocument();
+    expect(within(row("Đơn vị cảnh báo")).getByText("3")).toBeInTheDocument();
+    expect(
+      within(row("Archive mã nguồn")).getByText(/^1 \(/),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Chuyển vào Thùng rác" }),
+    );
+    expect(
+      await within(dialog).findByText(/Đã thực hiện 1 mục/),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Đóng" }));
+    expect(
+      await main().findByText("Dự án này đang ở Thùng rác"),
+    ).toBeInTheDocument();
+    expect(
+      main().getByRole("button", { name: "Khôi phục: Ứng dụng web" }),
+    ).toBeInTheDocument();
+    expect(
+      main().getByText(
+        "Dự án đang ở Thùng rác: khôi phục để quét hay tải mã nguồn lên.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("names a running scan as the reason and keeps the action disabled", async () => {
+    const { project, other } = seed({ running: true });
+    const { user } = await renderApp(`/projects/${project.id}`);
+
+    await user.click(
+      await main().findByRole("button", {
+        name: "Chuyển vào Thùng rác: Ứng dụng web",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Chuyển vào Thùng rác",
+    });
+    expect(
+      await within(dialog).findByText("Không thực hiện được"),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        `Còn 1 lượt quét đang chờ hoặc đang chạy (${other.id.slice(0, 8)}). Hủy các lượt quét này trước.`,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Chuyển vào Thùng rác" }),
+    ).toBeDisabled();
+    expect(db.projects[0].trashed_at).toBeNull();
+  });
+});

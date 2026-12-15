@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { env } from "@/config/env";
 import { db } from "@/testing/mocks/db";
-import { ACTIVE_LIFECYCLE } from "@/testing/mocks/lifecycle-data";
+import { scanLifecycleOf, scanShown } from "@/testing/mocks/data-state";
 import { listsDb, NO_VERDICTS } from "@/testing/mocks/lists-data";
 import {
   countedScans,
@@ -63,7 +63,7 @@ function toItem(scan: Scan): ScanListItem {
     finished_at: scan.finished_at,
     error_message: scan.error_message,
     retry_of: listsDb.retryOf[scan.id] ?? null,
-    lifecycle: scan.lifecycle ?? ACTIVE_LIFECYCLE,
+    lifecycle: scanLifecycleOf(scan),
     snapshot: {
       id: scan.snapshot.id,
       status: scan.snapshot.status,
@@ -88,7 +88,9 @@ function listScans(
   const q = url.searchParams.get("q")?.toLowerCase();
   const direction = url.searchParams.get("sort") === "created_at" ? 1 : -1;
 
+  const includeArchived = url.searchParams.get("include_archived") === "true";
   const matching = db.scans
+    .filter((scan) => scanShown(scan, includeArchived, Boolean(projectId)))
     .map(toItem)
     .filter((scan) => !projectId || scan.project_id === projectId)
     .filter((scan) => !status || scan.status === status)

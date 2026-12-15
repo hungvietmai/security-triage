@@ -18,6 +18,13 @@ import { ProfileFilter } from "@/features/scans/components/profile-filter";
 import { ScansList } from "@/features/scans/components/scans-list";
 import { SCAN_SORTS, SCAN_STATUSES } from "@/features/scans/types";
 import { ALL_PROFILES, profileParam } from "@/features/scans/utils/profiles";
+import { BulkActionsBar } from "@/features/data-management/components/bulk-actions-bar";
+import { IncludeArchivedToggle } from "@/features/data-management/components/include-archived-toggle";
+import {
+  ProtectionBadge,
+  StateBadge,
+} from "@/features/data-management/components/lifecycle-badges";
+import { useItemSelection } from "@/features/data-management/hooks/use-item-selection";
 
 const route = getRouteApi("/scans");
 const ALL = "all";
@@ -26,6 +33,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export function ScansRoute() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
+  const selection = useItemSelection();
   const [text, setText] = useState(search.q ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -170,6 +178,20 @@ export function ScansRoute() {
           </Button>
         )}
       </div>
+      <IncludeArchivedToggle
+        id="scans-include-archived"
+        label="Hiện lượt quét đã lưu trữ"
+        checked={search.include_archived ?? false}
+        onChange={(checked) =>
+          updateSearch({ include_archived: checked || undefined, page: 1 })
+        }
+      />
+      <BulkActionsBar
+        items={selection.items}
+        actions={["archive", "unarchive", "trash"]}
+        protectedCount={selection.protectedCount}
+        onClear={selection.clear}
+      />
       <ScansList
         params={{
           page: search.page,
@@ -177,9 +199,29 @@ export function ScansRoute() {
           profile,
           q: search.q,
           sort: search.sort,
+          ...(search.include_archived && { includeArchived: true }),
         }}
         filtered={filtered}
         onPageChange={(page) => updateSearch({ page })}
+        selection={{
+          selected: selection.ids,
+          onToggle: (scan, checked) =>
+            selection.toggle(
+              {
+                kind: "scan",
+                id: scan.id,
+                label: `lượt quét ${scan.id.slice(0, 8)}`,
+                protected: scan.lifecycle.protection !== null,
+              },
+              checked,
+            ),
+        }}
+        renderBadges={(scan) => (
+          <>
+            <StateBadge lifecycle={scan.lifecycle} />
+            <ProtectionBadge lifecycle={scan.lifecycle} />
+          </>
+        )}
       />
     </>
   );

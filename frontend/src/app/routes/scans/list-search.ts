@@ -17,6 +17,8 @@ export const scansListSearchSchema = z.object({
   // Shows the research and experimental profiles among the choices (as on the overview).
   research: z.boolean().optional().catch(undefined),
   q: z.string().max(SCAN_SEARCH_MAX).optional().catch(undefined),
+  // Archived scans are listed only on request; scans in the trash never are.
+  include_archived: z.boolean().optional().catch(undefined),
   sort: z
     .enum(Object.keys(SCAN_SORTS) as [keyof typeof SCAN_SORTS])
     .optional()

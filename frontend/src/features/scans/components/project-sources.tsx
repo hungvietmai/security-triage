@@ -1,5 +1,5 @@
 import { FileArchiveIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
 import {
@@ -23,16 +23,29 @@ import type { Snapshot } from "@/features/scans/types";
 export function ProjectSources({
   projectId,
   profilesWithoutJoern,
+  includeArchived,
+  toolbar,
+  closedReason,
+  renderBadges,
+  renderActions,
 }: {
   projectId: string;
   profilesWithoutJoern: readonly string[];
+  /** Also list archived snapshots. */
+  includeArchived?: boolean;
+  /** Controls the page adds beside the upload button (e.g. "Hiện bản đã lưu trữ"). */
+  toolbar?: ReactNode;
+  /** Set when the project is archived or in the trash: no upload, no new scan. */
+  closedReason?: string;
+  renderBadges?: (snapshot: Snapshot) => ReactNode;
+  renderActions?: (snapshot: Snapshot) => ReactNode;
 }) {
   const [page, setPage] = useState(1);
   const [target, setTarget] = useState<Snapshot | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
   // The button that opened the scan dialog; focus goes back to it when the dialog closes.
   const opener = useRef<HTMLElement | null>(null);
-  const snapshots = useSnapshots({ projectId, page });
+  const snapshots = useSnapshots({ projectId, page, includeArchived });
 
   function scan(snapshot: Snapshot, from: HTMLElement | null) {
     opener.current = from;
@@ -47,7 +60,16 @@ export function ProjectSources({
           Mỗi bản mã nguồn là một snapshot bất biến có SHA-256; quét lại sẽ dùng
           đúng các byte đó.
         </p>
-        <UploadSourceDialog projectId={projectId} onScan={scan} />
+        <div className="flex flex-wrap items-center gap-4">
+          {toolbar}
+          {closedReason ? (
+            <p className="max-w-sm text-sm text-muted-foreground">
+              {closedReason}
+            </p>
+          ) : (
+            <UploadSourceDialog projectId={projectId} onScan={scan} />
+          )}
+        </div>
       </div>
       {snapshots.isPending ? (
         <Skeleton className="h-40 w-full" />
@@ -72,7 +94,12 @@ export function ProjectSources({
         </Empty>
       ) : (
         <>
-          <SnapshotsTable snapshots={snapshots.data.items} onScan={scan} />
+          <SnapshotsTable
+            snapshots={snapshots.data.items}
+            onScan={scan}
+            renderBadges={renderBadges}
+            renderActions={renderActions}
+          />
           <PaginationBar
             page={page}
             pageSize={SNAPSHOTS_PAGE_SIZE}

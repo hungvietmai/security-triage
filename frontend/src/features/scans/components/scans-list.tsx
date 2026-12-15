@@ -1,4 +1,5 @@
 import { ScanSearchIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,11 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { useScans, type GetScansParams } from "@/features/scans/api/get-scans";
-import { ScansTable } from "@/features/scans/components/scans-table";
-import { SCANS_PAGE_SIZE } from "@/features/scans/types";
+import {
+  ScansTable,
+  type ScanSelection,
+} from "@/features/scans/components/scans-table";
+import { SCANS_PAGE_SIZE, type ScanListItem } from "@/features/scans/types";
 
 /** Paginated scan table with its loading, empty, out-of-range and error states. */
 export function ScansList({
@@ -21,12 +25,16 @@ export function ScansList({
   filtered = false,
   showProject = true,
   onPageChange,
+  selection,
+  renderBadges,
 }: {
   params: GetScansParams;
   /** True when a filter or search is applied, so an empty list is not "no scans yet". */
   filtered?: boolean;
   showProject?: boolean;
   onPageChange: (page: number) => void;
+  selection?: ScanSelection;
+  renderBadges?: (scan: ScanListItem) => ReactNode;
 }) {
   const scans = useScans(params);
   const data = scans.data;
@@ -86,6 +94,8 @@ export function ScansList({
           scans={data?.items ?? []}
           loading={scans.isPending}
           showProject={showProject}
+          selection={selection}
+          renderBadges={renderBadges}
         />
       </CardContent>
       {data && (

@@ -1,6 +1,7 @@
 import { unzipSync } from "fflate";
 import { http, HttpResponse } from "msw";
 import { env } from "@/config/env";
+import { ownOf, snapshotLifecycleOf } from "@/testing/mocks/data-state";
 import { db, makeScan } from "@/testing/mocks/db";
 import { makeSnapshot, sourcesDb } from "@/testing/mocks/sources-data";
 import type { Schemas } from "@/types/api";
@@ -31,8 +32,19 @@ export const sourcesHandlers = [
       const limit = Number(url.searchParams.get("limit") ?? 20);
       const offset = Number(url.searchParams.get("offset") ?? 0);
       // Newest first, as the API orders them.
+      const includeArchived =
+        url.searchParams.get("include_archived") === "true";
       const all = sourcesDb.snapshots
         .filter((snapshot) => snapshot.project_id === params.projectId)
+        // On the project's own page only the snapshot's own state hides it.
+        .filter((snapshot) => {
+          const own = ownOf(snapshot);
+          return !own.trashed_at && (includeArchived || !own.archived_at);
+        })
+        .map((snapshot) => ({
+          ...snapshot,
+          lifecycle: snapshotLifecycleOf(snapshot),
+        }))
         .sort((a, b) => b.created_at.localeCompare(a.created_at));
       const page: Schemas["SnapshotPage"] = {
         items: all.slice(offset, offset + limit),

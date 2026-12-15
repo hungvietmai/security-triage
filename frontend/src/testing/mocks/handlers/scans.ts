@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { env } from "@/config/env";
+import { scanLifecycleOf } from "@/testing/mocks/data-state";
 import { db, makeScan } from "@/testing/mocks/db";
 import type { Schemas } from "@/types/api";
 
@@ -33,7 +34,7 @@ export const scansHandlers = [
   http.get(`${env.API_URL}/scans/:scanId`, ({ params }) => {
     const scan = db.scans.find((scan) => scan.id === params.scanId);
     return scan
-      ? HttpResponse.json(scan)
+      ? HttpResponse.json({ ...scan, lifecycle: scanLifecycleOf(scan) })
       : HttpResponse.json({ detail: "Scan not found" }, { status: 404 });
   }),
   http.post(`${env.API_URL}/scans/:scanId/cancel`, ({ params }) => {

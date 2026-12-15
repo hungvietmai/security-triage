@@ -71,7 +71,8 @@ src/features/<feature>/
 Current features: `projects` (list, detail, create), `health` (readiness/liveness),
 and `scans` (create, status polling, analysis families, units and evidence, report, and since
 2026-12-14 the lists across scans, the overview, uploads, the review sheet and the policy dossier:
-see "Lists, uploads, review sheet and dossier" below).
+see "Lists, uploads, review sheet and dossier" below), and since 2026-12-15 `data-management`
+(archive, trash, restore, permanent deletion, protection: see "Data management" below).
 
 A scan's state is shown by `SCAN_STATUSES` (Vietnamese labels for the seven API states); the five
 terminal states are never merged. `scan-lifecycle.tsx` shows a queued or running scan with its
@@ -341,6 +342,41 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
 
 The API serves "lọc" where stored reasons say "gạn" (backend `workflows/scans/terms.py`); never
 reintroduce "gạn" in UI text.
+
+### Data management (2026-12-15)
+
+`features/data-management` archives, trashes, restores and permanently deletes projects, snapshots
+and scans through `/data/*` (backend `app/workflows/data_lifecycle`). It never deletes or hides a
+single alert or unit: a verdict on an alert stays in the review sheet.
+
+- **API.** `preview-impact.ts` (`POST /data/impact` as a query, key `["data","impact",action,refs]`,
+  never cached), `run-action.ts` (`POST /data/actions`; invalidates `["projects"]`, `["scans"]`,
+  `["snapshots"]`, `["overview"]`, `["units"]` and `["data"]`, so lists, the overview, alerts and the
+  trash agree), `get-trash.ts` (`["data","trash",{page}]`), `set-protection.ts`
+  (`PUT /projects/{id}/protection`; `api.put` in `lib/api-client.ts`).
+- **Components.** `ImpactDialog` (the preview's counts, each refused record with the API's reason
+  verbatim, for `purge` an input that must equal `confirmation_text` exactly; then the result of each
+  record and, when `pending_storage_deletions > 0`, that stored files are removed later),
+  `LifecycleActions` (the actions a record's `LifecycleRead` allows; trash and purge disabled with
+  the reason for protected data), `StateBadge`, `ProtectionBadge`, `LifecycleBanner` (page of a
+  record put away), `ManageDataCard` (actions and `ProtectionControl`), `BulkActionsBar`,
+  `StateFilter`, `IncludeArchivedToggle`, `TrashList`. Hooks: `useImpactDialog` (one dialog per page:
+  a button may vanish once its action is done, the dialog stays to show the result; detail pages go
+  to `/trash` after a permanent deletion) and `useItemSelection` (selected records by id, across
+  pages and refreshes). `utils/lifecycle.ts` decides the offered actions; the API decides again.
+- **Slots, not imports.** `ProjectsTable`/`ProjectsList` take `selection` and `renderBadges`;
+  `ScansTable`/`ScansList`/`ProjectScans` take `selection`, `renderBadges`, `toolbar`,
+  `includeArchived`, `closedReason`; `SnapshotsTable`/`ProjectSources` take `renderBadges`,
+  `renderActions`, `toolbar`, `includeArchived`, `closedReason`. Routes fill them.
+- **URL state.** `/projects?state=archived|trashed` (absent: in use), `/scans?include_archived=true`,
+  `/trash?page=`. The project tabs' "Hiện bản/lượt quét đã lưu trữ" toggles are local state. Hooks
+  send `state`/`include_archived` only when set, so the default query keys are unchanged.
+- **Mocks.** `testing/mocks/data-state.ts` computes effective states as the backend does (a record
+  keeps its own timestamps: a project in its fields, a snapshot or scan in `lifecycle`);
+  `handlers/data.ts` serves `/data/*` and the protection, with the backend's messages; the project,
+  snapshot and scan list handlers honour the states.
+- **Tests:** `tests/integration/data-management/` (impact dialog, protection, bulk on the project
+  list, trash restore and typed purge confirmation, scan list toggle and bulk trash, scan page banner).
 
 ### Evidence-state block on the unit page (trial integration, 2026-12-01)
 

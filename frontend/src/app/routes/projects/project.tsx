@@ -1,5 +1,6 @@
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, FolderXIcon } from "lucide-react";
+import { useState } from "react";
 import { PageHeader } from "@/components/common/page-header";
 import { QueryError } from "@/components/common/query-error";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { paths } from "@/config/paths";
 import { PROJECT_TABS, type ProjectTab } from "@/app/routes/projects/search";
+import { BulkActionsBar } from "@/features/data-management/components/bulk-actions-bar";
+import { IncludeArchivedToggle } from "@/features/data-management/components/include-archived-toggle";
+import { LifecycleActions } from "@/features/data-management/components/lifecycle-actions";
+import { StateBadge } from "@/features/data-management/components/lifecycle-badges";
+import { LifecycleBanner } from "@/features/data-management/components/lifecycle-banner";
+import { ManageDataCard } from "@/features/data-management/components/manage-data-card";
+import { useImpactDialog } from "@/features/data-management/hooks/use-impact-dialog";
+import { useItemSelection } from "@/features/data-management/hooks/use-item-selection";
+import { projectLifecycle } from "@/features/data-management/utils/lifecycle";
 import { useReadiness } from "@/features/health/api/get-readiness";
 import { useProject } from "@/features/projects/api/get-project";
 import { ProjectDetails } from "@/features/projects/components/project-details";
@@ -29,6 +39,7 @@ import { CreateScanDialog } from "@/features/scans/components/create-scan-dialog
 import { ProjectSources } from "@/features/scans/components/project-sources";
 import { ProjectScans } from "@/features/scans/components/project-scans";
 import { ProjectUnits } from "@/features/scans/components/project-units";
+import { snapshotName } from "@/features/scans/types";
 import { profileChoice } from "@/features/scans/utils/profiles";
 import { isApiError } from "@/lib/api-client";
 
@@ -114,6 +125,16 @@ export function ProjectRoute() {
   const navigate = useNavigate();
   const project = useProject({ projectId });
   const profilesWithoutJoern = useProfilesWithoutJoern();
+  // Data management: archived records in the tabs, and the scans chosen for a bulk action.
+  const [archivedSources, setArchivedSources] = useState(false);
+  const [archivedScans, setArchivedScans] = useState(false);
+  const scanSelection = useItemSelection();
+  // One impact dialog for the page: it outlives the button that opened it. After a permanent
+  // deletion the page has nothing left to show: the trash is where the user came from.
+  const impact = useImpactDialog((action, result) => {
+    if (action === "purge" && result.done > 0)
+      void navigate({ to: paths.trash.path, search: { page: 1 } });
+  });
 
   if (project.isPending) return <ProjectSkeleton />;
   if (project.isError) {
@@ -128,6 +149,18 @@ export function ProjectRoute() {
   }
 
   const data = project.data;
+  const lifecycle = projectLifecycle(data);
+  const closedReason =
+    lifecycle.state === "trashed"
+      ? "Dự án đang ở Thùng rác: khôi phục để quét hay tải mã nguồn lên."
+      : lifecycle.state === "archived"
+        ? "Dự án đang được lưu trữ: bỏ lưu trữ để quét hay tải mã nguồn lên."
+        : undefined;
+  const projectItem = {
+    kind: "project" as const,
+    id: data.id,
+    label: data.name,
+  };
 
   return (
     <>
@@ -135,6 +168,12 @@ export function ProjectRoute() {
         title={data.name}
         description={data.description || undefined}
       />
+      <LifecycleBanner
+        item={projectItem}
+        lifecycle={lifecycle}
+        onChoose={impact.open}
+      />
+      {impact.dialog}
       <Tabs
         value={tab}
         onValueChange={(value) =>
@@ -160,14 +199,27 @@ export function ProjectRoute() {
               <ProjectDetails
                 project={data}
                 scanAction={
-                  <CreateScanDialog
-                    projectId={projectId}
-                    profilesWithoutJoern={profilesWithoutJoern}
-                  />
+                  closedReason ? (
+                    <p className="text-sm text-muted-foreground">
+                      {closedReason}
+                    </p>
+                  ) : (
+                    <CreateScanDialog
+                      projectId={projectId}
+                      profilesWithoutJoern={profilesWithoutJoern}
+                    />
+                  )
                 }
               />
             </div>
             <NextSteps />
+            <div className="lg:col-span-2">
+              <ManageDataCard
+                item={projectItem}
+                lifecycle={lifecycle}
+                onChoose={impact.open}
+              />
+            </div>
           </div>
         </TabsContent>
         <TabsContent value="sources" className="pt-4">
@@ -175,6 +227,33 @@ export function ProjectRoute() {
             key={projectId}
             projectId={projectId}
             profilesWithoutJoern={profilesWithoutJoern}
+            includeArchived={archivedSources}
+            closedReason={closedReason}
+            toolbar={
+              <IncludeArchivedToggle
+                id="sources-include-archived"
+                label="Hiện bản đã lưu trữ"
+                checked={archivedSources}
+                onChange={setArchivedSources}
+              />
+            }
+            renderBadges={(snapshot) => (
+              <StateBadge lifecycle={snapshot.lifecycle} />
+            )}
+            renderActions={(snapshot) =>
+              snapshot.lifecycle.held_by ? null : (
+                <LifecycleActions
+                  size="sm"
+                  item={{
+                    kind: "snapshot",
+                    id: snapshot.id,
+                    label: snapshotName(snapshot),
+                  }}
+                  lifecycle={snapshot.lifecycle}
+                  onChoose={impact.open}
+                />
+              )
+            }
           />
         </TabsContent>
         <TabsContent value="scans" className="pt-4">
@@ -182,6 +261,38 @@ export function ProjectRoute() {
             key={projectId}
             projectId={projectId}
             profilesWithoutJoern={profilesWithoutJoern}
+            includeArchived={archivedScans}
+            closedReason={closedReason}
+            toolbar={
+              <div className="space-y-2">
+                <IncludeArchivedToggle
+                  id="project-scans-include-archived"
+                  label="Hiện lượt quét đã lưu trữ"
+                  checked={archivedScans}
+                  onChange={setArchivedScans}
+                />
+                <BulkActionsBar
+                  items={scanSelection.items}
+                  actions={["archive", "unarchive", "trash"]}
+                  protectedCount={scanSelection.protectedCount}
+                  onClear={scanSelection.clear}
+                />
+              </div>
+            }
+            selection={{
+              selected: scanSelection.ids,
+              onToggle: (scan, checked) =>
+                scanSelection.toggle(
+                  {
+                    kind: "scan",
+                    id: scan.id,
+                    label: `lượt quét ${scan.id.slice(0, 8)}`,
+                    protected: scan.lifecycle.protection !== null,
+                  },
+                  checked,
+                ),
+            }}
+            renderBadges={(scan) => <StateBadge lifecycle={scan.lifecycle} />}
           />
         </TabsContent>
         <TabsContent value="findings" className="pt-4">

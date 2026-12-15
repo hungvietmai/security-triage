@@ -122,6 +122,8 @@ export const api = {
     apiRequest<T>(path, { ...options, method: "GET" }),
   post: <T>(path: string, body?: unknown, options?: MethodOptions) =>
     apiRequest<T>(path, { ...options, method: "POST", json: body }),
+  put: <T>(path: string, body?: unknown, options?: MethodOptions) =>
+    apiRequest<T>(path, { ...options, method: "PUT", json: body }),
 };
 
 const UPLOAD_TIMEOUT_MS = 180_000;

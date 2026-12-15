@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { FolderKanbanIcon } from "lucide-react";
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
@@ -15,18 +16,47 @@ import {
 import { paths } from "@/config/paths";
 import { useProjects } from "@/features/projects/api/get-projects";
 import { CreateProjectDialog } from "@/features/projects/components/create-project-dialog";
-import { ProjectsTable } from "@/features/projects/components/projects-table";
-import { PROJECTS_PAGE_SIZE } from "@/features/projects/types";
+import {
+  ProjectsTable,
+  type ProjectSelection,
+} from "@/features/projects/components/projects-table";
+import {
+  PROJECTS_PAGE_SIZE,
+  type Project,
+  type ProjectState,
+} from "@/features/projects/types";
+
+const EMPTY_STATE: Record<
+  Exclude<ProjectState, "active">,
+  { title: string; description: string }
+> = {
+  archived: {
+    title: "Không có dự án đã lưu trữ",
+    description: "Dự án được lưu trữ sẽ hiện ở đây; bỏ lưu trữ để dùng lại.",
+  },
+  trashed: {
+    title: "Thùng rác không có dự án",
+    description:
+      "Dự án chuyển vào Thùng rác sẽ hiện ở đây cho đến khi được khôi phục hoặc xóa vĩnh viễn.",
+  },
+};
 
 /** Paginated project table with its empty, out-of-range and error states. */
 export function ProjectsList({
   page,
   onPageChange,
+  state,
+  selection,
+  renderBadges,
 }: {
   page: number;
   onPageChange: (page: number) => void;
+  /** Archived or trashed projects instead of those in use. */
+  state?: Exclude<ProjectState, "active">;
+  selection?: ProjectSelection;
+  renderBadges?: (project: Project) => ReactNode;
 }) {
-  const projects = useProjects({ page });
+  const projects = useProjects({ page, state });
   const data = projects.data;
 
   if (projects.isError) {
@@ -36,6 +66,17 @@ export function ProjectsList({
         onRetry={() => void projects.refetch()}
         retrying={projects.isFetching}
       />
+    );
+  }
+
+  if (data?.total === 0 && state) {
+    return (
+      <Empty className="flex-none border border-dashed py-12">
+        <EmptyHeader>
+          <EmptyTitle>{EMPTY_STATE[state].title}</EmptyTitle>
+          <EmptyDescription>{EMPTY_STATE[state].description}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
@@ -69,7 +110,7 @@ export function ProjectsList({
         </EmptyHeader>
         <EmptyContent>
           <Button variant="outline" asChild>
-            <Link to={paths.projects.path} search={{ page: 1 }}>
+            <Link to={paths.projects.path} search={{ page: 1, state }}>
               Về trang đầu
             </Link>
           </Button>
@@ -84,6 +125,8 @@ export function ProjectsList({
         <ProjectsTable
           projects={data?.items ?? []}
           loading={projects.isPending}
+          selection={selection}
+          renderBadges={renderBadges}
         />
       </CardContent>
       {data && (

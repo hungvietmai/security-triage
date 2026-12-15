@@ -1,3 +1,4 @@
+import { dataHandlers } from "@/testing/mocks/handlers/data";
 import { healthHandlers } from "@/testing/mocks/handlers/health";
 import { listsHandlers } from "@/testing/mocks/handlers/lists";
 import { policyHandlers } from "@/testing/mocks/handlers/policy";
@@ -15,4 +16,5 @@ export const handlers = [
   ...policyHandlers,
   ...listsHandlers,
   ...reviewsHandlers,
+  ...dataHandlers,
 ];

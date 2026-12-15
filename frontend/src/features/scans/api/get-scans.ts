@@ -23,6 +23,8 @@ export interface GetScansParams {
   profile?: string;
   q?: string;
   sort?: ScanListQuery["sort"];
+  /** Also list archived scans (hidden by default; scans in the trash never are). */
+  includeArchived?: boolean;
 }
 
 export function getScans(
@@ -34,6 +36,7 @@ export function getScans(
     profile,
     q,
     sort,
+    includeArchived,
   }: GetScansParams,
   signal?: AbortSignal,
 ): Promise<ScanListPage> {
@@ -48,6 +51,7 @@ export function getScans(
       profile: profile || undefined,
       q: q || undefined,
       sort: sort ?? undefined,
+      include_archived: includeArchived || undefined,
     },
     signal,
   });

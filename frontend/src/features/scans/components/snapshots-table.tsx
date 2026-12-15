@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { CopyButton } from "@/components/common/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,10 +35,16 @@ function scanBlocker(snapshot: Snapshot): string | null {
 export function SnapshotsTable({
   snapshots,
   onScan,
+  renderBadges,
+  renderActions,
 }: {
   snapshots: Snapshot[];
   /** `opener` is the row's button, to which focus returns when the scan dialog closes. */
   onScan: (snapshot: Snapshot, opener: HTMLElement) => void;
+  /** State and protection badges under the source (a slot the page fills). */
+  renderBadges?: (snapshot: Snapshot) => ReactNode;
+  /** Archive, trash and restore of the row (a slot the page fills). */
+  renderActions?: (snapshot: Snapshot) => ReactNode;
 }) {
   return (
     <Table>
@@ -67,6 +74,7 @@ export function SnapshotsTable({
                 <Badge variant="outline">
                   {sourceKindLabel(snapshot.source_kind)}
                 </Badge>
+                {renderBadges?.(snapshot)}
               </TableCell>
               <TableCell>
                 {snapshotStatusLabel(snapshot.status)}
@@ -142,6 +150,9 @@ export function SnapshotsTable({
                   <p className="max-w-40 text-xs text-muted-foreground">
                     {blocker}
                   </p>
+                )}
+                {renderActions && (
+                  <div className="pt-2">{renderActions(snapshot)}</div>
                 )}
               </TableCell>
             </TableRow>

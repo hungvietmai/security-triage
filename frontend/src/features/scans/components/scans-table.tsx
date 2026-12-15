@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -109,9 +111,22 @@ function VerdictsCell({ scan }: { scan: ScanListItem }) {
   );
 }
 
-function SkeletonRow({ showProject }: { showProject: boolean }) {
+/** Row selection for actions over several scans (the page composes them). */
+export interface ScanSelection {
+  selected: ReadonlySet<string>;
+  onToggle: (scan: ScanListItem, checked: boolean) => void;
+}
+
+function SkeletonRow({
+  showProject,
+  selectable,
+}: {
+  showProject: boolean;
+  selectable: boolean;
+}) {
   return (
     <TableRow>
+      {selectable && <TableCell />}
       <TableCell>
         <Skeleton className="h-4 w-24" />
       </TableCell>
@@ -142,14 +157,29 @@ function SkeletonRow({ showProject }: { showProject: boolean }) {
 function ScanRow({
   scan,
   showProject,
+  selection,
+  badges,
 }: {
   scan: ScanListItem;
   showProject: boolean;
+  selection?: ScanSelection;
+  badges?: ReactNode;
 }) {
   const source = describeSource(scan.snapshot);
   const profile = scan.profile ? profileLabel(scan.profile) : null;
   return (
     <TableRow>
+      {selection && (
+        <TableCell className="w-10">
+          <Checkbox
+            aria-label={`Chọn lượt quét ${scan.id.slice(0, 8)}`}
+            checked={selection.selected.has(scan.id)}
+            onCheckedChange={(checked) =>
+              selection.onToggle(scan, checked === true)
+            }
+          />
+        </TableCell>
+      )}
       <TableCell className="whitespace-nowrap">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -168,6 +198,7 @@ function ScanRow({
         {scan.retry_of && (
           <div className="text-xs text-muted-foreground">Quét lại</div>
         )}
+        {badges && <div className="flex flex-wrap gap-1 pt-1">{badges}</div>}
       </TableCell>
       {showProject && (
         <TableCell className="hidden max-w-32 md:table-cell">
@@ -235,16 +266,37 @@ export function ScansTable({
   scans,
   loading = false,
   showProject = true,
+  selection,
+  renderBadges,
 }: {
   scans: ScanListItem[];
   loading?: boolean;
   /** Hidden in a project's own tab, where every row has the same project. */
   showProject?: boolean;
+  /** Adds a checkbox column. */
+  selection?: ScanSelection;
+  /** State and protection badges under the time (a slot the page fills). */
+  renderBadges?: (scan: ScanListItem) => ReactNode;
 }) {
+  const allSelected =
+    scans.length > 0 && scans.every((scan) => selection?.selected.has(scan.id));
   return (
     <Table className="[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4">
       <TableHeader>
         <TableRow>
+          {selection && (
+            <TableHead className="w-10">
+              <Checkbox
+                aria-label="Chọn mọi lượt quét trên trang"
+                checked={allSelected}
+                onCheckedChange={(checked) =>
+                  scans.forEach((scan) =>
+                    selection.onToggle(scan, checked === true),
+                  )
+                }
+              />
+            </TableHead>
+          )}
           <TableHead>Thời gian tạo</TableHead>
           {showProject && (
             <TableHead className="hidden md:table-cell">Dự án</TableHead>
@@ -261,10 +313,20 @@ export function ScansTable({
       <TableBody>
         {loading
           ? Array.from({ length: 5 }, (_, index) => (
-              <SkeletonRow key={index} showProject={showProject} />
+              <SkeletonRow
+                key={index}
+                showProject={showProject}
+                selectable={Boolean(selection)}
+              />
             ))
           : scans.map((scan) => (
-              <ScanRow key={scan.id} scan={scan} showProject={showProject} />
+              <ScanRow
+                key={scan.id}
+                scan={scan}
+                showProject={showProject}
+                selection={selection}
+                badges={renderBadges?.(scan)}
+              />
             ))}
       </TableBody>
     </Table>

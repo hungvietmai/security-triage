@@ -11,6 +11,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { paths } from "@/config/paths";
+import { LifecycleBanner } from "@/features/data-management/components/lifecycle-banner";
+import { ManageDataCard } from "@/features/data-management/components/manage-data-card";
+import { useImpactDialog } from "@/features/data-management/hooks/use-impact-dialog";
 import { useScan } from "@/features/scans/api/get-scan";
 import { CompareForm } from "@/features/scans/components/compare-form";
 import { ScanFamilies } from "@/features/scans/components/scan-families";
@@ -46,6 +49,12 @@ export function ScanRoute() {
   const navigate = route.useNavigate();
   const navigateTo = useNavigate();
   const query = useScan({ scanId });
+  // One impact dialog for the page: it outlives the button that opened it. After a permanent
+  // deletion the page has nothing left to show: the trash is where the user came from.
+  const impact = useImpactDialog((action, result) => {
+    if (action === "purge" && result.done > 0)
+      void navigateTo({ to: paths.trash.path, search: { page: 1 } });
+  });
   // A filter change closes the open unit (`unit` in the URL, so a link can open one).
   const updateSearch = (next: Partial<typeof search>) => {
     void navigate({ search: { ...search, unit: undefined, ...next } });
@@ -66,9 +75,22 @@ export function ScanRoute() {
       />
     );
   const scan = query.data;
+  const scanItem = {
+    kind: "scan" as const,
+    id: scan.id,
+    label: `lượt quét ${scan.id.slice(0, 8)}`,
+  };
   return (
     <div className="space-y-6">
       <PageHeader title="Chi tiết lượt quét" description={scan.id} />
+      {scan.lifecycle && (
+        <LifecycleBanner
+          item={scanItem}
+          lifecycle={scan.lifecycle}
+          onChoose={impact.open}
+        />
+      )}
+      {impact.dialog}
       <Button asChild variant="outline">
         <Link
           to={paths.project.path}
@@ -79,6 +101,13 @@ export function ScanRoute() {
         </Link>
       </Button>
       <ScanHeader scan={scan} />
+      {scan.lifecycle?.state === "active" && (
+        <ManageDataCard
+          item={scanItem}
+          lifecycle={scan.lifecycle}
+          onChoose={impact.open}
+        />
+      )}
       <ScanLifecycle
         scan={scan}
         onRetried={(retryId) =>

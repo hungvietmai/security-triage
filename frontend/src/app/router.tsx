@@ -15,9 +15,11 @@ import {
   projectsSearchSchema,
 } from "@/app/routes/projects/search";
 import { RootRoute } from "@/app/routes/root";
+import { trashSearchSchema } from "@/app/routes/trash-search";
 import { NotFoundRoute } from "@/app/routes/not-found";
 import { RouteErrorFallback } from "@/components/errors/route-error-fallback";
 import { paths } from "@/config/paths";
+import { getTrashQueryOptions } from "@/features/data-management/api/get-trash";
 import { getReadinessQueryOptions } from "@/features/health/api/get-readiness";
 import { getProjectQueryOptions } from "@/features/projects/api/get-project";
 import { getProjectsQueryOptions } from "@/features/projects/api/get-projects";
@@ -64,10 +66,10 @@ const projectsIndexRoute = createRoute({
     "ProjectsRoute",
   ),
   validateSearch: projectsSearchSchema,
-  loaderDeps: ({ search }) => ({ page: search.page }),
+  loaderDeps: ({ search }) => ({ page: search.page, state: search.state }),
   loader: ({ context, deps }) => {
     void context.queryClient.prefetchQuery(
-      getProjectsQueryOptions({ page: deps.page }),
+      getProjectsQueryOptions({ page: deps.page, state: deps.state }),
     );
   },
 });
@@ -152,6 +154,23 @@ const systemRoute = createRoute({
   },
 });
 
+const trashRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "trash",
+  component: lazyRouteComponent(
+    () => import("@/app/routes/trash"),
+    "TrashRoute",
+  ),
+  staticData: { crumb: paths.trash.label },
+  validateSearch: trashSearchSchema,
+  loaderDeps: ({ search }) => ({ page: search.page }),
+  loader: ({ context, deps }) => {
+    void context.queryClient.prefetchQuery(
+      getTrashQueryOptions({ page: deps.page }),
+    );
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   dashboardRoute,
   projectsRoute.addChildren([projectsIndexRoute, projectRoute]),
@@ -159,6 +178,7 @@ const routeTree = rootRoute.addChildren([
   scanRoute,
   scanCompareRoute,
   findingsRoute,
+  trashRoute,
   systemRoute,
 ]);
 

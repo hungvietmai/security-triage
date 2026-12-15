@@ -10,5 +10,6 @@ export const paths = {
     label: "So sánh lượt quét",
   },
   findings: { path: "/findings", label: "Cảnh báo" },
+  trash: { path: "/trash", label: "Thùng rác" },
   system: { path: "/system", label: "Hệ thống" },
 } as const;

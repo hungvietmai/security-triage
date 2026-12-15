@@ -126,7 +126,15 @@ export function ScanLifecycle({
                 "Máy chủ chưa cung cấp lý do."}
             </p>
             <p>{NO_RESULT_STATUSES[scan.status].hint}</p>
-            <RetryAction scan={scan} onRetried={onRetried} />
+            {scan.lifecycle && scan.lifecycle.state !== "active" ? (
+              // The API refuses a new scan for records put away; say so instead of offering it.
+              <p className="text-muted-foreground">
+                Không quét lại được khi lượt quét, bản mã nguồn hay dự án đang
+                được lưu trữ hoặc ở Thùng rác.
+              </p>
+            ) : (
+              <RetryAction scan={scan} onRetried={onRetried} />
+            )}
           </AlertDescription>
         </Alert>
       )}

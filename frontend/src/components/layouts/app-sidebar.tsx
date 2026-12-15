@@ -6,6 +6,7 @@ import {
   ScanSearchIcon,
   ShieldAlertIcon,
   ShieldCheckIcon,
+  Trash2Icon,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -30,6 +31,7 @@ type NavPath =
   | typeof paths.projects
   | typeof paths.scans
   | typeof paths.findings
+  | typeof paths.trash
   | typeof paths.system;
 
 interface NavItem {
@@ -56,7 +58,10 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: "Vận hành",
-    items: [{ route: paths.system, icon: ActivityIcon }],
+    items: [
+      { route: paths.trash, icon: Trash2Icon },
+      { route: paths.system, icon: ActivityIcon },
+    ],
   },
 ];
 
