@@ -199,7 +199,13 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   trừ thành viên CWE-78 JavaScript/TypeScript, dùng bộ đọc lời gọi mới để sửa lỗi xác định vị trí CF-10 (chú
   thích, biểu thức chính quy hay template literal trong lời gọi làm bộ đọc cũ đọc sai đối số). Ba dự án trình diễn
   không có dạng mã đó nên kết quả như nhau. Khác biệt được đo riêng trên dữ liệu đã lưu, xem
-  [../plans/app-completion-v03.md](../plans/app-completion-v03.md). Bản sửa đã được kiểm trực tiếp trên stack
+  [../plans/app-completion-v03.md](../plans/app-completion-v03.md).
+  - Các gói thật có khác biệt (ví dụ `node-wifi@2.0.11`: 4 đơn vị bậc U thành 1 đơn vị P2 ở danh sách rà) đều thuộc
+    tập kiểm tra đã đo một lần nên không được quét lại cho buổi trình diễn.
+  - Gói phát triển được quét thử, `gm@1.20.0` (có một lời gọi mà bộ đọc cũ đọc sai), cho cùng kết quả ở hai cấu
+    hình (15/12), vì lời gọi đó không có cảnh báo nào.
+
+  Bản sửa đã được kiểm trực tiếp trên stack
   trình diễn bằng một đầu vào dựng sẵn: `minimal-v0.3` cho 1 đơn vị P2 `server.js:6` ở danh sách rà chính,
   `minimal-v0.2` cho 3 đơn vị bậc U ở danh sách tham khảo (kế hoạch, mục 4.1 và 4.2). `minimal-v0.2` là cấu hình
   đã đánh giá trong đề án, được giữ để tái lập.
