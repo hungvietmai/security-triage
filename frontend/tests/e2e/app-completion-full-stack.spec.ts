@@ -6,6 +6,7 @@ import {
   type APIRequestContext,
   type Page,
 } from "@playwright/test";
+import { demoStackRefusal } from "@test/e2e/support/stack-guard";
 
 /**
  * The completed application against the COMPLETE stack (Nginx, API, PostgreSQL, object store and a
@@ -31,11 +32,20 @@ import {
  * - a reviewer's verdict is recorded, shown apart from the analysis, exported as CSV, and found on the
  *   system-wide alerts page, whose row opens the same unit (deep link).
  * The scan runs real scanners: allow several minutes.
+ *
+ * Test data stays out of the demo: the suite refuses the demo stack (127.0.0.1:5173 or :8000)
+ * unless FULL_STACK_ALLOW_DEMO=1, and after its last test it cancels, trashes and permanently
+ * deletes every project it created (through the data-management API), so a run leaves nothing
+ * behind; `python -m scripts.check_integrity` on the stack is clean afterwards.
  */
 const stack = process.env.FULL_STACK_URL;
 const SAMPLE = resolve(import.meta.dirname, "../../../docs/demo/mau-tai-len");
+const refusal = demoStackRefusal(stack);
+// Projects this run created; deleted after the last test, whatever its result.
+const created: string[] = [];
 
 test.skip(!stack, "Set FULL_STACK_URL to run against the complete stack");
+test.skip(refusal !== null, refusal ?? "");
 test.use({ baseURL: stack });
 // One after the other: the upload test adds a snapshot and a scan, which the counting tests read.
 test.describe.configure({ mode: "serial" });
@@ -98,6 +108,55 @@ async function statValue(page: Page, title: string): Promise<string> {
 }
 
 const digits = (text: string) => text.replace(/\D/g, "");
+
+/** Cancel what still runs, move to the trash and delete permanently, with the preview's
+ * confirmation text: the same path the interface takes. */
+async function removeProject(request: APIRequestContext, projectId: string) {
+  const base = `${stack}/api/v1`;
+  const scans = await request.get(`${base}/projects/${projectId}/scans`, {
+    params: { limit: 100, include_archived: true },
+  });
+  if (scans.status() === 404) return;
+  const items = (
+    (await scans.json()) as { items: { id: string; status: string }[] }
+  ).items;
+  for (const scan of items.filter((item) =>
+    ["queued", "running"].includes(item.status),
+  ))
+    await request.post(`${base}/scans/${scan.id}/cancel`);
+  await request.post(`${base}/data/projects/${projectId}/trash`);
+  const impact = await request.get(
+    `${base}/data/projects/${projectId}/impact`,
+    {
+      params: { action: "purge" },
+    },
+  );
+  expect(
+    impact.ok(),
+    `impact of ${projectId}: ${impact.status()}`,
+  ).toBeTruthy();
+  const { confirmation_text } = (await impact.json()) as {
+    confirmation_text: string | null;
+  };
+  const purge = await request.post(`${base}/data/projects/${projectId}/purge`, {
+    data: { confirmation: confirmation_text },
+  });
+  expect(
+    purge.ok(),
+    `purge of ${projectId}: ${await purge.text()}`,
+  ).toBeTruthy();
+}
+
+test.afterAll(async ({ playwright }) => {
+  if (!stack || refusal !== null || created.length === 0) return;
+  const request = await playwright.request.newContext();
+  try {
+    for (const projectId of created.splice(0))
+      await removeProject(request, projectId);
+  } finally {
+    await request.dispose();
+  }
+});
 
 test("the dashboard shows the numbers the overview endpoint returns", async ({
   page,
@@ -360,11 +419,12 @@ test("upload a folder, scan it, review a unit and find it system-wide", async ({
 }) => {
   test.setTimeout(15 * 60_000);
   const name = `E2E tải lên ${new Date().toISOString()}`;
-  const created = await request.post(`${stack}/api/v1/projects`, {
+  const response = await request.post(`${stack}/api/v1/projects`, {
     data: { name, description: "Kiểm thử đầu cuối (app-completion)" },
   });
-  expect(created.status()).toBe(201);
-  const project = (await created.json()) as { id: string };
+  expect(response.status()).toBe(201);
+  const project = (await response.json()) as { id: string };
+  created.push(project.id);
 
   // Upload the demo folder from the sources tab.
   await page.goto(`/projects/${project.id}?tab=sources`);

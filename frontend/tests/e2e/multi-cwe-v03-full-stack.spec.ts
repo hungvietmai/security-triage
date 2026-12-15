@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { demoStackRefusal } from "@test/e2e/support/stack-guard";
 
 /**
  * The three-family profile with three CWE-89 tools (Semgrep, Bandit, CodeQL) against the
@@ -16,6 +17,9 @@ import { expect, test } from "@playwright/test";
  * Nothing of the scanned source is executed.
  */
 const stack = process.env.FULL_STACK_URL;
+// It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
+const refusal = demoStackRefusal(stack);
+test.skip(refusal !== null, refusal ?? "");
 const output = process.env.FULL_STACK_OUTPUT;
 const SOURCE = {
   owner: "adeyosemanputra",

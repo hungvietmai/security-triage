@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { demoStackRefusal } from "@test/e2e/support/stack-guard";
 
 /**
  * multi-cwe-v0.18 (multi-cwe-v0.12 with CWE-22 members that carry a reason ledger) against the COMPLETE
@@ -24,6 +25,9 @@ import { expect, type Page, test } from "@playwright/test";
  * members are the same.
  */
 const stack = process.env.FULL_STACK_URL;
+// It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
+const refusal = demoStackRefusal(stack);
+test.skip(refusal !== null, refusal ?? "");
 const output = process.env.FULL_STACK_OUTPUT;
 const PROFILE_LABEL =
   "Quét thường, bản trước 24/11: CWE-78 chưa có sổ lý do · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-89 Python: CodeQL + Semgrep; CWE-22 có sổ lý do; lọc CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";

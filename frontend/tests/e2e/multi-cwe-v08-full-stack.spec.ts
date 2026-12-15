@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { demoStackRefusal } from "@test/e2e/support/stack-guard";
 
 /**
  * multi-cwe-v0.8 (CWE-78, CWE-22, CWE-89, CWE-79, CWE-918; CWE-22 one family with a member per
@@ -19,6 +20,9 @@ import { expect, test, type Page } from "@playwright/test";
  * scanned source is executed.
  */
 const stack = process.env.FULL_STACK_URL;
+// It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
+const refusal = demoStackRefusal(stack);
+test.skip(refusal !== null, refusal ?? "");
 const output = process.env.FULL_STACK_OUTPUT;
 const SOURCE = {
   owner: "visionmedia",
