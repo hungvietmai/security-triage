@@ -225,7 +225,6 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
 
 ## 3. Lỗi đã biết
 
-
 - **Script bị khóa trên Windows:** code chưa khóa đọc/ghi bằng UTF-8. Các script bị khóa (v0.3,
   owasp-bp-pilot, wave-c, `known_locations.py`, `patch_hunks.py`…) vẫn dùng bảng mã mặc định và
   không được sửa; trên Windows phải chạy chúng với `PYTHONUTF8=1`. Trên Linux (CI) không bị
@@ -240,26 +239,14 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
   thành ứng viên `unmatched_location` ở hàng U thay vì được gộp. Trên đợt kiểm tra độc lập
   thứ hai có 4 ca trong 43 lượt quét hoàn tất. Lỗi chỉ còn ở hai profile cũ, được giữ nguyên để tái lập;
   các cấu hình chuẩn `minimal-v0.2` và `minimal-v0.3` dùng bộ định vị đã sửa.
-- **Lượt quét treo khi worker sập, Redis hỏng lúc gửi, trang Hệ thống xanh khi worker chết**
-  (nghiệm thu E, D1/D3/D7, sửa 2026-12-01): xem vòng đời lượt quét trong
-  [architecture.md](architecture.md) mục 5 và `artifacts/audit-2026-12-01/E/FIX-REPORT.md`.
-
-- **Mã bị quét quyết định được phạm vi tệp của Semgrep** (phát hiện 2026-11-15). Một tệp
-  `.semgrepignore` trong mã bị quét, kể cả ở thư mục con, làm Semgrep bỏ qua tệp tùy ý; khi
-  không có tệp đó Semgrep tự bỏ qua `build/`, `dist/`, `test/`… Ảnh hưởng luật phát hiện, luật
-  định vị và luật bằng chứng. **Đã sửa cùng ngày cho mọi profile:** worker xóa các tệp
-  `.semgrepignore` do mã bị quét mang theo trước khi chạy công cụ. Profile
-  `command-injection-v0.3` còn ghi tệp của riêng worker; các profile khác giữ phạm vi mặc định
-  của Semgrep (vẫn bỏ qua `build/`, `dist/`, `test/`…), nên kết quả của chúng chỉ đổi với
-  nguồn có mang tệp đó. Có kiểm thử; đã thử trong worker với Semgrep 1.178.0 trên `kill-process-by-name@1.0.5` có kèm một tệp `.semgrepignore` chứa `*.js`: trước khi xóa, luật định vị thấy 0 lời gọi; sau khi xóa, 2 lời gọi. Backend sau bản sửa: 484 đạt (SQLite), 486 đạt (Docker/PostgreSQL).
-
-- **Phép so sánh hai lượt quét nặng với lượt lớn** (phát hiện 2026-11-20; **đã sửa** cùng ngày). Nguyên nhân thật không phải việc đọc SARIF gốc. Truy vấn đơn vị của `compare._units` không nối bảng `unit_assessments`, nên với lượt hồ sơ đơn nó thành tích Descartes với mọi đánh giá cùng phiên bản chính sách: lượt cpython (618 mục) cho 9 264 416 dòng thay vì 701, hết bộ nhớ, và làm sập engine Docker. Sau khi sửa: 0,07–0,12 giây qua HTTP (`artifacts/compare-perf/REPORT-COMPARE.md`).
 - **Bandit của nhóm CWE-78 vẫn dùng bộ định dạng SARIF của Bandit 1.9.4** (phát hiện 2026-11-20).
   - Bộ định dạng đó lỗi, để lại SARIF rỗng, khi đoạn trích của một cảnh báo không chứa dòng đầu của khoảng dòng (chuỗi
     nhiều dòng). Khi chỉ số âm còn trong đoạn trích, nó ghi đoạn trích của một dòng khác.
   - Đã sửa cho CWE-89 ở chế độ rà sâu (`multi-cwe-v0.13`, mục 4), và cho CWE-78 trong hồ sơ đơn
     `command-injection-v0.5`: bộ điều hợp Bandit của pipeline nay đọc khóa `report`. Các hồ sơ ghép vẫn dùng thành
-    viên chính `command-injection-v0.3`, nên Bandit CWE-78 của chúng vẫn dùng bộ định dạng SARIF cũ.
+    viên chính `command-injection-v0.3`, nên Bandit CWE-78 của chúng vẫn dùng bộ định dạng SARIF cũ. Hai cấu hình chuẩn
+    `minimal-v0.2` và `minimal-v0.3` không bị ảnh hưởng: thành viên CWE-78 Python của chúng
+    (`command-injection-py-min-v0.2`) đặt `"report": "json-to-sarif-v1"`.
   - Ở đợt mục 32, lượt quét PraisonAI có `python/bandit` lỗi với cùng thông điệp. Nguyên nhân chưa xác minh, vì đó là
     nguồn có nhãn và không được chạy lại.
 - **Lượt quét `failed` vẫn có thể lưu đơn vị** (rà độc lập 14/12, ghi chú). Trang chi tiết lượt quét đếm các đơn vị
@@ -269,6 +256,19 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
   (`docs/plans/app-completion.md` mục 4.2).
 
 ## 4. Lỗi đã sửa
+
+- **Lượt quét treo khi worker sập, Redis hỏng lúc gửi, trang Hệ thống xanh khi worker chết**
+  (nghiệm thu E, D1/D3/D7, sửa 2026-12-01): xem vòng đời lượt quét trong
+  [architecture.md](architecture.md) mục 5 và `artifacts/audit-2026-12-01/E/FIX-REPORT.md`.
+- **Mã bị quét quyết định được phạm vi tệp của Semgrep** (phát hiện 2026-11-15). Một tệp
+  `.semgrepignore` trong mã bị quét, kể cả ở thư mục con, làm Semgrep bỏ qua tệp tùy ý; khi
+  không có tệp đó Semgrep tự bỏ qua `build/`, `dist/`, `test/`… Ảnh hưởng luật phát hiện, luật
+  định vị và luật bằng chứng. **Đã sửa cùng ngày cho mọi profile:** worker xóa các tệp
+  `.semgrepignore` do mã bị quét mang theo trước khi chạy công cụ. Profile
+  `command-injection-v0.3` còn ghi tệp của riêng worker; các profile khác giữ phạm vi mặc định
+  của Semgrep (vẫn bỏ qua `build/`, `dist/`, `test/`…), nên kết quả của chúng chỉ đổi với
+  nguồn có mang tệp đó. Có kiểm thử; đã thử trong worker với Semgrep 1.178.0 trên `kill-process-by-name@1.0.5` có kèm một tệp `.semgrepignore` chứa `*.js`: trước khi xóa, luật định vị thấy 0 lời gọi; sau khi xóa, 2 lời gọi. Backend sau bản sửa: 484 đạt (SQLite), 486 đạt (Docker/PostgreSQL).
+- **Phép so sánh hai lượt quét nặng với lượt lớn** (phát hiện 2026-11-20; **đã sửa** cùng ngày). Nguyên nhân thật không phải việc đọc SARIF gốc. Truy vấn đơn vị của `compare._units` không nối bảng `unit_assessments`, nên với lượt hồ sơ đơn nó thành tích Descartes với mọi đánh giá cùng phiên bản chính sách: lượt cpython (618 mục) cho 9 264 416 dòng thay vì 701, hết bộ nhớ, và làm sập engine Docker. Sau khi sửa: 0,07–0,12 giây qua HTTP (`artifacts/compare-perf/REPORT-COMPARE.md`).
 
 - **Thẻ "Phiếu thẩm định" của lượt quét đã lưu trữ ghi 0/0** (rà độc lập 15/12, sửa cùng ngày). Bản tóm tắt của
   một lượt quét lọc theo trạng thái hiển thị của danh sách, nên lượt quét của dự án lưu trữ hay ở Thùng rác đếm 0
