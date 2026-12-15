@@ -1,5 +1,5 @@
+import { StatusDot, type Tone } from "@/components/common/tone-badge";
 import type { DisplayState } from "@/features/health/types";
-import { cn } from "@/lib/utils";
 
 const LABELS: Record<DisplayState, string> = {
   ok: "Sẵn sàng",
@@ -8,17 +8,26 @@ const LABELS: Record<DisplayState, string> = {
   unknown: "Không rõ",
 };
 
-export function StatusDot({ state }: { state: DisplayState }) {
+// A service state as a status tone; the label is always written beside it.
+const SERVICE_TONES: Record<DisplayState, Tone> = {
+  ok: "success",
+  unavailable: "critical",
+  checking: "neutral",
+  unknown: "neutral",
+};
+
+export function ServiceStatusDot({
+  state,
+  className,
+}: {
+  state: DisplayState;
+  className?: string;
+}) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "inline-block size-2 shrink-0 rounded-full",
-        state === "ok" && "bg-emerald-500",
-        state === "unavailable" && "bg-destructive",
-        state === "checking" && "animate-pulse bg-muted-foreground/50",
-        state === "unknown" && "bg-muted-foreground/50",
-      )}
+    <StatusDot
+      tone={SERVICE_TONES[state]}
+      pulse={state === "checking"}
+      className={className}
     />
   );
 }
@@ -26,7 +35,7 @@ export function StatusDot({ state }: { state: DisplayState }) {
 export function StatusLabel({ state }: { state: DisplayState }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <StatusDot state={state} />
+      <ServiceStatusDot state={state} />
       {LABELS[state]}
     </span>
   );
