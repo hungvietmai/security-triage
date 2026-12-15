@@ -872,3 +872,10 @@ duyệt chặn mọi yêu cầu khác GET/HEAD; lượt trước là trước kh
   `integration/candidate-int2`, `feat/cwe22-triage`, `feat/multi-cwe-core` vẫn chứa bản nháp. Kho công khai, nên
   chúng vẫn đọc được cho tới khi chủ đề án chuyển kho sang riêng tư.
 - **Kiểm tra:** bộ `experiments` cục bộ 203 kiểm thử đạt (1 bỏ qua). Hook đẩy chạy backend và frontend.
+
+### 4.10 Đợt nghiệm thu cuối (16/12/2026)
+
+- Biên bản: [../bien-ban-nghiem-thu-2026-12-16.md](../bien-ban-nghiem-thu-2026-12-16.md).
+- Không sửa mã: không lỗi còn mở nào chạm `minimal-v0.3`, tính toàn vẹn dữ liệu, an toàn vận hành hay chức năng thiết
+  yếu.
+- CI `cf06e32`: run 49599114786 xanh.

@@ -260,6 +260,7 @@ và CodeQL. Repository gồm hai phần:
 | [docs/demo/kich-ban-trinh-dien.md](docs/demo/kich-ban-trinh-dien.md) | Kịch bản trình diễn khi bảo vệ và kiểm tra tự động trên stack thật |
 | [docs/plans/app-completion.md](docs/plans/app-completion.md) | Hoàn thiện ứng dụng (14/12/2026): hạng mục, trạng thái, bằng chứng kiểm thử |
 | [docs/validation.md](docs/validation.md) | Hook, CI, kết quả kiểm chứng đã ghi nhận, lỗi đã biết |
+| [docs/bien-ban-nghiem-thu-2026-12-16.md](docs/bien-ban-nghiem-thu-2026-12-16.md) | Biên bản nghiệm thu cuối (16/12/2026): tiêu chí, ngoại lệ, lỗi còn mở, sao lưu, việc cần làm trước buổi bảo vệ |
 | [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md) | Kế hoạch (chưa triển khai): kiến trúc đa CWE, đặc tả bất biến, đầu việc P1a/P1b |
 | [docs/performance.md](docs/performance.md) | Số đo hiệu năng backend (2026-10-07) |
 | [docs/demo/](docs/demo/README.md) | Demo toàn stack quét `curling@0.2.0` (2026-10-08) |
