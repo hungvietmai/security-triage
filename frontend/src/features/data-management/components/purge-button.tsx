@@ -14,7 +14,9 @@ export function PurgeButton({
     <Button
       variant="destructive"
       className={cn(
-        "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/30 dark:bg-destructive/85 dark:hover:bg-destructive/75",
+        // A deeper red than the destructive token, so the white label keeps its contrast in both
+        // themes (the dark theme's destructive red is light).
+        "bg-[oklch(0.52_0.2_27)] text-white hover:bg-[oklch(0.47_0.19_27)] focus-visible:ring-destructive/30 dark:bg-[oklch(0.52_0.2_27)] dark:hover:bg-[oklch(0.47_0.19_27)]",
         className,
       )}
       {...props}

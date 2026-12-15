@@ -10,6 +10,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ImpactDialog } from "@/features/data-management/components/impact-dialog";
+import { PurgeButton } from "@/features/data-management/components/purge-button";
 import {
   ACTION_LABELS,
   type ActionResult,
@@ -26,13 +27,15 @@ const ICONS: Record<DataAction, ReactNode> = {
 };
 
 // Reversible actions are plain; moving to the trash is marked; permanent deletion is the only
-// solid red button.
-const VARIANTS: Record<DataAction, "outline" | "destructive"> = {
+// solid red button (PurgeButton).
+const VARIANTS: Record<
+  Exclude<DataAction, "purge">,
+  "outline" | "destructive"
+> = {
   archive: "outline",
   unarchive: "outline",
   restore: "outline",
   trash: "destructive",
-  purge: "destructive",
 };
 
 /**
@@ -71,25 +74,26 @@ export function BulkActionsBar({
         Đã chọn {items.length} mục
       </span>
       <div className="flex flex-wrap items-center gap-2 sm:ml-1">
-        {actions.map((choice) => (
-          <Button
-            key={choice}
-            size="sm"
-            variant={VARIANTS[choice]}
-            className={
-              choice === "purge"
-                ? "bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/80 dark:hover:bg-destructive/70"
-                : undefined
-            }
-            onClick={() => {
+        {actions.map((choice) => {
+          const props = {
+            size: "sm" as const,
+            onClick: () => {
               setAction(choice);
               setOpen(true);
-            }}
-          >
-            {ICONS[choice]}
-            {ACTION_LABELS[choice]}
-          </Button>
-        ))}
+            },
+            children: (
+              <>
+                {ICONS[choice]}
+                {ACTION_LABELS[choice]}
+              </>
+            ),
+          };
+          return choice === "purge" ? (
+            <PurgeButton key={choice} {...props} />
+          ) : (
+            <Button key={choice} variant={VARIANTS[choice]} {...props} />
+          );
+        })}
       </div>
       <Button size="sm" variant="ghost" className="ml-auto" onClick={onClear}>
         <XIcon data-icon="inline-start" />

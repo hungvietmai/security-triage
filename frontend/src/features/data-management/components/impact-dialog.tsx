@@ -293,7 +293,7 @@ function ImpactBody({
       )}
       {purge && !blocked && expected !== null && (
         <div className="space-y-3 rounded-lg bg-critical/5 p-3 ring-1 ring-critical/25 ring-inset">
-          <div className="flex gap-2.5">
+          <div role="alert" className="flex gap-2.5">
             <TriangleAlertIcon
               aria-hidden
               className="mt-0.5 size-4 shrink-0 text-critical"

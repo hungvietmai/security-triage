@@ -228,7 +228,7 @@ function ScanRow({
           )}
         </div>
       </TableCell>
-      <TableCell className="hidden max-w-40 xl:table-cell">
+      <TableCell className="hidden max-w-40 lg:table-cell">
         {!scan.profile ? (
           <span className="text-muted-foreground">—</span>
         ) : profile ? (
@@ -306,7 +306,7 @@ export function ScansTable({
             <TableHead className="hidden md:table-cell">Dự án</TableHead>
           )}
           <TableHead>Nguồn</TableHead>
-          <TableHead className="hidden xl:table-cell">Chế độ</TableHead>
+          <TableHead className="hidden lg:table-cell">Chế độ</TableHead>
           <TableHead>Trạng thái</TableHead>
           <TableHead className="hidden md:table-cell">Kết quả</TableHead>
           <TableHead className="hidden xl:table-cell">

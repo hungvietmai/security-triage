@@ -33,6 +33,7 @@ import {
 import { paths } from "@/config/paths";
 import { useTrash } from "@/features/data-management/api/get-trash";
 import { BulkActionsBar } from "@/features/data-management/components/bulk-actions-bar";
+import { PurgeButton } from "@/features/data-management/components/purge-button";
 import { useImpactDialog } from "@/features/data-management/hooks/use-impact-dialog";
 import {
   ACTION_LABELS,
@@ -303,15 +304,14 @@ function TrashContent({
                         <RotateCcwIcon data-icon="inline-start" />
                         {ACTION_LABELS.restore}
                       </Button>
-                      <Button
+                      <PurgeButton
                         size="sm"
-                        variant="destructive"
                         aria-label={`${ACTION_LABELS.purge}: ${item.label}`}
                         onClick={() => openDialog("purge", item)}
                       >
                         <XCircleIcon data-icon="inline-start" />
                         {ACTION_LABELS.purge}
-                      </Button>
+                      </PurgeButton>
                     </div>
                   </TableCell>
                 </TableRow>
