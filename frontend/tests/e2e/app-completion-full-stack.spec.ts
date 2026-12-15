@@ -16,8 +16,12 @@ import {
  * What it checks, in a real browser:
  * - the overview numbers on the dashboard are the numbers `/overview` returns for the configuration
  *   the page shows (the form's default, minimal-v0.3, unless the URL names another);
- * - with every configuration, the dashboard shows one row per configuration, never one total of
- *   units, and each row's numbers are that configuration's `/overview`;
+ * - "all configurations" never shows one total of units: in normal use the dashboard lists the
+ *   standard configurations present in `by_profile` (each row its own `/overview`), counts the
+ *   others in one hidden line, and its cards are the overview of the standard set; in the research
+ *   view it lists every `by_profile` entry, scans without a configuration included;
+ * - a number of that table opens the alerts page with the same configuration, scope and view, and
+ *   the same count;
  * - a number of the overview opens the alerts page with the same configuration and list, and the
  *   same count;
  * - the scan list's counts are each scan's own, in the API and on the page (first row with a result);
@@ -54,6 +58,7 @@ type Overview = {
   projects: number;
   snapshots: number;
   profile: string | null;
+  profiles: string[] | null;
   scans: { total: number };
   result_scans: number;
   units: Counts;
@@ -61,6 +66,11 @@ type Overview = {
 };
 // The configuration the overview and the alerts page show when the URL names none.
 const DEFAULT_PROFILE = "minimal-v0.3";
+// The configurations of normal use (frontend utils/profiles.ts STANDARD_PROFILES), in table order.
+const STANDARD = ["minimal-v0.3", "minimal-v0.2"];
+const RESEARCH_LABEL = "Hiện cấu hình nghiên cứu và thử nghiệm";
+const UNRECORDED = "Lượt quét không ghi cấu hình";
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 type ScanItem = {
   id: string;
   counts: null | {
@@ -122,31 +132,18 @@ test("the dashboard shows the numbers the overview endpoint returns", async ({
   else expect(digits(review)).toBe(String(overview.units.review));
 });
 
-test("every configuration is shown apart, each with its own overview numbers", async ({
-  page,
-  request,
-}) => {
-  await page.goto("/?profile=all");
+/** The rows of the per-configuration table: one per entry, each with that entry's numbers. */
+async function expectRows(page: Page, entries: ProfileTotals[]) {
   const table = page.getByRole("table", { name: "Số liệu theo cấu hình" });
-  await expect(table).toBeVisible();
-  // No headline adds the units of several configurations.
-  await expect(page.getByText("Đơn vị cảnh báo cần rà")).toHaveCount(0);
-  const overview = await api<Overview>(request, "/overview");
-  expect(overview.profile).toBeNull();
-  expect(digits(await statValue(page, "Lượt quét"))).toBe(
-    String(overview.scans.total),
-  );
   const rows = table.locator("tbody tr");
-  await expect(rows).toHaveCount(overview.by_profile.length);
-  for (const entry of overview.by_profile.filter((item) => item.profile)) {
-    const profile = entry.profile!;
-    const own = await api<Overview>(request, `/overview?profile=${profile}`);
-    expect(own.units).toEqual(entry.units);
-    const escaped = profile.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const row = rows.filter({
-      has: page.getByRole("cell", { name: new RegExp(`(^|· )${escaped}$`) }),
-    });
-    await expect(row).toHaveCount(1);
+  await expect(rows).toHaveCount(entries.length);
+  for (const entry of entries) {
+    const name =
+      entry.profile === null
+        ? new RegExp(`^${UNRECORDED}$`)
+        : new RegExp(`(^|· )${escape(entry.profile)}$`);
+    const row = rows.filter({ has: page.getByRole("cell", { name }) });
+    await expect(row, String(entry.profile)).toHaveCount(1);
     const cells = row.locator("td");
     // Cấu hình, Lượt quét, Lượt quét có kết quả được tính, Bản mã nguồn có kết quả, then units.
     expect(digits(await cells.nth(1).innerText())).toBe(
@@ -160,6 +157,132 @@ test("every configuration is shown apart, each with its own overview numbers", a
         String(entry.units.review),
       );
   }
+}
+
+test("all standard configurations: their rows, the hidden ones counted, and cards of the same set", async ({
+  page,
+  request,
+}) => {
+  const everything = await api<Overview>(request, "/overview");
+  const standard = await api<Overview>(
+    request,
+    `/overview?${STANDARD.map((name) => `profile=${name}`).join("&")}`,
+  );
+  expect(standard.profiles).toEqual([...STANDARD].sort());
+  // by_profile is complete whatever is asked; each standard row is that configuration's overview.
+  expect(standard.by_profile).toEqual(everything.by_profile);
+  const shown = everything.by_profile.filter(
+    (entry) => entry.profile !== null && STANDARD.includes(entry.profile),
+  );
+  const hidden = everything.by_profile.filter(
+    (entry) => entry.profile !== null && !STANDARD.includes(entry.profile),
+  ).length;
+  const unrecorded = everything.by_profile.some(
+    (entry) => entry.profile === null,
+  );
+  for (const entry of shown) {
+    const own = await api<Overview>(
+      request,
+      `/overview?profile=${entry.profile}`,
+    );
+    expect(own.units).toEqual(entry.units);
+  }
+
+  await page.goto("/?profile=all");
+  await expect(
+    page.getByRole("combobox", { name: "Cấu hình phân tích" }),
+  ).toContainText("Tất cả cấu hình chuẩn");
+  // No headline adds the units of several configurations.
+  await expect(page.getByText("Đơn vị cảnh báo cần rà")).toHaveCount(0);
+  // The cards count the standard configurations only, as the table lists them.
+  await expect
+    .poll(async () => digits(await statValue(page, "Lượt quét")))
+    .toBe(String(standard.scans.total));
+  if (shown.length > 0) await expectRows(page, shown);
+  else
+    await expect(
+      page.getByText(
+        everything.by_profile.length === 0
+          ? "Chưa có lượt quét nào ở cấu hình nào."
+          : "Chưa có lượt quét nào ở cấu hình dùng thông thường.",
+      ),
+    ).toBeVisible();
+  const parts = [
+    ...(hidden > 0 ? [`${hidden} cấu hình nghiên cứu, thử nghiệm khác`] : []),
+    ...(unrecorded ? [UNRECORDED.toLowerCase()] : []),
+  ];
+  if (parts.length > 0)
+    await expect(
+      page.getByText(
+        `${parts.join(" và ")} (đang ẩn); đánh dấu “${RESEARCH_LABEL}” để xem từng cấu hình.`,
+        { exact: true },
+      ),
+    ).toBeVisible();
+  else await expect(page.getByText(/\(đang ẩn\)/)).toHaveCount(0);
+});
+
+test("every configuration in the research view: one row per by_profile entry, unrecorded scans included", async ({
+  page,
+  request,
+}) => {
+  const everything = await api<Overview>(request, "/overview");
+  expect(everything.profiles).toBeNull();
+  await page.goto("/?profile=all&research=true");
+  await expect(
+    page.getByRole("combobox", { name: "Cấu hình phân tích" }),
+  ).toContainText("Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)");
+  await expect(page.getByText("Đơn vị cảnh báo cần rà")).toHaveCount(0);
+  await expect
+    .poll(async () => digits(await statValue(page, "Lượt quét")))
+    .toBe(String(everything.scans.total));
+  if (everything.by_profile.length > 0)
+    await expectRows(page, everything.by_profile);
+  else
+    await expect(
+      page.getByText("Chưa có lượt quét nào ở cấu hình nào."),
+    ).toBeVisible();
+  await expect(page.getByText(/\(đang ẩn\)/)).toHaveCount(0);
+});
+
+test("a number of the per-configuration table opens the alerts page with its scope and view, and the same count", async ({
+  page,
+  request,
+}) => {
+  const everything = await api<Overview>(request, "/overview?scope=all");
+  const entry = everything.by_profile.find(
+    (item) => item.profile !== null && item.units.review > 0,
+  );
+  test.skip(!entry, "No configuration has a unit on the review list");
+  const profile = entry!.profile!;
+  await page.goto("/findings?profile=all&scope=all&research=true");
+  const link = page
+    .getByRole("region", { name: "Số liệu tổng" })
+    .getByRole("link", {
+      name: new RegExp(
+        `^\\S+ đơn vị Danh sách rà chính của .*${escape(profile)}: `,
+      ),
+    });
+  const shownCount = digits(await link.innerText());
+  expect(shownCount).toBe(String(entry!.units.review));
+  await link.click();
+  await page.waitForURL(/\/findings\?/);
+  const url = new URL(page.url());
+  expect(url.searchParams.get("profile")).toBe(profile);
+  expect(url.searchParams.get("list")).toBe("review");
+  expect(url.searchParams.get("scope")).toBe("all");
+  expect(url.searchParams.get("research")).toBe("true");
+  const units = await api<{ total: number }>(
+    request,
+    `/units?profile=${profile}&list=review&scope=all&limit=1`,
+  );
+  expect(String(units.total)).toBe(shownCount);
+  const shown = page
+    .getByRole("region", { name: "Số liệu tổng" })
+    .getByText("Danh sách rà chính:")
+    .locator("xpath=following-sibling::dd[1]");
+  await expect
+    .poll(async () => digits(await shown.innerText()))
+    .toBe(shownCount);
 });
 
 test("an overview number opens the alerts page with the same configuration and count", async ({
