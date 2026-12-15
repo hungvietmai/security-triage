@@ -64,18 +64,38 @@ Bằng chứng nằm ngoài kho, ở `artifacts/reconcile-deviation-2026-12-15/`
 - `reported_by_one_tool_only`;
 - mọi khóa khác của `configurations.json` và `posthoc-missed.json`.
 
-**Ngoài phạm vi bản ghi này.**
-- Phát lại cây ngay trước `ebb9f21` đã khác kết quả đăng ký ở hai vị trí khác, nay không còn được báo:
+**Ngoài phạm vi bản ghi này, nguyên nhân đã truy ngày 15/12.**
+- Khi phát lại ở chế độ `translate` bằng mã từ `89f905c` (18/11) trở đi, mất thêm hai vị trí:
   - `node-latex-pdf_0.0.2 node-latex-pdf.js:10`;
   - `wc-cmd_1.0.9 index.js:49`.
+
+  Chế độ `translate` là đọc nguồn có chuyển đổi xuống dòng, như các lượt quét đăng ký ngày 14/11.
 - Kéo theo đó:
   - `documented_sites_scanned` 43 → 41;
   - mọi nguồn 32 → 30, CodeQL 27 → 26, ESLint 27 → 25, Semgrep 12 → 11;
   - hai bậc đầu sau khi lọc 29 → 28.
-- Các khác biệt này do những thay đổi khác giữa ngày đăng ký và `ebb9f21^`, không do `reconcile.py`; nguyên
-  nhân chưa được truy.
-- Vì vậy **mã hiện tại không tái lập đầy đủ** kết quả đăng ký của `independent-secbench`. Kết quả đăng ký vẫn là
-  kết quả do mã đăng ký tạo ra.
+- **Cơ chế:**
+  - Hai tệp có xuống dòng CRLF, còn offset của bộ định vị tính theo byte trên đĩa. Khi chuyển đổi xuống dòng,
+    đoạn mã của lời gọi bị cắt trễ 9 và 48 byte.
+  - Bộ đọc lúc đăng ký chấp nhận đoạn cắt sai, vì dòng vẫn đúng. Chính các dòng đăng ký của hai vị trí đã mang tên
+    lời gọi bị cắt sai, và mức P2 của `node-latex-pdf` là tác dụng phụ của việc đó; số đếm không bị ảnh hưởng.
+  - `24afe44` (15/11) làm bộ đọc JavaScript v1 từ chối đoạn đó, nên phát lại dừng ở hai nguồn này: từ `24afe44`
+    đến `3d4a46f` không có số đo. `89f905c` đổi việc từ chối thành bỏ qua lời gọi.
+  - Chưa từng có phiên bản mã nào chạy thật tổ hợp này, vì bản sửa xuống dòng `539746b` có trước commit đăng ký.
+- **Đọc giữ nguyên xuống dòng** (như sản phẩm đọc từ 15/11), mọi phiên bản đã phát lại từ `c0e00a9` đến mã hiện tại
+  (profile `command-injection-v0.2`, bộ đọc v1) đều báo hai vị trí và cho đúng mọi số tổng của kết quả đăng ký:
+  - 43; mọi nguồn 32, CodeQL 27, Semgrep 12, ESLint 27, hai bậc đầu 29;
+  - báo 35, bỏ sót 17.
+
+  Chỉ hai vị trí đổi bậc: `node-latex-pdf.js:10` P2 → P1, `lsof:37` P1 → P2.
+- Offset của bộ định vị lấy từ lượt chạy đã lưu ngày 26/11, cùng phiên bản Semgrep, vì các lượt quét đăng ký
+  không giữ đầu ra bộ định vị.
+- Bằng chứng: `artifacts/reconcile-deviation-2026-12-15-bisect/` (`SHA256SUMS.txt` có SHA-256
+  `b3a340ab26b70c0d65144177b7ea406f5a3f087e9b2eda4a24e512cc785b8daa`).
+- Kiểm chứng độc lập ngày 15/12 (`artifacts/i2-verify-2026-12-15/`): xác nhận cơ chế, các số và việc bản đề án
+  chính thức không dùng số liệu của đợt này.
+- Kết quả đăng ký vẫn là kết quả của các lượt quét đăng ký. Nó được tái lập đúng theo hai cách: từ export đã lưu,
+  và bằng mã đăng ký ở chế độ `translate`. Không tuyên bố rằng mã hiện tại cho đúng từng vị trí.
 
 ## 4. Những gì chưa phát lại
 
@@ -97,6 +117,7 @@ Bằng chứng nằm ngoài kho, ở `artifacts/reconcile-deviation-2026-12-15/`
 - Kết quả đánh giá thứ tự ưu tiên rà soát (bộ đánh giá 0.9.4 đóng băng) không dùng đợt này. Các số đó dựa trên
   đầu ra `minimal-v0.2` của gate-v2, H7-flow và H5-JS. Phát lại `minimal-v0.2` bằng mã hiện tại (đã chứa
   `ebb9f21`) tái lập các đầu ra đó đúng từng byte: 36/36, 33/33, 65/65 (`docs/plans/app-completion-v03.md`).
+- Bản đề án chính thức (bản PDF, bản tóm tắt và slide bảo vệ) không dùng số liệu nào của đợt này.
 - Bản ghi này không tuyên bố hai phiên bản mã tương đương hoàn toàn, và không tuyên bố đã tái lập đầy đủ.
 
 ## 6. Phép kiểm có kiểm soát

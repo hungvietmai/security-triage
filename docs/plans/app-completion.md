@@ -356,7 +356,14 @@ sửa mã băm gốc, không nới điều kiện kiểm thử.
     - Hồ sơ: `experiments/evaluation/REGISTERED_FILE_DEVIATIONS.json` và `.md`. Hồ sơ ghi commit, cặp mã băm, nguyên
       nhân, chỉ số đổi (`kept_sites_by_priority` P1 14/P2 15 thành 13/16) và chỉ số không đổi.
     - Hồ sơ cũng ghi phần lệch khác, ngoài phạm vi hồ sơ: hai vị trí `node-latex-pdf` và `wc-cmd` đã lệch từ trước
-      `ebb9f21`. Vì vậy mã hiện tại không tái lập đầy đủ kết quả đăng ký.
+      `ebb9f21`. Phần này được truy nguyên cùng ngày, theo yêu cầu của chủ đề án:
+      - hai tệp CRLF bị cắt sai đoạn mã khi đọc có chuyển đổi xuống dòng, như lượt quét gốc;
+      - `24afe44` làm bộ đọc từ chối đoạn đó, `89f905c` bỏ qua lời gọi;
+      - đọc giữ nguyên xuống dòng như sản phẩm thì mã hiện tại cho đúng mọi số tổng của I2;
+      - bản đề án chính thức không dùng số liệu nào của I2.
+
+      Một tác tử kiểm chứng độc lập đã xác nhận cả bảy khẳng định. Bằng chứng: `artifacts/reconcile-deviation-2026-12-15-bisect/`
+      và `artifacts/i2-verify-2026-12-15/`; hồ sơ đầy đủ nằm ngoài kho.
     - Ba đợt chưa phát lại: independent-python, independent-filter, independent-labeled.
     - Các số đề án dùng (43 lượt quét, 32 vị trí, CodeQL 27, Semgrep 12, hai bậc đầu chứa 29/32) và các số của bộ
       đánh giá 0.9.4 không đổi.
