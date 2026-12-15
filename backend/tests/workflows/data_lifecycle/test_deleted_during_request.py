@@ -17,7 +17,9 @@ from sqlalchemy import Engine, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.features.projects.models import Project
+from app.features.scans.models import Scan
 from app.features.sources.models import SourceSnapshot
+from app.workflows.data_lifecycle import guard
 from app.workflows.scans import service as scan_service
 from app.workflows.scans import task as scan_task
 from app.workflows.scans import upload_router
@@ -162,3 +164,31 @@ def test_a_scan_of_a_held_snapshot_whose_project_is_deleted_meanwhile_answers_40
     assert response.status_code == 404, response.text
     assert GONE in response.json()["detail"]
     assert queued == []
+
+
+def test_a_retry_of_a_scan_whose_project_was_deleted_meanwhile_is_refused_with_404(
+    engine: Engine, client: TestClient
+) -> None:
+    """The route loaded the failed scan; the project went to the trash and was deleted before the
+    retry was written. The retry answers RecordGone (404), never a missing-row error."""
+    project_id = _project(client)
+    with Session(engine) as seeding:
+        snapshot = SourceSnapshot(
+            project_id=uuid.UUID(project_id),
+            bucket=BUCKET,
+            object_key="snapshots/r.tgz",
+            source_kind="upload",
+            sha256="0" * 64,
+            status="ready",
+        )
+        seeding.add(snapshot)
+        seeding.flush()
+        failed = Scan(snapshot_id=snapshot.id, config={"profile": None}, status="failed")
+        seeding.add(failed)
+        seeding.commit()
+        scan_id = failed.id
+    with Session(engine) as session:
+        scan = session.get_one(Scan, scan_id)  # as the route's dependency does
+        _delete_project(engine, project_id)
+        with pytest.raises(guard.RecordGone, match="không còn tồn tại"):
+            scan_service.retry_scan(session, scan)

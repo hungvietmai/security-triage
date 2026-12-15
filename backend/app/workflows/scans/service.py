@@ -206,8 +206,10 @@ def retry_scan(session: Session, scan: Scan) -> tuple[Scan, bool]:
             f"Only a failed, interrupted or cancelled scan can be started again; "
             f"this one is {scan.status}"
         )
-    snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
+    # Refused while anything in its chain is put away, 404 once it was deleted permanently; the
+    # shared locks it takes keep the snapshot from being deleted before the retry is written.
     guard.ensure_open_for_retry(session, scan)
+    snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
     if snapshot.status == "failed":
         snapshot.status, snapshot.error_message = "validating", None  # try the download again
     retry = Scan(
