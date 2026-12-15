@@ -64,7 +64,7 @@ function LatestScan({ snapshot }: { snapshot: Snapshot }) {
         </span>{" "}
         <ScanStatusBadge status={latest.status} />
       </Link>
-      <p className="truncate text-xs text-muted-foreground" title={profile}>
+      <p className="line-clamp-2 text-xs text-muted-foreground" title={profile}>
         {profile}
       </p>
       {/* Every scan of the snapshot, of every configuration and state. */}
@@ -125,7 +125,7 @@ export function SnapshotsTable({
                   {renderBadges?.(snapshot)}
                 </div>
                 {snapshot.sha256 && (
-                  <div className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+                  <div className="mt-1.5 flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground">
                     SHA-256
                     <code
                       title={snapshot.sha256}
