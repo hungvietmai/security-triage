@@ -2,6 +2,7 @@ import { FileArchiveIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
+import { TableFrame } from "@/components/common/table-frame";
 import {
   Empty,
   EmptyDescription,
@@ -55,12 +56,17 @@ export function ProjectSources({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
-          Mỗi bản mã nguồn là một snapshot bất biến có SHA-256; quét lại sẽ dùng
-          đúng các byte đó.
-        </p>
-        <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h2 className="text-base leading-snug font-semibold">
+            Bản mã nguồn của dự án
+          </h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Mỗi bản mã nguồn là một snapshot bất biến có SHA-256; quét lại sẽ
+            dùng đúng các byte đó.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
           {toolbar}
           {closedReason ? (
             <p className="max-w-sm text-sm text-muted-foreground">
@@ -72,7 +78,7 @@ export function ProjectSources({
         </div>
       </div>
       {snapshots.isPending ? (
-        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-48 w-full rounded-xl" />
       ) : snapshots.isError ? (
         <QueryError
           error={snapshots.error}
@@ -80,7 +86,7 @@ export function ProjectSources({
           retrying={snapshots.isFetching}
         />
       ) : snapshots.data.items.length === 0 ? (
-        <Empty className="flex-none border border-dashed py-12">
+        <Empty className="flex-none rounded-xl border border-dashed bg-card py-14">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <FileArchiveIcon />
@@ -93,21 +99,26 @@ export function ProjectSources({
           </EmptyHeader>
         </Empty>
       ) : (
-        <>
-          <SnapshotsTable
-            snapshots={snapshots.data.items}
-            onScan={scan}
-            renderBadges={renderBadges}
-            renderActions={renderActions}
-          />
-          <PaginationBar
-            page={page}
-            pageSize={SNAPSHOTS_PAGE_SIZE}
-            total={snapshots.data.total}
-            disabled={snapshots.isFetching}
-            onPageChange={setPage}
-          />
-        </>
+        <TableFrame
+          footer={
+            <PaginationBar
+              page={page}
+              pageSize={SNAPSHOTS_PAGE_SIZE}
+              total={snapshots.data.total}
+              disabled={snapshots.isFetching}
+              onPageChange={setPage}
+            />
+          }
+        >
+          <div aria-busy={snapshots.isFetching}>
+            <SnapshotsTable
+              snapshots={snapshots.data.items}
+              onScan={scan}
+              renderBadges={renderBadges}
+              renderActions={renderActions}
+            />
+          </div>
+        </TableFrame>
       )}
       <CreateScanDialog
         key={target?.id ?? "none"}

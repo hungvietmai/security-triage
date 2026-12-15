@@ -1,61 +1,69 @@
 import type { ReactNode } from "react";
 import { CopyButton } from "@/components/common/copy-button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DescriptionList } from "@/components/common/description-list";
+import { SectionCard } from "@/components/common/section-card";
 import type { Project } from "@/features/projects/types";
 import { formatDateTime, formatRelative } from "@/utils/format";
-
-function DetailRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="grid gap-1 py-3 sm:grid-cols-3 sm:gap-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-sm sm:col-span-2">{children}</dd>
-    </div>
-  );
-}
 
 export function ProjectDetails({
   project,
   scanAction,
 }: {
   project: Project;
+  /** What the page offers below the details (e.g. why no scan can be created now). */
   scanAction?: ReactNode;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Thông tin dự án</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className="divide-y">
-          <DetailRow label="Tên">{project.name}</DetailRow>
-          <DetailRow label="Mô tả">
-            {project.description ? (
-              <p className="whitespace-pre-wrap">{project.description}</p>
+    <SectionCard
+      title="Thông tin dự án"
+      description="Định danh và mô tả của đối tượng đánh giá"
+    >
+      <DescriptionList
+        columns={2}
+        items={[
+          { label: "Tên", value: project.name, wide: true },
+          {
+            label: "Mô tả",
+            wide: true,
+            value: project.description ? (
+              <p className="leading-relaxed whitespace-pre-wrap">
+                {project.description}
+              </p>
             ) : (
               <span className="text-muted-foreground">Chưa có mô tả</span>
-            )}
-          </DetailRow>
-          <DetailRow label="Mã dự án">
-            <span className="inline-flex max-w-full items-center gap-1">
-              <code className="truncate font-mono text-xs">{project.id}</code>
-              <CopyButton value={project.id} label="Sao chép mã dự án" />
-            </span>
-          </DetailRow>
-          <DetailRow label="Ngày tạo">
-            {formatDateTime(project.created_at)}{" "}
-            <span className="text-muted-foreground">
-              ({formatRelative(project.created_at)})
-            </span>
-          </DetailRow>
-        </dl>
-        {scanAction && <div className="pt-4">{scanAction}</div>}
-      </CardContent>
-    </Card>
+            ),
+          },
+          {
+            label: "Mã dự án",
+            value: (
+              <span className="inline-flex max-w-full items-center gap-1">
+                <code className="font-mono text-[13px] break-all">
+                  {project.id}
+                </code>
+                <CopyButton value={project.id} label="Sao chép mã dự án" />
+              </span>
+            ),
+          },
+          {
+            label: "Ngày tạo",
+            value: (
+              <>
+                <time dateTime={project.created_at} className="tabular-nums">
+                  {formatDateTime(project.created_at)}
+                </time>{" "}
+                <span className="text-muted-foreground">
+                  ({formatRelative(project.created_at)})
+                </span>
+              </>
+            ),
+          },
+        ]}
+      />
+      {scanAction && (
+        <div className="mt-5 border-t pt-4 text-sm text-muted-foreground">
+          {scanAction}
+        </div>
+      )}
+    </SectionCard>
   );
 }
