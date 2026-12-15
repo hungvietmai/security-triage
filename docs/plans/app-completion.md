@@ -721,3 +721,21 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - `check_integrity`: sạch;
   - `demo-smoke`: 2/2;
   - `api`, `worker`, `frontend` không có dòng lỗi nào và không khởi động lại.
+
+### 4.5 Triển khai lại ở `57b3fb1` (15/12/2026, 19:33–19:40)
+
+- **Lý do:** demo chạy đúng commit đã push và kiểm sau cùng. Từ `7e38ce9` đến `57b3fb1` chỉ đổi tài liệu, `ci.yml`,
+  bản ghi nghiên cứu và kiểm thử `experiments`; mã ứng dụng không đổi.
+- **Kiểm trước, trên `st-app` dựng ở `57b3fb1`:** `app-completion-full-stack` 7/7, `data-management-full-stack` 1/1,
+  `demo-smoke` 2/2. Các spec tự dọn dự án chúng tạo: còn 0 dự án E2E.
+- **Sao lưu** (`D:\st-audit\app-completion\deploy-2026-12-15e\`): image `7e38ce9` gắn tag
+  `pre-redeploy-2026-12-15e`. Dump khôi phục thử cho đúng số dòng 300 / 1 213 / 1 784 / 36 749 / 36 749 / 55 208 /
+  16 733.
+- **Triển khai:** image trùng ID với các lần trước (api `bc7e925c…`, worker `db9506e2…`, frontend `a779a30a…`).
+  Revision vẫn `0015`, số dòng không đổi.
+- **Kiểm trên chính địa chỉ demo:**
+  - `consistency_check_v2.py`: 43 phép so, 0 sai lệch;
+  - `check_integrity`: sạch;
+  - `demo-smoke`: 2/2;
+  - `api`, `worker`, `frontend` không có lỗi và không khởi động lại.
+- **CI ở `57b3fb1`:** run `49538348462`, mọi job đạt.
