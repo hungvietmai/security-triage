@@ -103,8 +103,15 @@ function Results({ result }: { result: ActionResult }) {
       </ul>
       {result.pending_storage_deletions > 0 && (
         <p className="text-sm text-muted-foreground">
-          Dữ liệu đã bị xóa; {result.pending_storage_deletions} tệp lưu trữ chưa
-          xóa được ngay và sẽ được hệ thống tự xóa sau.
+          Dữ liệu đã bị xóa; {result.pending_storage_deletions} mục lưu trữ (tệp
+          hoặc thư mục lượt quét) chưa xóa xong và sẽ được hệ thống tiếp tục xóa
+          trong nền.
+        </p>
+      )}
+      {result.scheduled_storage_deletions > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Thư mục của {result.scheduled_storage_deletions} lượt quét vừa có
+          worker xử lý sẽ được quét dọn thêm một lần sau ít phút.
         </p>
       )}
     </div>
@@ -179,7 +186,7 @@ function ImpactBody({
             Phạm vi ảnh hưởng
             {preview.refused > 0 && " (chỉ các mục thực hiện được)"}
           </h3>
-          <ImpactCountsList counts={preview.totals} />
+          <ImpactCountsList counts={preview.totals} purge={purge} />
         </section>
       )}
       {purge && !blocked && expected !== null && (

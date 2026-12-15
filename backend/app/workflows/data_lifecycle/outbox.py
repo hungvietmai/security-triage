@@ -13,11 +13,14 @@ A removal with `not_before` in the future (the second sweep of a deleted scan's 
 `service.purge_rows`) is not due yet: `drain` leaves it for a later round and `due`/`scheduled`
 tell the two apart.
 
-Drained right after the deletion's commit (the request), every `STORAGE_DRAIN_SECONDS` by the API
-(`start_drainer`), and on demand by `python -m scripts.check_integrity --repair`.
+Drained right after the deletion's commit (the request, for a few seconds only: `deadline`), every
+`STORAGE_DRAIN_INTERVAL_SECONDS` by the API (`start_drainer`), and on demand by
+`python -m scripts.check_integrity --repair`. A removal that runs into the deadline keeps its row
+(removing an object twice is harmless) and goes on in the next round; it is not a failure.
 """
 
 import logging
+import time
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -48,6 +51,8 @@ class Drained:
     done: list[uuid.UUID] = field(default_factory=list)
     failed: list[uuid.UUID] = field(default_factory=list)
     kept: list[uuid.UUID] = field(default_factory=list)
+    # Started, or not started, before the deadline: left for the next round.
+    unfinished: list[uuid.UUID] = field(default_factory=list)
 
 
 def still_named(session: Session, deletion: StorageDeletion) -> bool:
@@ -76,11 +81,18 @@ def still_named(session: Session, deletion: StorageDeletion) -> bool:
     return snapshot is not None or run is not None
 
 
-def remove(storage: "S3Client", deletion: StorageDeletion) -> int:
-    """Remove the object, or every object under the prefix; the number removed (or asked)."""
+def _past(deadline: float | None) -> bool:
+    return deadline is not None and time.monotonic() >= deadline
+
+
+def remove(
+    storage: "S3Client", deletion: StorageDeletion, *, deadline: float | None = None
+) -> tuple[int, bool]:
+    """Remove the object, or every object under the prefix: the number removed (or asked), and
+    whether it is done. A prefix stops between pages once `deadline` (monotonic) has passed."""
     if deletion.kind == "object":
         storage.delete_object(Bucket=deletion.bucket, Key=deletion.key)
-        return 1
+        return 1, True
     removed = 0
     while True:
         listed = storage.list_objects_v2(
@@ -88,12 +100,14 @@ def remove(storage: "S3Client", deletion: StorageDeletion) -> int:
         )
         keys = [item["Key"] for item in listed.get("Contents", []) if "Key" in item]
         if not keys:
-            return removed
+            return removed, True
         for key in keys:
             storage.delete_object(Bucket=deletion.bucket, Key=key)
         removed += len(keys)
         if not listed.get("IsTruncated"):
-            return removed
+            return removed, True
+        if _past(deadline):
+            return removed, False
 
 
 def due(now: datetime) -> ColumnElement[bool]:
@@ -127,13 +141,16 @@ def drain(
     ids: Sequence[uuid.UUID] | None = None,
     limit: int = 500,
     now: datetime | None = None,
+    deadline: float | None = None,
 ) -> Drained:
     """Carry out the recorded removals that are due (all, or those in `ids`), each in its own
-    transaction."""
+    transaction; none is started after `deadline` (a `time.monotonic()` value)."""
     now = now or datetime.now(UTC)
     result = Drained()
     seen: set[uuid.UUID] = set()
     for _ in range(limit):
+        if _past(deadline):
+            return result
         with session_factory() as session:
             deletion = _next(session, ids, seen, now)
             if deletion is None:
@@ -146,7 +163,7 @@ def drain(
                 result.kept.append(deletion.id)
                 continue
             try:
-                result.removed_objects += remove(storage, deletion)
+                removed, complete = remove(storage, deletion, deadline=deadline)
             except Exception as error:  # the store may be down: keep the record for later
                 deletion.attempts += 1
                 deletion.last_error = f"{type(error).__name__}: {error}"[:2000]
@@ -154,6 +171,11 @@ def drain(
                 result.failed.append(deletion.id)
                 logger.warning("Could not remove %s from the object store: %s", deletion.key, error)
                 continue
+            result.removed_objects += removed
+            if not complete:
+                session.rollback()
+                result.unfinished.append(deletion.id)
+                return result
             session.delete(deletion)
             session.commit()
             result.done.append(deletion.id)

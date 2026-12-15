@@ -187,7 +187,7 @@ function assess(
   return { blockers, unchanged: false };
 }
 
-function counts(targets: Target[]): Counts {
+function counts(targets: Target[], action?: Action): Counts {
   const projects = new Set(
     targets.filter((t) => t.kind === "project").map((t) => t.id),
   );
@@ -229,6 +229,15 @@ function counts(targets: Target[]): Counts {
     archives: snapshots.size,
     archive_bytes: snapshots.size * 20_480,
     shared_archives: 0,
+    // A failed attempt may leave files no record names; only a deletion counts them.
+    unrecorded_files:
+      action === "purge"
+        ? scans.filter((scan) => scan.status === "failed").length
+        : null,
+    unrecorded_bytes:
+      action === "purge"
+        ? scans.filter((scan) => scan.status === "failed").length * 512
+        : null,
   };
 }
 
@@ -268,14 +277,14 @@ function preview(
       lifecycle: target.lifecycle,
       allowed: target.lifecycle !== null && blockers.length === 0,
       blockers,
-      counts: counts(target.lifecycle ? [target] : []),
+      counts: counts(target.lifecycle ? [target] : [], action),
     };
   });
   const allowed = targets.filter((_, index) => items[index].allowed);
   return {
     action,
     items,
-    totals: counts(allowed),
+    totals: counts(allowed, action),
     allowed: allowed.length,
     refused: items.length - allowed.length,
     confirmation_text: action === "purge" ? confirmationText(allowed) : null,
@@ -390,6 +399,7 @@ function run(
     done: done.length,
     refused: results.filter((result) => result.outcome === "refused").length,
     pending_storage_deletions: 0,
+    scheduled_storage_deletions: 0,
   };
 }
 

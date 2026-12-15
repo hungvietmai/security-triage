@@ -17,8 +17,18 @@ function files(count: number, bytes: number): string {
   return count === 0 ? "0" : `${count} (${formatBytes(bytes)})`;
 }
 
-/** Everything an action reaches: records, analysis results, reviewer verdicts and stored files. */
-export function ImpactCountsList({ counts }: { counts: ImpactCounts }) {
+/**
+ * Everything an action reaches: records, analysis results, reviewer verdicts and stored files.
+ * For a permanent deletion also the files in the scan folders that no record names (attempts that
+ * failed before recording them), or that such files may exist when the API could not count them.
+ */
+export function ImpactCountsList({
+  counts,
+  purge = false,
+}: {
+  counts: ImpactCounts;
+  purge?: boolean;
+}) {
   const byState = Object.entries(counts.scans_by_status)
     .filter(([, count]) => count > 0)
     .map(
@@ -56,6 +66,16 @@ export function ImpactCountsList({ counts }: { counts: ImpactCounts }) {
         <Row
           label="Archive dùng chung với bản mã nguồn khác (giữ lại)"
           value={counts.shared_archives}
+        />
+      )}
+      {purge && counts.scans > 0 && (
+        <Row
+          label="Tệp chưa được ghi nhận trong thư mục lượt quét (cũng bị xóa)"
+          value={
+            counts.unrecorded_files === null
+              ? "có thể có (không đếm được)"
+              : files(counts.unrecorded_files, counts.unrecorded_bytes ?? 0)
+          }
         />
       )}
     </dl>

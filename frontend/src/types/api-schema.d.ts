@@ -695,10 +695,16 @@ export interface components {
       refused: number;
       /**
        * Pending Storage Deletions
-       * @description After `purge`: stored objects whose removal failed and will be retried
+       * @description After `purge`: recorded removals of stored objects (an object, or a scan's folder) not done yet: they failed, or the request left them to the API's background drainer to answer in time; both are retried
        * @default 0
        */
       pending_storage_deletions: number;
+      /**
+       * Scheduled Storage Deletions
+       * @description After `purge`: second sweeps of the folders of scans a worker held recently, due later (`STORAGE_RESWEEP_SECONDS`)
+       * @default 0
+       */
+      scheduled_storage_deletions: number;
     };
     /**
      * AggregateUnit
@@ -1422,6 +1428,13 @@ export interface components {
        * @default 0
        */
       shared_archives: number;
+      /**
+       * Unrecorded Files
+       * @description For `purge`: files under the scan folders that no row names (an attempt that failed or was interrupted before recording them); they are removed with the folders. Null when not counted: another action, too many scans to list, or the object store could not be read (such files may exist)
+       */
+      unrecorded_files: number | null;
+      /** Unrecorded Bytes */
+      unrecorded_bytes: number | null;
     };
     /** ImpactRequest */
     ImpactRequest: {

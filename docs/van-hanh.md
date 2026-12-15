@@ -244,7 +244,10 @@ Mọi thao tác chuyển vào Thùng rác và xóa vĩnh viễn (kể cả chọ
 theo trạng thái, đơn vị cảnh báo, đánh giá ưu tiên, hồ sơ bằng chứng, cảnh báo thô, lượt chạy công cụ, kết
 luận thẩm định, tệp SARIF và các tệp khác (kèm dung lượng), archive mã nguồn (và archive còn được bản mã
 nguồn khác dùng, sẽ được giữ), cùng lý do bị chặn: dữ liệu được bảo vệ, lượt quét đang chờ hoặc đang chạy
-(kèm mã lượt quét; hủy lượt quét trước), chưa ở Thùng rác.
+(kèm mã lượt quét; hủy lượt quét trước), chưa ở Thùng rác. Bản xem trước của thao tác xóa vĩnh viễn còn đếm
+các tệp trong thư mục `scans/<id>/` mà không dòng nào ghi nhận (lần chạy thất bại hay bị gián đoạn trước khi
+ghi kết quả; chúng bị xóa cùng thư mục). Khi phạm vi có hơn 200 lượt quét hoặc kho S3 không đọc được, dòng
+đó ghi "có thể có" thay vì một con số.
 
 ### 8.4 Xóa vĩnh viễn và tính toàn vẹn
 
@@ -252,9 +255,14 @@ nguồn khác dùng, sẽ được giữ), cùng lý do bị chặn: dữ liệu
   luận thẩm định) bị xóa trong **một giao dịch**. Cùng giao dịch đó ghi vào `storage_deletions` mọi tệp phải
   xóa khỏi SeaweedFS: thư mục `scans/<id>/` của từng lượt quét và archive `snapshots/<id>.tgz` không còn
   dòng nào khác dùng.
-- Sau khi giao dịch thành công, API xóa các tệp đó và gỡ khỏi hàng đợi Redis thông điệp của lượt quét đã xóa
-  (lượt quét đã hủy khi còn chờ vẫn để lại thông điệp). Tệp xóa không được (kho S3 hỏng) vẫn nằm trong
-  `storage_deletions` kèm lỗi; API thử lại mỗi `STORAGE_DRAIN_INTERVAL_SECONDS` (mặc định 60 giây).
+- Sau khi giao dịch thành công, API gỡ khỏi hàng đợi Redis thông điệp của lượt quét đã xóa (lượt quét đã
+  hủy khi còn chờ vẫn để lại thông điệp) và xóa các tệp đó trong tối đa 10 giây, để yêu cầu trả lời kịp; phần
+  còn lại do API xóa nền mỗi `STORAGE_DRAIN_INTERVAL_SECONDS` (mặc định 60 giây). Tệp xóa không được (kho S3
+  hỏng) vẫn nằm trong `storage_deletions` kèm lỗi và được thử lại cùng lúc đó.
+- Kết quả ghi số mục chờ xóa thật của chính thao tác này (`pending_storage_deletions`: thất bại hoặc để xóa
+  nền) và số lần quét dọn lại đã hẹn (`scheduled_storage_deletions`); hộp thoại nêu cả hai. Nginx chờ
+  `/api/v1/data/` tới 300 giây (các đường dẫn API khác 30 giây) và giao diện cũng chờ chừng ấy, nên một thao
+  tác lớn đã ghi xong không hiện thành lỗi.
 - Giao dịch thất bại thì không dòng nào bị xóa và không tệp nào bị xóa.
 - Lượt quét đang chờ hay đang chạy không bao giờ bị xóa: phải hủy trước. Worker của một lượt quét đã hủy
   dừng ở bước kế tiếp (trước công cụ, ngôn ngữ hay lần tải tệp kế tiếp) khi tín hiệu sống của nó thấy lượt

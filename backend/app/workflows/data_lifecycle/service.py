@@ -400,6 +400,59 @@ def _archives(
     return result, removable
 
 
+class UnrecordedFiles:
+    """The files under scan folders (`scans/<id>/`) that no row names, listed once per scan.
+
+    A scan folder may hold files an attempt wrote and never recorded (it failed or was
+    interrupted before); they go with the folder. Listing is bounded: more than `limit` scans,
+    or an object store that cannot be read, gives None ("may exist")."""
+
+    def __init__(
+        self,
+        session: Session,
+        storage: Callable[[], Any],
+        *,
+        bucket: str,
+        limit: int,
+    ) -> None:
+        self.session, self.storage, self.bucket, self.limit = session, storage, bucket, limit
+        self._listed: dict[uuid.UUID, tuple[int, int]] = {}
+        self._failed = False
+
+    def _list(self, scan_id: uuid.UUID, named: set[str]) -> tuple[int, int]:
+        files = size = 0
+        token: str | None = None
+        client = self.storage()
+        while True:
+            arguments: dict[str, Any] = {"Bucket": self.bucket, "Prefix": f"scans/{scan_id}/"}
+            if token:
+                arguments["ContinuationToken"] = token
+            listed = client.list_objects_v2(**arguments)
+            for item in listed.get("Contents", []):
+                if item.get("Key") not in named:
+                    files += 1
+                    size += int(item.get("Size") or 0)
+            token = listed.get("NextContinuationToken")
+            if not listed.get("IsTruncated") or not token:
+                return files, size
+
+    def count(self, scan_ids: Sequence[uuid.UUID]) -> tuple[int, int] | None:
+        if self._failed or len(scan_ids) > self.limit:
+            return None
+        missing = [ident for ident in scan_ids if ident not in self._listed]
+        if missing:
+            named = set(scan_objects(self.session, missing, self.bucket))
+            try:
+                for ident in missing:
+                    self._listed[ident] = self._list(ident, named)
+            except Exception:  # the store may be down: say the files may exist
+                logger.warning("Could not list scan folders for a preview", exc_info=True)
+                self._failed = True
+                return None
+        files = sum(self._listed[ident][0] for ident in scan_ids)
+        return files, sum(self._listed[ident][1] for ident in scan_ids)
+
+
 def impact_counts(
     session: Session,
     *,
@@ -407,6 +460,7 @@ def impact_counts(
     snapshot_ids: Iterable[uuid.UUID],
     scan_ids: Iterable[uuid.UUID],
     bucket: str,
+    unrecorded: UnrecordedFiles | None = None,
 ) -> ImpactCounts:
     scans = sorted(set(scan_ids), key=str)
     snapshots = sorted(set(snapshot_ids), key=str)
@@ -483,20 +537,33 @@ def impact_counts(
         snapshot.size_bytes or 0 for snapshot, shared in stored if not shared
     )
     counts.shared_archives = sum(1 for _, shared in stored if shared)
+    if unrecorded is not None:
+        found = unrecorded.count(scans)
+        if found is not None:
+            counts.unrecorded_files, counts.unrecorded_bytes = found
     return counts
 
 
-def target_counts(session: Session, target: Target, bucket: str) -> ImpactCounts:
+def target_counts(
+    session: Session, target: Target, bucket: str, *, unrecorded: UnrecordedFiles | None = None
+) -> ImpactCounts:
     return impact_counts(
         session,
         project_ids=[target.ref.id] if target.ref.kind == "project" else [],
         snapshot_ids=target.snapshot_ids,
         scan_ids=target.scan_ids,
         bucket=bucket,
+        unrecorded=unrecorded,
     )
 
 
-def totals(session: Session, targets: Sequence[Target], bucket: str) -> ImpactCounts:
+def totals(
+    session: Session,
+    targets: Sequence[Target],
+    bucket: str,
+    *,
+    unrecorded: UnrecordedFiles | None = None,
+) -> ImpactCounts:
     allowed = [target for target in targets if target.found and not target.blockers]
     return impact_counts(
         session,
@@ -504,6 +571,7 @@ def totals(session: Session, targets: Sequence[Target], bucket: str) -> ImpactCo
         snapshot_ids=[ident for t in allowed for ident in t.snapshot_ids],
         scan_ids=[ident for t in allowed for ident in t.scan_ids],
         bucket=bucket,
+        unrecorded=unrecorded,
     )
 
 

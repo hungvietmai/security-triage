@@ -67,6 +67,8 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
   json?: unknown;
   /** Status codes whose JSON body is returned instead of raising, e.g. 503 from readiness. */
   acceptStatus?: number[];
+  /** How long to wait for the answer; 15 s unless a call needs longer (data management). */
+  timeoutMs?: number;
 }
 
 function buildUrl(path: string, params?: QueryParams): string {
@@ -89,10 +91,11 @@ export async function apiRequest<T>(
     acceptStatus = [],
     headers,
     signal,
+    timeoutMs = TIMEOUT_MS,
     ...init
   }: RequestOptions = {},
 ): Promise<T> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  const timeout = AbortSignal.timeout(timeoutMs);
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params), {

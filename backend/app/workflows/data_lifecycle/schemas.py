@@ -93,6 +93,14 @@ class ImpactCounts(Answer):
         default=0,
         description="Archives another remaining snapshot also uses: they are kept",
     )
+    unrecorded_files: int | None = Field(
+        default=None,
+        description="For `purge`: files under the scan folders that no row names (an attempt "
+        "that failed or was interrupted before recording them); they are removed with the "
+        "folders. Null when not counted: another action, too many scans to list, or the object "
+        "store could not be read (such files may exist)",
+    )
+    unrecorded_bytes: int | None = None
 
 
 class Blocker(Answer):
@@ -168,7 +176,14 @@ class ActionResult(Answer):
     refused: int
     pending_storage_deletions: int = Field(
         default=0,
-        description="After `purge`: stored objects whose removal failed and will be retried",
+        description="After `purge`: recorded removals of stored objects (an object, or a scan's "
+        "folder) not done yet: they failed, or the request left them to the API's background "
+        "drainer to answer in time; both are retried",
+    )
+    scheduled_storage_deletions: int = Field(
+        default=0,
+        description="After `purge`: second sweeps of the folders of scans a worker held recently, "
+        "due later (`STORAGE_RESWEEP_SECONDS`)",
     )
 
 

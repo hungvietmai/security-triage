@@ -2905,7 +2905,13 @@
           "pending_storage_deletions": {
             "type": "integer",
             "title": "Pending Storage Deletions",
-            "description": "After `purge`: stored objects whose removal failed and will be retried",
+            "description": "After `purge`: recorded removals of stored objects (an object, or a scan's folder) not done yet: they failed, or the request left them to the API's background drainer to answer in time; both are retried",
+            "default": 0
+          },
+          "scheduled_storage_deletions": {
+            "type": "integer",
+            "title": "Scheduled Storage Deletions",
+            "description": "After `purge`: second sweeps of the folders of scans a worker held recently, due later (`STORAGE_RESWEEP_SECONDS`)",
             "default": 0
           }
         },
@@ -2915,7 +2921,8 @@
           "results",
           "done",
           "refused",
-          "pending_storage_deletions"
+          "pending_storage_deletions",
+          "scheduled_storage_deletions"
         ],
         "title": "ActionResult"
       },
@@ -4476,6 +4483,29 @@
             "title": "Shared Archives",
             "description": "Archives another remaining snapshot also uses: they are kept",
             "default": 0
+          },
+          "unrecorded_files": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unrecorded Files",
+            "description": "For `purge`: files under the scan folders that no row names (an attempt that failed or was interrupted before recording them); they are removed with the folders. Null when not counted: another action, too many scans to list, or the object store could not be read (such files may exist)"
+          },
+          "unrecorded_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unrecorded Bytes"
           }
         },
         "type": "object",
@@ -4496,7 +4526,9 @@
           "artifact_bytes",
           "archives",
           "archive_bytes",
-          "shared_archives"
+          "shared_archives",
+          "unrecorded_files",
+          "unrecorded_bytes"
         ],
         "title": "ImpactCounts",
         "description": "Everything an action affects; a record reached twice (a project and one of its scans) is\ncounted once."

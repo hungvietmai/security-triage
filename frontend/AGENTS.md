@@ -350,13 +350,18 @@ and scans through `/data/*` (backend `app/workflows/data_lifecycle`). It never d
 single alert or unit: a verdict on an alert stays in the review sheet.
 
 - **API.** `preview-impact.ts` (`POST /data/impact` as a query, key `["data","impact",action,refs]`,
-  never cached), `run-action.ts` (`POST /data/actions`; invalidates `["projects"]`, `["scans"]`,
+  never cached, waits 120 s), `run-action.ts` (`POST /data/actions`, waits `DATA_ACTION_TIMEOUT_MS`
+  = 300 s like Nginx's `/api/v1/data/` location, instead of the client's 15 s: a large deletion
+  commits before it answers; invalidates `["projects"]`, `["scans"]`,
   `["snapshots"]`, `["overview"]`, `["units"]` and `["data"]`, so lists, the overview, alerts and the
   trash agree), `get-trash.ts` (`["data","trash",{page}]`), `set-protection.ts`
-  (`PUT /projects/{id}/protection`; `api.put` in `lib/api-client.ts`).
+  (`PUT /projects/{id}/protection`; `api.put` in `lib/api-client.ts`). `apiRequest` takes
+  `timeoutMs` for such calls.
 - **Components.** `ImpactDialog` (the preview's counts, each refused record with the API's reason
   verbatim, for `purge` an input that must equal `confirmation_text` exactly; then the result of each
-  record and, when `pending_storage_deletions > 0`, that stored files are removed later),
+  record and, when `pending_storage_deletions > 0`, that stored files are still being removed in the
+  background; `scheduled_storage_deletions`, the second sweeps of scan folders; for `purge` the
+  count of files no record names, `unrecorded_files`, or "có thể có" when it is null),
   `LifecycleActions` (the actions a record's `LifecycleRead` allows; trash and purge disabled with
   the reason for protected data), `StateBadge`, `ProtectionBadge`, `LifecycleBanner` (page of a
   record put away), `ManageDataCard` (actions and `ProtectionControl`), `BulkActionsBar`,

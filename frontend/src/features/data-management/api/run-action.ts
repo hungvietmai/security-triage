@@ -14,16 +14,26 @@ export interface RunActionInput {
   confirmation?: string;
 }
 
+/**
+ * A permanent deletion of many records removes their rows in one transaction before it answers;
+ * Nginx gives `/api/v1/data/` as long (frontend/nginx.conf).
+ */
+export const DATA_ACTION_TIMEOUT_MS = 300_000;
+
 export function runAction({
   action,
   items,
   confirmation,
 }: RunActionInput): Promise<ActionResult> {
-  return api.post<ActionResult>("/data/actions", {
-    action,
-    items: items.map(({ kind, id }) => ({ kind, id })),
-    confirmation: confirmation?.trim() || null,
-  });
+  return api.post<ActionResult>(
+    "/data/actions",
+    {
+      action,
+      items: items.map(({ kind, id }) => ({ kind, id })),
+      confirmation: confirmation?.trim() || null,
+    },
+    { timeoutMs: DATA_ACTION_TIMEOUT_MS },
+  );
 }
 
 /** Every list and count that shows records by state: they all change with an action. */

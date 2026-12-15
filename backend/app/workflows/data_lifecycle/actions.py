@@ -8,16 +8,19 @@ records it would delete.
 """
 
 import logging
+import time
 import uuid
 from collections.abc import Sequence
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.storage import get_s3_client
 from app.core.worker_registry import redis_client
+from app.features.storage.models import StorageDeletion
 from app.workflows.data_lifecycle import outbox, queue, service
 from app.workflows.data_lifecycle.schemas import (
     Action,
@@ -36,6 +39,12 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# The request removes stored objects for this long at most after the commit, so a large deletion
+# answers in time (Nginx waits 300 s on /api/v1/data/); the API's drainer does the rest.
+PURGE_DRAIN_SECONDS = 10.0
+# The preview lists at most this many scan folders to count the files no row names.
+UNRECORDED_SCAN_LIMIT = 200
+
 
 def _unique(refs: Sequence[ItemRef]) -> list[ItemRef]:
     seen: set[tuple[str, uuid.UUID]] = set()
@@ -48,9 +57,16 @@ def _unique(refs: Sequence[ItemRef]) -> list[ItemRef]:
 
 
 def preview(session: Session, action: Action, refs: Sequence[ItemRef]) -> Impact:
-    """What `action` would do to each record and in total; changes nothing."""
+    """What `action` would do to each record and in total; changes nothing. For `purge` it also
+    counts the files under the scan folders that no row names (attempts that failed or were
+    interrupted before recording them): they go with the folders."""
     bucket = get_settings().s3_bucket
     targets = service.load_targets(session, _unique(refs), lock=False)
+    unrecorded = (
+        service.UnrecordedFiles(session, storage_client, bucket=bucket, limit=UNRECORDED_SCAN_LIMIT)
+        if action == "purge"
+        else None
+    )
     items = []
     for target in targets:
         service.assess(session, target, action)
@@ -65,7 +81,7 @@ def preview(session: Session, action: Action, refs: Sequence[ItemRef]) -> Impact
                 lifecycle=target.lifecycle(),
                 allowed=target.found and not target.blockers,
                 blockers=target.blockers,
-                counts=service.target_counts(session, target, bucket)
+                counts=service.target_counts(session, target, bucket, unrecorded=unrecorded)
                 if target.found
                 else ImpactCounts(),
             )
@@ -74,7 +90,9 @@ def preview(session: Session, action: Action, refs: Sequence[ItemRef]) -> Impact
     return Impact(
         action=action,
         items=items,
-        totals=service.totals(session, targets, bucket) if allowed else ImpactCounts(),
+        totals=service.totals(session, targets, bucket, unrecorded=unrecorded)
+        if allowed
+        else ImpactCounts(),
         allowed=allowed,
         refused=len(items) - allowed,
         confirmation_text=service.confirmation_text(targets) if action == "purge" else None,
@@ -148,13 +166,13 @@ def run(
             resweep=timedelta(seconds=settings.storage_resweep_seconds),
         )
         session.commit()
-        pending = _after_purge(session, purged)
+        pending, scheduled = _after_purge(session, purged)
     else:
         when = service.now()
         for index, target in enumerate(targets):
             outcomes[index] = service.apply_state(target, action, when)
         session.commit()
-        pending = 0
+        pending = scheduled = 0
     results = _results(targets, outcomes)
     return ActionResult(
         action=action,
@@ -162,11 +180,14 @@ def run(
         done=sum(1 for result in results if result.outcome == "done"),
         refused=sum(1 for result in results if result.outcome == "refused"),
         pending_storage_deletions=pending,
+        scheduled_storage_deletions=scheduled,
     )
 
 
-def _after_purge(session: Session, purged: service.Purged) -> int:
-    """Remove the deleted rows' objects and queue messages; the removals left for later."""
+def _after_purge(session: Session, purged: service.Purged) -> tuple[int, int]:
+    """Remove the deleted rows' queue messages and, for `PURGE_DRAIN_SECONDS` at most, their
+    stored objects. Returns this deletion's recorded removals still left: those that are due
+    (failed, or left to the API's drainer) and the second sweeps that wait for their time."""
     if purged.scan_ids:
         try:
             removed = queue.remove_scan_messages(broker_client(), [str(i) for i in purged.scan_ids])
@@ -175,14 +196,43 @@ def _after_purge(session: Session, purged: service.Purged) -> int:
         except Exception:  # the queue may be down; the integrity check reports what is left
             logger.warning("Could not clean the scan queue after a deletion", exc_info=True)
     if not purged.deletion_ids:
-        return 0
+        return 0, 0
     bind = session.get_bind()
     try:
-        drained = outbox.drain(lambda: Session(bind), storage_client(), ids=purged.deletion_ids)
+        outbox.drain(
+            lambda: Session(bind),
+            storage_client(),
+            ids=purged.deletion_ids,
+            deadline=time.monotonic() + PURGE_DRAIN_SECONDS,
+        )
     except Exception:  # e.g. the store's client cannot be built: every removal stays recorded
         logger.warning("Could not remove the stored objects of a deletion yet", exc_info=True)
-        return len(purged.deletion_ids)
-    return len(drained.failed)
+    return _left(session, purged.deletion_ids)
+
+
+def _left(session: Session, ids: Sequence[uuid.UUID]) -> tuple[int, int]:
+    """How many of these recorded removals are still due, and how many wait for later."""
+    now = service.now()
+    due = scheduled = 0
+    with Session(session.get_bind()) as fresh:
+        for part in service.chunks(ids):
+            due += (
+                fresh.scalar(
+                    select(func.count())
+                    .select_from(StorageDeletion)
+                    .where(StorageDeletion.id.in_(part), outbox.due(now))
+                )
+                or 0
+            )
+            scheduled += (
+                fresh.scalar(
+                    select(func.count())
+                    .select_from(StorageDeletion)
+                    .where(StorageDeletion.id.in_(part), outbox.scheduled(now))
+                )
+                or 0
+            )
+    return due, scheduled
 
 
 def trash_page(session: Session, *, limit: int, offset: int) -> dict[str, Any]:

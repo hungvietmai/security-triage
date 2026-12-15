@@ -7,6 +7,8 @@ import type {
 import { api } from "@/lib/api-client";
 import type { QueryConfig } from "@/lib/react-query";
 
+const PREVIEW_TIMEOUT_MS = 120_000;
+
 /** What an action would do to the selection; the API changes nothing for a preview. */
 export function previewImpact(
   action: DataAction,
@@ -16,7 +18,8 @@ export function previewImpact(
   return api.post<Impact>(
     "/data/impact",
     { action, items: items.map(({ kind, id }) => ({ kind, id })) },
-    { signal },
+    // Counting a large selection (and, for a deletion, listing its scan folders) takes a while.
+    { signal, timeoutMs: PREVIEW_TIMEOUT_MS },
   );
 }
 

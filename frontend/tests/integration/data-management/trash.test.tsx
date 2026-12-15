@@ -1,5 +1,8 @@
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { env } from "@/config/env";
 import { db, makeScan } from "@/testing/mocks/db";
+import { server } from "@test/support/server";
 import {
   mainContent as main,
   makeProject,
@@ -73,6 +76,76 @@ describe("Trash page", () => {
     expect(await main().findByText("Thùng rác trống")).toBeInTheDocument();
     expect(db.projects).toEqual([]);
     expect(db.scans).toEqual([]);
+  });
+
+  it("counts the files no record names, and says when it could not", async () => {
+    const project = makeProject({ name: "Có tệp lẻ", trashed_at: TRASHED });
+    db.projects = [project];
+    db.scans = [
+      makeScan({ project_id: project.id }),
+      makeScan({ project_id: project.id, status: "failed", tool_runs: [] }),
+    ];
+    const { user } = await renderApp("/trash");
+
+    await user.click(
+      await main().findByRole("button", { name: "Xóa vĩnh viễn: Có tệp lẻ" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Xóa vĩnh viễn" });
+    const counts = await within(dialog).findByLabelText("Phạm vi ảnh hưởng");
+    const label =
+      "Tệp chưa được ghi nhận trong thư mục lượt quét (cũng bị xóa)";
+    const row = within(counts).getByText(label).closest("div") as HTMLElement;
+    expect(within(row).getByText("1 (512 B)")).toBeInTheDocument();
+  });
+
+  it("says which removals the system finishes in the background", async () => {
+    const project = makeProject({ name: "Lớn", trashed_at: TRASHED });
+    db.projects = [project];
+    db.scans = [makeScan({ project_id: project.id })];
+    server.use(
+      http.post(`${env.API_URL}/data/actions`, async ({ request }) => {
+        const body = (await request.json()) as { items: { id: string }[] };
+        db.projects = [];
+        return HttpResponse.json({
+          action: "purge",
+          results: [
+            {
+              kind: "project",
+              id: body.items[0].id,
+              label: "Lớn",
+              outcome: "done",
+              detail: null,
+              blockers: [],
+            },
+          ],
+          done: 1,
+          refused: 0,
+          pending_storage_deletions: 3,
+          scheduled_storage_deletions: 1,
+        });
+      }),
+    );
+    const { user } = await renderApp("/trash");
+
+    await user.click(
+      await main().findByRole("button", { name: "Xóa vĩnh viễn: Lớn" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Xóa vĩnh viễn" });
+    await user.type(
+      await within(dialog).findByLabelText("Gõ «Lớn» để xác nhận"),
+      "Lớn",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Xóa vĩnh viễn" }),
+    );
+    expect(
+      await within(dialog).findByText(
+        /3 mục lưu trữ \(tệp hoặc thư mục lượt quét\) chưa xóa xong/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/Thư mục của 1 lượt quét vừa có worker/),
+    ).toBeInTheDocument();
   });
 
   it("restores a scan only after the project that holds it", async () => {
