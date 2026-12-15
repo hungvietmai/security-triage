@@ -314,8 +314,43 @@ lại tại máy: script và đầu ra ở `D:\st-audit\app-completion\ci-local\
 - **4 thất bại của `experiments` có từ trước:** đúng 4 thất bại đó xuất hiện khi chạy cùng bộ ở tag
   `defence-2026-12-02`. Chúng là phép kiểm tệp đã đăng ký `reconcile.py`, tệp đã đổi ở các commit trước tag mà không có
   ghi nhận sai lệch; nhánh này không sửa nó. Muốn cho đạt phải sửa sổ đăng ký nghiên cứu, việc dành cho chủ đề án.
-- **Workflow `research-publication`** (lần chạy ở tag bảo vệ thất bại) vẫn thất bại ở HEAD vì cùng một lý do có từ
-  trước: khóa Wave C (21/10) ghim `.gitattributes`, tệp đã đổi ở hai commit trước tag. Nhánh này không sửa tệp đó.
+- **Workflow `research-publication`** (lần chạy ở tag bảo vệ thất bại): đã xử lý theo quyết định của chủ đề án ngày
+  15/12, xem mục 3.12. Khóa gốc và `.gitattributes` giữ nguyên.
+
+### 3.12 Hai sai lệch của sổ đăng ký nghiên cứu (15/12, theo quyết định của chủ đề án)
+
+Chủ đề án cho phép ghi sai lệch **chỉ khi** kiểm chứng bằng thực nghiệm cho thấy kết quả nghiên cứu không đổi. Không
+sửa mã băm gốc, không nới điều kiện kiểm thử.
+
+- **Khóa Wave C ghim `.gitattributes`: đạt, đã ghi sai lệch.**
+  - `.gitattributes` đổi ở sáu commit (17/11–02/12). Cả sáu chỉ thêm dòng ở cuối tệp: 34 quy tắc `-text` cho các thư
+    mục nghiên cứu mới.
+  - Trong 98 tệp bị khóa, chỉ `.gitattributes` lệch. 97 tệp còn lại không đổi byte, không đổi thuộc tính, và không đổi
+    cách git chuẩn hóa xuống dòng. Đã kiểm ở bốn cách checkout, gồm một checkout kiểu Linux mô phỏng.
+  - Wave C chạy xong trước lần đổi đầu tiên.
+  - Hồ sơ: `experiments/wave-c/EXECUTION_LOCK_DEVIATIONS.json` và `.md`.
+  - Bước kiểm mới: `experiments/wave-c/verify_freeze_with_deviations.py`. Nó chỉ chấp nhận đúng tệp, đúng mã băm khóa
+    và đúng mã băm hiện tại; mọi thay đổi khác vẫn làm nó thất bại. Workflow `research-publication` nay chạy bước này.
+  - Bằng chứng: `artifacts/wave-c-gitattributes-deviation-2026-12-15/`.
+  - Tái chạy Wave C vẫn cần cây đã công bố `2600de1`.
+- **`reconcile.py` đổi sau khi đăng ký: KHÔNG đạt, không ghi sai lệch.**
+  - Phát lại independent-secbench trên dữ liệu đã lưu, không quét lại, không tải gì.
+    - Mã đã đăng ký tái lập đúng từng byte kết quả đã lưu: 46/46 nguồn, `configurations.json` và
+      `posthoc-missed.json`.
+    - Riêng thay đổi của `reconcile.py` không đổi kết quả nào.
+    - Phần đổi đi kèm trong cùng commit `ebb9f21` (02/12, trước tag bảo vệ), ở bộ đọc JavaScript v1, làm vị trí
+      `lsof_0.1.0 lib/lsof.js:37` từ P1 xuống P2. Bộ đọc v1 không bị ghim băm.
+    - Nguyên nhân: một chú thích có dấu nháy trong hàm gọi lại khiến đối số thành chưa biết, nên mất `strong_flow`.
+    - `kept_sites_by_priority` từ P1 14 / P2 15 thành P1 13 / P2 16. Các số chính không đổi: báo 35, P1+P2 30, lọc 0,
+      bỏ sót 17.
+  - independent-python không phát lại được vì không có snapshot trên máy. Theo mã nguồn thì thay đổi không chạm tới
+    tập này, nhưng đó chưa phải bằng chứng thực nghiệm.
+  - Vì vậy 4 test sổ đăng ký vẫn thất bại. Đó là hành vi đúng: chúng phát hiện một thay đổi có thật. Các phương án chờ
+    chủ đề án quyết:
+    - để nguyên;
+    - ghi sai lệch kèm nêu rõ hệ quả này;
+    - sửa mã để cờ không làm mất thông tin đối số mà bước xếp bậc dùng, rồi kiểm chứng lại.
+  - Bằng chứng: `artifacts/reconcile-deviation-2026-12-15/` (`SHA256SUMS.txt` tự có mã băm `8bddee84…`).
 
 ## 4. Triển khai lên bản demo (15/12/2026)
 
