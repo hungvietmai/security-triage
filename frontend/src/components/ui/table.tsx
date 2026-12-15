@@ -4,11 +4,33 @@ import * as React from "react";
 import { cn } from "cn";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  // A table wider than its frame scrolls sideways: only then is its container a named, focusable
+  // region, so it can be scrolled from the keyboard without adding empty tab stops elsewhere.
+  const container = React.useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = React.useState(false);
+  React.useEffect(() => {
+    const element = container.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const check = () =>
+      setScrolls(element.scrollWidth > element.clientWidth + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  const label = props["aria-label"];
   return (
-    // Focusable, so a table that scrolls sideways can be scrolled from the keyboard.
     <div
+      ref={container}
       data-slot="table-container"
-      tabIndex={0}
+      {...(scrolls
+        ? {
+            tabIndex: 0,
+            role: "region",
+            "aria-label": label ? `${label} (cuộn ngang)` : "Bảng cuộn ngang",
+          }
+        : {})}
       className="relative w-full overflow-x-auto rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
     >
       <table

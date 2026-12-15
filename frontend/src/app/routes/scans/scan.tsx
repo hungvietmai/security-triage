@@ -3,6 +3,7 @@ import { ArrowLeftIcon, DownloadIcon, SearchXIcon, XIcon } from "lucide-react";
 import { StatusScreen } from "@/components/errors/status-screen";
 import { useMemo } from "react";
 import { FilterBar } from "@/components/common/filter-bar";
+import { PageHeader } from "@/components/common/page-header";
 import { QueryError } from "@/components/common/query-error";
 import { SectionCard } from "@/components/common/section-card";
 import { TIER_TONES } from "@/features/scans/utils/tier-tones";
@@ -160,11 +161,14 @@ export function ScanRoute() {
         }
       />
     ) : (
-      <QueryError
-        error={query.error}
-        onRetry={() => void query.refetch()}
-        retrying={query.isFetching}
-      />
+      <div className="flex flex-col gap-6">
+        <PageHeader eyebrow="Lượt quét" title="Chi tiết lượt quét" />
+        <QueryError
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          retrying={query.isFetching}
+        />
+      </div>
     );
   const scanItem = {
     kind: "scan" as const,

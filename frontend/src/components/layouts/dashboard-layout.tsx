@@ -25,9 +25,15 @@ export function DashboardLayout({
 }) {
   // Full sidebar from 1280 px; between 1024 and 1280 it starts as icons, so tables keep their width
   // (below 1024 it is a sheet). The user's toggle still wins for the session.
+  const stored =
+    typeof document === "undefined"
+      ? undefined
+      : /(?:^|; )sidebar_state=(true|false)/.exec(document.cookie)?.[1];
   const wide =
-    typeof window === "undefined" ||
-    (window.matchMedia?.("(min-width: 1280px)").matches ?? true);
+    stored !== undefined
+      ? stored === "true"
+      : typeof window === "undefined" ||
+        (window.matchMedia?.("(min-width: 1280px)").matches ?? true);
   return (
     <SidebarProvider defaultOpen={wide}>
       <a
@@ -50,6 +56,7 @@ export function DashboardLayout({
           </div>
           <Button variant="ghost" size="sm" asChild>
             <a
+              className="h-9 sm:h-8"
               href={env.API_DOCS_URL}
               target="_blank"
               rel="noreferrer"

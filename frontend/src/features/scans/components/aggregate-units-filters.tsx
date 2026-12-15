@@ -1,4 +1,4 @@
-import { InfoIcon, SearchIcon } from "lucide-react";
+import { InfoIcon, SearchIcon, XIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { FilterBar } from "@/components/common/filter-bar";
 import { Button } from "@/components/ui/button";
@@ -222,13 +222,41 @@ export function AggregateUnitsFilterBar({
           />
         </div>
       </div>
-      <p
-        id={noteId}
-        className="flex basis-full gap-2 border-t pt-3 text-xs leading-relaxed text-muted-foreground"
-      >
-        <InfoIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        {OVERVIEW_SCOPE_NOTE[showScope ? value.scope : "latest"]}
-      </p>
+      <div className="flex basis-full flex-wrap items-start justify-between gap-2 border-t pt-3">
+        <p
+          id={noteId}
+          className="flex min-w-0 flex-1 gap-2 text-xs leading-relaxed text-muted-foreground"
+        >
+          <InfoIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          {OVERVIEW_SCOPE_NOTE[showScope ? value.scope : "latest"]}
+        </p>
+        {/* One step back to the whole list; the scope is a counting choice, not a filter. */}
+        {(value.list ??
+          value.family ??
+          value.tier ??
+          value.tool ??
+          value.verdict ??
+          value.q) !== undefined && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              onChange({
+                list: undefined,
+                family: undefined,
+                tier: undefined,
+                tool: undefined,
+                verdict: undefined,
+                q: undefined,
+              })
+            }
+          >
+            <XIcon data-icon="inline-start" />
+            Bỏ lọc
+          </Button>
+        )}
+      </div>
     </FilterBar>
   );
 }
