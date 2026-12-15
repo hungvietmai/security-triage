@@ -222,3 +222,22 @@ def test_rows_without_their_parent_and_scans_running_in_the_trash(
     assert len(problems["orphan_rows"]) == 1
     assert "tool_runs → scans" in report.problems[0].message
     assert "queue_messages" not in report.checked
+
+
+def test_a_snapshot_being_acquired_owns_its_archive_and_repair_keeps_it(
+    session: Session, store: MemoryStore, broker: MemoryQueue, command: Any
+) -> None:
+    """The worker stores a named source before it marks the snapshot ready: that archive is the
+    row's, not an orphan, and --repair must leave it; a validating row without one is fine too."""
+    tree = seed_tree(session, store, statuses=("failed",))
+    snapshot = session.get_one(SourceSnapshot, tree.snapshot_ids[0])
+    snapshot.status, snapshot.sha256 = "validating", None
+    waiting = seed_tree(session, store, name="Chờ tải", coordinate="npm:w@1.0.0", statuses=())
+    pending = session.get_one(SourceSnapshot, waiting.snapshot_ids[0])
+    pending.status, pending.sha256 = "validating", None
+    store.objects.pop((pending.bucket, pending.object_key))
+    session.commit()
+    report = integrity.check(session, store, broker, bucket=BUCKET)  # type: ignore[arg-type]
+    assert report.clean, report.as_dict()
+    assert command(["--repair"]) == 0
+    assert snapshot.object_key in store.keys()

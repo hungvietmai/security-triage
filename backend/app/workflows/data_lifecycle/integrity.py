@@ -143,9 +143,11 @@ def _scan_of_key(key: str) -> str | None:
 
 @dataclass
 class _Named:
-    """Every object the rows name, and which scans and snapshots exist."""
+    """Every object the rows name, and which scans and snapshots exist. A snapshot owns its archive
+    key whatever its state; only a ready one (or one with a recorded digest) must have it stored."""
 
     snapshot_keys: dict[tuple[str, str], str] = field(default_factory=dict)
+    expected: set[tuple[str, str]] = field(default_factory=set)
     scan_keys: dict[tuple[str, str], str] = field(default_factory=dict)
     scans: dict[str, str] = field(default_factory=dict)
     buckets: set[str] = field(default_factory=set)
@@ -155,11 +157,14 @@ def _named(session: Session, bucket: str) -> _Named:
     named = _Named(buckets={bucket})
     for snapshot in session.scalars(select(SourceSnapshot)):
         named.buckets.add(snapshot.bucket)
-        stored = snapshot.status == "ready" or snapshot.sha256 is not None
-        if stored:
-            named.snapshot_keys[(snapshot.bucket, snapshot.object_key)] = str(snapshot.id)
+        # A snapshot being acquired (validating) may already have its archive stored: it is
+        # owned, never an orphan, but it is not missing either while the row is not ready.
+        named.snapshot_keys[(snapshot.bucket, snapshot.object_key)] = str(snapshot.id)
+        if snapshot.status == "ready" or snapshot.sha256 is not None:
+            named.expected.add((snapshot.bucket, snapshot.object_key))
         if snapshot.manifest_key:
             named.snapshot_keys[(snapshot.bucket, snapshot.manifest_key)] = str(snapshot.id)
+            named.expected.add((snapshot.bucket, snapshot.manifest_key))
     for scan_id, status, artifacts in session.execute(select(Scan.id, Scan.status, Scan.artifacts)):
         named.scans[str(scan_id)] = status
         for entry in (artifacts or {}).values():
@@ -222,7 +227,8 @@ def inventory(
             else:
                 result.orphans.append(stored)
     for (name, key), owner in {**named.snapshot_keys, **named.scan_keys}.items():
-        if (name, key) not in present:
+        must_exist = (name, key) in named.expected or (name, key) in named.scan_keys
+        if must_exist and (name, key) not in present:
             result.missing.append(f"{name}/{key} (của {owner})")
     return result
 
