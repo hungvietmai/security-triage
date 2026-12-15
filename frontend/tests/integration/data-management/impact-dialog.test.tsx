@@ -116,6 +116,19 @@ describe("Impact dialog", () => {
         name: "Hủy lượt quét trước (1)",
       }),
     );
+    // Cancelling ends a scan without a result: the scans are named and confirmed first.
+    const asking = within(dialog).getByRole("group", {
+      name: "Xác nhận hủy lượt quét",
+    });
+    expect(
+      within(asking).getByRole("list", { name: "Lượt quét sẽ bị hủy" }),
+    ).toHaveTextContent(other.id.slice(0, 8));
+    expect(db.scans.find((scan) => scan.id === other.id)?.status).toBe(
+      "running",
+    );
+    await user.click(
+      within(asking).getByRole("button", { name: "Xác nhận hủy 1 lượt quét" }),
+    );
     // The preview is asked again: nothing blocks any more.
     const confirm = within(dialog).getByRole("button", {
       name: "Chuyển vào Thùng rác",
@@ -131,5 +144,37 @@ describe("Impact dialog", () => {
       await within(dialog).findByText(/Đã thực hiện 1 mục/),
     ).toBeInTheDocument();
     expect(db.projects[0].trashed_at).not.toBeNull();
+  });
+
+  it("never offers to cancel the scans of protected data", async () => {
+    const { project } = seed({ running: true });
+    project.protection = "user";
+    project.protection_reason = "đang trình diễn";
+    db.projects.push(makeProject({ name: "Thử khác" }));
+    const { user } = await renderApp("/projects");
+
+    for (const name of ["Ứng dụng web", "Thử khác"])
+      await user.click(
+        await main().findByRole("checkbox", { name: `Chọn dự án ${name}` }),
+      );
+    await user.click(
+      within(
+        main().getByRole("region", { name: "Thao tác với các mục đã chọn" }),
+      ).getByRole("button", { name: "Chuyển vào Thùng rác" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Chuyển vào Thùng rác",
+    });
+    const refused = (
+      await within(dialog).findByText("Không thực hiện được")
+    ).closest("li") as HTMLElement;
+    expect(
+      within(refused).getByText(/đang được bảo vệ: đang trình diễn/),
+    ).toBeInTheDocument();
+    // Its running scan is not a reason to name: cancelling would not unblock it.
+    expect(
+      within(dialog).queryByRole("button", { name: /Hủy lượt quét trước/ }),
+    ).toBeNull();
+    expect(within(dialog).queryByText(/đang chờ hoặc đang chạy/)).toBeNull();
   });
 });

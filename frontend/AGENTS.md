@@ -364,6 +364,8 @@ single alert or unit: a verdict on an alert stays in the review sheet.
   record and, when `pending_storage_deletions > 0`, that stored files are still being removed in the
   background; `scheduled_storage_deletions`, the second sweeps of scan folders; for `purge` the
   count of files no record names, `unrecorded_files`, or "có thể có" when it is null),
+  `CancelScansButton` (on an `active_scans` blocker of unprotected data only; it lists the scans
+  and asks for confirmation before cancelling them),
   `LifecycleActions` (the actions a record's `LifecycleRead` allows; trash and purge disabled with
   the reason for protected data), `StateBadge`, `ProtectionBadge`, `LifecycleBanner` (page of a
   record put away), `ManageDataCard` (actions and `ProtectionControl`), `BulkActionsBar`,

@@ -248,7 +248,9 @@ Mọi thao tác chuyển vào Thùng rác và xóa vĩnh viễn (kể cả chọ
 theo trạng thái, đơn vị cảnh báo, đánh giá ưu tiên, hồ sơ bằng chứng, cảnh báo thô, lượt chạy công cụ, kết
 luận thẩm định, tệp SARIF và các tệp khác (kèm dung lượng), archive mã nguồn (và archive còn được bản mã
 nguồn khác dùng, sẽ được giữ), cùng lý do bị chặn: dữ liệu được bảo vệ, lượt quét đang chờ hoặc đang chạy
-(kèm mã lượt quét; hủy lượt quét trước), chưa ở Thùng rác. Bản xem trước của thao tác xóa vĩnh viễn còn đếm
+(kèm mã lượt quét; hủy lượt quét trước), chưa ở Thùng rác. Nút **Hủy lượt quét trước** chỉ có với dữ liệu
+không được bảo vệ (dữ liệu được bảo vệ bị từ chối dù có lượt quét đang chạy hay không, nên API không nêu lượt
+quét của nó là lý do) và hỏi xác nhận, liệt kê các lượt quét sẽ bị hủy. Bản xem trước của thao tác xóa vĩnh viễn còn đếm
 các tệp trong thư mục `scans/<id>/` mà không dòng nào ghi nhận (lần chạy thất bại hay bị gián đoạn trước khi
 ghi kết quả; chúng bị xóa cùng thư mục). Khi phạm vi có hơn 200 lượt quét hoặc kho S3 không đọc được, dòng
 đó ghi "có thể có" thay vì một con số.

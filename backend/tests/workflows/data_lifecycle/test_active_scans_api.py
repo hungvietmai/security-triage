@@ -85,3 +85,34 @@ def test_a_scan_queued_while_its_project_is_trashed_is_refused_or_blocks_the_tra
     trashed = act(client, "projects", tree.project_id, "trash")
     assert trashed.status_code == 409
     assert trashed.json()["detail"].startswith("Còn 1 lượt quét đang chờ hoặc đang chạy")
+
+
+def test_protected_data_never_asks_to_cancel_its_scans(
+    client: TestClient, session: Session, store: MemoryStore, broker: MemoryQueue
+) -> None:
+    """Cancelling would not let protected data go to the trash: its running scans are not named
+    as a blocker, so nothing offers to cancel them, at any level and in a selection."""
+    for protection, name in (("research", "Đề án"), ("user", "Của tôi")):
+        tree = seed_tree(
+            session,
+            store,
+            name=name,
+            protection=protection,
+            statuses=("completed", "running"),
+            coordinate=f"npm:{protection}@1.0.0",
+        )
+        for collection, ident in (
+            ("projects", tree.project_id),
+            ("snapshots", tree.snapshot_ids[0]),
+            ("scans", tree.scan_ids[1]),
+        ):
+            for action in ("trash", "purge"):
+                body = client.get(
+                    f"{API}/data/{collection}/{ident}/impact", params={"action": action}
+                ).json()
+                codes = [b["code"] for b in body["items"][0]["blockers"]]
+                assert "protected" in codes and "active_scans" not in codes, (collection, codes)
+            response = act(client, collection, ident, "trash")
+            assert response.status_code == 409
+            assert "đang chờ hoặc đang chạy" not in response.json()["detail"]
+        assert session.get_one(Scan, tree.scan_ids[1]).status == "running"

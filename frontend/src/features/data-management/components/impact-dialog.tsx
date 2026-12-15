@@ -40,6 +40,17 @@ function summary(items: DataItem[]): string {
   return `${items.length} mục đã chọn`;
 }
 
+/**
+ * Cancelling scans can only unblock data that is not protected: protected data is never offered
+ * it (the API does not name its scans as a blocker either).
+ */
+function mayCancelScans(item: Impact["items"][number]): boolean {
+  return (
+    !item.lifecycle?.protection &&
+    !item.blockers.some((blocker) => blocker.code === "protected")
+  );
+}
+
 function ItemsList({ impact }: { impact: Impact }) {
   return (
     <ul aria-label="Các mục" className="space-y-2">
@@ -70,9 +81,10 @@ function ItemsList({ impact }: { impact: Impact }) {
                 {item.blockers.map((blocker) => (
                   <li key={blocker.code}>
                     {blocker.message}
-                    {blocker.code === "active_scans" && (
-                      <CancelScansButton scanIds={blocker.scan_ids} />
-                    )}
+                    {blocker.code === "active_scans" &&
+                      mayCancelScans(item) && (
+                        <CancelScansButton scanIds={blocker.scan_ids} />
+                      )}
                   </li>
                 ))}
               </ul>

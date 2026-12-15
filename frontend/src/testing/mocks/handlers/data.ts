@@ -187,8 +187,8 @@ function assess(
   if (action === "trash") {
     if (own.trashed_at) return { blockers, unchanged: true };
     if (parent) blockers.push(parentBlocker(parent));
-    keep(protectionBlocker(target.projectId));
-    keep(activeBlocker(target));
+    // Protected data is refused whatever runs: its scans are not offered for cancelling.
+    if (!keep(protectionBlocker(target.projectId))) keep(activeBlocker(target));
     return { blockers, unchanged: false };
   }
   if (action === "restore") {
@@ -203,8 +203,7 @@ function assess(
         "Chỉ xóa vĩnh viễn được mục đã ở Thùng rác; chuyển nó vào Thùng rác trước.",
       scan_ids: [],
     });
-  keep(protectionBlocker(target.projectId));
-  keep(activeBlocker(target));
+  if (!keep(protectionBlocker(target.projectId))) keep(activeBlocker(target));
   return { blockers, unchanged: false };
 }
 

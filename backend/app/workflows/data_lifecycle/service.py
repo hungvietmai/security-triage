@@ -311,6 +311,20 @@ def _parent_blocker(kind: str) -> Blocker:
     )
 
 
+def _protected_or_busy(session: Session, target: Target) -> None:
+    """Protection refuses the trash and deletion whatever runs. Only for unprotected data are the
+    queued or running scans a reason (`active_scans`), the one a user can remove by cancelling
+    them: protected data must never be offered that, since cancelling would not unblock it."""
+    assert target.project is not None
+    blocker = _protection_blocker(target.project)
+    if blocker is not None:
+        target.blockers.append(blocker)
+        return
+    active = _active_scans_blocker(session, target)
+    if active is not None:
+        target.blockers.append(active)
+
+
 def holders_first(targets: Sequence[Target]) -> list[int]:
     """The targets' indexes, projects first, then snapshots, then scans (stable)."""
     return sorted(range(len(targets)), key=lambda index: DEPTH[targets[index].ref.kind])
@@ -348,12 +362,7 @@ def assess(
             return
         if parent is not None:
             target.blockers.append(_parent_blocker(parent))
-        blocker = _protection_blocker(target.project)
-        if blocker is not None:
-            target.blockers.append(blocker)
-        active = _active_scans_blocker(session, target)
-        if active is not None:
-            target.blockers.append(active)
+        _protected_or_busy(session, target)
     elif action == "restore":
         if parent is not None:
             target.blockers.append(_parent_blocker(parent))
@@ -362,12 +371,7 @@ def assess(
     else:  # purge
         if not target.in_trash():
             target.blockers.append(Blocker(code="not_in_trash", message=NOT_IN_TRASH))
-        blocker = _protection_blocker(target.project)
-        if blocker is not None:
-            target.blockers.append(blocker)
-        active = _active_scans_blocker(session, target)
-        if active is not None:
-            target.blockers.append(active)
+        _protected_or_busy(session, target)
 
 
 def selection_digest(targets: Sequence[Target]) -> str:
