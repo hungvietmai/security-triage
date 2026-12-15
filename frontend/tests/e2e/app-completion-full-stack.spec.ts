@@ -14,7 +14,12 @@ import {
  *   FULL_STACK_URL=http://127.0.0.1:25173 npx playwright test app-completion-full-stack
  *
  * What it checks, in a real browser:
- * - the overview numbers on the dashboard are the numbers `/overview` returns;
+ * - the overview numbers on the dashboard are the numbers `/overview` returns for the configuration
+ *   the page shows (the form's default, minimal-v0.3, unless the URL names another);
+ * - with every configuration, the dashboard shows one row per configuration, never one total of
+ *   units, and each row's numbers are that configuration's `/overview`;
+ * - a number of the overview opens the alerts page with the same configuration and list, and the
+ *   same count;
  * - the scan list's counts are each scan's own, in the API and on the page (first row with a result);
  * - a folder is uploaded from the project's sources tab (docs/demo/mau-tai-len, a demo input with a
  *   deliberate CWE-78 in Python and JavaScript), scanned under the form default and the result read:
@@ -37,13 +42,25 @@ async function api<T>(request: APIRequestContext, path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+type Counts = { review: number; reference: number; filtered: number };
+type ProfileTotals = {
+  profile: string | null;
+  scans: { total: number };
+  result_scans: number;
+  snapshots_with_result: number;
+  units: Counts;
+};
 type Overview = {
   projects: number;
   snapshots: number;
+  profile: string | null;
   scans: { total: number };
   result_scans: number;
-  units: { review: number };
+  units: Counts;
+  by_profile: ProfileTotals[];
 };
+// The configuration the overview and the alerts page show when the URL names none.
+const DEFAULT_PROFILE = "minimal-v0.3";
 type ScanItem = {
   id: string;
   counts: null | {
@@ -81,7 +98,15 @@ test("the dashboard shows the numbers the overview endpoint returns", async ({
   await expect
     .poll(async () => digits(await statValue(page, "Dự án")))
     .not.toBe("");
-  const overview = await api<Overview>(request, "/overview");
+  // The page's default configuration, asked of the API by name.
+  await expect(
+    page.getByRole("combobox", { name: "Cấu hình phân tích" }),
+  ).toContainText(DEFAULT_PROFILE);
+  const overview = await api<Overview>(
+    request,
+    `/overview?profile=${DEFAULT_PROFILE}`,
+  );
+  expect(overview.profile).toBe(DEFAULT_PROFILE);
   expect(digits(await statValue(page, "Dự án"))).toBe(
     String(overview.projects),
   );
@@ -92,9 +117,81 @@ test("the dashboard shows the numbers the overview endpoint returns", async ({
     String(overview.scans.total),
   );
   // No scan with a result: "—", never a 0 that reads as "no findings".
-  const review = await statValue(page, "Mục cần rà");
+  const review = await statValue(page, "Đơn vị cảnh báo cần rà");
   if (overview.result_scans === 0) expect(review).toBe("—");
   else expect(digits(review)).toBe(String(overview.units.review));
+});
+
+test("every configuration is shown apart, each with its own overview numbers", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/?profile=all");
+  const table = page.getByRole("table", { name: "Số liệu theo cấu hình" });
+  await expect(table).toBeVisible();
+  // No headline adds the units of several configurations.
+  await expect(page.getByText("Đơn vị cảnh báo cần rà")).toHaveCount(0);
+  const overview = await api<Overview>(request, "/overview");
+  expect(overview.profile).toBeNull();
+  expect(digits(await statValue(page, "Lượt quét"))).toBe(
+    String(overview.scans.total),
+  );
+  const rows = table.locator("tbody tr");
+  await expect(rows).toHaveCount(overview.by_profile.length);
+  for (const entry of overview.by_profile.filter((item) => item.profile)) {
+    const profile = entry.profile!;
+    const own = await api<Overview>(request, `/overview?profile=${profile}`);
+    expect(own.units).toEqual(entry.units);
+    const escaped = profile.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const row = rows.filter({
+      has: page.getByRole("cell", { name: new RegExp(`(^|· )${escaped}$`) }),
+    });
+    await expect(row).toHaveCount(1);
+    const cells = row.locator("td");
+    // Cấu hình, Lượt quét, Lượt quét có kết quả được tính, Bản mã nguồn có kết quả, then units.
+    expect(digits(await cells.nth(1).innerText())).toBe(
+      String(entry.scans.total),
+    );
+    expect(digits(await cells.nth(2).innerText())).toBe(
+      String(entry.result_scans),
+    );
+    if (entry.result_scans > 0)
+      expect(digits(await cells.nth(4).innerText())).toBe(
+        String(entry.units.review),
+      );
+  }
+});
+
+test("an overview number opens the alerts page with the same configuration and count", async ({
+  page,
+  request,
+}) => {
+  const overview = await api<Overview>(
+    request,
+    `/overview?profile=${DEFAULT_PROFILE}`,
+  );
+  test.skip(
+    overview.result_scans === 0,
+    `No ${DEFAULT_PROFILE} scan holds a result`,
+  );
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Mở danh sách rà chính ở trang Cảnh báo" })
+    .click();
+  await page.waitForURL(/\/findings\?/);
+  const url = new URL(page.url());
+  expect(url.searchParams.get("profile")).toBe(DEFAULT_PROFILE);
+  expect(url.searchParams.get("list")).toBe("review");
+  const units = await api<{ total: number }>(
+    request,
+    `/units?profile=${DEFAULT_PROFILE}&list=review&limit=1`,
+  );
+  expect(units.total).toBe(overview.units.review);
+  const shown = page
+    .getByRole("region", { name: "Số liệu tổng" })
+    .getByText("Danh sách rà chính:")
+    .locator("xpath=following-sibling::dd[1]");
+  expect(digits(await shown.innerText())).toBe(String(overview.units.review));
 });
 
 test("each listed scan shows the counts of its own scan page", async ({

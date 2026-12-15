@@ -1,6 +1,9 @@
 import { QueryError } from "@/components/common/query-error";
 import { useOverview } from "@/features/scans/api/get-overview";
+import { ProfileBreakdown } from "@/features/scans/components/profile-breakdown";
 import {
+  NOT_COUNTED_NOTE,
+  OVERVIEW_SCOPE_NOTE,
   VERDICT_COLUMN,
   VERDICT_DISCLAIMER,
   VERDICTS,
@@ -8,6 +11,11 @@ import {
   type UnitBucket,
   type Verdict,
 } from "@/features/scans/types";
+import {
+  ALL_PROFILES,
+  profileName,
+  profileParam,
+} from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
 
 function Count({ label, value }: { label: string; value: number | undefined }) {
@@ -22,17 +30,27 @@ function Count({ label, value }: { label: string; value: number | undefined }) {
 }
 
 /**
- * Totals of the counted results (scope and project only) beside a cross-scan unit list: the
- * analysis lists and, in a block of their own, the reviewer's verdicts.
+ * Totals of the counted results (configuration, scope and project only) beside a cross-scan unit
+ * list: the analysis lists and, in a block of their own, the reviewer's verdicts. With every
+ * configuration, one row per configuration and no grand total of units.
  */
 export function AggregateUnitsSummary({
   scope,
   projectId,
+  profile,
+  research = false,
 }: {
   scope: OverviewScope;
   projectId?: string;
+  /** A profile, or ALL_PROFILES. */
+  profile: string;
+  research?: boolean;
 }) {
-  const query = useOverview({ scope, projectId });
+  const query = useOverview({
+    scope,
+    projectId,
+    profile: profileParam(profile),
+  });
   if (query.isPending)
     return (
       <p role="status" className="text-sm text-muted-foreground">
@@ -49,8 +67,30 @@ export function AggregateUnitsSummary({
       />
     );
   const overview = query.data;
+  const where = `${scope === "all" ? " (cộng dồn mọi lượt quét có kết quả)" : ""}${projectId ? " của dự án" : ""}`;
+  if (profile === ALL_PROFILES)
+    return (
+      <section
+        aria-label="Số liệu tổng"
+        className="space-y-2 rounded-md border p-3 text-sm"
+      >
+        <p className="text-muted-foreground">
+          Số liệu theo từng cấu hình{where}. {OVERVIEW_SCOPE_NOTE[scope]}{" "}
+          {NOT_COUNTED_NOTE}
+        </p>
+        <ProfileBreakdown
+          profiles={overview.by_profile}
+          projectId={projectId}
+          research={research}
+        />
+        <p className="text-xs text-muted-foreground">{VERDICT_DISCLAIMER}</p>
+      </section>
+    );
   // Without a counted result there is nothing to count: "—", never a 0 that reads as "no findings".
   const counted = overview.result_scans > 0;
+  const others = overview.by_profile.filter(
+    (entry) => entry.result_scans > 0 && entry.profile !== profile,
+  );
   return (
     <section
       aria-label="Số liệu tổng"
@@ -58,12 +98,12 @@ export function AggregateUnitsSummary({
     >
       <p className="text-muted-foreground">
         {counted
-          ? `Tính trên ${overview.result_scans.toLocaleString("vi-VN")} lượt quét có kết quả. Các số này chỉ theo phạm vi${projectId ? " và dự án" : ""}, không theo các bộ lọc khác.`
-          : `Chưa có lượt quét nào có kết quả trong phạm vi này${projectId ? " của dự án" : ""}.`}
+          ? `Tính trên ${overview.result_scans.toLocaleString("vi-VN")} lượt quét có kết quả được tính của ${profileName(profile)}, thuộc ${overview.snapshots_with_result.toLocaleString("vi-VN")} bản mã nguồn${where}. Các số này chỉ theo cấu hình, phạm vi${projectId ? " và dự án" : ""}, không theo các bộ lọc khác.`
+          : `${profileName(profile)} chưa có lượt quét nào có kết quả trong phạm vi này${projectId ? " của dự án" : ""}.${others.length > 0 ? ` Cấu hình có kết quả: ${others.map((entry) => profileName(entry.profile)).join("; ")}.` : ""}`}
       </p>
       <dl
         className="flex flex-wrap gap-x-6 gap-y-1"
-        aria-label="Kết quả phân tích"
+        aria-label="Đơn vị cảnh báo theo danh sách"
       >
         {(Object.keys(UNIT_BUCKETS) as UnitBucket[]).map((bucket) => (
           <Count

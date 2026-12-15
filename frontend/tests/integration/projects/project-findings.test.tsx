@@ -10,16 +10,21 @@ import {
   within,
 } from "@test/support/test-utils";
 
+const IMPROVED = "minimal-v0.3";
+const THESIS = "minimal-v0.2";
+
 function seed() {
   const shop = makeProject({ name: "Cửa hàng" });
   const warehouse = makeProject({ name: "Kho hàng" });
   const mine = makeScan({
     project_id: shop.id,
+    profile: IMPROVED,
     unit_counts: { P1: 1, P2: 0, U: 0, P3: 1, P4: 0 },
     disposition_counts: { review: 1, filtered: 1 },
   });
   const theirs = makeScan({
     project_id: warehouse.id,
+    profile: IMPROVED,
     snapshot: {
       ...mine.snapshot,
       id: "20000000-0000-4000-8000-000000000002",
@@ -85,11 +90,14 @@ describe("The alerts tab of a project", () => {
       main().getByRole("region", { name: "Số liệu tổng" }),
     );
     expect(
-      summary.getByText(/^Tính trên 1 lượt quét có kết quả\. .* và dự án/),
+      summary.getByText(
+        /^Tính trên 1 lượt quét có kết quả được tính .* và dự án/,
+      ),
     ).toBeInTheDocument();
     expect(
-      within(summary.getByLabelText("Kết quả phân tích")).getByText("Đã lọc:")
-        .nextSibling,
+      within(
+        summary.getByLabelText("Đơn vị cảnh báo theo danh sách"),
+      ).getByText("Đã lọc:").nextSibling,
     ).toHaveTextContent("1");
     expect(main().getByText(OVERVIEW_SCOPE_NOTE.latest)).toBeInTheDocument();
   });
@@ -121,8 +129,54 @@ describe("The alerts tab of a project", () => {
     ).toBeInTheDocument();
     expect(
       main().getByText(
-        "Chưa có lượt quét nào có kết quả trong phạm vi này của dự án.",
+        /minimal-v0\.3 chưa có lượt quét nào có kết quả trong phạm vi này của dự án\.$/,
       ),
     ).toBeInTheDocument();
+  });
+
+  it("filters the tab by configuration in the page URL and keeps it across tabs", async () => {
+    const { shop, mine } = seed();
+    const thesis = makeScan({
+      project_id: shop.id,
+      profile: THESIS,
+      snapshot: mine.snapshot,
+      created_at: "2026-10-09T00:00:00Z",
+      unit_counts: { P1: 1, P2: 0, U: 0, P3: 0, P4: 0 },
+      disposition_counts: { review: 1 },
+    });
+    db.scans.push(thesis);
+    db.units[thesis.id] = [makeUnit({ path: "src/thesis.js" })];
+    const { user, router } = await renderApp(
+      `/projects/${shop.id}?tab=findings`,
+    );
+    await waitFor(() =>
+      expect(paths()).toEqual(["src/run.js:12", "src/safe.js:12"]),
+    );
+    await user.click(
+      main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+    );
+    await user.click(
+      screen.getByRole("option", {
+        name: `Cấu hình thực nghiệm đề án · ${THESIS}`,
+      }),
+    );
+    await waitFor(() => expect(paths()).toEqual(["src/thesis.js:12"]));
+    expect(router.state.location.search).toEqual({
+      tab: "findings",
+      profile: THESIS,
+    });
+    const request = new URL(reviewDb.unitRequests.at(-1)!, "http://x");
+    expect(request.searchParams.get("profile")).toBe(THESIS);
+    expect(request.searchParams.get("project_id")).toBe(shop.id);
+
+    await user.click(main().getByRole("tab", { name: "Lượt quét" }));
+    await user.click(main().getByRole("tab", { name: "Cảnh báo" }));
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        tab: "findings",
+        profile: THESIS,
+      }),
+    );
+    await waitFor(() => expect(paths()).toEqual(["src/thesis.js:12"]));
   });
 });

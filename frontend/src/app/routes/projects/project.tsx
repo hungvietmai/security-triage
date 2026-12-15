@@ -29,6 +29,7 @@ import { CreateScanDialog } from "@/features/scans/components/create-scan-dialog
 import { ProjectSources } from "@/features/scans/components/project-sources";
 import { ProjectScans } from "@/features/scans/components/project-scans";
 import { ProjectUnits } from "@/features/scans/components/project-units";
+import { profileChoice } from "@/features/scans/utils/profiles";
 import { isApiError } from "@/lib/api-client";
 
 const route = getRouteApi("/projects/$projectId");
@@ -108,7 +109,8 @@ function useProfilesWithoutJoern(): string[] {
 
 export function ProjectRoute() {
   const { projectId } = route.useParams();
-  const { tab } = route.useSearch();
+  const search = route.useSearch();
+  const { tab } = search;
   const navigate = useNavigate();
   const project = useProject({ projectId });
   const profilesWithoutJoern = useProfilesWithoutJoern();
@@ -139,7 +141,8 @@ export function ProjectRoute() {
           void navigate({
             to: paths.project.path,
             params: { projectId },
-            search: { tab: value as ProjectTab },
+            // The configuration filter stays when the tab changes.
+            search: { ...search, tab: value as ProjectTab },
             replace: true,
           })
         }
@@ -182,7 +185,23 @@ export function ProjectRoute() {
           />
         </TabsContent>
         <TabsContent value="findings" className="pt-4">
-          <ProjectUnits key={projectId} projectId={projectId} />
+          <ProjectUnits
+            key={projectId}
+            projectId={projectId}
+            profile={profileChoice(search.profile)}
+            research={search.research ?? false}
+            onProfileChange={(next) =>
+              void navigate({
+                to: paths.project.path,
+                params: { projectId },
+                search: {
+                  ...search,
+                  ...next,
+                  research: (next.research ?? search.research) || undefined,
+                },
+              })
+            }
+          />
         </TabsContent>
       </Tabs>
     </>

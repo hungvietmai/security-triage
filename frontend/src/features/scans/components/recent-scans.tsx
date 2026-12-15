@@ -11,10 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { paths } from "@/config/paths";
 import { useScans } from "@/features/scans/api/get-scans";
 import { RECENT_SCANS_COUNT, SCAN_STATUSES } from "@/features/scans/types";
+import { profileName } from "@/features/scans/utils/profiles";
 import { describeSource } from "@/features/scans/utils/scan-list";
 import { formatRelative } from "@/utils/format";
 
-/** The newest scans across all projects, for the dashboard. */
+/** The newest scans across all projects and configurations, each with its own, for the dashboard. */
 export function RecentScans() {
   const scans = useScans({ page: 1, pageSize: RECENT_SCANS_COUNT });
 
@@ -68,6 +69,9 @@ export function RecentScans() {
               {scan.project_name}
               <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
                 {source.text}
+              </span>
+              <span className="block truncate text-xs font-normal text-muted-foreground">
+                {profileName(scan.profile)}
               </span>
             </Link>
             <Badge variant="outline" data-status={scan.status}>

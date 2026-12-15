@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { ALL_PROFILES_NOTE, OVERVIEW_SCOPE_NOTE } from "@/features/scans/types";
 import { db, makeScan, makeUnit } from "@/testing/mocks/db";
 import { listsDb } from "@/testing/mocks/lists-data";
 import {
@@ -13,41 +14,71 @@ import {
 } from "@test/support/test-utils";
 
 function card(title: string) {
-  const description = main().getByText(title, { selector: "[data-slot]" });
+  // A card's own title or description, never a table header that reads the same.
+  const description = main().getByText(title, {
+    selector: "[data-slot=card-description], [data-slot=card-title]",
+  });
   return within(description.closest("[data-slot=card]") as HTMLElement);
 }
 
+const IMPROVED = "minimal-v0.3";
+const THESIS = "minimal-v0.2";
+
+/**
+ * Project Alpha's snapshot scanned twice under minimal-v0.3 (only the newer counts) and once under
+ * minimal-v0.2; two more minimal-v0.3 scans are running and queued on other snapshots, and one
+ * failed. A second project has no scan.
+ */
 function seed() {
   const project = makeProject({ name: "Alpha" });
   db.projects = [project, makeProject()];
   const snapshot = makeScan().snapshot;
   const older = makeScan({
     project_id: project.id,
+    profile: IMPROVED,
     snapshot,
     created_at: "2026-10-01T00:00:00Z",
     disposition_counts: { review: 9, filtered: 1 },
   });
-  // Same snapshot and profile: only the newer one counts in the default scope.
+  // Same snapshot and profile: only the newer one counts.
   const newer = makeScan({
     project_id: project.id,
+    profile: IMPROVED,
     snapshot,
     created_at: "2026-10-02T00:00:00Z",
     disposition_counts: { review: 7, reference: 2, filtered: 4 },
     unit_counts: { P1: 13 },
   });
+  // The same code under the thesis's configuration: counted under that configuration only.
+  const thesis = makeScan({
+    project_id: project.id,
+    profile: THESIS,
+    snapshot,
+    created_at: "2026-10-02T12:00:00Z",
+    disposition_counts: { review: 5, reference: 1 },
+    unit_counts: { P1: 6 },
+  });
   const running = makeScan({
     project_id: project.id,
+    profile: IMPROVED,
     snapshot: { ...snapshot, id: "20000000-0000-4000-8000-000000000002" },
     status: "running",
     created_at: "2026-10-03T00:00:00Z",
   });
   const queued = makeScan({
     project_id: project.id,
+    profile: IMPROVED,
     snapshot: { ...snapshot, id: "20000000-0000-4000-8000-000000000003" },
     status: "queued",
     created_at: "2026-10-04T00:00:00Z",
   });
-  db.scans = [older, newer, running, queued];
+  const failed = makeScan({
+    project_id: project.id,
+    profile: IMPROVED,
+    status: "failed",
+    created_at: "2026-10-05T00:00:00Z",
+  });
+  db.scans = [older, newer, thesis, running, queued, failed];
   listsDb.verdicts[newer.id] = {
     reviewed: 3,
     reviewed_on_review_list: 3,
@@ -55,58 +86,237 @@ function seed() {
     false_positive: 1,
     uncertain: 1,
   };
+  return { project, older, newer, thesis };
+}
+
+const lastOverview = () =>
+  new URL(listsDb.overviewRequests.at(-1)!, "http://x").searchParams;
+
+async function choose(
+  user: Awaited<ReturnType<typeof renderApp>>["user"],
+  option: string | RegExp,
+) {
+  await user.click(
+    main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+  );
+  await user.click(screen.getByRole("option", { name: option }));
 }
 
 describe("Dashboard overview", () => {
-  it("shows the numbers of /overview in the latest scope", async () => {
+  it("counts the default configuration only, the newest result of each snapshot", async () => {
     seed();
     await renderApp("/");
 
     const projects = card("Dự án");
     expect(await projects.findByText("2")).toBeInTheDocument();
-    expect(card("Bản mã nguồn").getByText("3")).toBeInTheDocument();
-    const scans = card("Lượt quét");
-    expect(scans.getByText("4")).toBeInTheDocument();
-    expect(scans.getByText("2 đang chạy/chờ")).toBeInTheDocument();
-
-    // 7 on the review list from the newer scan only; the older scan of the same code is not added.
-    const review = card("Mục cần rà");
-    expect(review.getByText("7")).toBeInTheDocument();
+    expect(lastOverview().get("profile")).toBe(IMPROVED);
     expect(
-      review.getByText(
-        /Tham khảo 2 · Đã lọc 4 · Ngoài phạm vi 0\. Chỉ tính lượt quét mới nhất có kết quả/,
-      ),
+      main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+    ).toHaveTextContent(`Cấu hình cải tiến đang dùng (mặc định) · ${IMPROVED}`);
+    expect(main().getByText(OVERVIEW_SCOPE_NOTE.latest)).toBeInTheDocument();
+    // Snapshots do not depend on the configuration; the ones with a counted result do.
+    const snapshots = card("Bản mã nguồn");
+    expect(snapshots.getByText("3")).toBeInTheDocument();
+    expect(
+      snapshots.getByText("1 bản có kết quả được tính ở cấu hình này"),
     ).toBeInTheDocument();
-    expect(card("Đã thẩm định").getByText("3 / 7")).toBeInTheDocument();
+    // Five minimal-v0.3 scans, of which two are running or queued and one is counted.
+    const scans = card("Lượt quét");
+    expect(scans.getByText("5")).toBeInTheDocument();
+    expect(scans.getByText("2 đang chạy/chờ")).toBeInTheDocument();
+    expect(
+      scans.getByText("1 lượt quét có kết quả được tính"),
+    ).toBeInTheDocument();
+    expect(
+      scans.getByRole("link", { name: "Xem lượt quét của cấu hình này" }),
+    ).toHaveAttribute("href", `/scans?profile=${IMPROVED}`);
+
+    // 7 from the newer scan only: neither the older scan of the same code nor minimal-v0.2.
+    const review = card("Đơn vị cảnh báo cần rà");
+    expect(review.getByText("7")).toBeInTheDocument();
+    expect(review.getByRole("link", { name: "Tham khảo 2" })).toHaveAttribute(
+      "href",
+      `/findings?profile=${IMPROVED}&list=reference`,
+    );
+    expect(review.getByRole("link", { name: "Đã lọc 4" })).toBeInTheDocument();
+    expect(
+      review.getByRole("link", { name: "Ngoài phạm vi rà 0" }),
+    ).toBeInTheDocument();
+    expect(
+      card("Đã có kết luận người rà").getByText("3 / 7"),
+    ).toBeInTheDocument();
     expect(main().queryByText(/Chưa có API/)).not.toBeInTheDocument();
   });
 
-  it("lists the five newest scans and the finished pipeline steps", async () => {
+  it("switches to the thesis configuration and keeps the choice in the URL", async () => {
     seed();
-    const [project] = db.projects;
-    // Two more, older than the four seeded: six in all, so the list must leave one out.
+    const { user, router } = await renderApp("/");
+    expect(await card("Đơn vị cảnh báo cần rà").findByText("7")).toBeVisible();
+    await choose(user, `Cấu hình thực nghiệm đề án · ${THESIS}`);
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ profile: THESIS }),
+    );
+    expect(await card("Đơn vị cảnh báo cần rà").findByText("5")).toBeVisible();
+    expect(lastOverview().get("profile")).toBe(THESIS);
+    expect(card("Lượt quét").getByText("1")).toBeInTheDocument();
+    expect(card("Đã có kết luận người rà").getByText("0 / 5")).toBeVisible();
+
+    // A reload (or a shared link) opens the same configuration.
+    await router.navigate({ to: "/projects", search: { page: 1 } });
+    await router.navigate({ to: "/", search: { profile: THESIS } });
+    expect(await card("Đơn vị cảnh báo cần rà").findByText("5")).toBeVisible();
+  });
+
+  it("shows every configuration apart and never one total of units", async () => {
+    seed();
+    const { user, router } = await renderApp("/");
+    expect(await card("Đơn vị cảnh báo cần rà").findByText("7")).toBeVisible();
+    await choose(user, "Tất cả cấu hình");
+    await waitFor(() =>
+      expect(router.state.location.search.profile).toBe("all"),
+    );
+    const table = await main().findByRole("table", {
+      name: "Số liệu theo cấu hình",
+    });
+    await waitFor(() => expect(lastOverview().has("profile")).toBe(false));
+    // No headline that adds the two configurations' units (7 + 5) as if they were 12 locations.
+    expect(
+      main().queryByText("Đơn vị cảnh báo cần rà"),
+    ).not.toBeInTheDocument();
+    expect(main().queryByText("12")).not.toBeInTheDocument();
+    expect(main().getByText(ALL_PROFILES_NOTE)).toBeInTheDocument();
+    const rows = within(table).getAllByRole("row").slice(1);
+    // The improved configuration first, then the thesis's.
+    expect(rows).toHaveLength(2);
+    const improved = within(rows[0]!);
+    expect(
+      improved.getByText(
+        `Cấu hình cải tiến đang dùng (mặc định) · ${IMPROVED}`,
+      ),
+    ).toBeInTheDocument();
+    expect(improved.getByText("3 / 7")).toBeInTheDocument();
+    expect(
+      improved.getByRole("link", { name: /^7 đơn vị Danh sách rà chính/ }),
+    ).toHaveAttribute("href", `/findings?profile=${IMPROVED}&list=review`);
+    const thesis = within(rows[1]!);
+    expect(
+      thesis.getByRole("link", { name: /^5 đơn vị Danh sách rà chính/ }),
+    ).toHaveAttribute("href", `/findings?profile=${THESIS}&list=review`);
+    // Scans are distinct runs: their total over every configuration is a real count.
+    expect(card("Lượt quét").getByText("6")).toBeInTheDocument();
+    expect(
+      card("Bản mã nguồn").getByText(/ở ít nhất một cấu hình/),
+    ).toBeVisible();
+  });
+
+  it("names the configurations that have results when the chosen one has none", async () => {
+    const project = makeProject();
+    db.projects = [project];
+    db.scans = [
+      makeScan({
+        project_id: project.id,
+        profile: THESIS,
+        disposition_counts: { review: 2 },
+      }),
+    ];
+    const { user, router } = await renderApp("/");
+    const notice = within(await main().findByRole("status"));
+    expect(
+      notice.getByText(/chưa có lượt quét nào có kết quả/),
+    ).toBeInTheDocument();
+    expect(
+      notice.getByText(
+        new RegExp(`Cấu hình có kết quả: .*${THESIS} \\(1 lượt quét\\)`),
+      ),
+    ).toBeInTheDocument();
+    expect(card("Đơn vị cảnh báo cần rà").getByText("—")).toBeInTheDocument();
+    await user.click(
+      notice.getByRole("button", { name: "Xem tất cả cấu hình" }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search.profile).toBe("all"),
+    );
+    expect(
+      await main().findByRole("table", { name: "Số liệu theo cấu hình" }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers research configurations only when asked, and keeps that in the URL", async () => {
+    seed();
     db.scans.push(
       makeScan({
-        project_id: project!.id,
-        created_at: "2026-09-02T00:00:00Z",
-        disposition_counts: { review: 5 },
-      }),
-      makeScan({
-        project_id: project!.id,
-        created_at: "2026-09-01T00:00:00Z",
-        disposition_counts: { review: 99 },
+        profile: "multi-cwe-v0.26",
+        disposition_counts: { review: 4 },
+        created_at: "2026-10-06T00:00:00Z",
       }),
     );
+    const { user, router } = await renderApp("/");
+    await card("Đơn vị cảnh báo cần rà").findByText("7");
+    await user.click(
+      main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+    );
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual([
+      `Cấu hình cải tiến đang dùng (mặc định) · ${IMPROVED}`,
+      `Cấu hình thực nghiệm đề án · ${THESIS}`,
+      "Tất cả cấu hình",
+    ]);
+    await user.keyboard("{Escape}");
+
+    await user.click(
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search.research).toBe(true),
+    );
+    await choose(user, /multi-cwe-v0\.26 \(nghiên cứu, thử nghiệm\)$/);
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        profile: "multi-cwe-v0.26",
+        research: true,
+      }),
+    );
+    expect(await card("Đơn vị cảnh báo cần rà").findByText("4")).toBeVisible();
+
+    // Hiding them again leaves no hidden configuration selected.
+    await user.click(
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ profile: IMPROVED }),
+    );
+  });
+
+  it("says why a configuration it does not know has no numbers", async () => {
+    seed();
+    await renderApp("/?profile=no-such-profile");
+    const alert = within(await main().findByRole("alert"));
+    expect(alert.getByText("Scan profile not found")).toBeInTheDocument();
+    expect(card("Đơn vị cảnh báo cần rà").getByText("—")).toBeInTheDocument();
+  });
+
+  it("lists the five newest scans of every configuration, each named", async () => {
+    seed();
     await renderApp("/");
     const recent = card("Lượt quét gần đây");
     const items = await recent.findAllByRole("listitem");
     expect(items).toHaveLength(5);
-    expect(within(items[0]!).getByText("Đang chờ")).toBeInTheDocument();
+    expect(within(items[0]!).getByText("Thất bại")).toBeInTheDocument();
     expect(within(items[0]!).getByText("—")).toBeInTheDocument();
-    expect(within(items[3]!).getByText("Rà 9")).toBeInTheDocument();
-    expect(within(items[4]!).getByText("Rà 5")).toBeInTheDocument();
+    expect(within(items[1]!).getByText("Đang chờ")).toBeInTheDocument();
+    // Each row names its configuration: the list mixes them, each scan counts only itself.
+    expect(within(items[3]!).getByText("Rà 5")).toBeInTheDocument();
+    expect(
+      within(items[3]!).getByText(`Cấu hình thực nghiệm đề án · ${THESIS}`),
+    ).toBeInTheDocument();
+    expect(within(items[4]!).getByText("Rà 7")).toBeInTheDocument();
     // The oldest scan is the sixth: not listed.
-    expect(recent.queryByText("Rà 99")).not.toBeInTheDocument();
+    expect(recent.queryByText("Rà 9")).not.toBeInTheDocument();
     expect(
       main().getByText("Danh sách lượt quét và số liệu tổng quan"),
     ).toBeInTheDocument();
@@ -132,11 +342,13 @@ describe("Dashboard overview", () => {
     ).toBeInTheDocument();
     expect(alert.getByText("database down")).toBeInTheDocument();
     expect(card("Lượt quét").getByText("—")).toBeInTheDocument();
-    expect(card("Mục cần rà").getByText("—")).toBeInTheDocument();
+    expect(card("Đơn vị cảnh báo cần rà").getByText("—")).toBeInTheDocument();
 
     fail = false;
     await user.click(alert.getByRole("button", { name: "Thử lại" }));
-    expect(await card("Mục cần rà").findByText("7")).toBeInTheDocument();
+    expect(
+      await card("Đơn vị cảnh báo cần rà").findByText("7"),
+    ).toBeInTheDocument();
     expect(main().queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -144,16 +356,20 @@ describe("Dashboard overview", () => {
     const project = makeProject();
     db.projects = [project];
     db.scans = [
-      makeScan({ project_id: project.id, status: "running" }),
-      makeScan({ project_id: project.id, status: "failed" }),
+      makeScan({
+        project_id: project.id,
+        profile: IMPROVED,
+        status: "running",
+      }),
+      makeScan({ project_id: project.id, profile: IMPROVED, status: "failed" }),
     ];
     await renderApp("/");
     expect(await card("Lượt quét").findByText("2")).toBeInTheDocument();
-    for (const title of ["Mục cần rà", "Đã thẩm định"]) {
+    for (const title of ["Đơn vị cảnh báo cần rà", "Đã có kết luận người rà"]) {
       const stat = card(title);
       expect(stat.getByText("—")).toBeInTheDocument();
       expect(
-        stat.getByText("Chưa có lượt quét nào có kết quả"),
+        stat.getByText("Cấu hình này chưa có lượt quét nào có kết quả"),
       ).toBeInTheDocument();
       expect(stat.queryByText(/\b0\b/)).not.toBeInTheDocument();
     }
@@ -162,7 +378,11 @@ describe("Dashboard overview", () => {
   it("polls the overview while a scan is queued or running, and stops when none is", async () => {
     const project = makeProject();
     db.projects = [project];
-    const scan = makeScan({ project_id: project.id, status: "running" });
+    const scan = makeScan({
+      project_id: project.id,
+      profile: IMPROVED,
+      status: "running",
+    });
     db.scans = [scan];
     let requests = 0;
     server.use(
@@ -195,7 +415,7 @@ describe("Dashboard overview", () => {
     seed();
     const [project] = db.projects;
     const { user, router, queryClient } = await renderApp("/");
-    expect(await card("Lượt quét").findByText("4")).toBeInTheDocument();
+    expect(await card("Lượt quét").findByText("5")).toBeInTheDocument();
     // Cached numbers stay fresh unless something invalidates them: only the mutation can.
     queryClient.setQueryDefaults(["overview"], { staleTime: Infinity });
 
@@ -212,8 +432,9 @@ describe("Dashboard overview", () => {
       expect(router.state.location.pathname).toMatch(/^\/scans\//),
     );
 
+    // Created under the form's default configuration, which the overview shows by default.
     await router.navigate({ to: "/" });
-    expect(await card("Lượt quét").findByText("5")).toBeInTheDocument();
+    expect(await card("Lượt quét").findByText("6")).toBeInTheDocument();
     expect(card("Lượt quét").getByText("3 đang chạy/chờ")).toBeInTheDocument();
   });
 
@@ -222,6 +443,7 @@ describe("Dashboard overview", () => {
     db.projects = [project];
     const scan = makeScan({
       project_id: project.id,
+      profile: IMPROVED,
       disposition_counts: { review: 2 },
       unit_counts: { P1: 2 },
     });
@@ -231,7 +453,9 @@ describe("Dashboard overview", () => {
       makeUnit({ path: "src/other.js", start_line: 30 }),
     ];
     const { user, router, queryClient } = await renderApp("/");
-    expect(await card("Đã thẩm định").findByText("0 / 2")).toBeInTheDocument();
+    expect(
+      await card("Đã có kết luận người rà").findByText("0 / 2"),
+    ).toBeInTheDocument();
     await router.navigate({ to: "/scans" });
     expect(await main().findByText("0/2 mục rà chính")).toBeInTheDocument();
     // Both stay cached as they are unless the verdict invalidates them.
@@ -258,6 +482,8 @@ describe("Dashboard overview", () => {
     await router.navigate({ to: "/scans" });
     expect(await main().findByText("1/2 mục rà chính")).toBeInTheDocument();
     await router.navigate({ to: "/" });
-    expect(await card("Đã thẩm định").findByText("1 / 2")).toBeInTheDocument();
+    expect(
+      await card("Đã có kết luận người rà").findByText("1 / 2"),
+    ).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
@@ -23,13 +23,29 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { ReactNode } from "react";
 import { paths } from "@/config/paths";
 import { ServiceStatusList } from "@/features/health/components/service-status-list";
 import { CreateProjectDialog } from "@/features/projects/components/create-project-dialog";
 import { RecentProjects } from "@/features/projects/components/recent-projects";
 import { useOverview } from "@/features/scans/api/get-overview";
+import { ProfileBreakdown } from "@/features/scans/components/profile-breakdown";
+import { ProfileFilter } from "@/features/scans/components/profile-filter";
 import { RecentScans } from "@/features/scans/components/recent-scans";
-import { OVERVIEW_SCOPE_NOTE } from "@/features/scans/types";
+import {
+  NOT_COUNTED_NOTE,
+  OVERVIEW_SCOPE_NOTE,
+  type ProfileTotals,
+  type UnitBucket,
+} from "@/features/scans/types";
+import {
+  ALL_PROFILES,
+  ALL_PROFILES_LABEL,
+  profileChoice,
+  profileName,
+  profileParam,
+} from "@/features/scans/utils/profiles";
+import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
 
 // Mirrors docs/architecture.md; update as milestones land.
 const PIPELINE: { title: string; detail: string; done: boolean }[] = [
@@ -66,21 +82,62 @@ const PIPELINE: { title: string; detail: string; done: boolean }[] = [
   },
 ];
 
+const route = getRouteApi("/");
+
 // Vietnamese digit grouping (1.234), as in the rest of the interface.
 const num = (value: number) => value.toLocaleString("vi-VN");
-const NO_RESULT_HINT = "Chưa có lượt quét nào có kết quả";
+const NO_RESULT_HINT = "Cấu hình này chưa có lượt quét nào có kết quả";
+
+/** The selected configuration has no counted result: say so, and name those that have one. */
+function NoResultNotice({
+  profile,
+  others,
+  onShowAll,
+}: {
+  profile: string;
+  others: ProfileTotals[];
+  onShowAll: () => void;
+}) {
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-4 text-sm"
+    >
+      <p className="min-w-0 flex-1">
+        {profileName(profile)} chưa có lượt quét nào có kết quả, nên không có số
+        đơn vị cảnh báo để hiển thị (không có nghĩa là không có lỗi).{" "}
+        {others.length > 0
+          ? `Cấu hình có kết quả: ${others
+              .map(
+                (entry) =>
+                  `${profileName(entry.profile)} (${num(entry.result_scans)} lượt quét)`,
+              )
+              .join("; ")}.`
+          : "Chưa cấu hình nào có kết quả."}
+      </p>
+      {others.length > 0 && (
+        <Button variant="outline" size="sm" onClick={onShowAll}>
+          Xem {ALL_PROFILES_LABEL.toLowerCase()}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 function StatCard({
   title,
   icon: Icon,
   value,
   hint,
+  footer,
   loading = false,
 }: {
   title: string;
   icon: LucideIcon;
   value: string | number;
-  hint: string;
+  hint: ReactNode;
+  /** A link to the list the number counts, with the same filter. */
+  footer?: ReactNode;
   loading?: boolean;
 }) {
   return (
@@ -100,8 +157,9 @@ function StatCard({
           )}
         </CardTitle>
       </CardHeader>
-      <CardContent className="text-xs text-muted-foreground">
-        {hint}
+      <CardContent className="space-y-2 text-xs text-muted-foreground">
+        <div>{hint}</div>
+        {footer}
       </CardContent>
     </Card>
   );
@@ -140,7 +198,12 @@ function PipelineProgress() {
 }
 
 export function DashboardRoute() {
-  const overview = useOverview();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
+  const choice = profileChoice(search.profile);
+  const all = choice === ALL_PROFILES;
+  const research = search.research ?? false;
+  const overview = useOverview({ profile: profileParam(choice) });
   const data = overview.data;
   const loading = overview.isPending;
   // The cause and the retry are in the alert above the cards; each card only says it has no number.
@@ -150,6 +213,12 @@ export function DashboardRoute() {
   const counted = data !== undefined && data.result_scans > 0;
   const value = (read: (overview: NonNullable<typeof data>) => number) =>
     data ? read(data) : "—";
+  // Every link from a number carries the configuration it was counted under.
+  const findings = (list?: UnitBucket) => ({
+    profile: choice,
+    list,
+    research: research || undefined,
+  });
 
   return (
     <>
@@ -157,6 +226,25 @@ export function DashboardRoute() {
         title="Tổng quan"
         description="Sàng lọc và xếp ưu tiên cảnh báo lỗ hổng từ Semgrep, CodeQL, Bandit và ESLint cho JavaScript và Python."
         actions={<CreateProjectDialog />}
+      />
+
+      <ProfileFilter
+        value={choice}
+        showResearch={research}
+        onChange={(next) =>
+          void navigate({
+            search: {
+              ...search,
+              ...next,
+              research: (next.research ?? research) || undefined,
+            },
+          })
+        }
+        description={
+          all
+            ? "Mỗi cấu hình được tính riêng trong bảng “Số liệu theo cấu hình”."
+            : OVERVIEW_SCOPE_NOTE.latest
+        }
       />
 
       {overview.isError && (
@@ -168,19 +256,38 @@ export function DashboardRoute() {
         />
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div
+        className={
+          all
+            ? "grid gap-4 sm:grid-cols-3"
+            : "grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
+        }
+      >
         <StatCard
           title="Dự án"
           icon={FolderKanbanIcon}
           value={value((o) => o.projects)}
-          hint={unavailable ?? "Tổng số dự án"}
+          hint={unavailable ?? "Tổng số dự án, không phụ thuộc cấu hình"}
           loading={loading}
         />
         <StatCard
           title="Bản mã nguồn"
           icon={FileArchiveIcon}
           value={value((o) => o.snapshots)}
-          hint={unavailable ?? "Tổng số bản mã nguồn đã lưu"}
+          hint={
+            unavailable ??
+            (data ? (
+              <>
+                <span>Đã lưu, mọi cấu hình</span> ·{" "}
+                <span>
+                  {num(data.snapshots_with_result)} bản có kết quả được tính
+                  {all ? " ở ít nhất một cấu hình" : " ở cấu hình này"}
+                </span>
+              </>
+            ) : (
+              ""
+            ))
+          }
           loading={loading}
         />
         <StatCard
@@ -189,45 +296,132 @@ export function DashboardRoute() {
           value={value((o) => o.scans.total)}
           hint={
             unavailable ??
-            (data
-              ? `${num(data.scans.queued + data.scans.running)} đang chạy/chờ`
-              : "")
+            (data ? (
+              <>
+                <span>
+                  {num(data.scans.queued + data.scans.running)} đang chạy/chờ
+                </span>{" "}
+                ·{" "}
+                <span>
+                  {num(data.result_scans)} lượt quét có kết quả được tính
+                </span>
+                {all && " · mọi cấu hình"}
+              </>
+            ) : (
+              ""
+            ))
+          }
+          footer={
+            <Link
+              to={paths.scans.path}
+              search={all ? {} : { profile: choice }}
+              className="underline underline-offset-2"
+            >
+              {all ? "Xem mọi lượt quét" : "Xem lượt quét của cấu hình này"}
+            </Link>
           }
           loading={loading}
         />
-        <StatCard
-          title="Mục cần rà"
-          icon={ShieldAlertIcon}
-          value={counted ? data.units.review : "—"}
-          hint={
-            unavailable ??
-            (!data
-              ? ""
-              : counted
-                ? `Tham khảo ${num(data.units.reference)} · Đã lọc ${num(data.units.filtered)} · Ngoài phạm vi ${num(data.units.out_of_scope)}. ${OVERVIEW_SCOPE_NOTE[data.scope]}`
-                : NO_RESULT_HINT)
-          }
-          loading={loading}
-        />
-        <StatCard
-          title="Đã thẩm định"
-          icon={ClipboardCheckIcon}
-          value={
-            counted
-              ? `${num(data.verdicts.reviewed_on_review_list)} / ${num(data.units.review)}`
-              : "—"
-          }
-          hint={
-            unavailable ??
-            (!data
-              ? ""
-              : counted
-                ? "Mục rà chính đã có kết luận của người rà, tách khỏi kết quả phân tích"
-                : NO_RESULT_HINT)
-          }
-          loading={loading}
-        />
+        {!all && (
+          <StatCard
+            title="Đơn vị cảnh báo cần rà"
+            icon={ShieldAlertIcon}
+            value={counted ? data.units.review : "—"}
+            hint={
+              unavailable ??
+              (!data ? (
+                ""
+              ) : counted ? (
+                <span className="flex flex-wrap gap-x-1">
+                  {(["reference", "filtered", "out_of_scope"] as const).map(
+                    (bucket, index) => (
+                      <span key={bucket}>
+                        {index > 0 && "· "}
+                        <Link
+                          to={paths.findings.path}
+                          search={findings(bucket)}
+                          className="underline underline-offset-2"
+                        >
+                          {UNIT_BUCKETS[bucket]} {num(data.units[bucket])}
+                        </Link>
+                      </span>
+                    ),
+                  )}
+                </span>
+              ) : (
+                NO_RESULT_HINT
+              ))
+            }
+            footer={
+              counted && (
+                <Link
+                  to={paths.findings.path}
+                  search={findings("review")}
+                  className="underline underline-offset-2"
+                >
+                  Mở danh sách rà chính ở trang Cảnh báo
+                </Link>
+              )
+            }
+            loading={loading}
+          />
+        )}
+        {!all && (
+          <StatCard
+            title="Đã có kết luận người rà"
+            icon={ClipboardCheckIcon}
+            value={
+              counted
+                ? `${num(data.verdicts.reviewed_on_review_list)} / ${num(data.units.review)}`
+                : "—"
+            }
+            hint={
+              unavailable ??
+              (!data
+                ? ""
+                : counted
+                  ? "Đơn vị của danh sách rà chính đã có kết luận của người rà, tách khỏi kết quả phân tích"
+                  : NO_RESULT_HINT)
+            }
+            loading={loading}
+          />
+        )}
       </div>
+
+      {data && !all && !counted && (
+        <NoResultNotice
+          profile={choice}
+          others={data.by_profile.filter(
+            (entry) => entry.result_scans > 0 && entry.profile !== choice,
+          )}
+          onShowAll={() =>
+            void navigate({ search: { ...search, profile: ALL_PROFILES } })
+          }
+        />
+      )}
+
+      {all && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Số liệu theo cấu hình</CardTitle>
+            <CardDescription>
+              {OVERVIEW_SCOPE_NOTE.latest} {NOT_COUNTED_NOTE}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {data ? (
+              <ProfileBreakdown
+                profiles={data.by_profile}
+                research={research}
+              />
+            ) : loading ? (
+              <Skeleton className="h-24 w-full" />
+            ) : (
+              <p className="text-sm text-muted-foreground">—</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -267,7 +461,9 @@ export function DashboardRoute() {
       <Card>
         <CardHeader>
           <CardTitle>Lượt quét gần đây</CardTitle>
-          <CardDescription>5 lượt quét được tạo gần nhất</CardDescription>
+          <CardDescription>
+            5 lượt quét được tạo gần nhất, mọi cấu hình
+          </CardDescription>
           <CardAction>
             <Button variant="ghost" size="sm" asChild>
               <Link to={paths.scans.path}>

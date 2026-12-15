@@ -1,0 +1,141 @@
+import { Link } from "@tanstack/react-router";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { paths } from "@/config/paths";
+import {
+  ALL_PROFILES_NOTE,
+  VERDICT_COLUMN,
+  type ProfileTotals,
+  type UnitBucket,
+} from "@/features/scans/types";
+import {
+  isStandardProfile,
+  profileName,
+  STANDARD_PROFILES,
+} from "@/features/scans/utils/profiles";
+import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
+
+const num = (value: number) => value.toLocaleString("vi-VN");
+
+/** Standard configurations first (default first), then the others by name, none last. */
+function ordered(profiles: ProfileTotals[]) {
+  const standard = Object.keys(STANDARD_PROFILES);
+  const rank = (profile: string | null) =>
+    profile === null
+      ? standard.length + 1
+      : isStandardProfile(profile)
+        ? standard.indexOf(profile)
+        : standard.length;
+  return [...profiles].sort(
+    (a, b) =>
+      rank(a.profile) - rank(b.profile) ||
+      (a.profile ?? "").localeCompare(b.profile ?? ""),
+  );
+}
+
+/**
+ * The counted results of each configuration on a row of its own, never added up: the same code
+ * scanned under two configurations is a unit of each. A unit count opens the alerts page with the
+ * same configuration, list and project.
+ */
+export function ProfileBreakdown({
+  profiles,
+  projectId,
+  research = false,
+}: {
+  profiles: ProfileTotals[];
+  projectId?: string;
+  /** Carried into the links, so a research configuration stays selectable there. */
+  research?: boolean;
+}) {
+  const rows = ordered(profiles);
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-muted-foreground">{ALL_PROFILES_NOTE}</p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Chưa có lượt quét nào ở cấu hình nào.
+        </p>
+      ) : (
+        <Table aria-label="Số liệu theo cấu hình">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Cấu hình</TableHead>
+              <TableHead className="text-right">Lượt quét</TableHead>
+              <TableHead className="text-right">
+                Lượt quét có kết quả được tính
+              </TableHead>
+              <TableHead className="text-right">
+                Bản mã nguồn có kết quả
+              </TableHead>
+              {(Object.keys(UNIT_BUCKETS) as UnitBucket[]).map((bucket) => (
+                <TableHead key={bucket} className="text-right">
+                  Đơn vị: {UNIT_BUCKETS[bucket]}
+                </TableHead>
+              ))}
+              <TableHead className="text-right">
+                {VERDICT_COLUMN} (mục rà chính)
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => {
+              const name = profileName(row.profile);
+              const counted = row.result_scans > 0;
+              return (
+                <TableRow key={row.profile ?? "(none)"}>
+                  <TableCell className="max-w-64 whitespace-normal">
+                    {name}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {num(row.scans.total)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {num(row.result_scans)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {num(row.snapshots_with_result)}
+                  </TableCell>
+                  {(Object.keys(UNIT_BUCKETS) as UnitBucket[]).map((bucket) => (
+                    <TableCell key={bucket} className="text-right tabular-nums">
+                      {!counted ? (
+                        "—"
+                      ) : row.profile === null ? (
+                        num(row.units[bucket])
+                      ) : (
+                        <Link
+                          to={paths.findings.path}
+                          search={{
+                            profile: row.profile,
+                            list: bucket,
+                            project: projectId,
+                            research: research || undefined,
+                          }}
+                          aria-label={`${num(row.units[bucket])} đơn vị ${UNIT_BUCKETS[bucket]} của ${name}: mở trang Cảnh báo`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {num(row.units[bucket])}
+                        </Link>
+                      )}
+                    </TableCell>
+                  ))}
+                  <TableCell className="text-right tabular-nums">
+                    {counted
+                      ? `${num(row.verdicts.reviewed_on_review_list)} / ${num(row.units.review)}`
+                      : "—"}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      )}
+    </div>
+  );
+}

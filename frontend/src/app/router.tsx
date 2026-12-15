@@ -8,6 +8,7 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 import { findingsSearchSchema } from "@/app/routes/findings-search";
+import { dashboardSearchSchema } from "@/app/routes/profile-search";
 import { ProjectCrumb } from "@/app/routes/projects/project-crumb";
 import {
   projectSearchSchema,
@@ -41,6 +42,7 @@ const dashboardRoute = createRoute({
     "DashboardRoute",
   ),
   staticData: { crumb: paths.dashboard.label },
+  validateSearch: dashboardSearchSchema,
   loader: ({ context }) => {
     void context.queryClient.prefetchQuery(
       getProjectsQueryOptions({ page: 1 }),

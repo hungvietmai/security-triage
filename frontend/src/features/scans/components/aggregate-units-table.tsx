@@ -36,6 +36,7 @@ import {
   bucketOf,
   toolNames,
 } from "@/features/scans/utils/reviews";
+import { ALL_PROFILES, profileParam } from "@/features/scans/utils/profiles";
 import { describeSource, profileLabel } from "@/features/scans/utils/scan-list";
 import { formatDateTime } from "@/utils/format";
 
@@ -84,12 +85,17 @@ function VerdictCell({ unit }: { unit: AggregateUnit }) {
 export function AggregateUnitsTable({
   filters,
   projectId,
+  profile,
+  research = false,
   page,
   onPageChange,
   showProject = true,
 }: {
   filters: AggregateUnitsFilters;
   projectId?: string;
+  /** A profile, or ALL_PROFILES. */
+  profile: string;
+  research?: boolean;
   page: number;
   onPageChange: (page: number) => void;
   showProject?: boolean;
@@ -98,6 +104,7 @@ export function AggregateUnitsTable({
     params: {
       ...filters,
       project_id: projectId,
+      profile: profileParam(profile),
       limit: AGGREGATE_UNITS_PAGE_SIZE,
       offset: (page - 1) * AGGREGATE_UNITS_PAGE_SIZE,
     },
@@ -116,6 +123,13 @@ export function AggregateUnitsTable({
   const pastEnd = data.items.length === 0 && data.total > 0;
   return (
     <div className="space-y-4">
+      {profile === ALL_PROFILES && (
+        <p className="text-sm text-muted-foreground">
+          Danh sách gồm đơn vị cảnh báo của mọi cấu hình: một vị trí mã được
+          nhiều cấu hình quét xuất hiện một lần cho mỗi cấu hình, nên tổng số
+          mục không phải số vị trí lỗi duy nhất.
+        </p>
+      )}
       {pastEnd ? (
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-6 text-muted-foreground">
           <p>
@@ -133,10 +147,10 @@ export function AggregateUnitsTable({
             </EmptyMedia>
             <EmptyTitle>Không có mục nào khớp bộ lọc</EmptyTitle>
             <EmptyDescription>
-              Danh sách chỉ gồm mục của các lượt quét có kết quả trong phạm vi
-              đã chọn. Không có mục không có nghĩa là mã nguồn an toàn: công cụ
-              có thể bỏ sót, và lượt quét chưa xong hoặc thất bại không được
-              tính.
+              Danh sách chỉ gồm mục của các lượt quét có kết quả trong cấu hình
+              và phạm vi đã chọn. Không có mục không có nghĩa là mã nguồn an
+              toàn: công cụ có thể bỏ sót, và lượt quét chưa xong hoặc thất bại
+              không được tính.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -166,7 +180,11 @@ export function AggregateUnitsTable({
                     <Link
                       to={paths.project.path}
                       params={{ projectId: unit.scan.project_id }}
-                      search={{ tab: "findings" }}
+                      search={{
+                        tab: "findings",
+                        profile,
+                        research: research || undefined,
+                      }}
                       className="underline-offset-4 hover:underline"
                     >
                       {unit.scan.project_name}

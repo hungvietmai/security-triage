@@ -1,0 +1,143 @@
+import { useId, type ReactNode } from "react";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { DEFAULT_PROFILE } from "@/features/scans/api/create-scan";
+import { useScanProfiles } from "@/features/scans/api/get-scan-profiles";
+import {
+  ALL_PROFILES,
+  ALL_PROFILES_LABEL,
+  isStandardProfile,
+  profileName,
+  RESEARCH_PROFILES_LABEL,
+  STANDARD_PROFILES,
+} from "@/features/scans/utils/profiles";
+
+/** A checkbox that reveals the research, experimental, obsolete and intermediate profiles. */
+export function ResearchProfilesToggle({
+  checked,
+  onChange,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <input
+        id={id}
+        type="checkbox"
+        className="size-4 accent-primary"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <label htmlFor={id}>{RESEARCH_PROFILES_LABEL}</label>
+    </div>
+  );
+}
+
+/**
+ * The analysis configuration that statistics are limited to. Normal use offers the standard
+ * configurations and "every configuration"; the profiles stored scans used beyond those appear
+ * only with `showResearch`. A value outside the offered ones (a shared link) stays selectable.
+ */
+export function ProfileFilter({
+  value,
+  onChange,
+  showResearch,
+  projectId,
+  label = "Cấu hình phân tích",
+  allLabel = ALL_PROFILES_LABEL,
+  description,
+}: {
+  /** A profile, or ALL_PROFILES. */
+  value: string;
+  /** One call per user action, so a caller writing the URL never loses half of it. */
+  onChange: (next: { profile?: string; research?: boolean }) => void;
+  showResearch: boolean;
+  /** Research profiles are those of this project's scans. */
+  projectId?: string;
+  label?: string;
+  allLabel?: string;
+  description?: ReactNode;
+}) {
+  const id = useId();
+  const profiles = useScanProfiles({
+    projectId,
+    queryConfig: { enabled: showResearch },
+  });
+  const standard = Object.keys(STANDARD_PROFILES);
+  const research = showResearch
+    ? (profiles.data ?? []).filter((profile) => !isStandardProfile(profile))
+    : [];
+  const others = [
+    ...research,
+    ...(value !== ALL_PROFILES &&
+    !isStandardProfile(value) &&
+    !research.includes(value)
+      ? [value]
+      : []),
+  ];
+  return (
+    <div
+      className="flex flex-wrap items-start gap-x-6 gap-y-2"
+      role="group"
+      aria-label="Bộ lọc cấu hình phân tích"
+    >
+      <Field className="w-96 max-w-full">
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        <Select
+          value={value}
+          onValueChange={(profile) => onChange({ profile })}
+        >
+          <SelectTrigger id={id}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {standard.map((profile) => (
+              <SelectItem key={profile} value={profile}>
+                {profileName(profile)}
+              </SelectItem>
+            ))}
+            <SelectItem value={ALL_PROFILES}>{allLabel}</SelectItem>
+            {others.map((profile) => (
+              <SelectItem key={profile} value={profile}>
+                {profileName(profile)} (nghiên cứu, thử nghiệm)
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {description && <FieldDescription>{description}</FieldDescription>}
+      </Field>
+      <div className="pt-7">
+        <ResearchProfilesToggle
+          checked={showResearch}
+          onChange={(checked) =>
+            onChange({
+              research: checked,
+              // Hiding the research profiles leaves a hidden one selected no longer.
+              ...(!checked &&
+              value !== ALL_PROFILES &&
+              !isStandardProfile(value)
+                ? { profile: DEFAULT_PROFILE }
+                : {}),
+            })
+          }
+        />
+        {showResearch && profiles.isError && (
+          <p className="text-xs text-destructive">
+            Không tải được danh sách cấu hình: {profiles.error.message}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

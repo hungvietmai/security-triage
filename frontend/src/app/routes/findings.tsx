@@ -6,6 +6,8 @@ import { useProject } from "@/features/projects/api/get-project";
 import { AggregateUnitsFilterBar } from "@/features/scans/components/aggregate-units-filters";
 import { AggregateUnitsSummary } from "@/features/scans/components/aggregate-units-summary";
 import { AggregateUnitsTable } from "@/features/scans/components/aggregate-units-table";
+import { ProfileFilter } from "@/features/scans/components/profile-filter";
+import { ALL_PROFILES, profileChoice } from "@/features/scans/utils/profiles";
 import { isApiError } from "@/lib/api-client";
 
 const route = getRouteApi("/findings");
@@ -55,7 +57,8 @@ function ProjectFilter({
 export function FindingsRoute() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const { page, project, ...filters } = search;
+  const { page, project, profile, research, ...filters } = search;
+  const choice = profileChoice(profile);
   // Any filter change starts again from the first page.
   const update = (next: Partial<typeof search>) =>
     void navigate({ search: { ...search, page: 1, ...next } });
@@ -63,7 +66,23 @@ export function FindingsRoute() {
     <div className="space-y-6">
       <PageHeader
         title="Cảnh báo"
-        description="Mục cảnh báo của các lượt quét có kết quả, gộp theo vị trí. Mức ưu tiên là thứ tự rà, không phải nhãn đúng hay sai; mở một mục để xem bằng chứng và ghi kết luận."
+        description="Đơn vị cảnh báo của các lượt quét có kết quả, gộp theo vị trí trong từng lượt quét. Mức ưu tiên là thứ tự rà, không phải nhãn đúng hay sai; mở một mục để xem bằng chứng và ghi kết luận."
+      />
+      <ProfileFilter
+        value={choice}
+        showResearch={research ?? false}
+        projectId={project}
+        onChange={(next) =>
+          update({
+            ...next,
+            research: (next.research ?? research) || undefined,
+          })
+        }
+        description={
+          choice === ALL_PROFILES
+            ? "Mỗi cấu hình được tính riêng; một vị trí có thể xuất hiện một lần cho mỗi cấu hình."
+            : "Chỉ đơn vị cảnh báo của các lượt quét theo cấu hình này."
+        }
       />
       {project && (
         <ProjectFilter
@@ -71,11 +90,18 @@ export function FindingsRoute() {
           onClear={() => update({ project: undefined })}
         />
       )}
-      <AggregateUnitsSummary scope={filters.scope} projectId={project} />
+      <AggregateUnitsSummary
+        scope={filters.scope}
+        projectId={project}
+        profile={choice}
+        research={research}
+      />
       <AggregateUnitsFilterBar value={filters} onChange={update} />
       <AggregateUnitsTable
         filters={filters}
         projectId={project}
+        profile={choice}
+        research={research}
         page={page}
         onPageChange={(next) =>
           void navigate({ search: { ...search, page: next } })

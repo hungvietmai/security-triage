@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { profileSearch } from "@/app/routes/profile-search";
 import {
   FAMILIES,
   PATH_SEARCH_MAX,
@@ -27,6 +28,7 @@ export const findingsSearchSchema = z.object({
     .optional()
     .catch(undefined),
   project: z.uuid().optional().catch(undefined),
+  ...profileSearch,
   q: z.string().trim().min(1).max(PATH_SEARCH_MAX).optional().catch(undefined),
 });
 

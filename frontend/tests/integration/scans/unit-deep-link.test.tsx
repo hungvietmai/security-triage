@@ -103,7 +103,10 @@ describe("A link to one unit of a scan", () => {
 
   it("is where a row of the alerts page leads", async () => {
     const { scan, units } = seed();
-    const { user, router } = await renderApp("/findings");
+    // The alerts page of the scan's own configuration (the default view shows minimal-v0.3).
+    const { user, router } = await renderApp(
+      `/findings?profile=${scan.profile}`,
+    );
     await user.click(
       await main().findByRole("link", { name: "Mở mục src/other.js:12" }),
     );

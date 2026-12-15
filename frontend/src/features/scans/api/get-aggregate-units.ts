@@ -22,6 +22,7 @@ export function getAggregateUnits(
       offset: params.offset ?? 0,
       scope: params.scope ?? undefined,
       project_id: params.project_id ?? undefined,
+      profile: params.profile ?? undefined,
       list: params.list ?? undefined,
       family: params.family ?? undefined,
       tier: params.tier ?? undefined,

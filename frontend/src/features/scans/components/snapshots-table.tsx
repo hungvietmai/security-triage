@@ -20,6 +20,7 @@ import {
   type Snapshot,
 } from "@/features/scans/types";
 import { formatBytes } from "@/features/scans/utils/format-bytes";
+import { profileName } from "@/features/scans/utils/profiles";
 import { formatDateTime } from "@/utils/format";
 
 /** Why a snapshot cannot be scanned yet, or null when it can. */
@@ -100,7 +101,13 @@ export function SnapshotsTable({
               <TableCell>
                 {snapshot.latest_scan ? (
                   <>
-                    <span className="tabular-nums">{snapshot.scan_count}</span>
+                    {/* Every scan of the snapshot, of every configuration and state. */}
+                    <span
+                      className="tabular-nums"
+                      title="Mọi lượt quét của bản này, mọi cấu hình và trạng thái"
+                    >
+                      {snapshot.scan_count}
+                    </span>
                     {" · "}
                     <Link
                       to={paths.scan.path}
@@ -111,6 +118,9 @@ export function SnapshotsTable({
                       Lượt quét gần nhất:{" "}
                       {SCAN_STATUSES[snapshot.latest_scan.status]}
                     </Link>
+                    <p className="max-w-56 text-xs text-muted-foreground">
+                      {profileName(snapshot.latest_scan.profile)}
+                    </p>
                   </>
                 ) : (
                   <span className="text-muted-foreground">Chưa quét</span>

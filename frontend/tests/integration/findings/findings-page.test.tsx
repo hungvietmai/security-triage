@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import {
+  ALL_PROFILES_NOTE,
   OVERVIEW_SCOPE_NOTE,
   VERDICT_DISCLAIMER,
 } from "@/features/scans/types";
@@ -16,21 +17,27 @@ import {
   within,
 } from "@test/support/test-utils";
 
+const IMPROVED = "minimal-v0.3";
+const THESIS = "minimal-v0.2";
+
 /**
- * Two projects. The shop has two scans of one snapshot and profile: only the newer counts in the
- * `latest` scope. The warehouse has one scan of another snapshot.
+ * Two projects, every scan under the default configuration (minimal-v0.3). The shop has two scans
+ * of one snapshot: only the newer counts in the `latest` scope. The warehouse has one scan of
+ * another snapshot.
  */
 function seed() {
   const shop = makeProject({ name: "Cửa hàng" });
   const warehouse = makeProject({ name: "Kho hàng" });
   const older = makeScan({
     project_id: shop.id,
+    profile: IMPROVED,
     created_at: "2026-10-01T00:00:00Z",
     unit_counts: { P1: 1, P2: 0, U: 0, P3: 0, P4: 0 },
     disposition_counts: { review: 1, filtered: 0 },
   });
   const newer = makeScan({
     project_id: shop.id,
+    profile: IMPROVED,
     created_at: "2026-10-05T00:00:00Z",
     unit_counts: { P1: 1, P2: 1, U: 0, P3: 1, P4: 1 },
     disposition_counts: {
@@ -42,7 +49,7 @@ function seed() {
   });
   const other = makeScan({
     project_id: warehouse.id,
-    profile: "sql-injection-v0.10",
+    profile: IMPROVED,
     created_at: "2026-10-03T00:00:00Z",
     snapshot: {
       ...older.snapshot,
@@ -136,6 +143,8 @@ describe("The alerts page", () => {
     await main().findByRole("table", { name: "Mục cảnh báo" });
     expect(main().getByText(OVERVIEW_SCOPE_NOTE.latest)).toBeInTheDocument();
     expect(lastRequest().searchParams.get("scope")).toBe("latest");
+    // The default configuration, sent to /units as to /overview.
+    expect(lastRequest().searchParams.get("profile")).toBe(IMPROVED);
 
     // Review list first (by tier), then reference, then filtered and out of scope.
     const links = table()
@@ -191,10 +200,14 @@ describe("The alerts page", () => {
       main().getByRole("region", { name: "Số liệu tổng" }),
     );
     expect(
-      summary.getByText(/^Tính trên 2 lượt quét có kết quả\./),
+      summary.getByText(
+        /^Tính trên 2 lượt quét có kết quả được tính của Cấu hình cải tiến đang dùng \(mặc định\) · minimal-v0\.3, thuộc 2 bản mã nguồn\./,
+      ),
     ).toBeInTheDocument();
     expect(summary.getByText(VERDICT_DISCLAIMER)).toBeInTheDocument();
-    const lists = within(summary.getByLabelText("Kết quả phân tích"));
+    const lists = within(
+      summary.getByLabelText("Đơn vị cảnh báo theo danh sách"),
+    );
     expect(
       lists.getByText("Danh sách rà chính:").nextSibling,
     ).toHaveTextContent("2");
@@ -312,7 +325,9 @@ describe("The alerts page", () => {
     expect(lastRequest().searchParams.has("tier")).toBe(false);
     // The project's totals: one counted scan.
     expect(
-      main().getByText(/^Tính trên 1 lượt quét có kết quả\. .* và dự án/),
+      main().getByText(
+        /^Tính trên 1 lượt quét có kết quả được tính .* và dự án/,
+      ),
     ).toBeInTheDocument();
 
     await user.click(main().getByRole("button", { name: "Bỏ lọc dự án" }));
@@ -370,11 +385,13 @@ describe("The alerts page", () => {
   it("shows no counts, never zeros, when no scan has a result", async () => {
     const project = makeProject();
     db.projects = [project];
-    db.scans = [makeScan({ project_id: project.id, status: "failed" })];
+    db.scans = [
+      makeScan({ project_id: project.id, profile: IMPROVED, status: "failed" }),
+    ];
     await renderApp("/findings");
     expect(
       await main().findByText(
-        "Chưa có lượt quét nào có kết quả trong phạm vi này.",
+        /minimal-v0\.3 chưa có lượt quét nào có kết quả trong phạm vi này\.$/,
       ),
     ).toBeInTheDocument();
     const summary = within(
@@ -385,5 +402,142 @@ describe("The alerts page", () => {
     expect(
       await main().findByText("Không có mục nào khớp bộ lọc"),
     ).toBeInTheDocument();
+  });
+
+  it("lists each configuration apart and says a location may appear once per configuration", async () => {
+    const { newer, units } = seed();
+    // The shop's snapshot under the thesis's configuration: the same location, another unit.
+    const thesis = makeScan({
+      project_id: newer.project_id,
+      profile: THESIS,
+      snapshot: newer.snapshot,
+      created_at: "2026-10-06T00:00:00Z",
+      unit_counts: { P1: 1, P2: 0, U: 0, P3: 0, P4: 0 },
+      disposition_counts: { review: 1 },
+    });
+    db.scans.push(thesis);
+    const again = makeUnit({ path: units.run.path, unit_key: "again" });
+    db.units[thesis.id] = [again];
+
+    const { user, router } = await renderApp("/findings");
+    await main().findByRole("table", { name: "Mục cảnh báo" });
+    // The default configuration: the thesis's unit is not listed.
+    expect(
+      table().getAllByRole("link", { name: "Mở mục src/run.js:12" }),
+    ).toHaveLength(1);
+
+    await choose(user, "Cấu hình phân tích", "Tất cả cấu hình");
+    await waitFor(() =>
+      expect(router.state.location.search.profile).toBe("all"),
+    );
+    await waitFor(() =>
+      expect(
+        table().getAllByRole("link", { name: "Mở mục src/run.js:12" }),
+      ).toHaveLength(2),
+    );
+    expect(lastRequest().searchParams.has("profile")).toBe(false);
+    expect(
+      main().getByText(/tổng số mục không phải số vị trí lỗi duy nhất/),
+    ).toBeInTheDocument();
+    const summary = within(
+      main().getByRole("region", { name: "Số liệu tổng" }),
+    );
+    expect(summary.getByText(ALL_PROFILES_NOTE)).toBeInTheDocument();
+    const rows = within(
+      summary.getByRole("table", { name: "Số liệu theo cấu hình" }),
+    )
+      .getAllByRole("row")
+      .slice(1);
+    expect(
+      rows.map((row) => (row as HTMLTableRowElement).cells[0]?.textContent),
+    ).toEqual([
+      `Cấu hình cải tiến đang dùng (mặc định) · ${IMPROVED}`,
+      `Cấu hình thực nghiệm đề án · ${THESIS}`,
+    ]);
+    // No line adds the two configurations into one count of units.
+    expect(
+      summary.queryByLabelText("Đơn vị cảnh báo theo danh sách"),
+    ).not.toBeInTheDocument();
+
+    // A count of the table opens that configuration's list.
+    await user.click(
+      within(rows[1]!).getByRole("link", {
+        name: /^1 đơn vị Danh sách rà chính/,
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({
+        profile: THESIS,
+        list: "review",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        table()
+          .getAllByRole("link", { name: /^Mở mục / })
+          .map((link) => link.textContent),
+      ).toEqual(["src/run.js:12"]),
+    );
+    expect(Object.fromEntries(lastRequest().searchParams)).toMatchObject({
+      profile: THESIS,
+      list: "review",
+    });
+  });
+
+  it("opens from an overview number with the same configuration and list, and the same count", async () => {
+    seed();
+    const { user, router } = await renderApp("/");
+    const review = await main().findByText("Đơn vị cảnh báo cần rà", {
+      selector: "[data-slot=card-description]",
+    });
+    const card = within(review.closest("[data-slot=card]") as HTMLElement);
+    expect(await card.findByText("2")).toBeInTheDocument();
+    await user.click(
+      card.getByRole("link", {
+        name: "Mở danh sách rà chính ở trang Cảnh báo",
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/findings"),
+    );
+    expect(router.state.location.search).toMatchObject({
+      profile: IMPROVED,
+      list: "review",
+    });
+    await waitFor(() =>
+      expect(
+        table()
+          .getAllByRole("link", { name: /^Mở mục / })
+          .map((link) => link.textContent),
+      ).toEqual(["src/run.js:12", "lib/b.py:12"]),
+    );
+    expect(Object.fromEntries(lastRequest().searchParams)).toMatchObject({
+      profile: IMPROVED,
+      list: "review",
+    });
+    const summary = within(
+      main().getByRole("region", { name: "Số liệu tổng" }),
+    );
+    expect(
+      within(
+        summary.getByLabelText("Đơn vị cảnh báo theo danh sách"),
+      ).getByText("Danh sách rà chính:").nextSibling,
+    ).toHaveTextContent("2");
+  });
+
+  it("names the configuration that has results when the chosen one has none", async () => {
+    seed();
+    await renderApp(`/findings?profile=${THESIS}`);
+    expect(
+      await main().findByText(
+        new RegExp(
+          `minimal-v0\\.2 chưa có lượt quét nào có kết quả trong phạm vi này\\. Cấu hình có kết quả: .*${IMPROVED}`,
+        ),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      await main().findByText("Không có mục nào khớp bộ lọc"),
+    ).toBeInTheDocument();
+    expect(lastRequest().searchParams.get("profile")).toBe(THESIS);
   });
 });
