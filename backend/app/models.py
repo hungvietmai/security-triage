@@ -9,6 +9,7 @@ from app.features.projects.models import Project
 from app.features.reviews.models import UnitReview
 from app.features.scans.models import Scan, ToolRun
 from app.features.sources.models import SourceSnapshot
+from app.features.storage.models import StorageDeletion
 from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
 
 __all__ = [
@@ -17,6 +18,7 @@ __all__ = [
     "Project",
     "Scan",
     "SourceSnapshot",
+    "StorageDeletion",
     "ToolRun",
     "UnitAssessment",
     "UnitFinding",

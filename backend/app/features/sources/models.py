@@ -13,10 +13,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.core.models import Identity
+from app.core.models import Identity, Lifecycle
 
 
-class SourceSnapshot(Identity, Base):
+class SourceSnapshot(Identity, Lifecycle, Base):
     """An immutable source archive in object storage, named by coordinate or uploaded."""
 
     __tablename__ = "source_snapshots"

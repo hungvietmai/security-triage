@@ -6,12 +6,12 @@ from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, Uniq
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.core.models import JSON_VALUE, Identity
+from app.core.models import JSON_VALUE, Identity, Lifecycle
 
 SCAN_STATUSES = ("queued", "running", "completed", "partial", "failed", "interrupted", "cancelled")
 
 
-class Scan(Identity, Base):
+class Scan(Identity, Lifecycle, Base):
     """One analysis request over a snapshot, executed by the run_scan worker task.
 
     Terminal states are kept apart: `completed` (every step completed), `partial` (some steps did
