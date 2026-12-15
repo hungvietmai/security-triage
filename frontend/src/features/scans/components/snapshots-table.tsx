@@ -103,7 +103,7 @@ export function SnapshotsTable({
             Kích thước
           </TableHead>
           <TableHead className="hidden xl:table-cell">Tạo lúc</TableHead>
-          <TableHead className="hidden md:table-cell">Lượt quét</TableHead>
+          <TableHead>Lượt quét</TableHead>
           <TableHead>
             <span className="sr-only">Hành động</span>
           </TableHead>
@@ -174,7 +174,7 @@ export function SnapshotsTable({
                   </TooltipContent>
                 </Tooltip>
               </TableCell>
-              <TableCell className="hidden max-w-60 min-w-44 whitespace-normal md:table-cell">
+              <TableCell className="max-w-60 min-w-44 whitespace-normal">
                 <LatestScan snapshot={snapshot} />
               </TableCell>
               <TableCell className="whitespace-normal">

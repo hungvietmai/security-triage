@@ -105,16 +105,19 @@ export function ProjectsRoute() {
       />
       <FilterBar
         className="lg:items-center"
+        // Nothing when the list failed: the error and its retry are below.
         end={
-          total === undefined ? (
+          projects.isPending ? (
             <Skeleton className="h-5 w-20" />
           ) : (
-            <span className="text-sm text-muted-foreground tabular-nums">
-              <span className="font-semibold text-foreground">
-                {total.toLocaleString("vi-VN")}
-              </span>{" "}
-              dự án
-            </span>
+            total !== undefined && (
+              <span className="text-sm text-muted-foreground tabular-nums">
+                <span className="font-semibold text-foreground">
+                  {total.toLocaleString("vi-VN")}
+                </span>{" "}
+                dự án
+              </span>
+            )
           )
         }
       >
