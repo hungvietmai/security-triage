@@ -23,6 +23,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { paths } from "@/config/paths";
 
@@ -73,6 +74,11 @@ function isActive(pathname: string, to: string) {
 
 export function AppSidebar({ footer }: { footer?: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // On phones the sidebar is a sheet: close it once a destination is chosen.
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeOnMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -80,7 +86,7 @@ export function AppSidebar({ footer }: { footer?: ReactNode }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link to={paths.dashboard.path}>
+              <Link to={paths.dashboard.path} onClick={closeOnMobile}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
                   <ShieldCheckIcon className="size-4" />
                 </div>
@@ -110,7 +116,7 @@ export function AppSidebar({ footer }: { footer?: ReactNode }) {
                       isActive={isActive(pathname, route.path)}
                       tooltip={route.label}
                     >
-                      <Link to={route.path}>
+                      <Link to={route.path} onClick={closeOnMobile}>
                         <Icon />
                         <span>{route.label}</span>
                       </Link>

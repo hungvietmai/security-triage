@@ -25,7 +25,7 @@ export function ScanStatusBadge({
       pulse={status === "running"}
       className={className}
     >
-      {SCAN_STATUSES[status]}
+      <span data-status={status}>{SCAN_STATUSES[status]}</span>
     </ToneBadge>
   );
 }

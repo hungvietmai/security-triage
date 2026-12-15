@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -60,6 +61,7 @@ export function ProfileFilter({
   fallback = DEFAULT_PROFILE,
   description,
   unknown = false,
+  className,
 }: {
   /** A profile, or ALL_PROFILES. */
   value: string;
@@ -76,6 +78,7 @@ export function ProfileFilter({
   description?: ReactNode;
   /** The API does not know `value` (404): named as such, not as a research configuration. */
   unknown?: boolean;
+  className?: string;
 }) {
   const id = useId();
   const profiles = useScanProfiles({
@@ -96,7 +99,10 @@ export function ProfileFilter({
   ];
   return (
     <div
-      className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl bg-card p-4 shadow-xs ring-1 ring-border"
+      className={cn(
+        "flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl bg-card p-4 shadow-xs ring-1 ring-border",
+        className,
+      )}
       role="group"
       aria-label="Bộ lọc cấu hình phân tích"
     >
@@ -130,7 +136,7 @@ export function ProfileFilter({
         </Select>
         {description && <FieldDescription>{description}</FieldDescription>}
       </Field>
-      <div className="pt-7">
+      <div className="space-y-1 sm:pt-7">
         <ResearchProfilesToggle
           checked={showResearch}
           onChange={(checked) =>

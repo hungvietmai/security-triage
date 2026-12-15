@@ -80,7 +80,7 @@ const TAB_ICONS: Record<ProjectTab, LucideIcon> = {
 // The workflow of a project, step by step, each with the tab that holds it.
 const NEXT_STEPS: { text: string; tab: ProjectTab; link: string }[] = [
   {
-    text: "Chọn nguồn và tạo scan trong thông tin dự án.",
+    text: "Chọn nguồn và tạo scan bằng nút “Tạo scan” ở đầu trang.",
     tab: "sources",
     link: "Bản mã nguồn của dự án",
   },
