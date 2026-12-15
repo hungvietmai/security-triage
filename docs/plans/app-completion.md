@@ -739,3 +739,30 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - `demo-smoke`: 2/2;
   - `api`, `worker`, `frontend` không có lỗi và không khởi động lại.
 - **CI ở `57b3fb1`:** run `49538348462`, mọi job đạt.
+
+### 4.6 Bản sửa phiếu thẩm định, môi trường tập dượt và đóng băng (15/12/2026, 20:28–20:45)
+
+- **Bản sửa cuối.**
+  - Lượt rà độc lập toàn hệ thống theo tám tiêu chí: sáu tiêu chí đạt, hai đạt một phần, vì một lỗi: thẻ "Phiếu
+    thẩm định" của lượt quét đã lưu trữ ghi 0/0. Lỗi được sửa ở `61b2aba`, kèm kiểm thử hồi quy.
+  - Tài liệu bị lệch được sửa ở `0e33319`.
+  - PostgreSQL: 90 test liên quan đạt. Hook pre-push: backend 3 721 đạt, frontend 302 đạt.
+- **Triển khai `0e33319` lên demo.**
+  - Sao lưu ở `D:\st-audit\app-completion\deploy-2026-12-15f\`: dump SHA-256 `4764A21D…2DE5B5E`, khôi phục thử
+    đúng số dòng.
+  - Image mới: api `4b6e958b…`, worker `dd4e0800…`; frontend giữ nguyên `a779a30a…`.
+  - Hai lượt quét lưu trữ nay đếm đúng: 3 đơn vị và 5 đơn vị.
+  - Đối chiếu 43/0, toàn vẹn sạch, `demo-smoke` 2/2. Mã băm hai bộ đọc không đổi.
+- **Môi trường tập dượt** (`st-app`, script ngoài kho `D:\st-audit\rehearsal\`):
+  - chạy đúng ID image của demo, có PostgreSQL, Redis, SeaweedFS, worker và volume riêng;
+  - dữ liệu nạp từ chính bản sao lưu `deploy-2026-12-15f`. Đó cũng là phép kiểm khôi phục của bản sao lưu demo:
+    sau khi nạp, số đối tượng 98 821 và số dòng bằng demo, đối chiếu 43/0, toàn vẹn sạch, Tổng quan giống hệt;
+  - đi lại toàn bộ kịch bản bằng trình duyệt tự động (`walk-demo-script.mjs`), gồm bước 0–7 và câu hỏi về việc
+    lọc: 24/24 phép kiểm đạt, lượt quét mẫu 305 giây;
+  - `reset` (76 giây) đưa môi trường về đúng trạng thái ban đầu: 0 kết luận, 0 dự án tải lên sót lại, 98 821 đối
+    tượng, đối chiếu 43/0, toàn vẹn sạch;
+  - demo chính thức không đổi trong suốt buổi tập: 300 dự án, 1 784 lượt quét, 0 kết luận, 98 821 đối tượng.
+- **Đóng băng.**
+  - Phiên bản ứng dụng của demo: `0e33319`.
+  - Dữ liệu demo: bản sao lưu `deploy-2026-12-15f`.
+  - Từ đây chỉ sửa tiếp khi có lỗi thật ảnh hưởng tới buổi bảo vệ.

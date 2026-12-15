@@ -35,6 +35,27 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 3. Chuẩn bị thư mục mẫu [mau-tai-len/](mau-tai-len/README.md) để tải lên trực tiếp.
 4. Mở trình duyệt ở <http://127.0.0.1:5173>, cửa sổ rộng ≥ 1280 px, giao diện sáng.
 
+### Tập dượt (không trên bản trình diễn chính thức)
+
+Bước 3, 5 và 7 ghi dữ liệu: tải lên, kết luận thẩm định có lịch sử, xóa. Ứng dụng không có thao tác xóa hay sửa
+kết luận. Vì vậy chỉ tập trên **môi trường tập dượt**, đừng tập trên bản trình diễn chính thức.
+
+- **Môi trường:** project Compose `st-app`, chạy đúng image của bản trình diễn trên bản sao dữ liệu của nó.
+  PostgreSQL, Redis, SeaweedFS, worker và volume đều riêng.
+  - Giao diện: <http://127.0.0.1:25173>.
+  - API: <http://127.0.0.1:28000/api/v1>.
+- **Lệnh** (trên máy chạy demo; script nằm ngoài kho):
+  ```powershell
+  powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action start    # bật, giữ dữ liệu hiện có
+  powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action reset    # về đúng dữ liệu đã đóng băng (~1,5 phút)
+  powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action status   # sẵn sàng và số dòng
+  powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action stop     # tắt, giữ volume
+  ```
+- **Sau mỗi lần tập:** chạy `reset`. Lệnh này phục hồi CSDL và kho đối tượng từ bản sao lưu đóng băng của bản
+  trình diễn, rồi xóa Redis.
+- Hai stack dùng chung máy. Tắt môi trường tập dượt trước buổi bảo vệ (`stop`) để worker của bản chính thức chạy
+  nhanh nhất.
+
 ## 1. Tổng quan hệ thống (1 phút)
 
 - **Nói:** ứng dụng gộp cảnh báo của Semgrep, CodeQL, Bandit và ESLint theo vị trí trong mã, xếp thứ tự
