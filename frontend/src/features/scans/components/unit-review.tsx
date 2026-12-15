@@ -44,7 +44,7 @@ import { formatDateTime } from "@/utils/format";
 
 function ReviewEntry({ review }: { review: UnitReviewRecord }) {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <VerdictBadge verdict={review.verdict} />
         <span className="text-muted-foreground">
@@ -55,7 +55,9 @@ function ReviewEntry({ review }: { review: UnitReviewRecord }) {
         </span>
       </div>
       {review.note && (
-        <p className="text-sm break-words whitespace-pre-wrap">{review.note}</p>
+        <p className="rounded-md bg-muted/50 px-2.5 py-1.5 text-sm break-words whitespace-pre-wrap">
+          {review.note}
+        </p>
       )}
     </div>
   );
@@ -81,7 +83,7 @@ function ReviewHistory({ history }: { history: UnitReviewRecord[] }) {
         <ol
           id={listId}
           aria-label="Lịch sử thẩm định, mới nhất trước"
-          className="space-y-3 border-l pl-3"
+          className="space-y-3 border-l-2 border-dashed pl-3"
         >
           {history.map((review) => (
             <li key={review.id}>
@@ -138,13 +140,13 @@ function ReviewForm({ scanId, unitId }: { scanId: string; unitId: string }) {
                 value={field.value ?? ""}
                 onValueChange={(value) => field.onChange(value as Verdict)}
                 aria-invalid={fieldState.invalid}
-                className="flex flex-wrap gap-4"
+                className="flex flex-wrap gap-2"
               >
                 {(Object.keys(VERDICTS) as Verdict[]).map((verdict) => (
                   <Field
                     key={verdict}
                     orientation="horizontal"
-                    className="w-auto"
+                    className="w-auto gap-2 rounded-lg bg-card px-3 py-2 ring-1 ring-border transition-colors has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:ring-primary/60"
                   >
                     <RadioGroupItem
                       value={verdict}
@@ -259,15 +261,17 @@ function UnitReviewBody({
           retrying={reviews.isFetching}
         />
       ) : reviews.data.current ? (
-        <div className="space-y-2">
-          <h4 className="text-sm font-medium">Kết luận hiện tại</h4>
+        <div className="space-y-2 rounded-lg bg-card p-3 ring-1 ring-border">
+          <h4 className="text-xs font-medium text-muted-foreground">
+            Kết luận hiện tại
+          </h4>
           <ReviewEntry review={reviews.data.current} />
           {reviews.data.history.length > 1 && (
             <ReviewHistory history={reviews.data.history} />
           )}
         </div>
       ) : (
-        <p className="text-sm">
+        <p className="rounded-lg bg-card px-3 py-2 text-sm ring-1 ring-border">
           <VerdictBadge verdict={null} />: chưa người rà nào ghi kết luận cho
           mục này.
         </p>
@@ -293,13 +297,22 @@ export function UnitReview({
   return (
     <section
       aria-label="Phiếu thẩm định của người rà"
-      className="space-y-3 rounded-md border border-dashed p-3"
+      className="space-y-4 rounded-xl border-2 border-dashed border-primary/30 bg-primary/[0.03] p-4"
     >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <UserCheckIcon className="size-4" aria-hidden />
-        Phiếu thẩm định
-      </h3>
-      <p className="text-sm text-muted-foreground">{VERDICT_DISCLAIMER}</p>
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+        >
+          <UserCheckIcon className="size-4" />
+        </span>
+        <div className="min-w-0 space-y-0.5">
+          <h3 className="text-sm leading-6 font-semibold">Phiếu thẩm định</h3>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {VERDICT_DISCLAIMER}
+          </p>
+        </div>
+      </div>
       {status === undefined ? (
         scan.isError ? (
           <QueryError

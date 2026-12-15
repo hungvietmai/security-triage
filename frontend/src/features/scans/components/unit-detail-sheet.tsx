@@ -1,5 +1,7 @@
-import { type ReactNode, useState } from "react";
+import { FileCodeIcon, FileSearchIcon, XIcon } from "lucide-react";
+import { useState } from "react";
 import { QueryError } from "@/components/common/query-error";
+import { TableFrame } from "@/components/common/table-frame";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -19,9 +21,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useUnit } from "@/features/scans/api/get-unit";
+import { BreakableText } from "@/features/scans/components/breakable-text";
 import { FilterAssumptions } from "@/features/scans/components/filter-assumptions";
 import { PolicyDossier } from "@/features/scans/components/policy-dossier";
 import { SarifResultSheet } from "@/features/scans/components/sarif-result-sheet";
+import {
+  CodeFrame,
+  Detail,
+  SheetBlock,
+  SheetSubheading,
+} from "@/features/scans/components/sheet-parts";
+import { TierBadge } from "@/features/scans/components/tier-badge";
 import { UnitReview } from "@/features/scans/components/unit-review";
 import {
   ASSUMPTION_STATUSES,
@@ -41,14 +51,7 @@ import {
 import { getDataFlows } from "@/features/scans/utils/data-flows";
 import { isApiError } from "@/lib/api-client";
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <dt className="font-medium">{label}</dt>
-      <dd className="break-words text-muted-foreground">{children}</dd>
-    </div>
-  );
-}
+const CELL = "whitespace-normal align-top";
 
 function FindingEvidence({
   finding,
@@ -61,15 +64,29 @@ function FindingEvidence({
   const run = finding.sarif_run_index ?? null;
   const result = finding.sarif_result_index ?? null;
   return (
-    <article className="space-y-3 rounded-md border p-3">
-      <h4 className="font-medium">
-        {finding.tool} · {finding.raw_rule_id ?? finding.rule_id}
-      </h4>
+    <article className="space-y-3 rounded-lg p-3.5 ring-1 ring-border">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h4 className="min-w-0 font-mono text-[13px] font-medium break-all">
+          {finding.tool} · {finding.raw_rule_id ?? finding.rule_id}
+        </h4>
+        {/* The same alert in the scan's /report.sarif, with its securityTriage reason. */}
+        {run !== null && result !== null && (
+          <Button
+            variant="outline"
+            size="xs"
+            aria-label={`Mở kết quả SARIF của ${finding.raw_id ?? finding.id}`}
+            onClick={() => onTrace({ run, result, rawId: finding.raw_id })}
+          >
+            <FileSearchIcon data-icon="inline-start" />
+            Mở kết quả trong report.sarif
+          </Button>
+        )}
+      </div>
       <p className="break-words">{finding.message}</p>
-      <p className="font-mono text-xs break-all">
+      <p className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted/70 px-2 py-1 font-mono text-xs break-all">
         {finding.file_path ?? "Không rõ file"}:{finding.start_line ?? "—"}
       </p>
-      <dl className="grid gap-2 text-xs sm:grid-cols-2">
+      <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <Detail label="CWE do công cụ báo">
           {finding.cwe_ids.join(", ") || "Công cụ không gắn CWE"}
         </Detail>
@@ -92,37 +109,32 @@ function FindingEvidence({
             names the tool run, and with it the raw SARIF, that the alert came from. */}
         <Detail label="Ngôn ngữ">{finding.language}</Detail>
         <Detail label="Mã trong SARIF của công cụ (raw_id)">
-          <span className="font-mono break-all">{finding.raw_id ?? "—"}</span>
+          <span className="font-mono text-xs break-all">
+            {finding.raw_id ?? "—"}
+          </span>
         </Detail>
       </dl>
-      {/* The same alert in the scan's /report.sarif, with its securityTriage reason. */}
-      {run !== null && result !== null && (
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={`Mở kết quả SARIF của ${finding.raw_id ?? finding.id}`}
-          onClick={() => onTrace({ run, result, rawId: finding.raw_id })}
-        >
-          Mở kết quả trong report.sarif
-        </Button>
-      )}
-      <h5 className="font-medium">Vết dữ liệu</h5>
-      {flows.length === 0 ? (
-        <p className="text-muted-foreground">công cụ không cung cấp vết</p>
-      ) : (
-        flows.map((steps, index) => (
-          <div key={index}>
-            <p className="text-xs text-muted-foreground">Vết {index + 1}</p>
-            <ol className="list-decimal space-y-2 pl-5">
-              {steps.map((step, stepIndex) => (
-                <li key={stepIndex} className="break-words">
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))
-      )}
+      <div className="space-y-2 border-t pt-3">
+        <h5 className="text-[13px] font-semibold">Vết dữ liệu</h5>
+        {flows.length === 0 ? (
+          <p className="text-muted-foreground">công cụ không cung cấp vết</p>
+        ) : (
+          flows.map((steps, index) => (
+            <div key={index} className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Vết {index + 1}
+              </p>
+              <ol className="list-decimal space-y-1.5 rounded-lg bg-muted/50 py-2.5 pr-3 pl-8 text-xs leading-relaxed marker:text-muted-foreground">
+                {steps.map((step, stepIndex) => (
+                  <li key={stepIndex} className="break-words">
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        )}
+      </div>
     </article>
   );
 }
@@ -166,7 +178,7 @@ function mark(value: boolean | null) {
 function G6Evidence({ record }: { record: G6Record }) {
   const others = record.scope.others_in_call;
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <ul className="space-y-1" aria-label="Điều kiện G6">
         {/* In the order G6 checks them; a condition this version does not know comes last. */}
         {[
@@ -218,82 +230,88 @@ function ReasonLedger({ reasons }: { reasons: Reason[] }) {
   const withFlows = reasons.some((reason) => (reason.flows ?? []).length > 0);
   const withG6 = reasons.some((reason) => reason.g6 !== undefined);
   return (
-    <div>
-      <h4 className="font-medium">Lý do báo và trạng thái</h4>
-      <Table aria-label="Lý do báo và trạng thái">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="whitespace-normal">
-              Công cụ · luật, mã cảnh báo gốc
-            </TableHead>
-            <TableHead className="whitespace-normal">Khẳng định</TableHead>
-            <TableHead className="whitespace-normal">Trạng thái</TableHead>
-            <TableHead className="whitespace-normal">
-              Bác bỏ bởi / vì sao còn giữ
-            </TableHead>
-            {withFlows && (
-              <TableHead className="whitespace-normal">Luồng (nguồn)</TableHead>
-            )}
-            {withG6 && (
-              <TableHead className="whitespace-normal">Bằng chứng G6</TableHead>
-            )}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {reasons.map((reason) => (
-            <TableRow key={reason.raw_id}>
-              {/* raw_id names the alert in the SARIF the tool wrote; the sheet's raw alerts open
-                  it in /report.sarif. Cells wrap so the row fits the sheet without scrolling. */}
-              <TableCell className="wrap-anywhere whitespace-normal">
-                {reason.tool} · {reason.rule_id}
-                <span className="block font-mono text-xs text-muted-foreground">
-                  {reason.raw_id}
-                </span>
-              </TableCell>
-              <TableCell className="whitespace-normal">
-                {CLAIM_FAMILIES[reason.claim_family ?? ""] ??
-                  reason.claim_family ??
-                  "—"}
-              </TableCell>
-              <TableCell className="whitespace-normal">
-                {REASON_STATUSES[reason.status] ?? reason.status}
-              </TableCell>
-              <TableCell className="whitespace-normal">
-                {reason.refuted_by
-                  ? (FILTER_RULES[reason.refuted_by] ?? reason.refuted_by)
-                  : (KEPT_REASONS[reason.kept_because ?? ""] ??
-                    reason.kept_because ??
-                    "—")}
-              </TableCell>
+    <div className="space-y-2">
+      <SheetSubheading>Lý do báo và trạng thái</SheetSubheading>
+      <TableFrame className="text-xs shadow-none">
+        <Table aria-label="Lý do báo và trạng thái">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="pl-3 whitespace-normal">
+                Công cụ · luật, mã cảnh báo gốc
+              </TableHead>
+              <TableHead className="whitespace-normal">Khẳng định</TableHead>
+              <TableHead className="whitespace-normal">Trạng thái</TableHead>
+              <TableHead className="whitespace-normal">
+                Bác bỏ bởi / vì sao còn giữ
+              </TableHead>
               {withFlows && (
-                <TableCell className="whitespace-normal">
-                  {(reason.flows ?? []).length === 0 ? (
-                    "—"
-                  ) : (
-                    <ul className="space-y-1">
-                      {(reason.flows ?? []).map((flow) => (
-                        // Two sources may share a line; the column keeps the keys apart.
-                        <li
-                          key={`${flow.source.path}:${flow.source.startLine}:${flow.source.startColumn ?? ""}`}
-                          className="wrap-anywhere"
-                        >
-                          {flow.source.path}:{flow.source.startLine} ·{" "}
-                          {REASON_STATUSES[flow.status] ?? flow.status}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </TableCell>
+                <TableHead className="whitespace-normal">
+                  Luồng (nguồn)
+                </TableHead>
               )}
               {withG6 && (
-                <TableCell className="whitespace-normal">
-                  {reason.g6 ? <G6Evidence record={reason.g6} /> : "—"}
-                </TableCell>
+                <TableHead className="whitespace-normal">
+                  Bằng chứng G6
+                </TableHead>
               )}
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {reasons.map((reason) => (
+              <TableRow key={reason.raw_id}>
+                {/* raw_id names the alert in the SARIF the tool wrote; the sheet's raw alerts open
+                    it in /report.sarif. Cells wrap so the row fits the sheet without scrolling. */}
+                <TableCell className={`${CELL} pl-3 wrap-anywhere`}>
+                  {reason.tool} · {reason.rule_id}
+                  <span className="block font-mono text-xs text-muted-foreground">
+                    {reason.raw_id}
+                  </span>
+                </TableCell>
+                <TableCell className={CELL}>
+                  {CLAIM_FAMILIES[reason.claim_family ?? ""] ??
+                    reason.claim_family ??
+                    "—"}
+                </TableCell>
+                <TableCell className={CELL}>
+                  {REASON_STATUSES[reason.status] ?? reason.status}
+                </TableCell>
+                <TableCell className={CELL}>
+                  {reason.refuted_by
+                    ? (FILTER_RULES[reason.refuted_by] ?? reason.refuted_by)
+                    : (KEPT_REASONS[reason.kept_because ?? ""] ??
+                      reason.kept_because ??
+                      "—")}
+                </TableCell>
+                {withFlows && (
+                  <TableCell className={CELL}>
+                    {(reason.flows ?? []).length === 0 ? (
+                      "—"
+                    ) : (
+                      <ul className="space-y-1">
+                        {(reason.flows ?? []).map((flow) => (
+                          // Two sources may share a line; the column keeps the keys apart.
+                          <li
+                            key={`${flow.source.path}:${flow.source.startLine}:${flow.source.startColumn ?? ""}`}
+                            className="wrap-anywhere"
+                          >
+                            {flow.source.path}:{flow.source.startLine} ·{" "}
+                            {REASON_STATUSES[flow.status] ?? flow.status}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </TableCell>
+                )}
+                {withG6 && (
+                  <TableCell className={CELL}>
+                    {reason.g6 ? <G6Evidence record={reason.g6} /> : "—"}
+                  </TableCell>
+                )}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableFrame>
     </div>
   );
 }
@@ -317,15 +335,9 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
     ? candidate.unit_ids.length
     : 1;
   return (
-    <section className="space-y-3">
-      <h3 className="font-semibold">Thẩm định</h3>
-      <dl className="space-y-3">
-        <Detail label="Nhóm phân tích">
-          {unit.analysis_family
-            ? FAMILIES[unit.analysis_family]
-            : "Chưa ghi nhận nhóm"}
-        </Detail>
-        <Detail label="Kết quả">
+    <SheetBlock title="Thẩm định">
+      <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+        <Detail label="Kết quả" wide>
           {filtered
             ? "Đã lọc khỏi danh sách rà chính. Cảnh báo gốc vẫn được giữ ở bên dưới."
             : outside
@@ -346,23 +358,23 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
           {EVIDENCE_STATES[unit.evidence_state]}
         </Detail>
         {unit.kept_because.length > 0 && (
-          <Detail label="Vì sao được giữ">
+          <Detail label="Vì sao được giữ" wide>
             {unit.kept_because
               .map((code) => KEPT_REASONS[code] ?? code)
               .join("; ")}
           </Detail>
         )}
         {filtered && (
-          <Detail label="Quy tắc lọc">
+          <Detail label="Quy tắc lọc" wide>
             {FILTER_RULES[unit.filter_rule ?? ""] ?? unit.filter_rule}
           </Detail>
         )}
-        <Detail label="Lý do">
+        <Detail label="Lý do" wide>
           {typeof record?.reason === "string"
             ? record.reason
             : "Lượt quét này chưa có bước thẩm định."}
         </Detail>
-        <Detail label="Ứng viên">
+        <Detail label="Ứng viên" wide>
           {members > 1
             ? `Cùng một lời gọi với ${members - 1} đơn vị khác; `
             : "Một đơn vị; "}
@@ -374,81 +386,118 @@ function Adjudication({ unit }: { unit: UnitDetail }) {
       </dl>
       {reasons.length > 0 && <ReasonLedger reasons={reasons} />}
       {crosscheck !== null && (
-        <div>
-          <h4 className="font-medium">Bằng chứng đối chiếu</h4>
-          <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
-            {JSON.stringify(crosscheck, null, 2)}
-          </pre>
+        <div className="space-y-2">
+          <SheetSubheading>Bằng chứng đối chiếu</SheetSubheading>
+          <CodeFrame>{JSON.stringify(crosscheck, null, 2)}</CodeFrame>
         </div>
       )}
       {evidence.length > 0 && (
-        <div>
-          <h4 className="font-medium">Bằng chứng lọc</h4>
-          <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
-            {JSON.stringify(evidence, null, 2)}
-          </pre>
+        <div className="space-y-2">
+          <SheetSubheading>Bằng chứng lọc</SheetSubheading>
+          <CodeFrame>{JSON.stringify(evidence, null, 2)}</CodeFrame>
         </div>
       )}
-    </section>
+    </SheetBlock>
+  );
+}
+
+/**
+ * What the unit is and where: its tier, analysis family and location, on the sheet's head so
+ * every block below reads as about this place.
+ */
+function UnitHeading({ unit }: { unit: UnitDetail }) {
+  return (
+    <div className="space-y-3 rounded-xl bg-card p-4 shadow-xs ring-1 ring-border">
+      <div className="flex min-w-0 items-start gap-2.5">
+        <TierBadge tier={unit.priority} className="mt-0.5" />
+        <p className="min-w-0 font-mono text-sm leading-relaxed font-medium break-words">
+          <BreakableText
+            text={`${unit.path ?? "Không rõ file"}:${unit.start_line ?? "—"}`}
+          />
+        </p>
+      </div>
+      <dl className="grid gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-3">
+        <Detail label="Nhóm phân tích">
+          {unit.analysis_family
+            ? FAMILIES[unit.analysis_family]
+            : "Chưa ghi nhận nhóm"}
+        </Detail>
+        <Detail label="Hàm sink" mono>
+          {unit.sink_kind ?? "Chưa xác định"}
+        </Detail>
+        <Detail label="Công cụ đã báo">{unit.tools.join(", ") || "—"}</Detail>
+      </dl>
+    </div>
   );
 }
 
 function UnitEvidence({ scanId, unit }: { scanId: string; unit: UnitDetail }) {
   const [position, setPosition] = useState<SarifPosition | null>(null);
   return (
-    <div className="space-y-6 p-4 pt-0">
+    <div className="space-y-4 px-4 pb-6 sm:px-5">
+      <UnitHeading unit={unit} />
       <Adjudication unit={unit} />
       <UnitReview scanId={scanId} unitId={unit.id} />
       {unit.disposition === "filtered" && (
         <FilterAssumptions scanId={scanId} unitId={unit.id} />
       )}
       <PolicyDossier scanId={scanId} unitId={unit.id} />
-      <section className="space-y-3">
-        <h3 className="font-semibold">Quyết định</h3>
-        <dl className="space-y-3">
-          <Detail label="decision_id">{unit.decision_id}</Detail>
-          <Detail label="reason">{unit.reason}</Detail>
-          <Detail label="matched_conditions">
+      <SheetBlock title="Quyết định">
+        <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+          <Detail label="decision_id" mono>
+            {unit.decision_id}
+          </Detail>
+          <Detail label="matched_conditions" mono wide>
             {unit.matched_conditions.join(", ") || "Không có điều kiện khớp"}
           </Detail>
-          <Detail label="unknown_fields">
+          <Detail label="reason" wide>
+            {unit.reason}
+          </Detail>
+          <Detail label="unknown_fields" wide>
             {unit.unknown_fields.join(", ") ||
               "Không ghi nhận trường chưa biết"}
           </Detail>
         </dl>
-        <Table aria-label="predicate_values">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Điều kiện</TableHead>
-              <TableHead>Giá trị</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {Object.entries(unit.predicate_values).map(([predicate, value]) => (
-              <TableRow key={predicate}>
-                <TableCell className="whitespace-normal">{predicate}</TableCell>
-                <TableCell>{value ? "Đúng" : "Sai"}</TableCell>
+        <TableFrame className="shadow-none [&_td]:py-1.5">
+          <Table aria-label="predicate_values">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-3">Điều kiện</TableHead>
+                <TableHead className="pr-3">Giá trị</TableHead>
               </TableRow>
-            ))}
-            {Object.keys(unit.predicate_values).length === 0 && (
-              <TableRow>
-                <TableCell colSpan={2}>Không có giá trị điều kiện</TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {Object.entries(unit.predicate_values).map(
+                ([predicate, value]) => (
+                  <TableRow key={predicate}>
+                    <TableCell className="pl-3 font-mono text-xs whitespace-normal">
+                      {predicate}
+                    </TableCell>
+                    <TableCell className="pr-3">
+                      {value ? "Đúng" : "Sai"}
+                    </TableCell>
+                  </TableRow>
+                ),
+              )}
+              {Object.keys(unit.predicate_values).length === 0 && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={2} className="pl-3 text-muted-foreground">
+                    Không có giá trị điều kiện
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableFrame>
         {unit.blocker_proof && (
-          <div>
-            <h4 className="font-medium">blocker_proof</h4>
-            <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
-              {JSON.stringify(unit.blocker_proof, null, 2)}
-            </pre>
+          <div className="space-y-2">
+            <SheetSubheading>blocker_proof</SheetSubheading>
+            <CodeFrame>{JSON.stringify(unit.blocker_proof, null, 2)}</CodeFrame>
           </div>
         )}
-      </section>
-      <section className="space-y-3">
-        <h3 className="font-semibold">Bằng chứng</h3>
-        <dl className="space-y-3">
+      </SheetBlock>
+      <SheetBlock title="Bằng chứng">
+        <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
           <Detail label="source_types">
             {unit.source_types.join(", ") || "Chưa xác định"}
           </Detail>
@@ -466,16 +515,22 @@ function UnitEvidence({ scanId, unit }: { scanId: string; unit: UnitDetail }) {
           <Detail label="Mapping">{unit.mapping_status}</Detail>
         </dl>
         {unit.finding_evidence.length > 0 && (
-          <div>
-            <h4 className="font-medium">Bằng chứng từng cảnh báo</h4>
-            <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
+          <div className="space-y-2">
+            <SheetSubheading>Bằng chứng từng cảnh báo</SheetSubheading>
+            <CodeFrame>
               {JSON.stringify(unit.finding_evidence, null, 2)}
-            </pre>
+            </CodeFrame>
           </div>
         )}
-      </section>
-      <section className="space-y-3">
-        <h3 className="font-semibold">Cảnh báo thô</h3>
+      </SheetBlock>
+      <SheetBlock
+        title="Cảnh báo thô"
+        aside={
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {unit.findings.length} cảnh báo
+          </span>
+        }
+      >
         <p className="text-muted-foreground">
           Thiếu vết không có nghĩa là an toàn.
         </p>
@@ -489,10 +544,14 @@ function UnitEvidence({ scanId, unit }: { scanId: string; unit: UnitDetail }) {
         {unit.findings.length === 0 && (
           <p>Không có cảnh báo thô. công cụ không cung cấp vết</p>
         )}
-      </section>
-      <dl className="space-y-3 border-t pt-4 font-mono text-xs">
-        <Detail label="policy_sha256">{unit.policy_sha256}</Detail>
-        <Detail label="spec_sha256">{unit.spec_sha256}</Detail>
+      </SheetBlock>
+      <dl className="grid gap-3 rounded-xl px-1 pt-1 sm:grid-cols-2">
+        <Detail label="policy_sha256" mono>
+          {unit.policy_sha256}
+        </Detail>
+        <Detail label="spec_sha256" mono>
+          {unit.spec_sha256}
+        </Detail>
       </dl>
       <SarifResultSheet position={position} onClose={() => setPosition(null)} />
     </div>
@@ -503,14 +562,17 @@ function UnitContent({ scanId, unitId }: { scanId: string; unitId: string }) {
   const unit = useUnit({ scanId, unitId });
   if (unit.isPending)
     return (
-      <div className="p-4">
-        <Skeleton className="h-48 w-full" />
-        <p role="status">Đang tải bằng chứng…</p>
+      <div className="space-y-4 px-4 sm:px-5">
+        <p role="status" className="text-sm text-muted-foreground">
+          Đang tải bằng chứng…
+        </p>
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-48 w-full rounded-xl" />
       </div>
     );
   if (unit.isError)
     return (
-      <div className="p-4">
+      <div className="px-4 sm:px-5">
         {isApiError(unit.error, 404) ? (
           <p>Không tìm thấy đơn vị trong scan này.</p>
         ) : (
@@ -545,15 +607,26 @@ export function UnitDetailSheet({
         showCloseButton={false}
         // The sheet's own data-[side=right]:sm:max-w-sm outranks a plain sm:max-w-2xl, which left
         // the sheet 384 px wide and the ledger table scrolling sideways; match its variant.
-        className="w-full overflow-y-auto data-[side=right]:sm:max-w-2xl"
+        className="w-full gap-4 overflow-y-auto bg-background data-[side=right]:w-full data-[side=right]:sm:max-w-2xl data-[side=right]:lg:max-w-3xl"
       >
-        <SheetHeader>
-          <SheetTitle>Chi tiết đơn vị</SheetTitle>
-          <SheetDescription>
-            Quyết định, bằng chứng và vết dữ liệu của cảnh báo.
-          </SheetDescription>
+        <SheetHeader className="sticky top-0 z-10 flex-row items-start justify-between gap-3 border-b bg-popover/95 px-4 py-3.5 backdrop-blur supports-[backdrop-filter]:bg-popover/80 sm:px-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span
+              aria-hidden
+              className="mt-0.5 hidden size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:flex"
+            >
+              <FileCodeIcon className="size-4" />
+            </span>
+            <div className="min-w-0 space-y-0.5">
+              <SheetTitle className="text-base">Chi tiết đơn vị</SheetTitle>
+              <SheetDescription>
+                Quyết định, bằng chứng và vết dữ liệu của cảnh báo.
+              </SheetDescription>
+            </div>
+          </div>
           <SheetClose asChild>
-            <Button variant="outline" className="mt-2 self-end">
+            <Button variant="outline" size="sm" className="shrink-0">
+              <XIcon data-icon="inline-start" />
               Đóng chi tiết
             </Button>
           </SheetClose>

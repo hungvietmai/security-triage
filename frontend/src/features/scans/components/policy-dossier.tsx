@@ -1,5 +1,6 @@
 import { QueryError } from "@/components/common/query-error";
-import { Badge } from "@/components/ui/badge";
+import { ToneBadge } from "@/components/common/tone-badge";
+import { DownloadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { env } from "@/config/env";
@@ -9,6 +10,7 @@ import {
 } from "@/features/scans/api/get-unit-dossier";
 import { useScanPolicy } from "@/features/scans/api/get-scan-policy";
 import { DossierParts } from "@/features/scans/components/dossier-parts";
+import { SheetBlock } from "@/features/scans/components/sheet-parts";
 import {
   NO_ASSUMPTIONS_NOTE,
   NO_DOSSIER_NOTE,
@@ -46,24 +48,28 @@ function PolicyState({ view }: { view: UnitDossier }) {
   const assumptions = asRecords(view.dossier.assumptions);
   const gaps = gapsOf(view);
   return (
-    <div className="space-y-3">
-      <div className="space-y-1">
-        <p className="text-sm text-muted-foreground">
+    <div className="space-y-4">
+      <div className="space-y-2 rounded-lg bg-muted/50 p-3">
+        <p className="text-xs font-medium text-muted-foreground">
           Trạng thái theo bằng chứng của chính sách
         </p>
-        <Badge variant="outline" className="h-auto whitespace-normal">
+        {/* Neutral on purpose: a state describes the rule's evidence, not the code. */}
+        <ToneBadge
+          tone="neutral"
+          className="h-auto min-h-6 py-0.5 whitespace-normal [&>span:last-child]:whitespace-normal"
+        >
           {state ? (POLICY_STATES[state] ?? state) : POLICY_STATE_NONE}
-        </Badge>
-        <p className="text-sm text-muted-foreground">
+        </ToneBadge>
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {POLICY_STATE_DISCLAIMER}
         </p>
       </div>
-      <div className="space-y-1">
-        <h4 className="font-medium">Giả định được nêu</h4>
+      <div className="space-y-1.5">
+        <h4 className="text-[13px] font-semibold">Giả định được nêu</h4>
         {assumptions.length === 0 ? (
           <p className="text-sm text-muted-foreground">{NO_ASSUMPTIONS_NOTE}</p>
         ) : (
-          <ul className="list-disc space-y-1 pl-5 text-sm">
+          <ul className="list-disc space-y-1 pl-5 text-sm marker:text-muted-foreground">
             {assumptions.map((item, index) => (
               <li key={`${asString(item.id)}:${index}`}>
                 <code className="text-xs">{showValue(item.id)}</code> ·{" "}
@@ -76,9 +82,9 @@ function PolicyState({ view }: { view: UnitDossier }) {
         )}
       </div>
       {gaps.length > 0 && (
-        <div className="space-y-1">
-          <h4 className="font-medium">Bằng chứng còn thiếu</h4>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
+        <div className="space-y-1.5">
+          <h4 className="text-[13px] font-semibold">Bằng chứng còn thiếu</h4>
+          <ul className="list-disc space-y-1 pl-5 text-sm marker:text-muted-foreground">
             {gaps.map((gap) => (
               <li key={gap}>
                 <code className="text-xs">{gap}</code>
@@ -121,6 +127,7 @@ function DossierView({ scanId, unitId }: { scanId: string; unitId: string }) {
           target="_blank"
           rel="noreferrer"
         >
+          <DownloadIcon data-icon="inline-start" />
           Tải hồ sơ (JSON)
         </a>
       </Button>
@@ -152,14 +159,11 @@ export function PolicyDossier({
     );
   if (!policy.isSuccess) return null;
   return (
-    <section
-      className="space-y-3"
+    <SheetBlock
+      title="Hồ sơ bằng chứng và trạng thái chính sách"
       aria-label="Hồ sơ bằng chứng và trạng thái chính sách"
     >
-      <h3 className="font-semibold">
-        Hồ sơ bằng chứng và trạng thái chính sách
-      </h3>
       <DossierView scanId={scanId} unitId={unitId} />
-    </section>
+    </SheetBlock>
   );
 }

@@ -1,5 +1,4 @@
 import { UserCheckIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   VERDICT_COLUMN,
@@ -7,6 +6,14 @@ import {
   VERDICTS,
   type Verdict,
 } from "@/features/scans/types";
+
+// The outline tint helps tell verdicts apart; the word says it in full and text keeps the text
+// colours. "False alarm" stays neutral: a person's verdict is not drawn as a "safe" state.
+const OUTLINE: Record<Verdict, string> = {
+  confirmed: "border-critical/70 bg-critical/[0.06]",
+  false_positive: "border-muted-foreground/50 bg-muted/60",
+  uncertain: "border-warning/80 bg-warning/[0.08]",
+};
 
 /**
  * A reviewer's verdict. Drawn apart from every analysis badge (dashed outline, person icon) and
@@ -25,26 +32,28 @@ export function VerdictBadge({
     return (
       <span
         role="img"
-        className={cn("text-sm text-muted-foreground", className)}
+        className={cn(
+          "text-xs whitespace-nowrap text-muted-foreground",
+          className,
+        )}
         aria-label={`${VERDICT_COLUMN}: ${VERDICT_UNREVIEWED}`}
       >
         {VERDICT_UNREVIEWED}
       </span>
     );
   return (
-    <Badge
-      variant="outline"
+    <span
       role="img"
       data-verdict={verdict}
       aria-label={`${VERDICT_COLUMN}: ${VERDICTS[verdict]}`}
       className={cn(
-        "border-dashed",
-        verdict === "confirmed" && "border-destructive/60 text-destructive",
+        "inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-dashed px-2 text-xs font-medium whitespace-nowrap text-foreground",
+        OUTLINE[verdict],
         className,
       )}
     >
-      <UserCheckIcon data-icon="inline-start" aria-hidden />
+      <UserCheckIcon aria-hidden className="size-3.5 shrink-0" />
       {VERDICTS[verdict]}
-    </Badge>
+    </span>
   );
 }

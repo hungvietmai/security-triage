@@ -1,3 +1,4 @@
+import { BracesIcon, DownloadIcon, XIcon } from "lucide-react";
 import { QueryError } from "@/components/common/query-error";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,8 +9,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getSarifUrl } from "@/features/scans/api/get-report";
 import { useSarif } from "@/features/scans/api/get-sarif";
+import {
+  CodeFrame,
+  Detail,
+  SheetBlock,
+} from "@/features/scans/components/sheet-parts";
 import type { SarifPosition } from "@/features/scans/types";
 
 type SarifResult = {
@@ -29,7 +36,15 @@ type SarifRun = {
 
 function Body({ position }: { position: SarifPosition }) {
   const query = useSarif({ scanId: position.scanId });
-  if (query.isPending) return <p role="status">Đang tải SARIF…</p>;
+  if (query.isPending)
+    return (
+      <div className="space-y-3">
+        <p role="status" className="text-sm text-muted-foreground">
+          Đang tải SARIF…
+        </p>
+        <Skeleton className="h-32 w-full rounded-xl" />
+      </div>
+    );
   if (query.isError)
     return (
       <QueryError
@@ -42,7 +57,10 @@ function Body({ position }: { position: SarifPosition }) {
   const result = run?.results?.[position.result];
   if (!run || !result)
     return (
-      <p role="alert">
+      <p
+        role="alert"
+        className="rounded-xl bg-card p-4 text-sm ring-1 ring-border"
+      >
         SARIF của lượt quét không có kết quả ở run {position.run}, result{" "}
         {position.result}.
       </p>
@@ -50,46 +68,41 @@ function Body({ position }: { position: SarifPosition }) {
   const physical = result.locations?.[0]?.physicalLocation;
   return (
     <div className="space-y-4">
-      <dl className="grid gap-2 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="font-medium">Lượt công cụ</dt>
-          <dd>{run.tool?.driver?.name ?? "—"}</dd>
-        </div>
-        <div>
-          <dt className="font-medium">Luật</dt>
-          <dd className="break-all">{result.ruleId ?? "—"}</dd>
-        </div>
-        <div>
-          <dt className="font-medium">Vị trí</dt>
-          <dd className="break-all">
+      <SheetBlock title="Kết quả trong report.sarif">
+        <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+          <Detail label="Lượt công cụ" mono>
+            {run.tool?.driver?.name ?? "—"}
+          </Detail>
+          <Detail label="Luật" mono>
+            {result.ruleId ?? "—"}
+          </Detail>
+          <Detail label="Vị trí" mono wide>
             {physical?.artifactLocation?.uri ?? "—"}:
             {physical?.region?.startLine ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-medium">Mã trong SARIF của công cụ (raw_id)</dt>
-          <dd className="font-mono text-xs break-all">
+          </Detail>
+          <Detail label="Mã trong SARIF của công cụ (raw_id)" mono>
             {position.rawId ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-medium">unit_key</dt>
-          <dd className="font-mono text-xs break-all">
+          </Detail>
+          <Detail label="unit_key" mono>
             {result.properties?.securityTriage?.unitKey ?? "—"}
-          </dd>
-        </div>
-      </dl>
-      <pre
-        aria-label="Kết quả SARIF"
-        className="max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs"
+          </Detail>
+        </dl>
+      </SheetBlock>
+      <SheetBlock
+        title="JSON của kết quả"
+        aside={
+          <Button asChild variant="outline" size="sm">
+            <a href={getSarifUrl(position.scanId)} download>
+              <DownloadIcon data-icon="inline-start" />
+              Tải report.sarif của lượt quét
+            </a>
+          </Button>
+        }
       >
-        {JSON.stringify(result, null, 2)}
-      </pre>
-      <Button asChild variant="outline">
-        <a href={getSarifUrl(position.scanId)} download>
-          Tải report.sarif của lượt quét
-        </a>
-      </Button>
+        <CodeFrame aria-label="Kết quả SARIF" className="max-h-[32rem]">
+          {JSON.stringify(result, null, 2)}
+        </CodeFrame>
+      </SheetBlock>
     </div>
   );
 }
@@ -113,22 +126,33 @@ export function SarifResultSheet({
         showCloseButton={false}
         // The sheet's own data-[side=right]:sm:max-w-sm outranks a plain sm:max-w-2xl, which left
         // the sheet 384 px wide and the ledger table scrolling sideways; match its variant.
-        className="w-full overflow-y-auto data-[side=right]:sm:max-w-2xl"
+        className="w-full gap-4 overflow-y-auto bg-background data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
       >
-        <SheetHeader>
-          <SheetTitle>Kết quả SARIF gốc</SheetTitle>
-          <SheetDescription>
-            {position
-              ? `run ${position.run}, result ${position.result} trong /scans/${position.scanId}/report.sarif. Kết quả ở đó giữ nguyên kết quả công cụ ghi ra, thêm thuộc tính securityTriage; raw_id chỉ tới chính nó trong SARIF của công cụ.`
-              : ""}
-          </SheetDescription>
+        <SheetHeader className="sticky top-0 z-10 flex-row items-start justify-between gap-3 border-b bg-popover/95 px-4 py-3.5 backdrop-blur supports-[backdrop-filter]:bg-popover/80 sm:px-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span
+              aria-hidden
+              className="mt-0.5 hidden size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground sm:flex"
+            >
+              <BracesIcon className="size-4" />
+            </span>
+            <div className="min-w-0 space-y-0.5">
+              <SheetTitle className="text-base">Kết quả SARIF gốc</SheetTitle>
+              <SheetDescription className="break-words">
+                {position
+                  ? `run ${position.run}, result ${position.result} trong /scans/${position.scanId}/report.sarif. Kết quả ở đó giữ nguyên kết quả công cụ ghi ra, thêm thuộc tính securityTriage; raw_id chỉ tới chính nó trong SARIF của công cụ.`
+                  : ""}
+              </SheetDescription>
+            </div>
+          </div>
           <SheetClose asChild>
-            <Button variant="outline" className="mt-2 self-end">
+            <Button variant="outline" size="sm" className="shrink-0">
+              <XIcon data-icon="inline-start" />
               Đóng
             </Button>
           </SheetClose>
         </SheetHeader>
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-6 sm:px-5">
           {position && <Body position={position} />}
         </div>
       </SheetContent>
