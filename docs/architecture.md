@@ -1,6 +1,6 @@
 # Kiến trúc ứng dụng
 
-Mô tả ứng dụng web như đã cài đặt, cập nhật ngày 2026-11-30. Trạng thái và kết quả nghiên cứu
+Mô tả ứng dụng web như đã cài đặt, cập nhật ngày 2026-12-15. Trạng thái và kết quả nghiên cứu
 nằm ở [research.md](research.md); cách chạy stack nằm ở [README](../README.md).
 
 ## 1. Ứng dụng làm gì
@@ -27,7 +27,7 @@ JavaScript/TypeScript:
 
 | Profile | Phạm vi | Cách xếp hàng đợi |
 |---|---|---|
-| `command-injection-v0.1` (mặc định của API) | CWE-78; JavaScript và Python; Semgrep và CodeQL | Gộp cảnh báo theo sink, xếp P1–P4/U theo chính sách ưu tiên v0.1 |
+| `command-injection-v0.1` (cấu hình của CLI; mặc định của API đến 15/12/2026, từ đó là `minimal-v0.3`) | CWE-78; JavaScript và Python; Semgrep và CodeQL | Gộp cảnh báo theo sink, xếp P1–P4/U theo chính sách ưu tiên v0.1 |
 | `command-injection-v0.2` | CWE-78; JavaScript/TypeScript và Python. Sàng lọc: Semgrep cùng Bandit (Python) hoặc ESLint với eslint-plugin-security (JavaScript/TypeScript). Thẩm định: CodeQL | Như v0.1, theo chính sách ưu tiên v0.2: "đồng thuận" là CodeQL cùng ít nhất một công cụ sàng lọc. **Chưa được đánh giá** |
 | `command-injection-v0.3` | Như v0.2 | Như v0.2, với ba điểm khác: worker quyết định phạm vi tệp của Semgrep (mã bị quét không tự ẩn tệp được); bộ định vị lời gọi JavaScript v1 nhận thêm bí danh hai bước, destructuring, `promisify`, `require` nội tuyến; quy tắc gạn G4 cho lời gọi `exec`/`execSync` có lệnh hằng. Lời gọi bộ định vị báo mà bộ đọc không tách được thành hàm và đối số (biểu thức chính quy có dấu nháy, chú thích có dấu nháy đơn) bị bỏ qua; bước định vị và lượt quét thành chạy dở, không gì bị gạn. Đã đo trên dữ liệu phát triển và trên tập giữ lại của `pairs-v1` (9 vị trí lỗi đã biết, chỉ nhãn dương tính) |
 | `command-injection-v0.4` (thử nghiệm) | Như v0.3 | Như v0.3, thêm gói bằng chứng CodeQL cho JavaScript/TypeScript (`rules/codeql/command-injection-evidence-js-v0.1/`) và quy tắc gạn **G5**: lời gọi `exec`/`execSync` có chuỗi lệnh được chứng minh chỉ gồm hằng và giá trị số được gạn khi mọi cảnh báo khác tại đó chỉ khớp mẫu. Cấu hình Python giữ nguyên của v0.3. Ghi `adjudicate-v0.4`; các profile cũ vẫn ghi `adjudicate-v0.3`. Trên tập giữ lại H2 (40 advisory npm) G5 không gạn ứng viên nào nên không được tích hợp ([Chương 3 §3.3.5](thesis/chuong-3-thuc-nghiem.md#335-bằng-chứng-codeql-cho-cwe-78-trên-javascripttypescript-quy-tắc-g5)) |
