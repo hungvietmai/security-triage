@@ -118,18 +118,18 @@ export function ScanPolicyCard({
             bước đã hoàn tất.
           </p>
         )}
+        <dl className="grid gap-2 sm:grid-cols-2 xl:w-1/2 xl:pr-3">
+          <Count
+            label="Quy tắc đề xuất lọc (chính sách đã xem xét)"
+            value={policy.rule_proposals}
+          />
+          <Count
+            label="Chính sách giữ lại để rà"
+            value={policy.kept_by_policy}
+          />
+        </dl>
         <div className="grid gap-6 xl:grid-cols-2">
           <Block title="Các đề xuất theo trạng thái bằng chứng">
-            <dl className="grid gap-2 sm:grid-cols-2">
-              <Count
-                label="Quy tắc đề xuất lọc (chính sách đã xem xét)"
-                value={policy.rule_proposals}
-              />
-              <Count
-                label="Chính sách giữ lại để rà"
-                value={policy.kept_by_policy}
-              />
-            </dl>
             <dl className="grid gap-2 sm:grid-cols-3">
               {states.map(([state, count]) => (
                 <Count

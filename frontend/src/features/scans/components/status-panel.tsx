@@ -23,14 +23,15 @@ const ICON: Record<Tone, string> = {
 
 /**
  * A scan's state that changes what the page can show (queued, running, no result, partial,
- * evidence missing): a tinted panel with an icon, a title and what it means. It is not an
- * `alert` role: it describes the page as loaded, it does not interrupt.
+ * evidence missing): a tinted panel with an icon, a title and what it means. `role` passes
+ * through: the scan page's panels keep the `alert` role of the alerts they replace.
  */
 export function StatusPanel({
   tone,
   icon: Icon,
   spin = false,
   title,
+  role,
   className,
   children,
 }: {
@@ -39,11 +40,13 @@ export function StatusPanel({
   /** The icon turns while work is in progress (not under reduced motion). */
   spin?: boolean;
   title: ReactNode;
+  role?: "alert" | "status";
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <section
+      role={role}
       className={cn(
         "flex gap-3 rounded-xl p-4 shadow-xs ring-1 sm:gap-4 sm:p-5",
         SURFACE[tone],

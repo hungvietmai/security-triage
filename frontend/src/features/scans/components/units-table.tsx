@@ -52,20 +52,21 @@ const STICKY_HEAD = "md:bg-[color-mix(in_oklch,var(--muted)_60%,var(--card))]";
 const STICKY_CELL =
   "md:bg-card md:group-hover:bg-[color-mix(in_oklch,var(--muted)_50%,var(--card))]";
 
-// Column widths: the location and the reasons get room and wrap; short codes stay on one line.
+// Column widths: headings and code-like values wrap at name boundaries, so the twelve columns fit
+// a 1440 px screen beside the sidebar; the location and the reasons keep a minimum width.
 const HEADINGS: { label: string; className?: string }[] = [
   { label: "Mức", className: "w-14" },
   { label: "Nhóm" },
-  { label: "file:dòng", className: "min-w-56" },
-  { label: "Hàm sink", className: "min-w-32" },
-  { label: "Vai trò đối số", className: "min-w-28 whitespace-normal" },
+  { label: "file:dòng", className: "min-w-40" },
+  { label: "Hàm sink", className: "min-w-24" },
+  { label: "Vai trò đối số", className: "min-w-20" },
   { label: "Sàng lọc" },
   { label: "CodeQL", className: "text-center" },
-  { label: "Thẩm định", className: "min-w-32" },
-  { label: "Bằng chứng", className: "min-w-28" },
+  { label: "Thẩm định", className: "min-w-22" },
+  { label: "Bằng chứng", className: "min-w-22" },
   { label: "decision_id" },
-  { label: "Lý do", className: "min-w-52" },
-  { label: VERDICT_COLUMN, className: cn("min-w-32", STICKY, STICKY_HEAD) },
+  { label: "Lý do", className: "min-w-32" },
+  { label: VERDICT_COLUMN, className: cn("min-w-28", STICKY, STICKY_HEAD) },
 ];
 
 export function UnitsTable({
@@ -171,6 +172,7 @@ export function UnitsTable({
                   <TableHead
                     key={label}
                     className={cn(
+                      "whitespace-normal",
                       className,
                       index === 0 && !ranked && "pl-4",
                       index === HEADINGS.length - 1 && "pr-4",
@@ -224,7 +226,7 @@ export function UnitsTable({
                             : "—")}
                       </span>
                     </TableCell>
-                    <TableCell className="max-w-72 whitespace-normal">
+                    <TableCell className="max-w-64 whitespace-normal">
                       <Button
                         variant="link"
                         className="h-auto justify-start p-0 text-left font-mono text-[13px] leading-snug font-normal break-words whitespace-normal"
@@ -298,14 +300,14 @@ export function UnitsTable({
                     <TableCell className="max-w-40 text-xs whitespace-normal text-muted-foreground">
                       {EVIDENCE_STATES[unit.evidence_state]}
                     </TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {unit.decision_id}
+                    <TableCell className="font-mono text-xs break-words whitespace-normal">
+                      <BreakableText text={unit.decision_id} />
                     </TableCell>
                     <TableCell
-                      className="max-w-64 text-xs whitespace-normal text-muted-foreground"
+                      className="max-w-56 text-xs wrap-anywhere whitespace-normal text-muted-foreground"
                       title={unit.reason}
                     >
-                      <span className="line-clamp-2">{unit.reason}</span>
+                      <span className="line-clamp-3">{unit.reason}</span>
                     </TableCell>
                     <TableCell className={cn("pr-4", STICKY, STICKY_CELL)}>
                       {verdicts ? (

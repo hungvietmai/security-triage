@@ -11,6 +11,7 @@ export function PartialRunAlert({ scan }: { scan: Scan }) {
   const runs = scan.tool_runs.filter((run) => run.status !== "completed");
   return (
     <StatusPanel
+      role="alert"
       tone="warning"
       icon={TriangleAlertIcon}
       title={`${SCAN_STATUSES.partial}: kết quả chưa đầy đủ`}
@@ -60,6 +61,7 @@ export function IncompleteEvidenceAlert({ scan }: { scan: Scan }) {
   if (steps.length === 0) return null;
   return (
     <StatusPanel
+      role="alert"
       tone="warning"
       icon={FileWarningIcon}
       title="Một số bước bằng chứng không hoàn tất"

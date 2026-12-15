@@ -73,6 +73,7 @@ function ActiveScan({ scan }: { scan: Scan }) {
   const running = scan.status === "running";
   return (
     <StatusPanel
+      role="alert"
       tone={running ? "brand" : "neutral"}
       icon={running ? Loader2Icon : ClockIcon}
       spin={running}
@@ -141,6 +142,7 @@ export function ScanLifecycle({
       {isScanActive(scan.status) && <ActiveScan scan={scan} />}
       {hasNoResult(scan.status) && (
         <StatusPanel
+          role="alert"
           tone={NO_RESULT_LOOK[scan.status].tone}
           icon={NO_RESULT_LOOK[scan.status].icon}
           title={NO_RESULT_STATUSES[scan.status].title}
