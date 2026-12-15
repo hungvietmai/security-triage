@@ -118,6 +118,16 @@ def by_profile(client: TestClient, **params: Any) -> dict[str, dict[str, Any]]:
     assert sum(row["scans"]["total"] for row in rows.values()) == overview["scans"]["total"]
     assert sum(row["units"]["units"] for row in rows.values()) == overview["units"]["units"]
     assert sum(row["result_scans"] for row in rows.values()) == overview["result_scans"]
+    if rows:
+        # The set of every listed profile (the repeated `profile` form) counts what the
+        # unfiltered overview counts, with the same states left out.
+        names = sorted(name for name in rows if name is not None)
+        both = client.get(f"{API}/overview", params={**params, "profile": names}).json()
+        assert both["profiles"] == names
+        for key in ("scans", "result_scans", "units", "verdicts"):
+            assert both[key] == overview[key], key
+        units = client.get(f"{API}/units", params={**params, "profile": names, "limit": 1}).json()
+        assert units["total"] == overview["units"]["units"]
     for name, row in rows.items():
         filtered = client.get(f"{API}/overview", params={**params, "profile": name}).json()
         for key in ("scans", "result_scans", "snapshots_with_result", "units", "verdicts"):
