@@ -6,6 +6,7 @@ import {
   makeProject,
   renderApp,
   screen,
+  waitFor,
   within,
 } from "@test/support/test-utils";
 
@@ -96,5 +97,39 @@ describe("Impact dialog", () => {
       within(dialog).getByRole("button", { name: "Chuyển vào Thùng rác" }),
     ).toBeDisabled();
     expect(db.projects[0].trashed_at).toBeNull();
+  });
+
+  it("cancels the running scan from the dialog, then the project can go to the trash", async () => {
+    const { project, other } = seed({ running: true });
+    const { user } = await renderApp(`/projects/${project.id}`);
+
+    await user.click(
+      await main().findByRole("button", {
+        name: "Chuyển vào Thùng rác: Ứng dụng web",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Chuyển vào Thùng rác",
+    });
+    await user.click(
+      await within(dialog).findByRole("button", {
+        name: "Hủy lượt quét trước (1)",
+      }),
+    );
+    // The preview is asked again: nothing blocks any more.
+    const confirm = within(dialog).getByRole("button", {
+      name: "Chuyển vào Thùng rác",
+    });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(db.scans.find((scan) => scan.id === other.id)?.status).toBe(
+      "cancelled",
+    );
+    expect(within(dialog).queryByText("Không thực hiện được")).toBeNull();
+
+    await user.click(confirm);
+    expect(
+      await within(dialog).findByText(/Đã thực hiện 1 mục/),
+    ).toBeInTheDocument();
+    expect(db.projects[0].trashed_at).not.toBeNull();
   });
 });

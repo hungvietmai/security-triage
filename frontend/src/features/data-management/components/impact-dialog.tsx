@@ -16,6 +16,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useImpact } from "@/features/data-management/api/preview-impact";
 import { useRunAction } from "@/features/data-management/api/run-action";
+import { CancelScansButton } from "@/features/data-management/components/cancel-scans-button";
 import { ImpactCountsList } from "@/features/data-management/components/impact-counts";
 import {
   ProtectionBadge,
@@ -66,7 +67,12 @@ function ItemsList({ impact }: { impact: Impact }) {
               <p className="font-medium">{OUTCOME_LABELS.refused}</p>
               <ul className="list-disc pl-5">
                 {item.blockers.map((blocker) => (
-                  <li key={blocker.code}>{blocker.message}</li>
+                  <li key={blocker.code}>
+                    {blocker.message}
+                    {blocker.code === "active_scans" && (
+                      <CancelScansButton scanIds={blocker.scan_ids} />
+                    )}
+                  </li>
                 ))}
               </ul>
             </div>
