@@ -552,3 +552,71 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - Từ lúc triển khai, `api` và `worker` không có dòng lỗi nào và không khởi động lại lần nào.
 - **Cùng tên `minimal-v0.3` nay ứng với ba bản bộ đọc:** `c49f6c22`, `c8b7776b`, và `0b244270` từ 05:17. Kết quả đã
   lưu của các lượt quét cũ giữ nguyên.
+
+### 4.3 Triển khai quản lý dữ liệu và chuẩn bị dữ liệu trình diễn (15/12/2026, 14:33–14:45)
+
+- **Phiên bản.** Commit `bd3001a`, tức mã của `5eee344` cộng tài liệu.
+  - Migration `0013 → 0014 → 0015`; `alembic check` sạch.
+  - Image mới: api `bc7e925c…`, worker `db9506e2…`, frontend `a779a30a…`.
+  - Trong worker, mã băm hai bộ đọc không đổi: v2 `0b244270…`, v1 `96f0bf2b…`.
+- **Diễn tập trước trên `st-app`.**
+  - Dùng bản sao CSDL và volume SeaweedFS của demo lúc 14:14 (dump SHA-256 `6411883c…`).
+  - Các bước diễn tập:
+    - nâng cấp;
+    - dọn dẹp;
+    - tạo và quét các dự án trình diễn;
+    - tải thử `mau-tai-len` rồi xóa nó bằng chức năng quản lý dữ liệu;
+    - đối chiếu số liệu và kiểm toàn vẹn;
+    - chạy spec chỉ đọc và chụp ảnh các trang.
+  - Mọi bước đều đạt, cho đúng các số ghi bên dưới.
+  - Bộ kiểm thử PostgreSQL ở `5eee344`: 3 722 đạt, 62 xfail, coverage 94,05 %.
+- **Sao lưu** (`D:\st-audit\app-completion\deploy-2026-12-15c\`).
+  - Image `eed288c` gắn tag `security-triage-*:pre-redeploy-2026-12-15c`: api `3536cb9c…`, worker `827b164d…`,
+    frontend `90106fca…`, migrate `dd8ea183…`.
+  - Không lượt quét nào đang chờ hay đang chạy.
+  - Dump CSDL 30 501 668 byte, SHA-256 `890763F6…A87C4370`. Khôi phục thử cho đúng số dòng của bản đang chạy:
+    342 / 1 255 / 1 832 / 38 421 / 38 421 / 57 887 / 17 360.
+  - Tar volume có đủ 35/35 tệp dữ liệu.
+  - `ROLLBACK.md` ghi ba đường quay lui:
+    - **A.** Hạ schema về `0013` bằng image mới, rồi chạy lại image `eed288c`. Cách này mất các dấu lưu trữ, Thùng
+      rác và bảo vệ; dữ liệu đã xóa vĩnh viễn chỉ lấy lại được bằng C.
+    - **B.** Về bản bảo vệ: làm A trước.
+    - **C.** Phục hồi dump và tar.
+  - **Đường A đã diễn tập trên `st-app`** (`rehearse-rollback-2026-12-15c.log`):
+    - hạ `0015 → 0014 → 0013`, số dòng giữ nguyên;
+    - gỡ hết các cột vòng đời và bảng `storage_deletions`;
+    - image `eed288c` (đúng ID) chạy lên, `/health/ready` ok, frontend HTTP 200;
+    - sau đó nâng lại lên `0015`.
+- **Triển khai.**
+  - Số dòng ngay sau khi thay giống hệt trước khi thay.
+  - Nhãn bảo vệ sau `0014`: 297 dự án `research`, 45 dự án không bảo vệ. 45 dự án này đúng là các dự án có tên chứa
+    "E2E".
+- **Dọn dữ liệu bằng chính chức năng quản lý dữ liệu.**
+  - Dùng `demo_cleanup.py` (ngoài kho), script này gọi API của ứng dụng. Nhật ký ở
+    `D:\st-audit\demo-prep\demo-2026-12-15\`.
+  - Danh sách 45 dự án E2E (54 lượt quét) đã được ghi lại trước khi xóa, trong
+    `demo-e2e-projects-before-cleanup.txt`. Tập mã dự án lúc xóa trùng hoàn toàn với danh sách đó.
+  - 45 dự án E2E được chuyển vào Thùng rác, rồi xóa vĩnh viễn sau bản xem trước. Bản xem trước nêu: 45 bản mã
+    nguồn, 54 lượt quét, 1 716 đơn vị, 4 kết luận thẩm định do spec E2E ghi, 4 024 tệp kết quả và 45 archive.
+  - 297 dự án nghiên cứu, kể cả lượt nghiệm thu bản bảo vệ, được lưu trữ. Không xóa gì của chúng.
+  - Toàn vẹn trước và sau đều "sạch". Số đối tượng trong kho giảm từ 102 473 xuống 98 404, tức bớt đúng 4 069 =
+    4 024 tệp + 45 archive. Không còn lượt xóa nào chờ.
+  - Dự án nghiệm thu không được để hiển thị: nó quét cùng mã với dự án trình diễn `send`
+    (`visionmedia/send@463d1c9`, cùng SHA-256). Để cả hai thì cùng một mã bị đếm hai lần.
+- **Dữ liệu trình diễn.**
+  - Dùng `demo_projects.py` (ngoài kho): ba dự án, quét thật bằng `minimal-v0.3` và `minimal-v0.2`, mang nhãn
+    **Được bảo vệ**.
+  - Kết quả đúng như mục 0 của kịch bản trình diễn:
+    - curling: 1 đơn vị P1;
+    - send: 5 đơn vị U;
+    - PyGoat: 16 đơn vị (P1 4, U 9, P3 3), rà chính 10, tham khảo 6.
+  - Cả sáu lượt quét `completed`. Hai cấu hình cho cùng các đơn vị.
+- **Kiểm thử trên chính địa chỉ demo.**
+  - `/overview` theo từng cấu hình: 3 dự án, 3 bản mã nguồn, 3 lượt quét, 22 đơn vị (rà chính 16, tham khảo 6, đã
+    lọc 0).
+  - `consistency_check_v2.py`: 43 phép so, 0 sai lệch.
+  - `check_integrity`: sạch.
+  - `demo-smoke` (chỉ đọc) trên `:5173`: 2/2 đạt.
+  - Ảnh chụp các trang chính: 0 lỗi console, 0 yêu cầu ghi.
+  - Từ lúc triển khai, `api`, `worker` và `frontend` không có dòng lỗi nào và không khởi động lại.
+  - Không chạy spec ghi dữ liệu nào trên demo.
