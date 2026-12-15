@@ -107,7 +107,8 @@ write path.
     `snapshots_with_result`, units, verdicts; independent of the filter) and `spans_profiles`, so a client
     never has to present a sum over profiles as distinct locations. `listing_service._totals` builds both
     from the same scans, so each entry equals `/overview?profile=`; group by profile in Python or over a
-    subquery (`_scan_states`): PostgreSQL rejects `GROUP BY` on the JSON `PROFILE` expression.
+    subquery (`_scan_states`), never `GROUP BY` the JSON `PROFILE` expression itself: its key is a bound
+    parameter, which PostgreSQL may refuse (avoided, not verified there).
   - A `profile` that is neither in `settings.scan_profiles` nor used by a stored scan answers 404
     (`ScanProfileNotFound`), not zeros. `/scans?profile=` stays a plain filter (unknown: empty page).
   - Tests: `tests/workflows/scans/test_listing_api.py`, `test_profile_statistics_api.py` (fixtures in

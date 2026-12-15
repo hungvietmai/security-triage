@@ -213,8 +213,9 @@ def is_known_profile(session: Session, profile: str, *, registered: Iterable[str
 def _scan_states(
     session: Session, project_id: uuid.UUID | None
 ) -> dict[str | None, dict[str, int]]:
-    """Scans by profile and state. Grouped over a subquery: PostgreSQL does not group by a JSON
-    expression whose key is a bound parameter."""
+    """Scans by profile and state. Grouped over a subquery, not on the JSON `PROFILE` expression:
+    PostgreSQL may refuse a `GROUP BY` on an expression whose key is a bound parameter (avoided
+    here, not verified on PostgreSQL)."""
     scans = select(aggregate.PROFILE.label("profile"), Scan.status.label("status")).join(
         SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id
     )
