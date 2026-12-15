@@ -604,7 +604,7 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - Dự án nghiệm thu không được để hiển thị: nó quét cùng mã với dự án trình diễn `send`
     (`visionmedia/send@463d1c9`, cùng SHA-256). Để cả hai thì cùng một mã bị đếm hai lần.
 - **Dữ liệu trình diễn.**
-  - Dùng `demo_projects.py` (ngoài kho): ba dự án, quét thật bằng `minimal-v0.3` và `minimal-v0.2`, mang nhãn
+  - Dùng `docs/demo/demo_projects.py`: ba dự án, quét thật bằng `minimal-v0.3` và `minimal-v0.2`, mang nhãn
     **Được bảo vệ**.
   - Kết quả đúng như mục 0 của kịch bản trình diễn:
     - curling: 1 đơn vị P1;
@@ -620,3 +620,24 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - Ảnh chụp các trang chính: 0 lỗi console, 0 yêu cầu ghi.
   - Từ lúc triển khai, `api`, `worker` và `frontend` không có dòng lỗi nào và không khởi động lại.
   - Không chạy spec ghi dữ liệu nào trên demo.
+
+**Sau khi triển khai (15/12, 14:50–15:30).**
+- Đọc lại trên demo bốn lượt quét cũ nay đã lưu trữ, mỗi lượt qua 10 endpoint (chỉ GET):
+  - lượt nghiệm thu `minimal-v0.2` của bản bảo vệ;
+  - một lượt `command-injection-v0.1`;
+  - một lượt `multi-cwe-v0.21`;
+  - một lượt `multi-cwe-v0.26`.
+- Mọi endpoint trả 200, trừ `/policy` và `/dossier` của ba cấu hình không có chính sách an toàn. Hai endpoint đó trả
+  404 kèm thông điệp rõ ràng, đúng như bản sửa lỗi 404.
+- Số dòng sau khi chuẩn bị khớp phép tính từ bản sao lưu:
+  - 342 − 45 + 3 = 300 dự án; 1 255 − 45 + 3 = 1 213 bản mã nguồn; 1 832 − 54 + 6 = 1 784 lượt quét;
+  - 38 421 − 1 716 + 44 = 36 749 đơn vị;
+  - cảnh báo 57 887 − 2 755 + 76 = 55 208; lượt chạy công cụ 17 360 − 699 + 72 = 16 733.
+- Kịch bản trình diễn được đi lại trọn bằng trình duyệt tự động trên `st-app` (dữ liệu như demo), từ bước 1 đến bước
+  7: tạo dự án, tải thư mục, quét, ghi kết luận, lọc trang Cảnh báo, lưu trữ, Thùng rác, khôi phục và xóa vĩnh viễn.
+  Không có lỗi console. Các con số trong kịch bản lấy từ lần đi lại này.
+- Các phiếu thẩm định trên demo trước đó (4) đều thuộc dự án E2E, nên đã bị xóa cùng chúng. Chỉ đường quay lui C lấy
+  lại được.
+- Ba dự án trình diễn không có đơn vị nào bị lọc, và `minimal-v0.3` cho cùng kết quả với `minimal-v0.2` trên cả ba.
+  Vì vậy buổi trình diễn không cho thấy trực tiếp việc lọc theo bằng chứng hay bản sửa CF-10. Kịch bản nói rõ điều
+  này và trỏ tới bản ghi đo riêng.

@@ -28,8 +28,10 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
    - Mọi dự án nghiên cứu và thực nghiệm (297 dự án, gồm lượt nghiệm thu bản bảo vệ 02/12) đã được **lưu trữ**:
      không mất gì, vẫn xem được ở trang **Dự án**, bộ lọc **Lưu trữ**. Các dự án do kiểm thử E2E tạo (45) đã bị
      xóa vĩnh viễn bằng chức năng quản lý dữ liệu, sau khi sao lưu CSDL.
-   - Dựng lại trên một stack khác: chạy `demo_projects.py` (ngoài kho, `D:\st-audit\demo-prep\`) với địa chỉ
-     API của stack đó. Script dùng lại dự án đã có và không quét lại cấu hình đã có kết quả.
+   - Dựng lại trên một stack khác: `python docs/demo/demo_projects.py http://<địa chỉ API>`. Script tạo ba dự án
+     qua API, quét chúng bằng hai cấu hình và bật bảo vệ. Chạy lại không tạo dự án trùng và không quét lại cấu
+     hình đã có kết quả. Việc dọn các dự án E2E và lưu trữ dữ liệu nghiên cứu trên demo dùng chức năng quản lý
+     dữ liệu (ghi ở mục 4.3 của kế hoạch), không có trong script này.
 3. Chuẩn bị thư mục mẫu [mau-tai-len/](mau-tai-len/README.md) để tải lên trực tiếp.
 4. Mở trình duyệt ở <http://127.0.0.1:5173>, cửa sổ rộng ≥ 1280 px, giao diện sáng.
 
@@ -90,8 +92,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   kê `minimal-v0.3` và `minimal-v0.2`; các cấu hình nghiên cứu hiện sau khi đánh dấu ô bên dưới.
 - **Thấy:**
   - trang lượt quét chuyển từ "Đang chờ" sang "Đang chạy", có nút **Hủy lượt quét**;
-  - mẫu nhỏ quét xong trong khoảng 1–2 phút (diễn tập 15/12: 100 giây cho hai cấu hình chạy song song).
-    Trong lúc chờ, chuyển sang bước 4;
+  - mẫu nhỏ quét xong trong khoảng 2–5 phút (diễn tập 15/12: 100 giây, rồi 281 giây khi máy đang bận). Trong lúc
+    chờ, chuyển sang bước 4;
   - kết quả (diễn tập 15/12, như nhau ở `minimal-v0.3` và `minimal-v0.2`): 3 tệp; 2 đơn vị P1 CWE-78 ở danh sách
     rà chính, `server.js:9` và `app.py:15`, mỗi đơn vị gộp cảnh báo của ba công cụ; 1 đơn vị P3 `app.py:22` chỉ
     Bandit báo, ở danh sách tham khảo. `app.py:22` là lời gọi chỉ dùng hằng (`uptime`): Bandit vẫn báo nó, nhưng chỉ
@@ -139,8 +141,11 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 ## 6. Cảnh báo toàn hệ thống (1 phút)
 
 - **Thao tác:** ở trang **Tổng quan**, bấm **Mở danh sách rà chính ở trang Cảnh báo** trong ô **Đơn vị cảnh
-  báo cần rà**. Sau đó lọc **Kết luận người rà = Lỗ hổng thật**, rồi bỏ lọc và chọn **Danh sách = Tham khảo**.
-  Gõ `lib/send.js` vào ô **Đường dẫn tệp chứa** để thấy bốn vị trí CWE-22 của dự án **send**.
+  báo cần rà**.
+  - Lọc **Kết luận người rà = Lỗ hổng thật**: một dòng, mục của bước 5.
+  - Bỏ lọc đó, chọn **Danh sách = Tham khảo**: 6 mục của PyGoat, cộng `app.py:22` của bước 3.
+  - Đưa **Danh sách** về danh sách rà chính, gõ `lib/send.js` vào ô **Đường dẫn tệp chứa**: bốn vị trí CWE-22 của
+    dự án **send**.
 - **Thấy:**
   - trang Cảnh báo mở với đúng cấu hình và danh sách của con số vừa bấm. Số "Danh sách rà chính" ở phần số
     liệu tổng bằng số trên trang Tổng quan;
@@ -160,13 +165,17 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   **Lưu trữ**. Ở trang **Dự án**, đổi bộ lọc **Đang dùng / Lưu trữ / Thùng rác** sang **Lưu trữ**, mở dự án →
   **Bỏ lưu trữ**.
 - **Thao tác:** **Chuyển vào Thùng rác**.
-- **Thấy:** hộp thoại phạm vi ảnh hưởng trước khi làm: số bản mã nguồn, lượt quét theo trạng thái, đơn vị cảnh
-  báo, hồ sơ, kết luận thẩm định, tệp SARIF và dung lượng. Diễn tập 15/12 với hai lượt quét: 1 bản mã nguồn, 2
-  lượt quét, 6 đơn vị, 6 hồ sơ, 16 cảnh báo thô, 36 tệp SARIF.
+- **Thấy:** hộp thoại phạm vi ảnh hưởng trước khi làm. Nó nêu số bản mã nguồn, lượt quét theo trạng thái, đơn vị
+  cảnh báo, hồ sơ, kết luận thẩm định, tệp SARIF và dung lượng. Diễn tập 15/12 với một lượt quét `minimal-v0.3`:
+  1 bản mã nguồn, 1 lượt quét, 3 đơn vị, 3 hồ sơ, 8 cảnh báo thô, 18 lượt chạy công cụ, 18 tệp SARIF, 0 kết
+  luận.
 - **Thao tác:** menu **Thùng rác** → **Khôi phục**, rồi chuyển lại vào Thùng rác → **Xóa vĩnh viễn**, gõ đúng
   tên dự án.
 - **Thấy:**
-  - sau khi xóa, trang Tổng quan trở lại đúng các số trước bước 3;
+  - sau khi xóa, hộp thoại báo đã thực hiện và rằng thư mục của lượt quét vừa chạy sẽ được quét dọn thêm một
+    lần sau ít phút;
+  - trang Tổng quan trở lại đúng số dự án, bản mã nguồn, lượt quét và đơn vị của trước bước 3. Riêng ô **Đã có
+    kết luận người rà** vẫn là 1, vì kết luận của bước 5 nằm ở dự án curling;
   - mở dự án **curling**: nhãn **Được bảo vệ**, nút Thùng rác bị khóa kèm lý do;
   - bộ lọc **Lưu trữ** của trang Dự án: các dự án nghiên cứu mang nhãn **Dữ liệu nghiên cứu**, chỉ lưu trữ hay bỏ
     lưu trữ được.
