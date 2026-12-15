@@ -501,7 +501,8 @@ unit_assessment; scan → unit_review; `scans.retry_of` thành NULL khi lượt 
   trước (dự án, bản mã nguồn, lượt quét): mục được chuyển vào Thùng rác cùng dòng chứa nó trong cùng yêu cầu
   không ghi trạng thái riêng, và mục được khôi phục cùng dòng chứa nó được xét sau khi dòng chứa đã trở lại.
 - **Bảo vệ**: `research` (migration 0014 đặt cho mọi dự án có trước, trừ dự án tên chứa `E2E` của bộ kiểm thử
-  đầu cuối; API không đổi được) và `user` (người dùng bật, tắt). Dự án được bảo vệ cùng mọi thứ trong nó không
+  đầu cuối; sau đó chỉ người vận hành đặt bằng `scripts/protect_project.py`; API không đổi được) và `user`
+  (người dùng bật, tắt). Dự án được bảo vệ cùng mọi thứ trong nó không
   vào được Thùng rác, không bị xóa vĩnh viễn; lưu trữ vẫn được. Ràng buộc
   `ck_project_protected_not_trashed` giữ điều này ở mức CSDL.
 - **Xóa vĩnh viễn** chỉ từ Thùng rác, với câu xác nhận của bản xem trước: tên của mục khi yêu cầu nêu một mục;

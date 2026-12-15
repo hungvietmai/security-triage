@@ -68,7 +68,7 @@ backend/
 │   └── workers/           # Celery app (composition); tasks live in workflows/
 ├── migrations/            # Alembic; versions/NNNN_description.py
 ├── scripts/               # One-off CLIs: init_storage, export_openapi, check_worker, scan_families,
-│                          #   check_integrity
+│                          #   check_integrity, protect_project
 └── tests/                 # Mirrors app/: core/, features/<f>/, cross-cutting tests at the root
 ```
 
@@ -159,8 +159,10 @@ write path.
     as `scan_profiles` is), `list_snapshots`,
     `snapshot_items`, `scan_profiles`, and `features/projects/service.list_projects` (own columns
     through `core.lifecycle.shown`).
-  - Protection (`projects.protection`: `research` set by migration 0014, `user` through
-    `PUT /projects/{id}/protection`) refuses trash and purge for the project and everything in it;
+  - Protection (`projects.protection`: `research` set by migration 0014 and afterwards only by the
+    operator command `scripts/protect_project.py --research <id> --reason …`, never by a route;
+    `user` through `PUT /projects/{id}/protection`) refuses trash and purge for the project and
+    everything in it;
     archive stays allowed. Queued or running scans refuse trash and purge. `guard.py` refuses new
     scans, uploads, retries and verdicts for records put away, under a shared row lock against the
     trash's exclusive one, reading every row again under that lock (`populate_existing`); a record

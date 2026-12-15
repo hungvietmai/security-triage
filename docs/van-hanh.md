@@ -235,7 +235,15 @@ theo ba bước có thể quay lại trước bước cuối.
 ### 8.2 Bảo vệ dữ liệu thực nghiệm
 
 - `research` (**Dữ liệu nghiên cứu**): do migration `0014` đặt cho mọi dự án có trước 15/12/2026, lý do
-  "Dữ liệu có trước ngày 15/12/2026 — hồ sơ thực nghiệm của đề án". API không cho đặt hay bỏ (409).
+  "Dữ liệu có trước ngày 15/12/2026 — hồ sơ thực nghiệm của đề án". API không cho đặt hay bỏ (409). Sau
+  migration, chỉ người vận hành đặt được, bằng lệnh trên máy chủ (không có đường dẫn API nào):
+  ```bash
+  docker compose exec api python -m scripts.protect_project --list    # mọi dự án, bảo vệ và trạng thái
+  docker compose exec api python -m scripts.protect_project --research <id-dự-án> --reason "Vòng đo H10, 20/12"
+  ```
+  Lệnh từ chối dự án ở Thùng rác (khôi phục trước) và lý do rỗng. Không có lệnh bỏ `research`: nếu đặt nhầm,
+  sửa thẳng trong PostgreSQL (`UPDATE projects SET protection = NULL, protection_reason = NULL WHERE id = …`)
+  sau khi sao lưu.
 - `user` (**Được bảo vệ**): người dùng bật hoặc tắt ở trang dự án (`PUT /projects/{id}/protection`).
 - Dự án được bảo vệ, cùng mọi bản mã nguồn và lượt quét của nó, không thể chuyển vào Thùng rác hay xóa
   vĩnh viễn: backend trả 409 kèm lý do, giao diện khóa nút và ghi lý do. Lưu trữ vẫn được phép. Một ràng
