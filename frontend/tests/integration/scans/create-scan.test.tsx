@@ -12,18 +12,20 @@ import {
 } from "@test/support/test-utils";
 import type { Schemas } from "@/types/api";
 
-async function openForm() {
+const RESEARCH = "Hiện cấu hình nghiên cứu và thử nghiệm";
+
+/** Opens the form; `research` ticks the box that lists the research and experimental profiles. */
+async function openForm({ research = false }: { research?: boolean } = {}) {
   const project = makeProject();
   db.projects = [project];
   const app = await renderApp(`/projects/${project.id}`);
   await app.user.click(
     await mainContent().findByRole("button", { name: "Tạo scan" }),
   );
-  return {
-    ...app,
-    project,
-    dialog: within(screen.getByRole("dialog", { name: "Tạo scan mới" })),
-  };
+  const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+  if (research)
+    await app.user.click(dialog.getByRole("checkbox", { name: RESEARCH }));
+  return { ...app, project, dialog };
 }
 
 describe("Create scan dialog", () => {
@@ -132,7 +134,7 @@ describe("Create scan dialog", () => {
   ])(
     "keeps %s selectable and says it has known limitations",
     async (_id, name) => {
-      const { user, dialog } = await openForm();
+      const { user, dialog } = await openForm({ research: true });
       await user.click(dialog.getByRole("combobox", { name: "Profile" }));
       await user.click(screen.getByRole("option", { name }));
       expect(dialog.getByText(/giới hạn đã biết/)).toBeInTheDocument();
@@ -162,7 +164,7 @@ describe("Create scan dialog", () => {
         },
       ),
     );
-    const { user, dialog } = await openForm();
+    const { user, dialog } = await openForm({ research: true });
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", {
@@ -209,7 +211,7 @@ describe("Create scan dialog", () => {
         },
       ),
     );
-    const { user, dialog } = await openForm();
+    const { user, dialog } = await openForm({ research: true });
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     const all = screen.getAllByRole("option").map((o) => o.textContent);
     // The first entry, and the default, is minimal-v0.3 (2026-12-15); the scan modes follow v0.2.

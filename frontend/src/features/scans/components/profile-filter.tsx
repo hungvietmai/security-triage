@@ -56,6 +56,7 @@ export function ProfileFilter({
   projectId,
   label = "Cấu hình phân tích",
   allLabel = ALL_PROFILES_LABEL,
+  fallback = DEFAULT_PROFILE,
   description,
 }: {
   /** A profile, or ALL_PROFILES. */
@@ -67,6 +68,8 @@ export function ProfileFilter({
   projectId?: string;
   label?: string;
   allLabel?: string;
+  /** What hiding the research profiles selects in place of a research profile. */
+  fallback?: string;
   description?: ReactNode;
 }) {
   const id = useId();
@@ -127,7 +130,7 @@ export function ProfileFilter({
               ...(!checked &&
               value !== ALL_PROFILES &&
               !isStandardProfile(value)
-                ? { profile: DEFAULT_PROFILE }
+                ? { profile: fallback }
                 : {}),
             })
           }

@@ -269,6 +269,12 @@ describe("Create scan", () => {
     const { user } = await renderApp(`/projects/${db.projects[0]!.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     await user.type(dialog.getByLabelText("Tên npm"), "demo");
     await user.type(dialog.getByLabelText("Phiên bản"), "1.0.0");
     await user.click(dialog.getByRole("button", { name: "Tạo scan" }));
@@ -295,6 +301,12 @@ describe("Create scan", () => {
     const { user } = await renderApp(`/projects/${db.projects[0]!.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     expect(dialog.queryByText(/Worker hiện không có Joern/)).toBeNull();
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(await screen.findByRole("option", { name: /^Rà sâu · / }));

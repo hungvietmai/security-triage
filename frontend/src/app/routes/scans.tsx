@@ -14,10 +14,10 @@ import {
 } from "@/components/ui/select";
 import { SCAN_SEARCH_MAX } from "@/app/routes/scans/list-search";
 import { paths } from "@/config/paths";
-import { useScanProfiles } from "@/features/scans/api/get-scan-profiles";
+import { ProfileFilter } from "@/features/scans/components/profile-filter";
 import { ScansList } from "@/features/scans/components/scans-list";
 import { SCAN_SORTS, SCAN_STATUSES } from "@/features/scans/types";
-import { profileLabel } from "@/features/scans/utils/scan-list";
+import { ALL_PROFILES, profileParam } from "@/features/scans/utils/profiles";
 
 const route = getRouteApi("/scans");
 const ALL = "all";
@@ -26,7 +26,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 export function ScansRoute() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const profiles = useScanProfiles();
   const [text, setText] = useState(search.q ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -70,12 +69,6 @@ export function ScansRoute() {
     }, SEARCH_DEBOUNCE_MS);
   };
 
-  const profileOptions = Array.from(
-    new Set([
-      ...(profiles.data ?? []),
-      ...(search.profile ? [search.profile] : []),
-    ]),
-  );
   const filtered = Boolean(search.status || search.profile || search.q);
 
   return (
@@ -133,33 +126,23 @@ export function ScansRoute() {
             </SelectContent>
           </Select>
         </Field>
-        <Field className="w-64">
-          <FieldLabel htmlFor="scan-profile-filter">Chế độ quét</FieldLabel>
-          <Select
-            value={search.profile ?? ALL}
-            onValueChange={(value) =>
-              updateSearch({
-                profile: value === ALL ? undefined : value,
-                page: 1,
-              })
-            }
-          >
-            <SelectTrigger id="scan-profile-filter">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Mọi chế độ</SelectItem>
-              {profileOptions.map((profile) => {
-                const label = profileLabel(profile);
-                return (
-                  <SelectItem key={profile} value={profile}>
-                    {label ? `${label.short} (${profile})` : profile}
-                  </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
-        </Field>
+        <ProfileFilter
+          value={search.profile ?? ALL_PROFILES}
+          allLabel="Mọi cấu hình"
+          fallback={ALL_PROFILES}
+          showResearch={search.research ?? false}
+          onChange={(next) =>
+            updateSearch({
+              ...(next.profile !== undefined && {
+                profile: profileParam(next.profile),
+              }),
+              ...(next.research !== undefined && {
+                research: next.research || undefined,
+              }),
+              page: 1,
+            })
+          }
+        />
         <Button
           variant="outline"
           onClick={() =>

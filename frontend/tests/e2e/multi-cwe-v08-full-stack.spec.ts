@@ -157,6 +157,10 @@ test.describe("multi-cwe-v0.8: CWE-22 as one family on the complete stack", () =
     await main.getByRole("button", { name: "Tạo scan" }).click();
     const dialog = page.getByRole("dialog", { name: "Tạo scan mới" });
     // The form's default is multi-cwe-v0.21 now; multi-cwe-v0.8 is picked explicitly.
+    // Research and experimental profiles are listed only after this tick.
+    await dialog
+      .getByRole("checkbox", { name: "Hiện cấu hình nghiên cứu và thử nghiệm" })
+      .check();
     await dialog.getByRole("combobox", { name: "Profile" }).click();
     await page.getByRole("option", { name: PROFILE_LABEL }).click();
     await expect(dialog.getByRole("combobox", { name: "Profile" })).toHaveText(

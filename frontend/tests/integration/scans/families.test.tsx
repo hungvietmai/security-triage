@@ -165,6 +165,12 @@ describe("A scan with several analysis families", () => {
     const { user } = await renderApp(`/projects/${project.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", {
@@ -531,6 +537,12 @@ describe("A scan with several analysis families", () => {
     const { user } = await renderApp(`/projects/${project.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", {
@@ -546,6 +558,12 @@ describe("A scan with several analysis families", () => {
     const { user } = await renderApp(`/projects/${project.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", {
@@ -563,6 +581,12 @@ describe("A scan with several analysis families", () => {
     const { user } = await renderApp(`/projects/${project.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", {
@@ -582,6 +606,12 @@ describe("A scan with several analysis families", () => {
     const { user } = await renderApp(`/projects/${project.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", {
@@ -728,6 +758,12 @@ describe("A scan with several analysis families", () => {
     const { user } = await renderApp(`/projects/${project.id}`);
     await user.click(await main().findByRole("button", { name: "Tạo scan" }));
     const dialog = within(screen.getByRole("dialog", { name: "Tạo scan mới" }));
+    // Research and experimental profiles are one explicit tick away.
+    await user.click(
+      dialog.getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
     await user.click(dialog.getByRole("combobox", { name: "Profile" }));
     await user.click(
       screen.getByRole("option", {

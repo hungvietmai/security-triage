@@ -160,15 +160,35 @@ describe("Scan list page", () => {
     expect(main().queryByText("Hoàn tất")).not.toBeInTheDocument();
   });
 
-  it("filters by mode taken from /scan-profiles", async () => {
+  it("filters by configuration, offering research ones taken from /scan-profiles only when asked", async () => {
     seed();
     const { user, router } = await renderApp("/scans");
     await main().findByText("my-source.zip");
 
-    await user.click(main().getByRole("combobox", { name: "Chế độ quét" }));
+    const select = main().getByRole("combobox", { name: "Cấu hình phân tích" });
+    expect(select).toHaveTextContent("Mọi cấu hình");
+    await user.click(select);
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual([
+      "Cấu hình cải tiến đang dùng (mặc định) · minimal-v0.3",
+      "Cấu hình thực nghiệm đề án · minimal-v0.2",
+      "Mọi cấu hình",
+    ]);
+    await user.keyboard("{Escape}");
+
+    await user.click(
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search.research).toBe(true),
+    );
+    await user.click(select);
     await user.click(
       await screen.findByRole("option", {
-        name: "Rà sâu (multi-cwe-v0.27)",
+        name: "Rà sâu · multi-cwe-v0.27 (nghiên cứu, thử nghiệm)",
       }),
     );
     await waitFor(() =>
@@ -176,6 +196,17 @@ describe("Scan list page", () => {
     );
     await waitFor(() => expect(main().getAllByRole("row")).toHaveLength(2));
     expect(listsDb.requests.at(-1)).toContain("profile=multi-cwe-v0.27");
+
+    // Hiding them again goes back to every configuration.
+    await user.click(
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search.profile).toBeUndefined(),
+    );
+    expect(router.state.location.search.research).toBeUndefined();
   });
 
   it("searches after a pause and keeps the term in the URL", async () => {

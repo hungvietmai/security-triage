@@ -64,6 +64,10 @@ test.describe("five-family scan with CWE-918 on the complete stack", () => {
     const main = page.getByRole("main");
     await main.getByRole("button", { name: "Tạo scan" }).click();
     const dialog = page.getByRole("dialog", { name: "Tạo scan mới" });
+    // Research and experimental profiles are listed only after this tick.
+    await dialog
+      .getByRole("checkbox", { name: "Hiện cấu hình nghiên cứu và thử nghiệm" })
+      .check();
     await dialog.getByRole("combobox", { name: "Profile" }).click();
     await page.getByRole("option", { name: PROFILE_LABEL }).click();
     await expect(

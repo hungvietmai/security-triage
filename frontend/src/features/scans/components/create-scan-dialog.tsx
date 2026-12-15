@@ -46,6 +46,7 @@ import {
   useCreateScan,
 } from "@/features/scans/api/create-scan";
 import { useSnapshots } from "@/features/scans/api/get-snapshots";
+import { ResearchProfilesToggle } from "@/features/scans/components/profile-filter";
 import {
   shortHash,
   snapshotName,
@@ -54,6 +55,11 @@ import {
 } from "@/features/scans/types";
 import { isApiError } from "@/lib/api-client";
 import { formatBytes } from "@/features/scans/utils/format-bytes";
+import {
+  formProfiles,
+  isStandardProfile,
+  RESEARCH_PROFILES_NOTE,
+} from "@/features/scans/utils/profiles";
 
 const EMPTY: FormScanCreate = {
   source: { kind: "npm", package: "", version: "" },
@@ -190,6 +196,8 @@ export function CreateScanDialog({
   onOpenChange?: (open: boolean) => void;
 }) {
   const [innerOpen, setInnerOpen] = useState(false);
+  // Normal use offers the standard configurations; the others are one explicit tick away.
+  const [showResearch, setShowResearch] = useState(false);
   const open = controlledOpen ?? innerOpen;
   const setOpen = (next: boolean) => {
     setInnerOpen(next);
@@ -255,6 +263,7 @@ export function CreateScanDialog({
 
   function close() {
     setOpen(false);
+    setShowResearch(false);
     form.reset(initialValues(snapshot));
     mutation.reset();
   }
@@ -314,13 +323,26 @@ export function CreateScanDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(SCAN_PROFILES).map(([id, { label }]) => (
+                  {formProfiles(showResearch).map((id) => (
                     <SelectItem key={id} value={id}>
-                      {label}
+                      {SCAN_PROFILES[id].label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <ResearchProfilesToggle
+                checked={showResearch}
+                disabled={mutation.isPending}
+                onChange={(checked) => {
+                  setShowResearch(checked);
+                  // Hiding them again leaves no hidden profile selected.
+                  if (!checked && !isStandardProfile(profile))
+                    form.setValue("profile", DEFAULT_PROFILE);
+                }}
+              />
+              {showResearch && (
+                <FieldDescription>{RESEARCH_PROFILES_NOTE}</FieldDescription>
+              )}
               <FieldDescription>
                 {SCAN_PROFILES[profile].description}
               </FieldDescription>
