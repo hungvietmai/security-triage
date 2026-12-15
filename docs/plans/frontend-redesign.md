@@ -92,7 +92,7 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
   - lượt duyệt kịch bản trình diễn 24 điểm trên `st-rehearsal` chạy image frontend mới;
   - ảnh "sau" bằng cùng script.
 - **Đánh giá UI/UX độc lập:** một tác tử mới, chỉ nhận hai thư mục ảnh, địa chỉ tập dượt và tiêu chí. Rà mã riêng.
-- **Kiểm thử phải sửa:** chưa có.
+- **Kiểm thử phải sửa:** không có. Không kiểm thử nào bị sửa trong đợt này.
 
 ## 6. Triển khai để nghiệm thu
 
@@ -101,3 +101,60 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
 - `git diff 2d6c079..HEAD` phải rỗng ở `backend/`, `compose.yaml`, `infra/` và `frontend/openapi.json`. Mọi thay đổi
   `frontend/nginx.conf` được nêu riêng.
 - Bản trình diễn `st-defence` chỉ được cập nhật sau khi chủ đề án nghiệm thu trên `st-rehearsal`.
+
+## 7. Kết quả (16/12/2026)
+
+**Cách làm.**
+- Phần nền (token, khung, thành phần dùng chung, trang Tổng quan) làm trước.
+- Ba tác tử con làm song song, mỗi tác tử một nhóm tệp riêng trên một nhánh riêng:
+  - trang lượt quét, ngăn đơn vị, ngăn SARIF và trang so sánh;
+  - dự án, trang dự án và ba hộp thoại;
+  - các danh sách, quản lý dữ liệu, trang hệ thống và trang lỗi.
+- Ba nhánh được gộp vào `feat/app-completion`, sau đó sửa các điểm chung.
+- Dọn mã chết theo knip:
+  - gỡ `NotImplemented` và hai thành phần vendored `card`, `pagination`;
+  - gỡ hai export không ai dùng;
+  - bỏ từ khóa `export` của các hàm chỉ dùng trong chính module của nó.
+
+**Đánh giá độc lập.**
+- **UI/UX:** một tác tử mới chỉ nhận hai thư mục ảnh, địa chỉ tập dượt và tiêu chí. Nó kiểm bằng Playwright ở 1440,
+  1024, 768 và 390, kèm axe-core.
+  - Kết luận "đạt một phần": không có lỗi chặn, 6 vấn đề lớn, 8 vấn đề nhỏ.
+  - Đã sửa:
+    - thanh bên ở máy tính bảng;
+    - landmark và liên kết bỏ qua;
+    - trả tiêu điểm khi đóng ngăn đơn vị;
+    - ba cột phụ của bảng đơn vị ẩn dưới 1536 px (vẫn có trong ngăn);
+    - bỏ yêu cầu theo từng dòng ở danh sách dự án;
+    - số liệu trang Cảnh báo thu gọn;
+    - tên tiếng Việt cho các nút;
+    - tên liên kết, độ tương phản, tiêu đề h1 của trang 404.
+  - Bảng đơn vị vẫn nhiều cột trên điện thoại (cuộn ngang trong khung). Danh sách ở trang Cảnh báo vẫn bắt đầu dưới
+    màn hình đầu ở cỡ nhỏ.
+- **Rà mã:** một tác tử khác nhận diff `2d6c079..HEAD -- frontend/src`.
+  - Một lỗi quan trọng (yêu cầu theo từng dòng), đã sửa.
+  - Sáu điểm nhỏ, đã sửa:
+    - các cột bị ẩn mà nội dung không có ở chỗ khác;
+    - thanh thao tác hàng loạt che thanh tab;
+    - mục lục đánh dấu sai mục;
+    - dấu "—" của snapshot không có mã băm;
+    - mã trùng lặp;
+    - một câu hướng dẫn lệch với vị trí nút.
+
+**Kiểm chứng trên bản cuối `7ec1d79`.**
+- Vitest: 39 tệp, 305 kiểm thử đạt.
+- Image frontend `st-rehearsal-frontend:redesign` (`b9816ca8ac44`) trên `st-rehearsal`:
+  - lượt duyệt kịch bản bảo vệ 24/24;
+  - spec chỉ đọc (so sánh, sổ lý do CWE-22, phạm vi rà, `demo-smoke`) 10/10;
+  - 44 tổ hợp trang × độ rộng không tràn ngang;
+  - trang nào cũng có đúng một h1;
+  - `/projects` gọi 2 yêu cầu API.
+- `st-test`, cùng mã:
+  - `app-completion-full-stack` 7/7 và `data-management-full-stack` 1/1;
+  - các spec dùng HTTP giả 4/4.
+- Ảnh trước/sau: `D:\st-audit\redesign\before` và `D:\st-audit\redesign\after`, 62 ảnh mỗi bộ, cùng script.
+- Backend, `compose.yaml`, `infra/`, `openapi.json`, `nginx.conf`, profile, quy tắc và thực nghiệm: không đổi so với
+  `2d6c079`.
+
+**Chờ chủ đề án.** Nghiệm thu trên `st-rehearsal` (`rehearsal.ps1 -Action start -Ui redesign`,
+<http://127.0.0.1:25173>). `st-defence` vẫn chạy giao diện đóng băng cho tới khi chủ đề án cho cập nhật.
