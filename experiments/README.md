@@ -17,7 +17,7 @@ Ký hiệu 🔒 đánh dấu tài liệu bị khóa bằng SHA-256: không sửa
 | [wave-a/](wave-a/) | v0.2 trên Flask-Admin và Paperless-ngx | [README](wave-a/README.md) 🔒 |
 | [wave-b/](wave-b/) | 11 cặp CVE lỗi/vá: chọn mẫu, kết quả, nhãn 60 cảnh báo, query rà soát | [SELECTION_PROTOCOL](wave-b/SELECTION_PROTOCOL.md) 🔒, [RESULTS](wave-b/results/RESULTS.md) |
 | [v03-interprocedural-guard/](v03-interprocedural-guard/) | Đặc tả và QL v0.3 strict/scoped, phản ví dụ, bảng kỳ vọng, khóa dual | [README](v03-interprocedural-guard/README.md) 🔒, [SPEC](v03-interprocedural-guard/SPEC.md) 🔒, [DECISION](v03-interprocedural-guard/DECISION_2026-10-20.md) 🔒 |
-| [wave-c/](wave-c/) | Đánh giá độc lập: giao thức, chọn mẫu, runner, evaluator, kết quả, hồ sơ đóng đợt | [PROTOCOL](wave-c/PROTOCOL.md) 🔒, [DECISION](wave-c/DECISION_2026-10-21.md), [closeout/STATUS](wave-c/closeout/STATUS.md) |
+| [wave-c/](wave-c/) | Đánh giá độc lập: giao thức, chọn mẫu, runner, evaluator, kết quả, hồ sơ đóng đợt | [PROTOCOL](wave-c/PROTOCOL.md) 🔒, [DECISION](wave-c/DECISION_2026-10-21.md), [closeout/STATUS](wave-c/closeout/STATUS.md), [EXECUTION_LOCK_DEVIATIONS](wave-c/EXECUTION_LOCK_DEVIATIONS.md) |
 | [v021-normalization/](v021-normalization/) | Bản thử v0.2.1 (chỉ dùng cho phát triển) | [README](v021-normalization/README.md), [DECISION](v021-normalization/DECISION_2026-10-21.md) |
 | [reviews/2026-10-27-assistant-pass1/](reviews/2026-10-27-assistant-pass1/) | Assistant rà kỹ thuật 8 sink C và 17 cảnh báo B; nhãn đề xuất và evaluator, không thay human review | [README](reviews/2026-10-27-assistant-pass1/README.md) |
 | [reviews/owner-verification/](reviews/owner-verification/) | Chủ đề án xác minh các nhãn đề xuất (28–29/10); nhãn đợt C và B, kết quả evaluator | [README](reviews/owner-verification/README.md) |
@@ -74,12 +74,18 @@ trước khi chạy chúng.
 python experiments/wave-c/select_repositories.py --check
 python experiments/v03-interprocedural-guard/scripts/verify_freeze.py --metadata experiments/v03-interprocedural-guard/FREEZE_v0.3_dual.json
 python experiments/v03-interprocedural-guard/scripts/verify_freeze.py --manifest experiments/wave-c/LOCK.sha256
-python experiments/v03-interprocedural-guard/scripts/verify_freeze.py --manifest experiments/wave-c/EXECUTION_LOCK.sha256
+python experiments/wave-c/verify_freeze_with_deviations.py --manifest experiments/wave-c/EXECUTION_LOCK.sha256 --deviations experiments/wave-c/EXECUTION_LOCK_DEVIATIONS.json
 ```
 
 Lệnh `--metadata` cần archive trong `artifacts/v03/`. Thư mục này bị Git bỏ qua, nên lệnh chỉ
-chạy được trên máy có archive. Workflow `research-publication.yml` chạy lệnh cuối cùng mỗi khi
-`EXECUTION_LOCK.sha256` thay đổi.
+chạy được trên máy có archive.
+
+`verify_freeze.py --manifest experiments/wave-c/EXECUTION_LOCK.sha256` thất bại từ 17/11/2026 vì
+`.gitattributes` đã được nối thêm quy tắc sau khi khóa. Sai lệch này đã được kiểm chứng và ghi nhận ở
+[EXECUTION_LOCK_DEVIATIONS.md](wave-c/EXECUTION_LOCK_DEVIATIONS.md) (2026-12-15). Lệnh cuối kiểm mọi
+mục của khóa như `verify_freeze.py` và chỉ chấp nhận đúng sai lệch đã ghi (đường dẫn, hash khóa, hash
+hiện tại). Workflow `research-publication.yml` chạy lệnh này khi khóa, bản ghi, hai script hoặc
+`.gitattributes` thay đổi.
 
 ### Đợt C: chấm nhãn bằng evaluator đã khóa
 

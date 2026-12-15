@@ -5,6 +5,11 @@ on:
     paths:
       - .github/workflows/research-publication.yml
       - experiments/wave-c/EXECUTION_LOCK.sha256
+      # The recorded deviations, the script that accepts them and the files they concern.
+      - experiments/wave-c/EXECUTION_LOCK_DEVIATIONS.json
+      - experiments/wave-c/verify_freeze_with_deviations.py
+      - experiments/v03-interprocedural-guard/scripts/verify_freeze.py
+      - .gitattributes
   workflow_dispatch:
 
 permissions:
@@ -15,7 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Verify the published Wave C execution freeze
+      # Checks every locked file as verify_freeze.py does; a mismatch passes only if
+      # EXECUTION_LOCK_DEVIATIONS.json records that path with the same locked and current hash.
+      - name: Verify the published Wave C execution freeze and its recorded deviations
         run: >-
-          python3 experiments/v03-interprocedural-guard/scripts/verify_freeze.py
+          python3 experiments/wave-c/verify_freeze_with_deviations.py
           --manifest experiments/wave-c/EXECUTION_LOCK.sha256
+          --deviations experiments/wave-c/EXECUTION_LOCK_DEVIATIONS.json

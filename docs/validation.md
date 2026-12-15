@@ -16,7 +16,7 @@ quả nghiên cứu đã được phép kết luận: xem [research.md §4](rese
 | CI `scan-parity` | Ba lượt quét qua API trên stack Docker: (1) curling với `profile=command-injection-v0.1` ghi rõ (cấu hình của CLI; từ 15/12/2026 mặc định của API là `minimal-v0.3`), phải bằng CLI (`scan_parity.py`, kiểm cả `api_default_profile`); (2) `pygoat` (Python và JS/TS) với `profile=multi-cwe-v0.8` truyền rõ: một nhóm CWE-22, hai ngôn ngữ hoàn tất, các cảnh báo CWE-22 Python đã chốt có trong báo cáo và SARIF tải về; (3) `visionmedia/send` với `profile=multi-cwe-v0.8`: bốn cảnh báo CWE-22 JS/TS đã chốt có trong báo cáo và SARIF, thất bại nếu nhánh JS/TS trả 0 (`scan_one_family.py`, `experiments/diagnostics/expected/`). Mặc định: form `multi-cwe-v0.21` (từ 25/11; job này vẫn truyền rõ `multi-cwe-v0.8`), API `command-injection-v0.1` | như trên |
 | CI `frontend` | Lint, format, kiểu API sinh từ `openapi.json`, Vitest, build, E2E Playwright (HTTP giả) | như trên |
 | CI `docker-integration` | Dựng toàn stack; test API trên PostgreSQL; ruff, mypy, pip-audit; migration hai chiều; `openapi.json` khớp API; phiên bản scanner và hash profile của worker; proxy, readiness, worker | như trên |
-| `research-publication` | Kiểm 98 đầu vào của `EXECUTION_LOCK.sha256` khi file này thay đổi | `.github/workflows/research-publication.yml` |
+| `research-publication` | Kiểm 98 đầu vào của `EXECUTION_LOCK.sha256`; chỉ chấp nhận sai lệch đã ghi trong `EXECUTION_LOCK_DEVIATIONS.json` (hiện có `.gitattributes`, ghi nhận 2026-12-15). Chạy khi khóa, bản ghi, hai script kiểm hoặc `.gitattributes` thay đổi | `.github/workflows/research-publication.yml` |
 
 Kiểm tra khóa nghiên cứu chạy bằng tay: xem
 [experiments/README.md](../experiments/README.md#kiểm-tra-khóa).
