@@ -67,7 +67,8 @@ backend/
 │   ├── workflows/         # Multi-feature flows: scans/ (API, execution, persistence)
 │   └── workers/           # Celery app (composition); tasks live in workflows/
 ├── migrations/            # Alembic; versions/NNNN_description.py
-├── scripts/               # One-off CLIs: init_storage, export_openapi, check_worker, scan_families
+├── scripts/               # One-off CLIs: init_storage, export_openapi, check_worker, scan_families,
+│                          #   check_integrity
 └── tests/                 # Mirrors app/: core/, features/<f>/, cross-cutting tests at the root
 ```
 
@@ -86,7 +87,7 @@ app/features/<feature>/
 
 Create only the modules a feature needs. Current features: `projects`
 (API: create/list/get), `health` (liveness/readiness), and model-only
-`sources`, `scans`, `findings`, `triage`, `reviews`. Their scan API lives in
+`sources`, `scans`, `findings`, `triage`, `reviews`, `storage` (the deletion outbox). Their scan API lives in
 `app/workflows/scans/`, which uses the same router/service/schemas layout.
 
 Since 2026-12-14 (branch `feat/app-completion`, plan `docs/plans/app-completion.md`) the workflow also has
@@ -141,6 +142,31 @@ write path.
   - Skipped: quoted code and tool output (`QUOTED_KEYS`), SARIF tool results, and stored artifacts.
   - Analysis modules, some of them pinned, and stored records keep "gạn".
   - The composite goldens were regenerated for this change only; the plan records the machine check.
+- **Data management** (`workflows/data_lifecycle/`, `core/lifecycle.py`, `features/storage`, migration
+  `0014`, 2026-12-15): archive, trash, restore and permanent deletion (`purge`) of projects, snapshots
+  and scans; nothing else can be deleted (no route touches a single unit, finding or alert:
+  `test_no_alert_deletion.py`).
+  - States live on the record acted on only (`Lifecycle` mixin: `archived_at`, `trashed_at`); a
+    record is shown when it and everything holding it is active. **Every list or count across scans
+    must filter through `data_lifecycle/visibility.py`** (`scans_shown`, `snapshots_shown`,
+    `projects_shown`; `include_archived` adds archived records; a list scoped to one project ignores
+    that project's own state). Today: `aggregate.scan_rows_statement` (so `result_scans`,
+    `list_scans`, every unit and verdict count), `listing_service.overview`, `list_snapshots`,
+    `snapshot_items`, `scan_profiles`, and `features/projects/service.list_projects` (own columns
+    through `core.lifecycle.shown`).
+  - Protection (`projects.protection`: `research` set by migration 0014, `user` through
+    `PUT /projects/{id}/protection`) refuses trash and purge for the project and everything in it;
+    archive stays allowed. Queued or running scans refuse trash and purge. `guard.py` refuses new
+    scans, uploads, retries and verdicts for records put away, under a shared row lock against the
+    trash's exclusive one.
+  - Purge deletes rows in one transaction and records the objects to remove in `storage_deletions`
+    (the scan folder `scans/<id>/` as a prefix, unshared snapshot archives) in the same
+    transaction; `outbox.drain` removes them after the commit (and the API retries every
+    `STORAGE_DRAIN_INTERVAL_SECONDS`); `queue.py` takes deleted scans' messages off the Celery list.
+  - `scripts/check_integrity.py` (`integrity.py`) checks rows, objects, queue messages and pending
+    removals; `--repair` fixes what it can.
+  - Tests: `tests/workflows/data_lifecycle/` (fakes for S3 and Redis in `support.py`),
+    `tests/test_migration_0014.py`.
 - **Policy 404s:** `ScanWithoutPolicy` (the profile names no safety policy) and `DossierNotFound` (a unit
   without a dossier) replace the misleading "Location unit not found".
 

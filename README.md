@@ -302,6 +302,12 @@ Các service chạy lâu dài dùng `restart: unless-stopped`, tự khởi độ
 hoặc khi Docker khởi động lại (trừ khi bạn đã `stop`/`down`).
 `down` giữ các named volume. Chỉ dùng `down --volumes` khi chủ động muốn xóa dữ liệu local.
 
+Dự án, bản mã nguồn và lượt quét được lưu trữ, chuyển vào Thùng rác, khôi phục hay xóa vĩnh viễn ngay trên
+giao diện (từ 15/12/2026), luôn sau khi xem phạm vi ảnh hưởng; xóa vĩnh viễn chỉ từ Thùng rác và phải gõ
+đúng tên. Dữ liệu thực nghiệm của đề án có cờ bảo vệ nên chỉ lưu trữ được. Chi tiết, kiểm tra toàn vẹn
+(`python -m scripts.check_integrity`) và cách tách dữ liệu kiểm thử khỏi stack trình diễn:
+[docs/van-hanh.md](docs/van-hanh.md) mục 8.
+
 Lượt quét kết thúc ở một trong năm trạng thái: hoàn tất, hoàn tất một phần, thất bại, bị gián
 đoạn, đã hủy (từ 2026-12-01). Worker chết hay khởi động lại giữa chừng thì lượt quét thành "bị
 gián đoạn" (ngay khi worker sẵn sàng lại, hoặc sau tối đa `SCAN_LEASE_SECONDS`, mặc định 180
@@ -437,6 +443,7 @@ docker compose --profile test run --rm --no-deps test ruff format --check .
 docker compose --profile test run --rm --no-deps test mypy
 docker compose --profile test run --rm --no-deps test pip-audit
 docker compose exec api alembic check
+docker compose exec api python -m scripts.check_integrity   # PostgreSQL, SeaweedFS, Redis nhất quán
 docker compose exec worker celery -A app.workers.celery_app:celery_app inspect ping
 ```
 

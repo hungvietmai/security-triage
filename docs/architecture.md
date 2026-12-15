@@ -476,6 +476,11 @@ chứng: [plans/multi-cwe.md](plans/multi-cwe.md).
 | `findings` | Cảnh báo thô đã chuẩn hóa, giữ nguyên `raw_result` và nhãn CWE của công cụ (`cwe_ids`). Lượt quét ghép ghi thêm bản ghi phân loại vào `evidence.classification` và cơ sở gán nhóm vào `classification_source`, không ghi đè nhãn gốc |
 | `location_units`, `unit_findings` | Đơn vị vị trí, khóa ứng viên (`candidate_key`), nhóm phân tích (`analysis_family`, chỉ lượt quét ghép ghi) và liên kết tới cảnh báo |
 | `unit_assessments` | Mức ưu tiên, quyết định, lý do, hash của chính sách, `disposition` (`review`/`filtered`/`out_of_scope`, migration 0009) và bản ghi gạn hay phạm vi trong `evidence` |
+| `unit_reviews` | Kết luận của người thẩm định (migration 0012), chỉ thêm |
+| `storage_deletions` | (Migration 0014.) Tệp còn phải xóa khỏi SeaweedFS sau một lần xóa vĩnh viễn: một khóa hay một tiền tố (`scans/<id>/`), số lần thử, lỗi gần nhất |
+
+`projects`, `source_snapshots` và `scans` có `archived_at` và `trashed_at` (migration 0014); `projects` có
+thêm `protection` (`research` hay `user`) và `protection_reason`. Xem mục "Vòng đời dữ liệu" dưới đây.
 
 Lượt quét ghép ghi vào `scans.config` phiên bản cách ghép, manifest và hash của từng thành viên,
 và việc từng nhóm đã làm ở mỗi ngôn ngữ; đơn vị và đánh giá của mỗi nhóm mang phiên bản bộ gộp và
@@ -484,7 +489,31 @@ ra từ profile khi đọc, nên dữ liệu cũ không bị viết lại.
 
 Migration nằm ở `backend/migrations/versions/` (0001–0008) và không được sửa sau khi merge.
 `0008` thêm cột `location_units.analysis_family` (cho phép rỗng).
-Xóa theo cascade: project → snapshot → scan → tool_run → finding.
+Xóa theo cascade: project → snapshot → scan → tool_run → finding; scan → location_unit → unit_finding và
+unit_assessment; scan → unit_review; `scans.retry_of` thành NULL khi lượt quét gốc bị xóa.
+
+### Vòng đời dữ liệu (từ 15/12/2026, migration 0014)
+
+- **Trạng thái** ghi trên đúng dòng người dùng thao tác (`archived_at`, `trashed_at`); dòng con không bị ghi.
+  Một dòng được hiện khi chính nó và mọi dòng chứa nó (bản mã nguồn, dự án) đều không lưu trữ, không ở Thùng
+  rác (`app/core/lifecycle.py`, `app/workflows/data_lifecycle/visibility.py`). Vì vậy khôi phục một dự án đưa
+  về đúng những gì đi cùng nó; mục đã bị đưa vào Thùng rác riêng thì vẫn ở đó.
+- **Bảo vệ**: `research` (migration 0014 đặt cho mọi dự án có trước, trừ dự án tên chứa `E2E` của bộ kiểm thử
+  đầu cuối; API không đổi được) và `user` (người dùng bật, tắt). Dự án được bảo vệ cùng mọi thứ trong nó không
+  vào được Thùng rác, không bị xóa vĩnh viễn; lưu trữ vẫn được. Ràng buộc
+  `ck_project_protected_not_trashed` giữ điều này ở mức CSDL.
+- **Xóa vĩnh viễn** chỉ từ Thùng rác, với câu xác nhận của bản xem trước. Các dòng bị xóa trong một giao dịch,
+  cùng giao dịch ghi `storage_deletions`; sau khi commit, API xóa tệp (thư mục `scans/<id>/`, archive
+  `snapshots/<id>.tgz` không còn dòng nào dùng) và gỡ thông điệp Redis của lượt quét đã xóa. Tệp xóa lỗi được
+  thử lại (luồng nền của API, `scripts.check_integrity --repair`). Archive không dùng chung giữa các bản mã
+  nguồn (khóa theo id bản); nếu một dòng khác tham chiếu cùng khóa thì tệp được giữ.
+- Lượt quét đang chờ hay đang chạy chặn mọi thao tác chuyển vào Thùng rác hay xóa chứa nó; dự án và bản mã
+  nguồn lưu trữ hay ở Thùng rác không nhận lượt quét, bản tải lên, lượt quét lại mới (khóa dòng dự án chia sẻ
+  khi tạo, khóa độc quyền khi chuyển vào Thùng rác). Redis chỉ giữ id lượt quét trong thông điệp
+  `scans.run_scan` (danh sách `celery`, và hash `unacked` khi worker đã nhận); Celery không lưu kết quả,
+  lease nằm trong PostgreSQL.
+- `python -m scripts.check_integrity` kiểm tra dòng mồ côi, tệp thiếu hay thừa, thông điệp và tác vụ của lượt
+  quét không còn, tệp chờ xóa ([van-hanh.md](van-hanh.md) mục 8).
 
 ## 5. API
 
@@ -504,6 +533,17 @@ Xóa theo cascade: project → snapshot → scan → tool_run → finding.
 | GET | `/scans/{id}/units/{unit_id}/assumptions` | Chỉ đọc. **Trạng thái bằng chứng suy ra lúc đọc từ bản ghi đã lưu** của một đơn vị đã bị gạn (`filter-assumptions-v1`): quy tắc và bằng chứng đã dùng, phạm vi lỗi mà quy tắc đã xét, các giả định có kiểu, các khoảng trống của bằng chứng, phạm vi hiệu lực (`partial_run`, `unanalysed_files`, những đối số mà chứng minh nhận nhưng không lưu) và một trong ba trạng thái: an toàn có bằng chứng, an toàn có điều kiện, không đủ bằng chứng (`null` khi đơn vị không bị gạn hay quy tắc chưa được mô hình hóa). Đây là thay đổi về **tính minh bạch**, không đổi quyết định, danh sách hay byte đã lưu nào, và không phải cải thiện độ chính xác. Số "có điều kiện" là **cận trên** và số "không đủ bằng chứng" là **cận dưới** (bộ phân loại `exec-forms-v1` coi chương trình ngoài bảng là chương trình chạy trực tiếp); quyết định của G9, G4, G5 luôn đọc là "không đủ bằng chứng" vì chứng minh không lưu lệnh. "Không đủ bằng chứng" không có nghĩa là đơn vị có lỗ hổng. Tích hợp thử ở worktree `-a3` (01/12/2026), chưa hợp nhất |
 | GET | `/scans/{id}/policy`, `/scans/{id}/units/{unit_id}/dossier` | Chỉ đọc, chỉ có ở lượt quét dùng hồ sơ có khóa `safety_policy` (hiện `minimal-v0.3`, cấu hình mặc định của biểu mẫu và của API từ 15/12/2026: `minimal-v0.2` với bộ đọc lời gọi JavaScript v2 sửa lỗi CF-10, xem [plans/app-completion-cf10.md](plans/app-completion-cf10.md) và [plans/app-completion-v03.md](plans/app-completion-v03.md); `minimal-v0.2`, mặc định từ 02/12 đến 15/12/2026, giữ lại để tái lập thực nghiệm của đề án; và `minimal-v0.1`, hồ sơ tùy chọn mà API nhận nhưng biểu mẫu không liệt kê); lượt quét khác trả 404; lượt quét chưa có kết quả (`queued`, `running`, `failed`, `interrupted`, `cancelled`) trả 404 kèm trạng thái của lượt quét. Cả hai điểm cuối trả `scan_status` và `complete` (chỉ `completed` là đủ; lượt `partial` được trả và đánh dấu chưa đủ). `/policy`: chính sách `shared-safety-v1` ở chế độ thận trọng đã làm gì — số đề xuất gạn của các quy tắc, phân theo ba trạng thái bằng chứng, và số đơn vị bị gạn **tách theo căn cứ, không cộng gộp** (an toàn có bằng chứng; có điều kiện; chưa suy ra trạng thái), số đơn vị chính sách giữ lại. `/units/{unit_id}/dossier`: **hồ sơ bằng chứng** của một đơn vị (`evidence-dossier-v1`), tám phần: nguồn phát hiện (công cụ, luật, lớp nguồn gốc), vị trí, bằng chứng mã (mỗi mục có tệp và dòng), điều kiện, giả định, độ bao phủ (từng bước và, với bước chạy dở, trạng thái tệp của đơn vị), lý do ưu tiên (danh sách nào, theo quy tắc nào của nhóm lỗi), và quyết định cuối cùng so với đề xuất của quy tắc. Ở chế độ thận trọng, một quy tắc chỉ được lọc một đơn vị khi bằng chứng đã chứng minh an toàn và mọi điều kiện chặn đều được thỏa; `minimal-v0.2` không bật quy tắc lọc theo bằng chứng nào, còn `minimal-v0.1` vẫn bật G8 (có lối vượt đã biết). Không đơn vị nào bị gạn nếu bằng chứng mã không truy được tới tệp và dòng hoặc độ bao phủ không được ghi. Trạng thái bằng chứng không phải phán quyết về mã. Tích hợp thử ở worktree `-a3` (01/12/2026), chưa hợp nhất, không đổi mặc định |
 | GET | `/scans/{id}/report`, `/scans/{id}/report.sarif` | Báo cáo trước–sau, có số liệu theo từng nhóm; SARIF hợp nhất, mỗi cảnh báo mang nhóm, CWE của nhóm, nhãn CWE công cụ báo và CWE theo rule đã ghim |
+| GET, POST | `/data/{projects\|snapshots\|scans}/{id}/impact`, `/data/impact` | (Từ 15/12/2026.) **Phạm vi ảnh hưởng** của `archive`, `unarchive`, `trash`, `restore` hay `purge` cho một mục hoặc một lựa chọn (≤ 200 mục): số bản mã nguồn, lượt quét theo trạng thái, đơn vị, đánh giá, hồ sơ bằng chứng, cảnh báo thô, lượt chạy công cụ, kết luận thẩm định, tệp SARIF và tệp khác (kèm dung lượng), archive (và archive còn dùng chung, được giữ), lý do bị chặn (`protected`, `active_scans` kèm id, `not_in_trash`, `parent_in_trash`, `in_trash`); với `purge`, `confirmation_text` phải gõ lại. Không ghi gì |
+| POST | `/data/{projects\|snapshots\|scans}/{id}/{archive\|unarchive\|trash\|restore\|purge}`, `/data/actions` | (Từ 15/12/2026.) Thao tác trên một mục (409 kèm lý do tiếng Việt khi bị chặn, 404 khi không có) hoặc một lựa chọn (200, kết quả từng mục: `done`, `unchanged`, `refused` kèm lý do, `not_found`). `purge` cần `confirmation`; sau khi xóa trả `pending_storage_deletions` |
+| GET | `/data/trash` | (Từ 15/12/2026.) Mục trong Thùng rác, mới nhất trước; `inside_trash` khi dự án hay bản chứa nó cũng ở Thùng rác |
+| PUT | `/projects/{id}/protection` | (Từ 15/12/2026.) Bật (`user`, kèm lý do) hay tắt bảo vệ của người dùng; 409 với dữ liệu nghiên cứu hay dự án ở Thùng rác; `research` không đặt được (422) |
+
+Danh sách và số liệu (`/projects`, `/scans`, `/projects/{id}/scans`, `/projects/{id}/snapshots`, `/scan-profiles`,
+`/overview`, `/units`) bỏ mục lưu trữ và mục ở Thùng rác; `include_archived=true` thêm mục lưu trữ; `/projects`
+có `state=active|archived|trashed`. Danh sách hỏi riêng một dự án hiện nội dung của nó dù dự án lưu trữ hay ở
+Thùng rác. Dự án trả `archived_at`, `trashed_at`, `protection`, `protection_reason`; lượt quét, dòng danh sách
+lượt quét và bản mã nguồn trả `lifecycle` (trạng thái hiệu lực, `held_by`, bảo vệ). Không có đường dẫn nào xóa
+hay ẩn một cảnh báo, đơn vị hay kết quả công cụ (`tests/workflows/data_lifecycle/test_no_alert_deletion.py`).
 
 Văn bản do ứng dụng viết (lý do, danh sách, sổ lý do, hồ sơ, lời biện minh suppression trong SARIF) được
 phục vụ với chữ "lọc" ở chỗ bản ghi đã lưu viết "gạn" (`workflows/scans/terms.py`, từ 14/12/2026). Bản ghi
@@ -600,6 +640,20 @@ Các trang:
   này nằm ở một chỗ (`frontend/src/features/scans/utils/profiles.ts`, `STANDARD_PROFILES`).
 - **Hệ thống:** năm ô (API, PostgreSQL, Redis, S3, worker quét) cùng công cụ phân tích của từng worker
   đang sống.
+- **Thùng rác** (từ 15/12/2026): dự án, bản mã nguồn và lượt quét đã chuyển vào Thùng rác, chọn nhiều mục để
+  khôi phục hay xóa vĩnh viễn.
+- **Quản lý dữ liệu** (từ 15/12/2026, `features/data-management`):
+  - danh sách dự án có bộ lọc **Đang dùng / Lưu trữ / Thùng rác**, ô chọn từng dự án và thanh thao tác hàng loạt
+    (lưu trữ, bỏ lưu trữ, chuyển vào Thùng rác, khôi phục, xóa vĩnh viễn);
+  - danh sách lượt quét (và tab Lượt quét của dự án) có ô chọn, thao tác hàng loạt và ô **Hiện lượt quét đã lưu
+    trữ**; tab Mã nguồn có thao tác cho từng bản và ô **Hiện bản đã lưu trữ**;
+  - trang dự án và trang lượt quét có dải thông báo khi mục đang lưu trữ hay ở Thùng rác, các thao tác, và (trang
+    dự án) điều khiển bảo vệ; dự án không ở trạng thái đang dùng thì không tạo lượt quét hay tải lên được;
+  - nhãn **Dữ liệu nghiên cứu** hay **Được bảo vệ** kèm lý do; nút chuyển vào Thùng rác và xóa vĩnh viễn bị khóa
+    và ghi lý do với dữ liệu được bảo vệ;
+  - mọi thao tác mở hộp thoại **phạm vi ảnh hưởng** (số liệu của `/data/impact`, lý do bị chặn của từng mục);
+    xóa vĩnh viễn phải gõ đúng tên hay câu xác nhận; sau thao tác hộp thoại ghi kết quả từng mục, và các danh
+    sách, Tổng quan, Cảnh báo, Thùng rác được làm mới.
 - Trang 404.
 
 Trang lượt quét ghi trạng thái bằng tiếng Việt.
@@ -620,7 +674,7 @@ hay kết quả giả. Cấu trúc và quy tắc của frontend: [frontend/AGENT
 - Đăng nhập, phân quyền, TLS, quản lý secret, hạn mức tài nguyên và worker quét cô lập.
   - Đây là điều kiện bắt buộc trước mọi triển khai dùng chung.
   - Hiện ứng dụng chỉ mở cổng trên `127.0.0.1`, cho một người dùng.
-- Sửa và xóa dự án, bản mã nguồn hay lượt quét qua giao diện hoặc API.
+- Sửa tên hay mô tả dự án, bản mã nguồn hay lượt quét (xóa, lưu trữ và khôi phục có từ 15/12/2026).
 - Tải lên dạng khác ZIP (tar.gz…); với thư mục, trình duyệt tự đóng gói thành ZIP.
 - Nhóm CWE ngoài năm nhóm hiện có; điều kiện lọc cho bất kỳ nhóm mới nào.
 - Với profile CWE-22 (`path-traversal-v0.2`, v0.3): bảng riêng cho bằng chứng `Evidence.ql` (cơ chế, guard,

@@ -47,6 +47,12 @@ Bản `feat/app-completion` thêm hai migration, đều chỉ thêm và có down
 
 Không dòng dữ liệu cũ nào bị sửa.
 
+Bản `feat/data-management` (15/12/2026) thêm migration `0014`: trạng thái lưu trữ và thùng rác
+(`archived_at`, `trashed_at`) cho dự án, bản mã nguồn và lượt quét, cột bảo vệ của dự án
+(`protection`, `protection_reason`) và bảng `storage_deletions`. Nó **đánh dấu mọi dự án đang có là
+dữ liệu nghiên cứu được bảo vệ**, trừ các dự án mà bộ kiểm thử đầu cuối tạo ra (tên chứa `E2E`, phân
+biệt hoa thường). Quy trình nâng cấp và kiểm tra riêng cho bản này: mục 8.6.
+
 1. Ghi lại image đang chạy để quay lui:
    ```bash
    docker compose images
@@ -194,7 +200,120 @@ So sánh hai phiên bản: [plans/app-completion-v03.md](plans/app-completion-v0
 - **Log:** `docker compose logs -f api worker`. Mỗi lượt quét lưu log và SARIF thô của từng công cụ trong
   kho S3; trang lượt quét liệt kê công cụ nào không hoàn tất.
 
-## 8. Sự cố thường gặp
+## 8. Quản lý dữ liệu: lưu trữ, thùng rác, xóa vĩnh viễn
+
+Từ 15/12/2026 (migration `0014`) người dùng xóa được dự án, bản mã nguồn và lượt quét ngay trên giao diện,
+theo ba bước có thể quay lại trước bước cuối.
+
+| Trạng thái | Ý nghĩa | Dữ liệu được bảo vệ |
+|---|---|---|
+| Đang dùng | hiện ở mọi danh sách và số liệu | — |
+| **Lưu trữ** | ẩn khỏi danh sách và số liệu mặc định, không mất gì, bỏ lưu trữ được | được phép |
+| **Thùng rác** (xóa mềm) | ẩn ở mọi nơi trừ trang Thùng rác, khôi phục được | **không** được phép |
+| Xóa vĩnh viễn | chỉ từ Thùng rác, phải gõ đúng tên (hoặc câu xác nhận) do bản xem trước trả về | **không** được phép |
+
+### 8.1 Cấp độ và phạm vi
+
+- Trạng thái chỉ ghi lên đúng mục người dùng chọn. Chuyển dự án vào Thùng rác thì mọi bản mã nguồn và lượt
+  quét của nó cùng bị ẩn; khôi phục dự án thì đúng những gì đi cùng nó trở lại. Một lượt quét đã bị đưa vào
+  Thùng rác riêng từ trước vẫn nằm trong Thùng rác.
+- Mục nằm trong một dự án (hay bản mã nguồn) đang ở Thùng rác chỉ khôi phục được sau khi khôi phục dự án đó.
+- Trang của một dự án vẫn hiện nội dung của nó dù dự án đang lưu trữ hay ở Thùng rác, kèm dải thông báo.
+- Không có thao tác xóa hay ẩn từng cảnh báo, đơn vị hay kết quả công cụ. Kết luận cảnh báo đúng hay sai
+  chỉ ghi qua **phiếu thẩm định**.
+- Dự án, bản mã nguồn hay lượt quét đang lưu trữ hoặc ở Thùng rác không nhận lượt quét mới, bản tải lên,
+  lượt quét lại; mục ở Thùng rác không nhận kết luận thẩm định (409 kèm lý do).
+
+### 8.2 Bảo vệ dữ liệu thực nghiệm
+
+- `research` (**Dữ liệu nghiên cứu**): do migration `0014` đặt cho mọi dự án có trước 15/12/2026, lý do
+  "Dữ liệu có trước ngày 15/12/2026 — hồ sơ thực nghiệm của đề án". API không cho đặt hay bỏ (409).
+- `user` (**Được bảo vệ**): người dùng bật hoặc tắt ở trang dự án (`PUT /projects/{id}/protection`).
+- Dự án được bảo vệ, cùng mọi bản mã nguồn và lượt quét của nó, không thể chuyển vào Thùng rác hay xóa
+  vĩnh viễn: backend trả 409 kèm lý do, giao diện khóa nút và ghi lý do. Lưu trữ vẫn được phép. Một ràng
+  buộc trong CSDL (`ck_project_protected_not_trashed`) chặn dự án được bảo vệ nằm trong Thùng rác.
+
+### 8.3 Trước khi xóa: phạm vi ảnh hưởng
+
+Mọi thao tác chuyển vào Thùng rác và xóa vĩnh viễn (kể cả chọn nhiều mục) mở hộp thoại xem trước, lấy từ
+`GET /data/{projects|snapshots|scans}/{id}/impact` hoặc `POST /data/impact`: số bản mã nguồn, lượt quét
+theo trạng thái, đơn vị cảnh báo, đánh giá ưu tiên, hồ sơ bằng chứng, cảnh báo thô, lượt chạy công cụ, kết
+luận thẩm định, tệp SARIF và các tệp khác (kèm dung lượng), archive mã nguồn (và archive còn được bản mã
+nguồn khác dùng, sẽ được giữ), cùng lý do bị chặn: dữ liệu được bảo vệ, lượt quét đang chờ hoặc đang chạy
+(kèm mã lượt quét; hủy lượt quét trước), chưa ở Thùng rác.
+
+### 8.4 Xóa vĩnh viễn và tính toàn vẹn
+
+- Các dòng (dự án, bản mã nguồn, lượt quét, lượt chạy công cụ, cảnh báo, đơn vị, đánh giá, liên kết, kết
+  luận thẩm định) bị xóa trong **một giao dịch**. Cùng giao dịch đó ghi vào `storage_deletions` mọi tệp phải
+  xóa khỏi SeaweedFS: thư mục `scans/<id>/` của từng lượt quét và archive `snapshots/<id>.tgz` không còn
+  dòng nào khác dùng.
+- Sau khi giao dịch thành công, API xóa các tệp đó và gỡ khỏi hàng đợi Redis thông điệp của lượt quét đã xóa
+  (lượt quét đã hủy khi còn chờ vẫn để lại thông điệp). Tệp xóa không được (kho S3 hỏng) vẫn nằm trong
+  `storage_deletions` kèm lỗi; API thử lại mỗi `STORAGE_DRAIN_INTERVAL_SECONDS` (mặc định 60 giây).
+- Giao dịch thất bại thì không dòng nào bị xóa và không tệp nào bị xóa.
+- Mỗi archive chỉ thuộc một bản mã nguồn (`snapshots/<id-bản>.tgz`); cùng nội dung tải lên lại trong cùng
+  dự án dùng lại bản cũ, ở dự án khác là một archive riêng. Archive được dòng khác tham chiếu thì giữ lại.
+
+### 8.5 Kiểm tra toàn vẹn
+
+```bash
+docker compose exec api python -m scripts.check_integrity            # chỉ báo cáo; mã thoát 1 nếu có vấn đề
+docker compose exec api python -m scripts.check_integrity --repair   # thử lại tệp chờ xóa, xóa tệp mồ côi,
+                                                                     # gỡ thông điệp của lượt quét không còn
+docker compose exec api python -m scripts.check_integrity --json
+```
+
+Lệnh báo **vấn đề** (mã thoát 1): dòng mất dòng cha; dự án được bảo vệ hay lượt quét đang chạy nằm trong
+Thùng rác; tệp CSDL tham chiếu nhưng không có trong kho; tệp dưới `snapshots/` hay `scans/<id>/` không thuộc
+dòng nào (cũ hơn 10 phút, để không tính bản đang tải lên hay lượt quét đang ghi); thông điệp hàng đợi hay tác
+vụ worker đang giữ của lượt quét không còn; lượt quét đang chờ mà mất thông điệp; tệp chờ xóa. Nó ghi
+**ghi chú** (không lỗi) cho: tệp lượt quét chưa được ghi nhận (lần chạy thất bại hay bị gián đoạn, sẽ đi
+cùng thư mục của lượt quét khi xóa), thông điệp của lượt quét đã kết thúc (worker bỏ qua), lượt quét đang
+chạy đã hết hạn tín hiệu sống.
+
+### 8.6 Nâng cấp stack trình diễn lên bản có quản lý dữ liệu
+
+1. Sao lưu CSDL và volume S3 (mục 4); ghi tag `pre-upgrade` cho image (mục 3).
+2. Dựng bản mới: `docker compose up --build -d`; `docker compose logs migrate` phải có
+   `Running upgrade 0013 -> 0014`; `docker compose exec api alembic current` là `0014 (head)`.
+3. Kiểm tra cờ bảo vệ đã đặt đúng:
+   ```bash
+   docker compose exec postgres psql -U triage -d triage -c \
+     "SELECT protection, count(*) FROM projects GROUP BY protection ORDER BY protection;"
+   docker compose exec postgres psql -U triage -d triage -c \
+     "SELECT id, name, created_at FROM projects WHERE protection IS NULL ORDER BY created_at;"
+   ```
+   Danh sách thứ hai chỉ được chứa dự án có `E2E` trong tên.
+4. Dọn dữ liệu kiểm thử: trang **Dự án** → chọn các dự án `E2E` → **Chuyển vào Thùng rác** (xem phạm vi);
+   trang **Thùng rác** → chọn tất cả → **Xóa vĩnh viễn** và gõ câu xác nhận. Lượt quét đang chờ hoặc chạy
+   phải được hủy trước.
+5. Lưu trữ dự án nghiên cứu không dùng khi trình diễn: chọn chúng → **Lưu trữ**. Chúng vẫn được bảo vệ, chỉ
+   ẩn khỏi danh sách và số liệu mặc định; bật "Lưu trữ" trong bộ lọc để thấy lại.
+6. `docker compose exec api python -m scripts.check_integrity` phải in "Kết quả: sạch".
+
+Quay lui: `docker compose run --rm migrate alembic downgrade 0013` bỏ trạng thái, cờ bảo vệ và bảng tệp chờ
+xóa (mục đang ở Thùng rác hiện lại như thường); dữ liệu đã xóa vĩnh viễn chỉ lấy lại được từ bản sao lưu.
+
+### 8.7 Tách dữ liệu kiểm thử khỏi CSDL trình diễn
+
+- Test backend dùng CSDL riêng: SQLite trong bộ nhớ, hoặc một schema PostgreSQL tạm cho từng test (bị xóa
+  sau test). Không test nào ghi vào dữ liệu của stack.
+- Bộ kiểm thử đầu cuối có ghi (`app-completion-full-stack.spec.ts` và các spec `*-full-stack`) **từ chối chạy**
+  với địa chỉ của stack trình diễn (`127.0.0.1`/`localhost` cổng 5173 hay 8000) trừ khi đặt
+  `FULL_STACK_ALLOW_DEMO=1`. Chạy chúng trên một stack thử riêng (mục 5), ví dụ:
+  ```bash
+  docker compose -p st-data -f compose.yaml -f compose.st-data.yaml up --build -d   # cổng 55173/58000
+  cd frontend && FULL_STACK_URL=http://127.0.0.1:55173 npx playwright test app-completion-full-stack
+  docker compose -p st-data exec api python -m scripts.check_integrity
+  ```
+  `app-completion-full-stack.spec.ts` hủy, chuyển vào Thùng rác rồi xóa vĩnh viễn mọi dự án nó tạo sau lần
+  chạy (kể cả khi một bước thất bại), nên kiểm tra toàn vẹn sau đó phải sạch.
+- Trên stack trình diễn chỉ chạy spec **chỉ đọc**: `DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test
+  demo-smoke`. Nó mở các trang chính, một đơn vị và hồ sơ của nó, kiểm tra tải SARIF; mọi yêu cầu khác
+  GET/HEAD bị chặn và làm spec thất bại, nên nó không ghi gì.
+
+## 9. Sự cố thường gặp
 
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
@@ -204,14 +323,19 @@ So sánh hai phiên bản: [plans/app-completion-v03.md](plans/app-completion-v0
 | Tải lên bị từ chối 422 | đường dẫn tuyệt đối hoặc `..`, tệp mã hóa, quá 20 000 tệp hoặc 200 MB, không phải ZIP | đọc lý do trong hộp thoại; với thư mục lớn, bỏ bớt thư mục build hay phụ thuộc |
 | Tải lên bị từ chối 413 | ZIP lớn hơn 50 MB | nén lại không kèm `node_modules`, build, dữ liệu |
 | Trang trắng sau khi nâng cấp | trình duyệt giữ bản cũ | tải lại trang (Ctrl+F5) |
+| Chuyển vào Thùng rác hay xóa trả 409 "được bảo vệ" | dự án là dữ liệu nghiên cứu hoặc người dùng đã bảo vệ | dùng **Lưu trữ**; với bảo vệ của người dùng, bỏ bảo vệ ở trang dự án trước |
+| 409 "Còn … lượt quét đang chờ hoặc đang chạy" | mục chứa lượt quét chưa xong | hủy các lượt quét được nêu, rồi làm lại |
+| Xóa vĩnh viễn báo "tệp sẽ được xóa sau" | kho S3 không trả lời lúc xóa | API tự thử lại; hoặc `python -m scripts.check_integrity --repair` |
 
-## 9. Kiểm thử
+## 10. Kiểm thử
 
 ```bash
 cd backend && uv run pytest -q                    # SQLite
 docker compose -p st-app --profile test run --build --rm test   # PostgreSQL, trong Docker; luôn có -p
 cd frontend && npm run check && npm run test:e2e
 ```
+
+Spec trên stack đầy đủ và spec chỉ đọc cho stack trình diễn: mục 8.7.
 
 Kiểm thử trình duyệt trên stack đầy đủ: [demo/kich-ban-trinh-dien.md](demo/kich-ban-trinh-dien.md),
 mục "Kiểm tra tự động".
