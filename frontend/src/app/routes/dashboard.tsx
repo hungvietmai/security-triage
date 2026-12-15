@@ -41,9 +41,11 @@ import {
 import {
   ALL_PROFILES,
   ALL_PROFILES_LABEL,
+  hiddenProfilesNote,
   profileChoice,
   profileName,
   profileParam,
+  visibleProfiles,
 } from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
 
@@ -91,13 +93,16 @@ const NO_RESULT_HINT = "Cấu hình này chưa có lượt quét nào có kết 
 /** The selected configuration has no counted result: say so, and name those that have one. */
 function NoResultNotice({
   profile,
-  others,
+  others: withResults,
+  research,
   onShowAll,
 }: {
   profile: string;
   others: ProfileTotals[];
+  research: boolean;
   onShowAll: () => void;
 }) {
+  const { shown: others, hidden } = visibleProfiles(withResults, research);
   return (
     <div
       role="status"
@@ -113,9 +118,12 @@ function NoResultNotice({
                   `${profileName(entry.profile)} (${num(entry.result_scans)} lượt quét)`,
               )
               .join("; ")}.`
-          : "Chưa cấu hình nào có kết quả."}
+          : hidden === 0
+            ? "Chưa cấu hình nào có kết quả."
+            : ""}
+        {hidden > 0 && ` Có kết quả ở ${hiddenProfilesNote(hidden)}`}
       </p>
-      {others.length > 0 && (
+      {withResults.length > 0 && (
         <Button variant="outline" size="sm" onClick={onShowAll}>
           Xem {ALL_PROFILES_LABEL.toLowerCase()}
         </Button>
@@ -394,6 +402,7 @@ export function DashboardRoute() {
           others={data.by_profile.filter(
             (entry) => entry.result_scans > 0 && entry.profile !== choice,
           )}
+          research={research}
           onShowAll={() =>
             void navigate({ search: { ...search, profile: ALL_PROFILES } })
           }

@@ -53,6 +53,26 @@ export function profileParam(choice: string): string | undefined {
   return choice === ALL_PROFILES ? undefined : choice;
 }
 
+/**
+ * The entries normal use shows: the standard configurations, or every one with `research`. The
+ * others are only counted (`hidden`), so a page can say they exist without listing them.
+ */
+export function visibleProfiles<T extends { profile: string | null }>(
+  entries: T[],
+  research: boolean,
+): { shown: T[]; hidden: number } {
+  const shown = research
+    ? entries
+    : entries.filter(
+        ({ profile }) => profile !== null && isStandardProfile(profile),
+      );
+  return { shown, hidden: entries.length - shown.length };
+}
+
+export function hiddenProfilesNote(hidden: number) {
+  return `${hidden} cấu hình nghiên cứu, thử nghiệm khác (đang ẩn); đánh dấu “${RESEARCH_PROFILES_LABEL}” để xem từng cấu hình.`;
+}
+
 /** A configuration's name for a filter or a table: what it is, then its id. */
 export function profileName(profile: string | null): string {
   if (profile === null) return "Không rõ cấu hình";

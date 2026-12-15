@@ -160,6 +160,9 @@ So sánh hai phiên bản: [plans/app-completion-v03.md](plans/app-completion-v0
   - **Tất cả cấu hình** hiện bảng mỗi cấu hình một hàng. Một bản mã nguồn quét bằng hai cấu hình được tính
     một lần cho mỗi cấu hình. Vì vậy trang không cộng các cấu hình thành một tổng số đơn vị: tổng đó không
     phải số vị trí lỗi duy nhất. Cảnh báo của các cấu hình khác nhau không được hợp nhất.
+  - Khi chưa đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**, bảng chỉ có hàng của `minimal-v0.3` và
+    `minimal-v0.2`; các cấu hình khác có lượt quét chỉ được nêu số lượng trong một dòng. Danh sách đơn vị
+    ở trang Cảnh báo vẫn gồm đơn vị của mọi cấu hình, mỗi dòng ghi cấu hình của nó.
   - Các ô phân biệt **dự án**, **bản mã nguồn** (mọi bản đã lưu, kèm số bản có kết quả được tính),
     **lượt quét** và **đơn vị cảnh báo**.
   - Bấm một số là mở trang Cảnh báo với cùng cấu hình và danh sách. Bộ lọc nằm trong URL (`profile`,

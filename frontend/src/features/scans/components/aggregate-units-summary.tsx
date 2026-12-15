@@ -13,8 +13,10 @@ import {
 } from "@/features/scans/types";
 import {
   ALL_PROFILES,
+  hiddenProfilesNote,
   profileName,
   profileParam,
+  visibleProfiles,
 } from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
 
@@ -88,8 +90,11 @@ export function AggregateUnitsSummary({
     );
   // Without a counted result there is nothing to count: "—", never a 0 that reads as "no findings".
   const counted = overview.result_scans > 0;
-  const others = overview.by_profile.filter(
-    (entry) => entry.result_scans > 0 && entry.profile !== profile,
+  const { shown: others, hidden } = visibleProfiles(
+    overview.by_profile.filter(
+      (entry) => entry.result_scans > 0 && entry.profile !== profile,
+    ),
+    research,
   );
   return (
     <section
@@ -99,7 +104,7 @@ export function AggregateUnitsSummary({
       <p className="text-muted-foreground">
         {counted
           ? `Tính trên ${overview.result_scans.toLocaleString("vi-VN")} lượt quét có kết quả được tính của ${profileName(profile)}, thuộc ${overview.snapshots_with_result.toLocaleString("vi-VN")} bản mã nguồn${where}. Các số này chỉ theo cấu hình, phạm vi${projectId ? " và dự án" : ""}, không theo các bộ lọc khác.`
-          : `${profileName(profile)} chưa có lượt quét nào có kết quả trong phạm vi này${projectId ? " của dự án" : ""}.${others.length > 0 ? ` Cấu hình có kết quả: ${others.map((entry) => profileName(entry.profile)).join("; ")}.` : ""}`}
+          : `${profileName(profile)} chưa có lượt quét nào có kết quả trong phạm vi này${projectId ? " của dự án" : ""}.${others.length > 0 ? ` Cấu hình có kết quả: ${others.map((entry) => profileName(entry.profile)).join("; ")}.` : ""}${hidden > 0 ? ` Có kết quả ở ${hiddenProfilesNote(hidden)}` : ""}`}
       </p>
       <dl
         className="flex flex-wrap gap-x-6 gap-y-1"

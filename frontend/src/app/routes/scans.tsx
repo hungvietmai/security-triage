@@ -69,7 +69,9 @@ export function ScansRoute() {
     }, SEARCH_DEBOUNCE_MS);
   };
 
-  const filtered = Boolean(search.status || search.profile || search.q);
+  // "all" (a link from the overview or the alerts page) is no filter here, as an absent profile.
+  const profile = profileParam(search.profile ?? ALL_PROFILES);
+  const filtered = Boolean(search.status || profile || search.q);
 
   return (
     <>
@@ -172,7 +174,7 @@ export function ScansRoute() {
         params={{
           page: search.page,
           status: search.status,
-          profile: search.profile,
+          profile,
           q: search.q,
           sort: search.sort,
         }}

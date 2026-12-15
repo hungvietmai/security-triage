@@ -292,6 +292,70 @@ describe("Dashboard overview", () => {
     );
   });
 
+  it("lists research configurations under every configuration only when asked", async () => {
+    seed();
+    db.scans.push(
+      makeScan({
+        profile: "multi-cwe-v0.26",
+        disposition_counts: { review: 4 },
+        created_at: "2026-10-06T00:00:00Z",
+      }),
+    );
+    const { user, router } = await renderApp("/?profile=all");
+    const table = await main().findByRole("table", {
+      name: "Số liệu theo cấu hình",
+    });
+    // Normal use: the two standard rows, and the hidden one only counted.
+    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    expect(
+      within(table).queryByText(/multi-cwe-v0\.26/),
+    ).not.toBeInTheDocument();
+    expect(
+      main().getByText(/^1 cấu hình nghiên cứu, thử nghiệm khác \(đang ẩn\)/),
+    ).toBeInTheDocument();
+
+    await user.click(
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        profile: "all",
+        research: true,
+      }),
+    );
+    const research = within(table)
+      .getByText("Quét thường · multi-cwe-v0.26")
+      .closest("tr") as HTMLElement;
+    expect(
+      within(research).getByRole("link", {
+        name: /^4 đơn vị Danh sách rà chính/,
+      }),
+    ).toHaveAttribute(
+      "href",
+      "/findings?profile=multi-cwe-v0.26&list=review&research=true",
+    );
+  });
+
+  it("names a hidden configuration with results only by count", async () => {
+    const project = makeProject();
+    db.projects = [project];
+    db.scans = [
+      makeScan({
+        project_id: project.id,
+        profile: "multi-cwe-v0.27",
+        disposition_counts: { review: 2 },
+      }),
+    ];
+    await renderApp("/");
+    const notice = within(await main().findByRole("status"));
+    expect(
+      notice.getByText(/Có kết quả ở 1 cấu hình nghiên cứu, thử nghiệm khác/),
+    ).toBeInTheDocument();
+    expect(notice.queryByText(/multi-cwe-v0\.27/)).not.toBeInTheDocument();
+  });
+
   it("says why a configuration it does not know has no numbers", async () => {
     seed();
     await renderApp("/?profile=no-such-profile");

@@ -209,6 +209,17 @@ describe("Scan list page", () => {
     expect(router.state.location.search.research).toBeUndefined();
   });
 
+  it("reads profile=all from a statistics link as every configuration", async () => {
+    seed();
+    await renderApp("/scans?profile=all");
+    await main().findByText("my-source.zip");
+    expect(listsDb.requests.at(-1)).not.toContain("profile=");
+    expect(
+      main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+    ).toHaveTextContent("Mọi cấu hình");
+    expect(main().queryByRole("button", { name: "Bỏ bộ lọc" })).toBeNull();
+  });
+
   it("searches after a pause and keeps the term in the URL", async () => {
     seed();
     const { user, router } = await renderApp("/scans?q=left");

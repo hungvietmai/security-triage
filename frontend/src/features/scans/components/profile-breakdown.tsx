@@ -15,9 +15,11 @@ import {
   type UnitBucket,
 } from "@/features/scans/types";
 import {
+  hiddenProfilesNote,
   isStandardProfile,
   profileName,
   STANDARD_PROFILES,
+  visibleProfiles,
 } from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
 
@@ -51,16 +53,24 @@ export function ProfileBreakdown({
 }: {
   profiles: ProfileTotals[];
   projectId?: string;
-  /** Carried into the links, so a research configuration stays selectable there. */
+  /** Shows research configurations as rows (else only counted) and keeps them selectable in links. */
   research?: boolean;
 }) {
-  const rows = ordered(profiles);
+  const { shown, hidden } = visibleProfiles(profiles, research);
+  const rows = ordered(shown);
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">{ALL_PROFILES_NOTE}</p>
+      {hidden > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {hiddenProfilesNote(hidden)}
+        </p>
+      )}
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Chưa có lượt quét nào ở cấu hình nào.
+          {profiles.length === 0
+            ? "Chưa có lượt quét nào ở cấu hình nào."
+            : "Chưa có lượt quét nào ở cấu hình dùng thông thường."}
         </p>
       ) : (
         <Table aria-label="Số liệu theo cấu hình">

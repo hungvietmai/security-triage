@@ -233,13 +233,17 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
 - **Configurations (profiles) in statistics.** The overview, `/findings` and the project's "Cảnh báo" tab
   count one configuration at a time with `ProfileFilter` (`profile-filter.tsx`), kept in the URL
   (`app/routes/profile-search.ts`: `profile` absent = `DEFAULT_PROFILE`, `all` = every configuration,
-  `research` = research profiles among the choices); `/scans` reuses it with absent = every configuration.
+  `research` = research profiles among the choices); `/scans` reuses it with absent (or `all`) = every
+  configuration.
   - `utils/profiles.ts` holds `STANDARD_PROFILES` (minimal-v0.3, minimal-v0.2): the ONE list the scan form
     and every filter offer; anything else is listed only after `ResearchProfilesToggle` ("Hiện cấu hình
     nghiên cứu và thử nghiệm") and stays named wherever a scan of it is shown (`profileName`). Never delete
     or rename a profile. Test: `tests/integration/scans/standard-profiles.test.tsx`.
   - "Every configuration" shows `ProfileBreakdown` (one row per `by_profile` entry, `ALL_PROFILES_NOTE`)
-    and never one total of units; the dashboard drops its unit and verdict cards then.
+    and never one total of units; the dashboard drops its unit and verdict cards then. Without `research`
+    only the standard rows are listed and the others are counted in one line (`visibleProfiles`,
+    `hiddenProfilesNote`), as in the "configurations with results" hints; the unit list itself still holds
+    every configuration's units, each row naming its own.
   - A number links to `/findings` with the same `profile`, `list` (and `project`); the linked total equals
     the number. Cards name what they count: projects, snapshots, scans, alert units; the reviewer's card is
     "Đã có kết luận người rà" ("thẩm định" names the analysis step).

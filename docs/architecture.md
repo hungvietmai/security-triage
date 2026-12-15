@@ -556,7 +556,8 @@ Các trang:
     nêu các cấu hình có kết quả.
   - Với "Tất cả cấu hình": bảng **Số liệu theo cấu hình** (`by_profile`), mỗi cấu hình một hàng, kèm lời
     giải thích rằng cùng một mã quét bằng nhiều cấu hình được tính một lần cho mỗi cấu hình; trang không
-    hiện tổng số đơn vị như thể đó là số vị trí lỗi duy nhất.
+    hiện tổng số đơn vị như thể đó là số vị trí lỗi duy nhất. Khi chưa đánh dấu cấu hình nghiên cứu, bảng
+    chỉ có hai cấu hình dùng thông thường và nêu số cấu hình khác đang ẩn.
   - Lượt quét gần đây (mọi cấu hình, mỗi dòng ghi cấu hình của nó), dự án gần đây, dịch vụ.
 - **Dự án:** danh sách và chi tiết có tab.
   - **Mã nguồn:** danh sách bản mã nguồn, tải tệp ZIP hoặc thư mục lên, quét lại một bản đã có.
