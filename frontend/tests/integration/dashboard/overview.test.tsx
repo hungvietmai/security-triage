@@ -438,12 +438,37 @@ describe("Dashboard overview", () => {
     expect(notice.queryByText(/multi-cwe-v0\.27/)).not.toBeInTheDocument();
   });
 
-  it("says why a configuration it does not know has no numbers", async () => {
+  it("names a configuration it does not know and offers the default, not a retry", async () => {
     seed();
-    await renderApp("/?profile=no-such-profile");
+    const { user, router } = await renderApp("/?profile=no-such-profile");
     const alert = within(await main().findByRole("alert"));
-    expect(alert.getByText("Scan profile not found")).toBeInTheDocument();
-    expect(card("Đơn vị cảnh báo cần rà").getByText("—")).toBeInTheDocument();
+    expect(
+      alert.getByText("Không có cấu hình phân tích tên “no-such-profile”"),
+    ).toBeInTheDocument();
+    // Asking again cannot change a 404: no retry, and no cards of "—" that read as missing data.
+    expect(
+      alert.queryByRole("button", { name: "Thử lại" }),
+    ).not.toBeInTheDocument();
+    expect(
+      main().queryByText("Đơn vị cảnh báo cần rà"),
+    ).not.toBeInTheDocument();
+    expect(
+      main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+    ).toHaveTextContent("no-such-profile (không có cấu hình này)");
+    expect(
+      listsDb.overviewRequests.filter((path) =>
+        path.includes("no-such-profile"),
+      ),
+    ).toHaveLength(1);
+
+    await user.click(
+      alert.getByRole("button", {
+        name: `Chuyển về cấu hình mặc định (${IMPROVED})`,
+      }),
+    );
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+    expect(await card("Đơn vị cảnh báo cần rà").findByText("7")).toBeVisible();
+    expect(main().queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("lists the five newest scans of every configuration, each named", async () => {

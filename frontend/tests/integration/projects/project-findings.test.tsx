@@ -262,6 +262,31 @@ describe("The alerts tab of a project", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("names a configuration it does not know and switches to the default", async () => {
+    const { shop } = seed();
+    const { user, router } = await renderApp(
+      `/projects/${shop.id}?tab=findings&profile=typo`,
+    );
+    const alert = within(await main().findByRole("alert"));
+    expect(
+      alert.getByText("Không có cấu hình phân tích tên “typo”"),
+    ).toBeInTheDocument();
+    expect(
+      main().queryByRole("button", { name: "Thử lại" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      alert.getByRole("button", {
+        name: `Chuyển về cấu hình mặc định (${IMPROVED})`,
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ tab: "findings" }),
+    );
+    await waitFor(() =>
+      expect(paths()).toEqual(["src/run.js:12", "src/safe.js:12"]),
+    );
+  });
+
   it("offers the cumulative scope only in the research view, and drops it when leaving that view", async () => {
     const { shop, mine } = seed();
     const older = makeScan({

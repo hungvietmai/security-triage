@@ -6,10 +6,14 @@ import { useProject } from "@/features/projects/api/get-project";
 import { AggregateUnitsFilterBar } from "@/features/scans/components/aggregate-units-filters";
 import { AggregateUnitsSummary } from "@/features/scans/components/aggregate-units-summary";
 import { AggregateUnitsTable } from "@/features/scans/components/aggregate-units-table";
+import { useOverview } from "@/features/scans/api/get-overview";
 import { ProfileFilter } from "@/features/scans/components/profile-filter";
+import { UnknownProfileNotice } from "@/features/scans/components/unknown-profile-notice";
 import {
+  isUnknownProfileError,
   profileChoice,
   profileFilterNote,
+  statisticsFilter,
 } from "@/features/scans/utils/profiles";
 import { isApiError } from "@/lib/api-client";
 
@@ -65,6 +69,17 @@ export function FindingsRoute() {
   // Any filter change starts again from the first page.
   const update = (next: Partial<typeof search>) =>
     void navigate({ search: { ...search, page: 1, ...next } });
+  // The summary's own request (same key, one fetch): a configuration the API does not know is said
+  // once, with the way back, instead of an error and a retry in the summary and the list each.
+  const overview = useOverview({
+    ...statisticsFilter({
+      profile: choice,
+      research: research ?? false,
+      scope: filters.scope,
+    }),
+    projectId: project,
+  });
+  const unknown = isUnknownProfileError(overview.error);
   return (
     <div className="space-y-6">
       <PageHeader
@@ -82,6 +97,7 @@ export function FindingsRoute() {
           })
         }
         description={profileFilterNote(choice, research ?? false)}
+        unknown={unknown}
       />
       {project && (
         <ProjectFilter
@@ -89,27 +105,36 @@ export function FindingsRoute() {
           onClear={() => update({ project: undefined })}
         />
       )}
-      <AggregateUnitsSummary
-        scope={filters.scope}
-        projectId={project}
-        profile={choice}
-        research={research}
-      />
-      <AggregateUnitsFilterBar
-        value={filters}
-        onChange={update}
-        showScope={research ?? false}
-      />
-      <AggregateUnitsTable
-        filters={filters}
-        projectId={project}
-        profile={choice}
-        research={research}
-        page={page}
-        onPageChange={(next) =>
-          void navigate({ search: { ...search, page: next } })
-        }
-      />
+      {unknown ? (
+        <UnknownProfileNotice
+          profile={choice}
+          onReset={() => update({ profile: undefined })}
+        />
+      ) : (
+        <>
+          <AggregateUnitsSummary
+            scope={filters.scope}
+            projectId={project}
+            profile={choice}
+            research={research}
+          />
+          <AggregateUnitsFilterBar
+            value={filters}
+            onChange={update}
+            showScope={research ?? false}
+          />
+          <AggregateUnitsTable
+            filters={filters}
+            projectId={project}
+            profile={choice}
+            research={research}
+            page={page}
+            onPageChange={(next) =>
+              void navigate({ search: { ...search, page: next } })
+            }
+          />
+        </>
+      )}
     </div>
   );
 }

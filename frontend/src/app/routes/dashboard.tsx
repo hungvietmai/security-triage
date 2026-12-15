@@ -32,6 +32,7 @@ import { useOverview } from "@/features/scans/api/get-overview";
 import { ProfileBreakdown } from "@/features/scans/components/profile-breakdown";
 import { ProfileFilter } from "@/features/scans/components/profile-filter";
 import { RecentScans } from "@/features/scans/components/recent-scans";
+import { UnknownProfileNotice } from "@/features/scans/components/unknown-profile-notice";
 import {
   NOT_COUNTED_NOTE,
   OVERVIEW_SCOPE_NOTE,
@@ -42,6 +43,7 @@ import {
   ALL_PROFILES,
   allProfilesLabel,
   hiddenProfilesNote,
+  isUnknownProfileError,
   profileChoice,
   profileGroupName,
   profileName,
@@ -220,6 +222,8 @@ export function DashboardRoute() {
   });
   const data = overview.data;
   const loading = overview.isPending;
+  // A configuration the API does not know: said once, with the way back, and no cards of "—".
+  const unknown = isUnknownProfileError(overview.error);
   // The cause and the retry are in the alert above the cards; each card only says it has no number.
   const unavailable = overview.isError ? "Không tải được" : null;
   // Without a scan that holds a result there is nothing to count: "—", never a 0 that reads as
@@ -259,177 +263,189 @@ export function DashboardRoute() {
             ? `Mỗi cấu hình được tính riêng trong bảng “Số liệu theo cấu hình”; ${research ? "các ô dưới đây tính mọi cấu hình, kể cả cấu hình nghiên cứu, thử nghiệm và lượt quét không ghi cấu hình." : `các ô dưới đây chỉ tính các cấu hình chuẩn (${Object.keys(STANDARD_PROFILES).join(", ")}).`}`
             : OVERVIEW_SCOPE_NOTE.latest
         }
+        unknown={unknown}
       />
 
-      {overview.isError && (
-        <QueryError
-          error={overview.error}
-          title="Không tải được số liệu tổng quan"
-          onRetry={() => void overview.refetch()}
-          retrying={overview.isFetching}
+      {unknown ? (
+        <UnknownProfileNotice
+          profile={choice}
+          onReset={() =>
+            void navigate({ search: { ...search, profile: undefined } })
+          }
         />
+      ) : (
+        overview.isError && (
+          <QueryError
+            error={overview.error}
+            title="Không tải được số liệu tổng quan"
+            onRetry={() => void overview.refetch()}
+            retrying={overview.isFetching}
+          />
+        )
       )}
 
-      <div
-        className={
-          all
-            ? "grid gap-4 sm:grid-cols-3"
-            : "grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
-        }
-      >
-        <StatCard
-          title="Dự án"
-          icon={FolderKanbanIcon}
-          value={value((o) => o.projects)}
-          hint={unavailable ?? "Tổng số dự án, không phụ thuộc cấu hình"}
-          loading={loading}
-        />
-        <StatCard
-          title="Bản mã nguồn"
-          icon={FileArchiveIcon}
-          value={value((o) => o.snapshots)}
-          hint={
-            unavailable ??
-            (data ? (
-              <>
-                <span>Đã lưu, mọi cấu hình</span> ·{" "}
-                <span>
-                  {num(data.snapshots_with_result)} bản có kết quả được tính
-                  {all
-                    ? research
-                      ? " ở ít nhất một cấu hình"
-                      : " ở ít nhất một cấu hình chuẩn"
-                    : " ở cấu hình này"}
-                </span>
-              </>
-            ) : (
-              ""
-            ))
+      {!unknown && (
+        <div
+          className={
+            all
+              ? "grid gap-4 sm:grid-cols-3"
+              : "grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
           }
-          loading={loading}
-        />
-        <StatCard
-          title="Lượt quét"
-          icon={ScanSearchIcon}
-          value={value((o) => o.scans.total)}
-          hint={
-            unavailable ??
-            (data ? (
-              <>
-                <span>
-                  {num(data.scans.queued + data.scans.running)} đang chạy/chờ
-                </span>{" "}
-                ·{" "}
-                <span>
-                  {num(data.result_scans)} lượt quét có kết quả được tính
-                </span>
-                {all &&
-                  (research ? " · mọi cấu hình" : " · các cấu hình chuẩn")}
-              </>
-            ) : (
-              ""
-            ))
-          }
-          footer={
-            // Each link lists exactly the scans the number counts: the scan list filters one
-            // configuration at a time, so "all standard configurations" links each of them.
-            all && !research ? (
-              <span className="flex flex-wrap gap-x-1">
-                Xem lượt quét:
-                {Object.keys(STANDARD_PROFILES).map((profile, index) => (
-                  <span key={profile}>
-                    {index > 0 && "· "}
-                    <Link
-                      to={paths.scans.path}
-                      search={{ profile }}
-                      className="underline underline-offset-2"
-                    >
-                      {profile}
-                    </Link>
-                  </span>
-                ))}
-              </span>
-            ) : (
-              <Link
-                to={paths.scans.path}
-                search={
-                  all
-                    ? { research: true }
-                    : { profile: choice, research: research || undefined }
-                }
-                className="underline underline-offset-2"
-              >
-                {all ? "Xem mọi lượt quét" : "Xem lượt quét của cấu hình này"}
-              </Link>
-            )
-          }
-          loading={loading}
-        />
-        {!all && (
+        >
           <StatCard
-            title="Đơn vị cảnh báo cần rà"
-            icon={ShieldAlertIcon}
-            value={counted ? data.units.review : "—"}
+            title="Dự án"
+            icon={FolderKanbanIcon}
+            value={value((o) => o.projects)}
+            hint={unavailable ?? "Tổng số dự án, không phụ thuộc cấu hình"}
+            loading={loading}
+          />
+          <StatCard
+            title="Bản mã nguồn"
+            icon={FileArchiveIcon}
+            value={value((o) => o.snapshots)}
             hint={
               unavailable ??
-              (!data ? (
-                ""
-              ) : counted ? (
-                <span className="flex flex-wrap gap-x-1">
-                  {(["reference", "filtered", "out_of_scope"] as const).map(
-                    (bucket, index) => (
-                      <span key={bucket}>
-                        {index > 0 && "· "}
-                        <Link
-                          to={paths.findings.path}
-                          search={findings(bucket)}
-                          className="underline underline-offset-2"
-                        >
-                          {UNIT_BUCKETS[bucket]} {num(data.units[bucket])}
-                        </Link>
-                      </span>
-                    ),
-                  )}
-                </span>
+              (data ? (
+                <>
+                  <span>Đã lưu, mọi cấu hình</span> ·{" "}
+                  <span>
+                    {num(data.snapshots_with_result)} bản có kết quả được tính
+                    {all
+                      ? research
+                        ? " ở ít nhất một cấu hình"
+                        : " ở ít nhất một cấu hình chuẩn"
+                      : " ở cấu hình này"}
+                  </span>
+                </>
               ) : (
-                NO_RESULT_HINT
+                ""
+              ))
+            }
+            loading={loading}
+          />
+          <StatCard
+            title="Lượt quét"
+            icon={ScanSearchIcon}
+            value={value((o) => o.scans.total)}
+            hint={
+              unavailable ??
+              (data ? (
+                <>
+                  <span>
+                    {num(data.scans.queued + data.scans.running)} đang chạy/chờ
+                  </span>{" "}
+                  ·{" "}
+                  <span>
+                    {num(data.result_scans)} lượt quét có kết quả được tính
+                  </span>
+                  {all &&
+                    (research ? " · mọi cấu hình" : " · các cấu hình chuẩn")}
+                </>
+              ) : (
+                ""
               ))
             }
             footer={
-              counted && (
+              // Each link lists exactly the scans the number counts: the scan list filters one
+              // configuration at a time, so "all standard configurations" links each of them.
+              all && !research ? (
+                <span className="flex flex-wrap gap-x-1">
+                  Xem lượt quét:
+                  {Object.keys(STANDARD_PROFILES).map((profile, index) => (
+                    <span key={profile}>
+                      {index > 0 && "· "}
+                      <Link
+                        to={paths.scans.path}
+                        search={{ profile }}
+                        className="underline underline-offset-2"
+                      >
+                        {profile}
+                      </Link>
+                    </span>
+                  ))}
+                </span>
+              ) : (
                 <Link
-                  to={paths.findings.path}
-                  search={findings("review")}
+                  to={paths.scans.path}
+                  search={
+                    all
+                      ? { research: true }
+                      : { profile: choice, research: research || undefined }
+                  }
                   className="underline underline-offset-2"
                 >
-                  Mở danh sách rà chính ở trang Cảnh báo
+                  {all ? "Xem mọi lượt quét" : "Xem lượt quét của cấu hình này"}
                 </Link>
               )
             }
             loading={loading}
           />
-        )}
-        {!all && (
-          <StatCard
-            title="Đã có kết luận người rà"
-            icon={ClipboardCheckIcon}
-            value={
-              counted
-                ? `${num(data.verdicts.reviewed_on_review_list)} / ${num(data.units.review)}`
-                : "—"
-            }
-            hint={
-              unavailable ??
-              (!data
-                ? ""
-                : counted
-                  ? "Đơn vị của danh sách rà chính đã có kết luận của người rà, tách khỏi kết quả phân tích"
-                  : NO_RESULT_HINT)
-            }
-            loading={loading}
-          />
-        )}
-      </div>
+          {!all && (
+            <StatCard
+              title="Đơn vị cảnh báo cần rà"
+              icon={ShieldAlertIcon}
+              value={counted ? data.units.review : "—"}
+              hint={
+                unavailable ??
+                (!data ? (
+                  ""
+                ) : counted ? (
+                  <span className="flex flex-wrap gap-x-1">
+                    {(["reference", "filtered", "out_of_scope"] as const).map(
+                      (bucket, index) => (
+                        <span key={bucket}>
+                          {index > 0 && "· "}
+                          <Link
+                            to={paths.findings.path}
+                            search={findings(bucket)}
+                            className="underline underline-offset-2"
+                          >
+                            {UNIT_BUCKETS[bucket]} {num(data.units[bucket])}
+                          </Link>
+                        </span>
+                      ),
+                    )}
+                  </span>
+                ) : (
+                  NO_RESULT_HINT
+                ))
+              }
+              footer={
+                counted && (
+                  <Link
+                    to={paths.findings.path}
+                    search={findings("review")}
+                    className="underline underline-offset-2"
+                  >
+                    Mở danh sách rà chính ở trang Cảnh báo
+                  </Link>
+                )
+              }
+              loading={loading}
+            />
+          )}
+          {!all && (
+            <StatCard
+              title="Đã có kết luận người rà"
+              icon={ClipboardCheckIcon}
+              value={
+                counted
+                  ? `${num(data.verdicts.reviewed_on_review_list)} / ${num(data.units.review)}`
+                  : "—"
+              }
+              hint={
+                unavailable ??
+                (!data
+                  ? ""
+                  : counted
+                    ? "Đơn vị của danh sách rà chính đã có kết luận của người rà, tách khỏi kết quả phân tích"
+                    : NO_RESULT_HINT)
+              }
+              loading={loading}
+            />
+          )}
+        </div>
+      )}
 
       {data && !all && !counted && (
         <NoResultNotice

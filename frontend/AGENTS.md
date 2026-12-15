@@ -263,6 +263,11 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
     `all`, `scope` (`ProfileBreakdown` takes the scope it was counted in; the project tab passes its local
     one); the linked total equals the number. Cards name what they count: projects, snapshots, scans, alert units; the reviewer's card is
     "Đã có kết luận người rà" ("thẩm định" names the analysis step).
+  - A configuration the API does not know (404 with detail `UNKNOWN_PROFILE_DETAIL`, told apart from a
+    missing project by `isUnknownProfileError`) is said once per page by `UnknownProfileNotice` ("Không có
+    cấu hình phân tích tên …", button back to `DEFAULT_PROFILE`), in place of the cards, totals and list;
+    no retry is offered (4xx are never retried). The dashboard, `/findings` and the project tab read it
+    from the summary's own `/overview` request (same key, one fetch).
   - Polling follows `by_profile` (any configuration queued or running), not the filtered `scans`.
   - Tests: `overview.test.tsx`, `findings-page.test.tsx`, `project-findings.test.tsx`.
 - **Sources and uploads.** `get-snapshots.ts`, `upload-snapshot.ts`; `snapshots-table.tsx`,

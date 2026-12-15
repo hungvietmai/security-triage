@@ -35,6 +35,9 @@ export const OVERVIEW_SCOPE_NOTE: Record<OverviewScope, string> = {
 // What "every configuration" counts, wherever it is offered.
 export const ALL_PROFILES_NOTE =
   "Mỗi cấu hình được tính riêng. Một bản mã nguồn quét bằng nhiều cấu hình được tính một lần cho mỗi cấu hình, nên cộng các cấu hình lại không ra số vị trí lỗi duy nhất. Cảnh báo của các cấu hình khác nhau không được hợp nhất, vì chưa có phương pháp ánh xạ đáng tin cậy giữa chúng.";
+// The API's 404 detail for a configuration it neither registers nor finds in a stored scan
+// (backend ScanProfileNotFound); a missing project answers 404 too, with another detail.
+export const UNKNOWN_PROFILE_DETAIL = "Scan profile not found";
 // Scans that never hold a result: counted as scans, never as results.
 export const NOT_COUNTED_NOTE =
   "Lượt quét đang chờ, đang chạy, thất bại, bị gián đoạn hoặc đã hủy không có kết quả nên không được tính vào đơn vị cảnh báo.";

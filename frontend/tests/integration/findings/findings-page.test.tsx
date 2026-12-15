@@ -665,6 +665,51 @@ describe("The alerts page", () => {
     ).toHaveTextContent("2");
   });
 
+  it("names a configuration it does not know once, and switches to the default", async () => {
+    seed();
+    const { user, router } = await renderApp(
+      "/findings?profile=typo&list=review",
+    );
+    const alert = within(await main().findByRole("alert"));
+    expect(
+      alert.getByText("Không có cấu hình phân tích tên “typo”"),
+    ).toBeInTheDocument();
+    expect(
+      main().queryByRole("button", { name: "Thử lại" }),
+    ).not.toBeInTheDocument();
+    expect(main().getAllByRole("alert")).toHaveLength(1);
+    expect(
+      main().queryByRole("table", { name: "Mục cảnh báo" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      alert.getByRole("button", {
+        name: `Chuyển về cấu hình mặc định (${IMPROVED})`,
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search.profile).toBeUndefined(),
+    );
+    // The other filters stay.
+    expect(router.state.location.search.list).toBe("review");
+    await waitFor(() =>
+      expect(
+        table()
+          .getAllByRole("link", { name: /^Mở mục / })
+          .map((link) => link.textContent),
+      ).toEqual(["src/run.js:12", "lib/b.py:12"]),
+    );
+  });
+
+  it("does not call a missing project an unknown configuration", async () => {
+    seed();
+    await renderApp("/findings?project=00000000-0000-4000-8000-999999999999");
+    expect(await main().findByText("không tìm thấy dự án")).toBeInTheDocument();
+    expect(
+      main().queryByText(/^Không có cấu hình phân tích tên/),
+    ).not.toBeInTheDocument();
+  });
+
   it("names the configuration that has results when the chosen one has none", async () => {
     seed();
     await renderApp(`/findings?profile=${THESIS}`);

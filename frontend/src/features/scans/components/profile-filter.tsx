@@ -59,6 +59,7 @@ export function ProfileFilter({
   allLabel,
   fallback = DEFAULT_PROFILE,
   description,
+  unknown = false,
 }: {
   /** A profile, or ALL_PROFILES. */
   value: string;
@@ -73,6 +74,8 @@ export function ProfileFilter({
   /** What hiding the research profiles selects in place of a research profile. */
   fallback?: string;
   description?: ReactNode;
+  /** The API does not know `value` (404): named as such, not as a research configuration. */
+  unknown?: boolean;
 }) {
   const id = useId();
   const profiles = useScanProfiles({
@@ -117,7 +120,10 @@ export function ProfileFilter({
             </SelectItem>
             {others.map((profile) => (
               <SelectItem key={profile} value={profile}>
-                {profileName(profile)} (nghiên cứu, thử nghiệm)
+                {profileName(profile)}{" "}
+                {unknown && profile === value
+                  ? "(không có cấu hình này)"
+                  : "(nghiên cứu, thử nghiệm)"}
               </SelectItem>
             ))}
           </SelectContent>

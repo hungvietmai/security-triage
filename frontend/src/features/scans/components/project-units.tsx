@@ -1,10 +1,16 @@
 import { useState } from "react";
+import { useOverview } from "@/features/scans/api/get-overview";
 import { AggregateUnitsFilterBar } from "@/features/scans/components/aggregate-units-filters";
 import { AggregateUnitsSummary } from "@/features/scans/components/aggregate-units-summary";
 import { AggregateUnitsTable } from "@/features/scans/components/aggregate-units-table";
 import { ProfileFilter } from "@/features/scans/components/profile-filter";
 import type { AggregateUnitsFilters } from "@/features/scans/types";
-import { profileFilterNote } from "@/features/scans/utils/profiles";
+import { UnknownProfileNotice } from "@/features/scans/components/unknown-profile-notice";
+import {
+  isUnknownProfileError,
+  profileFilterNote,
+  statisticsFilter,
+} from "@/features/scans/utils/profiles";
 
 /**
  * The project's units across its scans, with the project's totals. The configuration comes from
@@ -39,6 +45,12 @@ export function ProjectUnits({
     setSeen(view);
     setPage(1);
   }
+  // The summary's own request (same key): an unknown configuration is said once, with the way back.
+  const overview = useOverview({
+    ...statisticsFilter({ profile, research, scope: filters.scope }),
+    projectId,
+  });
+  const unknown = isUnknownProfileError(overview.error);
   return (
     <div className="space-y-4">
       <ProfileFilter
@@ -51,27 +63,39 @@ export function ProjectUnits({
             setFilters((current) => ({ ...current, scope: "latest" }));
         }}
         description={profileFilterNote(profile, research)}
+        unknown={unknown}
       />
-      <AggregateUnitsSummary
-        scope={filters.scope}
-        projectId={projectId}
-        profile={profile}
-        research={research}
-      />
-      <AggregateUnitsFilterBar
-        value={filters}
-        showScope={research}
-        onChange={(next) => setFilters((current) => ({ ...current, ...next }))}
-      />
-      <AggregateUnitsTable
-        filters={filters}
-        projectId={projectId}
-        profile={profile}
-        research={research}
-        page={page}
-        onPageChange={setPage}
-        showProject={false}
-      />
+      {unknown ? (
+        <UnknownProfileNotice
+          profile={profile}
+          onReset={() => onProfileChange({ profile: undefined })}
+        />
+      ) : (
+        <>
+          <AggregateUnitsSummary
+            scope={filters.scope}
+            projectId={projectId}
+            profile={profile}
+            research={research}
+          />
+          <AggregateUnitsFilterBar
+            value={filters}
+            showScope={research}
+            onChange={(next) =>
+              setFilters((current) => ({ ...current, ...next }))
+            }
+          />
+          <AggregateUnitsTable
+            filters={filters}
+            projectId={projectId}
+            profile={profile}
+            research={research}
+            page={page}
+            onPageChange={setPage}
+            showProject={false}
+          />
+        </>
+      )}
     </div>
   );
 }

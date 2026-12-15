@@ -3,7 +3,11 @@ import {
   SCAN_PROFILES,
   type FormProfile,
 } from "@/features/scans/api/create-scan";
-import type { OverviewScope } from "@/features/scans/types";
+import {
+  UNKNOWN_PROFILE_DETAIL,
+  type OverviewScope,
+} from "@/features/scans/types";
+import { isApiError } from "@/lib/api-client";
 
 /**
  * The configurations (scan profiles) of normal use: the ONLY list of what the scan form and the
@@ -96,6 +100,14 @@ export function statisticsFilter({
           : (Object.keys(STANDARD_PROFILES) as StandardProfile[]),
     scope: research ? scope : "latest",
   };
+}
+
+/**
+ * Whether a statistics request failed because it named a configuration the API does not know.
+ * Told apart by the detail, not the status: an unknown project is a 404 as well.
+ */
+export function isUnknownProfileError(error: unknown): boolean {
+  return isApiError(error, 404) && error.message === UNKNOWN_PROFILE_DETAIL;
 }
 
 /** The description of a unit list's configuration filter: what the choice lists. */
