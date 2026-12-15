@@ -98,10 +98,24 @@ def act_on_one(
     return result
 
 
-@router.post("/data/actions", response_model=ActionResult)
+@router.post(
+    "/data/actions",
+    response_model=ActionResult,
+    responses={
+        409: {
+            "model": ErrorResponse,
+            "description": "`purge` of several records whose confirmation does not name the set "
+            "allowed now (it changed since the preview): nothing is deleted",
+        }
+    },
+)
 def act_on_selection(payload: ActionRequest, session: SessionDep) -> ActionResult:
     """One action over a selection (up to 200 records). Allowed records are changed together;
-    each refused one is reported with its reasons and left unchanged."""
+    each refused one is reported with its reasons and left unchanged.
+
+    `purge` of several records needs `confirmation` equal to the preview's `confirmation_text`,
+    which names the allowed set by a digest; the set is computed again under the locks, and if
+    it differs nothing is deleted (409)."""
     return actions.run(session, payload.action, payload.items, confirmation=payload.confirmation)
 
 

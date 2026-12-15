@@ -610,6 +610,10 @@ export interface paths {
      * Act On Selection
      * @description One action over a selection (up to 200 records). Allowed records are changed together;
      *     each refused one is reported with its reasons and left unchanged.
+     *
+     *     `purge` of several records needs `confirmation` equal to the preview's `confirmation_text`,
+     *     which names the allowed set by a digest; the set is computed again under the locks, and if
+     *     it differs nothing is deleted (409).
      */
     post: operations["act_on_selection_api_v1_data_actions_post"];
     delete?: never;
@@ -1328,7 +1332,7 @@ export interface components {
       refused: number;
       /**
        * Confirmation Text
-       * @description For `purge`: the exact text the request must repeat in `confirmation` (the project name, the snapshot source, the scan label, or a phrase naming the number of items)
+       * @description For `purge`: the exact text the request must repeat in `confirmation`: for one record, its name (the project name, the snapshot source, the scan label); for a selection, `xóa vĩnh viễn N mục #xxxxxx`, whose digest names exactly the allowed records
        */
       confirmation_text: string | null;
     };
@@ -5052,6 +5056,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ActionResult"];
+        };
+      };
+      /** @description `purge` of several records whose confirmation does not name the set allowed now (it changed since the preview): nothing is deleted */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Validation Error */

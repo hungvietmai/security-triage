@@ -251,12 +251,30 @@ function unique(items: Schemas["ItemRef"][]): Schemas["ItemRef"][] {
   });
 }
 
-function confirmationText(allowed: Target[]): string | null {
-  if (!allowed.length) return null;
-  return allowed.length === 1
-    ? (allowed[0].label ?? "")
-    : `xóa vĩnh viễn ${allowed.length} mục`;
+/** Six hex digits naming the set (the API uses SHA-256; any stable hash serves the mock). */
+function digest(targets: Target[]): string {
+  const text = targets
+    .map((target) => `${target.kind}:${target.id}`)
+    .sort()
+    .join("\n");
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0").slice(0, 6);
 }
+
+/** The record's name for a request about one record, else the count and the set's digest. */
+function confirmationText(allowed: Target[], requested: number): string | null {
+  if (!allowed.length) return null;
+  return requested === 1
+    ? (allowed[0].label ?? "")
+    : `xóa vĩnh viễn ${allowed.length} mục #${digest(allowed)}`;
+}
+
+/** A selection's deletion whose confirmation names another set: nothing is deleted (409). */
+class ScopeChanged extends Error {}
 
 function preview(
   action: Action,
@@ -287,7 +305,8 @@ function preview(
     totals: counts(allowed, action),
     allowed: allowed.length,
     refused: items.length - allowed.length,
-    confirmation_text: action === "purge" ? confirmationText(allowed) : null,
+    confirmation_text:
+      action === "purge" ? confirmationText(allowed, targets.length) : null,
   };
 }
 
@@ -343,8 +362,13 @@ function run(
     const allowed = targets.filter(
       (target, index) => target.lifecycle && !assessed[index].blockers.length,
     );
-    const expected = confirmationText(allowed);
-    if (expected !== null && (confirmation ?? "").trim() !== expected)
+    const expected = confirmationText(allowed, targets.length);
+    const typed = (confirmation ?? "").trim();
+    if (expected !== null && typed !== expected && targets.length > 1)
+      throw new ScopeChanged(
+        "Phạm vi xóa đã thay đổi so với bản xem trước (có mục nay bị chặn hay được phép). Không mục nào bị xóa: xem lại phạm vi rồi gõ câu xác nhận mới.",
+      );
+    if (expected !== null && typed !== expected)
       assessed.forEach((entry, index) => {
         if (targets[index].lifecycle && !entry.blockers.length)
           entry.blockers.push({
@@ -459,7 +483,13 @@ export const dataHandlers = [
   }),
   http.post(`${env.API_URL}/data/actions`, async ({ request }) => {
     const body = (await request.json()) as Schemas["ActionRequest"];
-    return HttpResponse.json(run(body.action, body.items, body.confirmation));
+    try {
+      return HttpResponse.json(run(body.action, body.items, body.confirmation));
+    } catch (error) {
+      if (error instanceof ScopeChanged)
+        return HttpResponse.json({ detail: error.message }, { status: 409 });
+      throw error;
+    }
   }),
   http.get(`${env.API_URL}/data/trash`, ({ request }) => {
     const url = new URL(request.url);

@@ -148,6 +148,44 @@ describe("Trash page", () => {
     ).toBeInTheDocument();
   });
 
+  it("deletes a selection only while it is the set the preview showed", async () => {
+    const one = makeProject({ name: "Một", trashed_at: TRASHED });
+    const two = makeProject({ name: "Hai", trashed_at: TRASHED });
+    db.projects = [one, two];
+    const { user } = await renderApp("/trash");
+
+    await user.click(
+      await main().findByRole("checkbox", { name: "Chọn mọi mục trên trang" }),
+    );
+    await user.click(
+      within(
+        main().getByRole("region", { name: "Thao tác với các mục đã chọn" }),
+      ).getByRole("button", { name: "Xóa vĩnh viễn" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Xóa vĩnh viễn" });
+    const label = await within(dialog).findByText(
+      /^Gõ «xóa vĩnh viễn 2 mục #[0-9a-f]{6}» để xác nhận$/,
+    );
+    const text = /«(.+)»/.exec(label.textContent ?? "")?.[1];
+    const shown = within(dialog).getByLabelText(label.textContent ?? "");
+    // Another tab restores one of the two before the deletion runs.
+    two.trashed_at = null;
+    await user.type(shown, text ?? "");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Xóa vĩnh viễn" }),
+    );
+
+    expect(
+      await within(dialog).findByText(/Phạm vi xóa đã thay đổi/),
+    ).toBeInTheDocument();
+    expect(db.projects).toHaveLength(2); // nothing deleted
+    // The new preview names the new set; its text must be typed again.
+    const again = await within(dialog).findByLabelText(
+      /^Gõ «xóa vĩnh viễn 1 mục #[0-9a-f]{6}» để xác nhận$/,
+    );
+    expect(again).toHaveValue("");
+  });
+
   it("restores a scan only after the project that holds it", async () => {
     const project = makeProject({ name: "Chứa", trashed_at: TRASHED });
     db.projects = [project];

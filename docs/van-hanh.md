@@ -214,7 +214,7 @@ theo ba bước có thể quay lại trước bước cuối.
 | Đang dùng | hiện ở mọi danh sách và số liệu | — |
 | **Lưu trữ** | ẩn khỏi danh sách và số liệu mặc định, không mất gì, bỏ lưu trữ được | được phép |
 | **Thùng rác** (xóa mềm) | ẩn ở mọi nơi trừ trang Thùng rác, khôi phục được | **không** được phép |
-| Xóa vĩnh viễn | chỉ từ Thùng rác, phải gõ đúng tên (hoặc câu xác nhận) do bản xem trước trả về | **không** được phép |
+| Xóa vĩnh viễn | chỉ từ Thùng rác, phải gõ đúng tên (một mục) hoặc câu xác nhận có mã của tập mục (chọn nhiều) do bản xem trước trả về | **không** được phép |
 
 ### 8.1 Cấp độ và phạm vi
 
@@ -264,6 +264,10 @@ ghi kết quả; chúng bị xóa cùng thư mục). Khi phạm vi có hơn 200 
   `/api/v1/data/` tới 300 giây (các đường dẫn API khác 30 giây) và giao diện cũng chờ chừng ấy, nên một thao
   tác lớn đã ghi xong không hiện thành lỗi.
 - Giao dịch thất bại thì không dòng nào bị xóa và không tệp nào bị xóa.
+- Chọn nhiều mục thì câu xác nhận là `xóa vĩnh viễn N mục #xxxxxx`: sáu chữ số hex là mã của đúng tập mục được
+  phép xóa lúc xem trước. Khi xóa, tập này được tính lại sau khi khóa dòng; nếu nó đã khác (một mục được khôi
+  phục, một lượt quét vừa kết thúc…) thì không mục nào bị xóa, API trả 409 "Phạm vi xóa đã thay đổi" và hộp
+  thoại tải lại phạm vi cùng câu xác nhận mới.
 - Lượt quét đang chờ hay đang chạy không bao giờ bị xóa: phải hủy trước. Worker của một lượt quét đã hủy
   dừng ở bước kế tiếp (trước công cụ, ngôn ngữ hay lần tải tệp kế tiếp) khi tín hiệu sống của nó thấy lượt
   quét không còn thuộc về nó, rồi trả thông điệp hàng đợi. Một lần tải tệp mà worker đã kiểm tra ngay trước

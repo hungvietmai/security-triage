@@ -4,10 +4,12 @@ Every action reads and locks its records, decides per record (`service.assess`),
 allowed ones and commits once. Records that are refused are reported with their reasons and left
 as they were; a bulk request therefore does what it can and says what it could not. A permanent
 deletion is refused as a whole when the confirmation does not repeat the preview's text for the
-records it would delete.
+records it would delete: per record (`confirmation` blocker) for a request about one record, with
+409 (`PurgeScopeChanged`) for a selection, whose text names the set it was shown.
 """
 
 import logging
+import re
 import time
 import uuid
 from collections.abc import Sequence
@@ -22,6 +24,7 @@ from app.core.storage import get_s3_client
 from app.core.worker_registry import redis_client
 from app.features.storage.models import StorageDeletion
 from app.workflows.data_lifecycle import outbox, queue, service
+from app.workflows.data_lifecycle.exceptions import PurgeScopeChanged
 from app.workflows.data_lifecycle.schemas import (
     Action,
     ActionResult,
@@ -44,6 +47,8 @@ logger = logging.getLogger(__name__)
 PURGE_DRAIN_SECONDS = 10.0
 # The preview lists at most this many scan folders to count the files no row names.
 UNRECORDED_SCAN_LIMIT = 200
+# A selection's confirmation as the preview gives it (service.confirmation_text).
+SELECTION_TEXT = re.compile(r"xóa vĩnh viễn \d+ mục #[0-9a-f]{6}")
 
 
 def _unique(refs: Sequence[ItemRef]) -> list[ItemRef]:
@@ -146,7 +151,15 @@ def run(
     outcomes: dict[int, str] = {}
     if action == "purge":
         expected = service.confirmation_text(targets)
-        if expected is not None and (confirmation or "").strip() != expected:
+        typed = (confirmation or "").strip()
+        if expected is not None and typed != expected and len(targets) > 1:
+            # Nothing is changed; the request's transaction (and its locks) is rolled back.
+            raise PurgeScopeChanged(
+                service.SCOPE_CHANGED
+                if SELECTION_TEXT.fullmatch(typed)
+                else service.SELECTION_MISMATCH
+            )
+        if expected is not None and typed != expected:
             for target in targets:
                 if target.found and not target.blockers:
                     target.blockers.append(

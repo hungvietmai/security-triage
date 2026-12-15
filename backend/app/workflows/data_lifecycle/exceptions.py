@@ -28,3 +28,9 @@ class ProtectionLocked(ConflictError):
         "Bảo vệ «nghiên cứu» do migration đặt cho dữ liệu thực nghiệm của đề án; "
         "không thể đổi hay bỏ qua API"
     )
+
+
+class PurgeScopeChanged(ConflictError):
+    """A permanent deletion of a selection whose confirmation names another set of records."""
+
+    detail = "Phạm vi xóa đã thay đổi; xem lại bản xem trước"

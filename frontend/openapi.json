@@ -2656,7 +2656,7 @@
           "data"
         ],
         "summary": "Act On Selection",
-        "description": "One action over a selection (up to 200 records). Allowed records are changed together;\neach refused one is reported with its reasons and left unchanged.",
+        "description": "One action over a selection (up to 200 records). Allowed records are changed together;\neach refused one is reported with its reasons and left unchanged.\n\n`purge` of several records needs `confirmation` equal to the preview's `confirmation_text`,\nwhich names the allowed set by a digest; the set is computed again under the locks, and if\nit differs nothing is deleted (409).",
         "operationId": "act_on_selection_api_v1_data_actions_post",
         "requestBody": {
           "content": {
@@ -2675,6 +2675,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`purge` of several records whose confirmation does not name the set allowed now (it changed since the preview): nothing is deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -4375,7 +4385,7 @@
               }
             ],
             "title": "Confirmation Text",
-            "description": "For `purge`: the exact text the request must repeat in `confirmation` (the project name, the snapshot source, the scan label, or a phrase naming the number of items)"
+            "description": "For `purge`: the exact text the request must repeat in `confirmation`: for one record, its name (the project name, the snapshot source, the scan label); for a selection, `xóa vĩnh viễn N mục #xxxxxx`, whose digest names exactly the allowed records"
           }
         },
         "type": "object",

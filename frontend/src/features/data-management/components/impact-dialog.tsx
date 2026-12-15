@@ -32,6 +32,7 @@ import {
   type DataItem,
   type Impact,
 } from "@/features/data-management/types";
+import { isApiError } from "@/lib/api-client";
 
 function summary(items: DataItem[]): string {
   if (items.length === 1)
@@ -133,6 +134,14 @@ function ImpactBody({
   const run = useRunAction({
     mutationConfig: {
       meta: { handlesError: true },
+      onError: (error) => {
+        // The selection a deletion would reach changed since the preview: show the new one,
+        // whose confirmation text is new too.
+        if (action === "purge" && isApiError(error, 409)) {
+          setTyped("");
+          void impact.refetch();
+        }
+      },
       onSuccess: (done) => {
         setResult(done);
         if (done.done > 0)

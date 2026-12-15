@@ -133,9 +133,9 @@ class Impact(Answer):
     allowed: int
     refused: int
     confirmation_text: str | None = Field(
-        description="For `purge`: the exact text the request must repeat in `confirmation` (the "
-        "project name, the snapshot source, the scan label, or a phrase naming the number of "
-        "items)"
+        description="For `purge`: the exact text the request must repeat in `confirmation`: for "
+        "one record, its name (the project name, the snapshot source, the scan label); for a "
+        "selection, `xóa vĩnh viễn N mục #xxxxxx`, whose digest names exactly the allowed records"
     )
 
 

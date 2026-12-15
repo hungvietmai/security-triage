@@ -11,7 +11,10 @@ Rules, checked under row locks in the transaction that writes:
 - trash: not protected, not already inside a record in the trash, no queued or running scan;
 - restore: in the trash itself, and not inside a record that is still in the trash;
 - purge (permanent deletion): in the trash (itself or through what holds it), not protected, no
-  queued or running scan, and the request repeats the confirmation text of the impact preview.
+  queued or running scan, and the request repeats the confirmation text of the impact preview:
+  the record's name for a request about one record; for a selection, the number of records and a
+  short digest of exactly which ones are allowed, recomputed under the locks, so a selection whose
+  allowed records changed since the preview is refused as a whole (`confirmation_text`).
 
 A permanent deletion removes the rows in one transaction (the foreign keys cascade to tool runs,
 findings, units, assessments, unit links and reviewer verdicts) and records in the same
@@ -20,6 +23,7 @@ objects are removed (`outbox.drain`) and queue messages that still name a delete
 off the queue (`queue.remove_scan_messages`). No endpoint removes a single alert, unit or finding.
 """
 
+import hashlib
 import logging
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -66,6 +70,14 @@ IN_TRASH = "Mục này đang ở Thùng rác; khôi phục nó trước."
 PARENT_IN_TRASH = "{holder} chứa mục này đang ở Thùng rác; khôi phục {holder_lower} trước."
 NOT_IN_TRASH = "Chỉ xóa vĩnh viễn được mục đã ở Thùng rác; chuyển nó vào Thùng rác trước."
 CONFIRMATION = "Xác nhận không khớp: hãy gõ đúng «{text}» để xóa vĩnh viễn."
+SCOPE_CHANGED = (
+    "Phạm vi xóa đã thay đổi so với bản xem trước (có mục nay bị chặn hay được phép). Không mục "
+    "nào bị xóa: xem lại phạm vi rồi gõ câu xác nhận mới."
+)
+SELECTION_MISMATCH = (
+    "Câu xác nhận không khớp với các mục được chọn. Không mục nào bị xóa: xem lại phạm vi rồi gõ "
+    "đúng câu xác nhận của bản xem trước."
+)
 HOLDERS = {"project": "Dự án", "snapshot": "Bản mã nguồn"}
 
 
@@ -321,13 +333,23 @@ def assess(session: Session, target: Target, action: Action) -> None:
             target.blockers.append(active)
 
 
+def selection_digest(targets: Sequence[Target]) -> str:
+    """Six hex digits naming exactly these records (kind and id, in a fixed order)."""
+    names = sorted(f"{target.ref.kind}:{target.ref.id}" for target in targets)
+    return hashlib.sha256("\n".join(names).encode()).hexdigest()[:6]
+
+
 def confirmation_text(targets: Sequence[Target]) -> str | None:
+    """What a permanent deletion must repeat: the name of the one record a request names, or for
+    a selection "xóa vĩnh viễn N mục #<digest>" over the records it would delete. The digest binds
+    the confirmation to that set: if another set is allowed when the deletion runs (a record was
+    restored, a scan ended), the text differs and nothing is deleted."""
     allowed = [target for target in targets if target.found and not target.blockers]
     if not allowed:
         return None
-    if len(allowed) == 1:
+    if len(targets) == 1:
         return allowed[0].confirmation_text
-    return f"xóa vĩnh viễn {len(allowed)} mục"
+    return f"xóa vĩnh viễn {len(allowed)} mục #{selection_digest(allowed)}"
 
 
 # -- impact -------------------------------------------------------------------------------------

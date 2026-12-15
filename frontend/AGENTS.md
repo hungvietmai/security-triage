@@ -358,7 +358,9 @@ single alert or unit: a verdict on an alert stays in the review sheet.
   (`PUT /projects/{id}/protection`; `api.put` in `lib/api-client.ts`). `apiRequest` takes
   `timeoutMs` for such calls.
 - **Components.** `ImpactDialog` (the preview's counts, each refused record with the API's reason
-  verbatim, for `purge` an input that must equal `confirmation_text` exactly; then the result of each
+  verbatim, for `purge` an input that must equal `confirmation_text` exactly (a selection's text
+  carries a digest of its allowed set; on 409 the dialog clears the input and asks for the preview
+  again); then the result of each
   record and, when `pending_storage_deletions > 0`, that stored files are still being removed in the
   background; `scheduled_storage_deletions`, the second sweeps of scan folders; for `purge` the
   count of files no record names, `unrecorded_files`, or "có thể có" when it is null),
