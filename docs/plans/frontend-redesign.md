@@ -143,8 +143,15 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
     - các bảng không cuộn cũng thành điểm dừng Tab;
     - dịch chuyển bố cục lúc tải ở 768 và 390 px.
   - Đã sửa cả ba.
-  - Dịch chuyển còn lại (0,08–0,16 ở trang lượt quét và tab Cảnh báo của dự án ở 768 px) chỉ có ở lần tải đầu: khi
-    phông đã trong bộ đệm, trang lượt quét còn khoảng 0,05. Đó là lúc phông Geist tự lưu trữ thay phông dự phòng.
+  - Vòng 3, trên bản cuối `4d59997` (image `69d73f17ca84`), kết luận **"đạt"**:
+    - lỗi chặn và hai hồi quy đã hết;
+    - axe-core báo 0 vi phạm và không trang nào tràn ngang trong 52 lượt chạy (13 trang ở 1440, 1024, 390 và 1440 nền
+      tối);
+    - ngăn đơn vị, hộp thoại, menu di động, trạng thái tải và lỗi, chọn hàng loạt đều như vòng 2.
+  - Dịch chuyển bố cục còn lại:
+    - trang lượt quét ở 768 px: 0,165 ở lần tải đầu, 0,007–0,05 khi phông đã trong bộ đệm. Đó là lúc phông Geist tự lưu
+      trữ thay phông dự phòng; nạp trước phông, hay dùng phông dự phòng cùng cỡ, sẽ bỏ được;
+    - tab Cảnh báo của dự án ở 768 px: 0,08, do dữ liệu thay khung chờ, dưới ngưỡng 0,1.
   - Còn lại:
     - bảng đơn vị và bảng Cảnh báo cuộn ngang trên điện thoại (cột "Nguồn" được giữ theo bản rà mã);
     - ở 1024 px và nhỏ hơn, danh sách ở trang Cảnh báo bắt đầu dưới màn hình đầu;
