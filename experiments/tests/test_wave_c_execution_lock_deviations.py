@@ -1,4 +1,4 @@
-"""Recorded deviations of the Wave C execution lock: synthetic manifests and the published lock."""
+"""Recorded deviations of the Wave C execution lock, checked on synthetic manifests only."""
 
 from __future__ import annotations
 
@@ -14,8 +14,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "experiments/wave-c/verify_freeze_with_deviations.py"
 FREEZE = ROOT / "experiments/v03-interprocedural-guard/scripts/verify_freeze.py"
-LOCK = "experiments/wave-c/EXECUTION_LOCK.sha256"
-RECORD = "experiments/wave-c/EXECUTION_LOCK_DEVIATIONS.json"
 
 
 def _sha256(data: bytes) -> str:
@@ -211,37 +209,6 @@ class RecordedDeviationTests(unittest.TestCase):
                 result = self.run_cli(script)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("Verified 1 files", result.stdout)
-
-
-class PublishedExecutionLockTests(unittest.TestCase):
-    # Verified on 2026-12-15 (EXECUTION_LOCK_DEVIATIONS.md); the published lock is never rewritten.
-    LOCK_SHA256 = "ceb3a51e13ad7e9b1c94cc2f82f64c9c766c4ae6ab81b1923622dec8b5f6ec1b"
-    VERIFIED = [
-        (
-            ".gitattributes",
-            "bc6cd6a0d84b530c1882e12a171049973e2ae3049bb586e231fb14d0e2d883ac",
-            "f8762a2148f56061d78589840d9ecf7e113c08380421b55b4cc809555e322fc8",
-        )
-    ]
-
-    def test_published_lock_passes_only_through_its_recorded_deviation(self):
-        record = json.loads((ROOT / RECORD).read_bytes())
-        self.assertEqual(_sha256((ROOT / LOCK).read_bytes()), self.LOCK_SHA256)
-        self.assertEqual(record["manifest"]["sha256"], self.LOCK_SHA256)
-        self.assertEqual(
-            [(d["path"], d["locked_sha256"], d["current_sha256"]) for d in record["deviations"]],
-            self.VERIFIED,
-        )
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--manifest", LOCK, "--deviations", RECORD],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Accepted recorded deviation: .gitattributes", result.stdout)
-        self.assertIn("Verified 98 files: 97 match the manifest, 1 accepted", result.stdout)
 
 
 if __name__ == "__main__":

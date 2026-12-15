@@ -93,8 +93,14 @@ khóa rỗng) và báo mọi sai lệch thay vì dừng ở sai lệch đầu ti
 ghi có đúng đường dẫn, hash đã khóa và hash hiện tại. Các trường hợp sau đều thất bại: sai lệch khác, tệp
 thiếu, tệp đã ghi nhận nhưng lại đổi tiếp hoặc trở về đúng khóa, sai lệch cho đường dẫn ngoài khóa, bản ghi
 gắn với một khóa có SHA-256 khác hoặc sai cấu trúc. Script in SHA-256 của khóa và của bản ghi ở mỗi lần
-chạy. Workflow `research-publication` chạy script này với khóa gốc. Workflow cũng chạy khi bản ghi, script,
-`verify_freeze.py` hoặc `.gitattributes` thay đổi. Test: `experiments/tests/test_wave_c_execution_lock_deviations.py`.
+chạy. Workflow `research-publication` chạy script này với khóa gốc. Workflow cũng chạy khi bản ghi, script
+hoặc `verify_freeze.py` thay đổi, và chạy tay được (`workflow_dispatch`). Test của script (trên dữ liệu tạm):
+`experiments/tests/test_wave_c_execution_lock_deviations.py`.
+
+Sửa ngày 2026-12-15, theo yêu cầu của chủ đề án: bỏ `.gitattributes` khỏi điều kiện kích hoạt workflow và bỏ
+test ghim đúng nội dung khóa và `.gitattributes` hiện tại khỏi bộ `experiments`. Phép kiểm đó trùng với
+workflow này, và làm mọi lần thêm dòng vào `.gitattributes` báo đỏ cả CI thường. Workflow vẫn phát hiện mọi sai
+lệch chưa ghi nhận mỗi khi chạy.
 
 ## 6. Phê duyệt
 
