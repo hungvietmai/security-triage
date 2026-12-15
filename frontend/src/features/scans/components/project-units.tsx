@@ -53,6 +53,15 @@ export function ProjectUnits({
   const unknown = isUnknownProfileError(overview.error);
   return (
     <div className="space-y-4">
+      <div className="min-w-0 space-y-1">
+        <h2 className="text-base leading-snug font-semibold">
+          Cảnh báo của dự án
+        </h2>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Đơn vị cảnh báo trong các lượt quét của dự án này, đếm theo một cấu
+          hình phân tích; mở một dòng để xem bằng chứng.
+        </p>
+      </div>
       <ProfileFilter
         value={profile}
         showResearch={research}

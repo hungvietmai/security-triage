@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "@tanstack/react-router";
+import { ScanSearchIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
   Controller,
@@ -54,6 +55,7 @@ import {
   type Snapshot,
 } from "@/features/scans/types";
 import { isApiError } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 import { formatBytes } from "@/features/scans/utils/format-bytes";
 import {
   formProfiles,
@@ -81,7 +83,7 @@ function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
     <Field>
       <FieldLabel>Bản mã nguồn</FieldLabel>
       <div
-        className="rounded-md border p-3 text-sm"
+        className="space-y-1 rounded-lg border bg-muted/30 p-3 text-sm"
         data-testid="snapshot-summary"
       >
         <p className="font-medium break-all">{snapshotName(snapshot)}</p>
@@ -95,6 +97,58 @@ function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
         Quét lại đúng các byte này; không tải lại nguồn.
       </FieldDescription>
     </Field>
+  );
+}
+
+/** A titled group of the form's fields. */
+function FormSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-4">
+      <div className="space-y-0.5">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        <p className="text-xs text-muted-foreground">{description}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+// Long descriptions are folded to a few lines; the whole text stays in the page.
+const FOLDED_LENGTH = 260;
+
+/** What the chosen profile does, folded when long so the form stays readable. */
+function ProfileDescription({ text }: { text: string }) {
+  const [unfolded, setUnfolded] = useState(false);
+  const long = text.length > FOLDED_LENGTH;
+  return (
+    <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+      <FieldDescription
+        className={cn(
+          "text-xs leading-relaxed",
+          long && !unfolded && "line-clamp-4",
+        )}
+      >
+        {text}
+      </FieldDescription>
+      {long && (
+        <button
+          type="button"
+          aria-expanded={unfolded}
+          onClick={() => setUnfolded((value) => !value)}
+          className="mt-1 rounded-sm font-medium text-primary underline-offset-2 hover:underline"
+        >
+          {unfolded ? "Thu gọn mô tả" : "Xem đầy đủ mô tả"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -214,18 +268,51 @@ export function CreateScanDialog({
     name: FieldPathByValue<FormScanCreate, string>;
     label: string;
     maxLength: number;
+    placeholder: string;
+    /** Said under the field until it holds an error. */
+    hint?: string;
+    /** Takes the whole row of the two-column grid. */
+    wide?: boolean;
   }[] =
     kind === "snapshot"
       ? []
       : kind === "npm"
         ? [
-            { name: "source.package", label: "Tên npm", maxLength: 214 },
-            { name: "source.version", label: "Phiên bản", maxLength: 256 },
+            {
+              name: "source.package",
+              label: "Tên npm",
+              maxLength: 214,
+              placeholder: "express hoặc @scope/package",
+            },
+            {
+              name: "source.version",
+              label: "Phiên bản",
+              maxLength: 256,
+              placeholder: "1.2.3",
+              hint: "Bản cố định, không dùng khoảng như ^1.2.3.",
+            },
           ]
         : [
-            { name: "source.owner", label: "Owner GitHub", maxLength: 39 },
-            { name: "source.repo", label: "Repo GitHub", maxLength: 100 },
-            { name: "source.commit", label: "Commit", maxLength: 40 },
+            {
+              name: "source.owner",
+              label: "Owner GitHub",
+              maxLength: 39,
+              placeholder: "owner",
+            },
+            {
+              name: "source.repo",
+              label: "Repo GitHub",
+              maxLength: 100,
+              placeholder: "repo",
+            },
+            {
+              name: "source.commit",
+              label: "Commit",
+              maxLength: 40,
+              placeholder: "40 ký tự hex",
+              hint: "Mã đầy đủ của một commit cố định, không dùng tên nhánh hay tag.",
+              wide: true,
+            },
           ];
   const mutation = useCreateScan({
     mutationConfig: {
@@ -283,9 +370,10 @@ export function CreateScanDialog({
           {trigger ?? <Button>Tạo scan</Button>}
         </DialogTrigger>
       )}
-      {/* Long profile descriptions must not push the submit button off a short screen. */}
+      {/* Long profile descriptions must not push the submit button off a short screen: the
+          body scrolls between a fixed header and footer. */}
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
         onCloseAutoFocus={(event) => {
           const opener = returnFocusTo?.();
           // An opener that is gone (e.g. inside a dialog that has closed) leaves Radix's default.
@@ -296,165 +384,221 @@ export function CreateScanDialog({
       >
         <form
           noValidate
+          className="flex min-h-0 flex-1 flex-col"
           onSubmit={form.handleSubmit((data) => {
             form.clearErrors();
             mutation.mutate({ projectId, data });
           })}
         >
-          <DialogHeader>
-            <DialogTitle>Tạo scan mới</DialogTitle>
-            <DialogDescription>
-              {snapshot
-                ? "Quét một bản mã nguồn dự án đã giữ bằng một profile đã ghim phiên bản công cụ và luật."
-                : "Quét phiên bản npm, commit GitHub cố định hoặc một bản mã nguồn đã có bằng một profile đã ghim phiên bản công cụ và luật."}
-            </DialogDescription>
+          <DialogHeader className="flex-row items-start gap-3 border-b py-4 pr-12 pl-5 sm:pl-6">
+            <span
+              aria-hidden
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+            >
+              <ScanSearchIcon className="size-4.5" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <DialogTitle className="text-lg leading-snug font-semibold">
+                Tạo scan mới
+              </DialogTitle>
+              <DialogDescription className="leading-relaxed">
+                {snapshot
+                  ? "Quét một bản mã nguồn dự án đã giữ bằng một profile đã ghim phiên bản công cụ và luật."
+                  : "Quét phiên bản npm, commit GitHub cố định hoặc một bản mã nguồn đã có bằng một profile đã ghim phiên bản công cụ và luật."}
+              </DialogDescription>
+            </div>
           </DialogHeader>
-          <FieldGroup className="py-6">
-            <Field>
-              <FieldLabel htmlFor="scan-profile">Profile</FieldLabel>
-              <Select
-                value={profile}
-                disabled={mutation.isPending}
-                onValueChange={(value) =>
-                  form.setValue("profile", value as FormProfile)
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            <FieldGroup className="gap-7">
+              <FormSection
+                title="Cấu hình phân tích"
+                description="Công cụ, luật và chính sách lọc của lượt quét; cấu hình mặc định đứng đầu danh sách."
+              >
+                <Field>
+                  <FieldLabel htmlFor="scan-profile">Profile</FieldLabel>
+                  <Select
+                    value={profile}
+                    disabled={mutation.isPending}
+                    onValueChange={(value) =>
+                      form.setValue("profile", value as FormProfile)
+                    }
+                  >
+                    <SelectTrigger id="scan-profile" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {formProfiles(showResearch).map((id) => (
+                        <SelectItem key={id} value={id}>
+                          {SCAN_PROFILES[id].label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <ResearchProfilesToggle
+                    checked={showResearch}
+                    disabled={mutation.isPending}
+                    onChange={(checked) => {
+                      setShowResearch(checked);
+                      // Hiding them again leaves no hidden profile selected.
+                      if (!checked && !isStandardProfile(profile))
+                        form.setValue("profile", DEFAULT_PROFILE);
+                    }}
+                  />
+                  {showResearch && (
+                    <FieldDescription>
+                      {RESEARCH_PROFILES_NOTE}
+                    </FieldDescription>
+                  )}
+                  <ProfileDescription
+                    key={profile}
+                    text={SCAN_PROFILES[profile].description}
+                  />
+                  {profile !== DEFAULT_PROFILE && (
+                    <Alert>
+                      <AlertDescription>
+                        {PROFILE_NOTES[profile] ?? KNOWN_LIMITATIONS_NOTE}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {profilesWithoutJoern.includes(profile) && (
+                    <Alert>
+                      <AlertDescription>
+                        Worker hiện không có Joern: lượt quét này vẫn chạy và
+                        hoàn tất, nhưng bước joern-confirm sẽ thất bại và quy
+                        tắc G9 không lọc gì. Kết quả sẽ không có xác nhận nào
+                        của Joern.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </Field>
+              </FormSection>
+              <FormSection
+                title="Mã nguồn cần quét"
+                description={
+                  snapshot
+                    ? "Bản mã nguồn đã lưu của dự án, có SHA-256."
+                    : "Gói npm hay commit GitHub cố định được tải về và lưu thành một bản mã nguồn; hoặc chọn một bản đã có."
                 }
               >
-                <SelectTrigger id="scan-profile">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {formProfiles(showResearch).map((id) => (
-                    <SelectItem key={id} value={id}>
-                      {SCAN_PROFILES[id].label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <ResearchProfilesToggle
-                checked={showResearch}
-                disabled={mutation.isPending}
-                onChange={(checked) => {
-                  setShowResearch(checked);
-                  // Hiding them again leaves no hidden profile selected.
-                  if (!checked && !isStandardProfile(profile))
-                    form.setValue("profile", DEFAULT_PROFILE);
-                }}
-              />
-              {showResearch && (
-                <FieldDescription>{RESEARCH_PROFILES_NOTE}</FieldDescription>
-              )}
-              <FieldDescription>
-                {SCAN_PROFILES[profile].description}
-              </FieldDescription>
-              {profile !== DEFAULT_PROFILE && (
-                <Alert>
-                  <AlertDescription>
-                    {PROFILE_NOTES[profile] ?? KNOWN_LIMITATIONS_NOTE}
-                  </AlertDescription>
-                </Alert>
-              )}
-              {profilesWithoutJoern.includes(profile) && (
-                <Alert>
-                  <AlertDescription>
-                    Worker hiện không có Joern: lượt quét này vẫn chạy và hoàn
-                    tất, nhưng bước joern-confirm sẽ thất bại và quy tắc G9
-                    không lọc gì. Kết quả sẽ không có xác nhận nào của Joern.
-                  </AlertDescription>
-                </Alert>
-              )}
-            </Field>
-            {snapshot ? (
-              <SnapshotSummary snapshot={snapshot} />
-            ) : (
-              <Field>
-                <FieldLabel htmlFor="scan-source">Nguồn</FieldLabel>
-                <Select
-                  value={kind}
-                  disabled={mutation.isPending}
-                  onValueChange={(value) => {
-                    form.reset({
-                      ...EMPTY,
-                      profile: form.getValues("profile"),
-                      source:
-                        value === "npm"
-                          ? EMPTY.source
-                          : value === "snapshot"
-                            ? { kind: "snapshot", snapshot_id: "" }
-                            : {
-                                kind: "github",
-                                owner: "",
-                                repo: "",
-                                commit: "",
-                              },
-                    });
-                    mutation.reset();
-                  }}
-                >
-                  <SelectTrigger id="scan-source">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="npm">npm</SelectItem>
-                    <SelectItem value="github">GitHub</SelectItem>
-                    <SelectItem value="snapshot">Bản mã nguồn đã có</SelectItem>
-                  </SelectContent>
-                </Select>
-              </Field>
-            )}
-            {!snapshot && kind === "snapshot" && (
-              <Controller
-                name="source.snapshot_id"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <SnapshotPicker
-                    projectId={projectId}
-                    value={field.value ?? ""}
-                    error={fieldState.error?.message}
-                    disabled={mutation.isPending}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            )}
-            {fields.map(({ name, label, maxLength }) => (
-              <Controller
-                key={name}
-                name={name}
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={`scan-${name}`}>{label}</FieldLabel>
-                    <Input
-                      {...field}
-                      id={`scan-${name}`}
-                      value={field.value ?? ""}
-                      maxLength={maxLength}
-                      autoComplete="off"
+                {snapshot ? (
+                  <SnapshotSummary snapshot={snapshot} />
+                ) : (
+                  <Field>
+                    <FieldLabel htmlFor="scan-source">Nguồn</FieldLabel>
+                    <Select
+                      value={kind}
                       disabled={mutation.isPending}
-                      aria-invalid={fieldState.invalid}
-                      aria-describedby={
-                        fieldState.invalid ? `scan-${name}-error` : undefined
-                      }
-                    />
-                    {fieldState.invalid && (
-                      <FieldError
-                        id={`scan-${name}-error`}
-                        errors={[fieldState.error]}
-                      />
-                    )}
+                      onValueChange={(value) => {
+                        form.reset({
+                          ...EMPTY,
+                          profile: form.getValues("profile"),
+                          source:
+                            value === "npm"
+                              ? EMPTY.source
+                              : value === "snapshot"
+                                ? { kind: "snapshot", snapshot_id: "" }
+                                : {
+                                    kind: "github",
+                                    owner: "",
+                                    repo: "",
+                                    commit: "",
+                                  },
+                        });
+                        mutation.reset();
+                      }}
+                    >
+                      <SelectTrigger id="scan-source" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="npm">npm</SelectItem>
+                        <SelectItem value="github">GitHub</SelectItem>
+                        <SelectItem value="snapshot">
+                          Bản mã nguồn đã có
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
                   </Field>
                 )}
-              />
-            ))}
-            {mutation.error && (
-              <Alert variant="destructive">
-                <AlertDescription>
-                  {submitErrorMessage(mutation.error)}
-                </AlertDescription>
-              </Alert>
-            )}
-          </FieldGroup>
-          <DialogFooter>
+                {!snapshot && kind === "snapshot" && (
+                  <Controller
+                    name="source.snapshot_id"
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <SnapshotPicker
+                        projectId={projectId}
+                        value={field.value ?? ""}
+                        error={fieldState.error?.message}
+                        disabled={mutation.isPending}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+                )}
+                {fields.length > 0 && (
+                  <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                    {fields.map(
+                      ({ name, label, maxLength, placeholder, hint, wide }) => (
+                        <Controller
+                          key={name}
+                          name={name}
+                          control={form.control}
+                          render={({ field, fieldState }) => (
+                            <Field
+                              data-invalid={fieldState.invalid}
+                              className={cn(wide && "sm:col-span-2")}
+                            >
+                              <FieldLabel htmlFor={`scan-${name}`}>
+                                {label}
+                              </FieldLabel>
+                              <Input
+                                {...field}
+                                id={`scan-${name}`}
+                                value={field.value ?? ""}
+                                maxLength={maxLength}
+                                placeholder={placeholder}
+                                autoComplete="off"
+                                spellCheck={false}
+                                className={cn(
+                                  name === "source.commit" &&
+                                    "font-mono placeholder:font-sans",
+                                )}
+                                disabled={mutation.isPending}
+                                aria-invalid={fieldState.invalid}
+                                aria-describedby={
+                                  fieldState.invalid
+                                    ? `scan-${name}-error`
+                                    : undefined
+                                }
+                              />
+                              {fieldState.invalid ? (
+                                <FieldError
+                                  id={`scan-${name}-error`}
+                                  errors={[fieldState.error]}
+                                />
+                              ) : (
+                                hint && (
+                                  <FieldDescription>{hint}</FieldDescription>
+                                )
+                              )}
+                            </Field>
+                          )}
+                        />
+                      ),
+                    )}
+                  </div>
+                )}
+              </FormSection>
+              {mutation.error && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    {submitErrorMessage(mutation.error)}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </FieldGroup>
+          </div>
+          <DialogFooter className="mx-0 mb-0 shrink-0 px-5 py-3.5 sm:px-6">
             <DialogClose asChild>
               <Button
                 type="button"

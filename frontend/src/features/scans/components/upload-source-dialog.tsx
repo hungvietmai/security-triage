@@ -1,4 +1,11 @@
-import { UploadIcon } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  FileArchiveIcon,
+  FolderOpenIcon,
+  InfoIcon,
+  ScanSearchIcon,
+  UploadIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/common/copy-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -38,6 +45,14 @@ import { isApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
 const LISTED_PATHS = 200;
+
+// The native file input, drawn as a drop area: the browser's own button and file name stay.
+const FILE_INPUT =
+  "h-auto cursor-pointer border-dashed bg-muted/30 py-3 file:mr-3 file:h-8 file:cursor-pointer file:rounded-md file:border file:border-input file:bg-background file:px-3 hover:bg-muted/60 dark:bg-input/20";
+
+// A native <progress> in the theme's colours.
+const PROGRESS =
+  "h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary";
 type Mode = "zip" | "folder";
 type Phase = "idle" | "packing" | "sending";
 
@@ -91,6 +106,7 @@ function FolderPicker({
           type="file"
           multiple
           disabled={disabled}
+          className={FILE_INPUT}
           ref={(node) => node?.setAttribute("webkitdirectory", "")}
           onChange={(event) => onPick(Array.from(event.target.files ?? []))}
         />
@@ -99,20 +115,29 @@ function FolderPicker({
         </FieldDescription>
       </Field>
       {entries.length > 0 && (
-        <>
-          <p className="text-sm" data-testid="folder-summary">
-            <span className="font-medium">{summary.folderName}</span>:{" "}
-            {summary.kept.length.toLocaleString("vi-VN")} tệp,{" "}
-            {formatBytes(summary.keptBytes)} sẽ được tải lên (đã chọn{" "}
-            {summary.totalFiles.toLocaleString("vi-VN")} tệp,{" "}
-            {formatBytes(summary.totalBytes)}).
+        <div className="space-y-4 rounded-lg border bg-muted/25 p-3 sm:p-4">
+          <p
+            className="flex items-start gap-2 text-sm"
+            data-testid="folder-summary"
+          >
+            <FolderOpenIcon
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            />
+            <span>
+              <span className="font-medium">{summary.folderName}</span>:{" "}
+              {summary.kept.length.toLocaleString("vi-VN")} tệp,{" "}
+              {formatBytes(summary.keptBytes)} sẽ được tải lên (đã chọn{" "}
+              {summary.totalFiles.toLocaleString("vi-VN")} tệp,{" "}
+              {formatBytes(summary.totalBytes)}).
+            </span>
           </p>
           {present.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Thư mục bị bỏ qua (bấm để bật hoặc tắt):
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {present.map((name) => {
                   const excluded = exclusions.has(name);
                   return (
@@ -123,6 +148,11 @@ function FolderPicker({
                       variant={excluded ? "secondary" : "outline"}
                       aria-pressed={excluded}
                       disabled={disabled}
+                      className={cn(
+                        "font-mono",
+                        excluded &&
+                          "line-through decoration-muted-foreground/60",
+                      )}
                       onClick={() => onToggle(name)}
                     >
                       {name}/ · {counts[name]?.toLocaleString("vi-VN")} tệp
@@ -144,24 +174,27 @@ function FolderPicker({
               value={filter}
               placeholder="Ví dụ: src/"
               autoComplete="off"
+              className="bg-background"
               onChange={(event) => setFilter(event.target.value)}
             />
           </Field>
-          <ul
-            className="max-h-48 overflow-y-auto rounded-md border p-2 font-mono text-xs"
-            aria-label="Tệp sẽ được tải lên"
-          >
-            {matching.slice(0, LISTED_PATHS).map((entry) => (
-              <li key={entry.path} className="break-all">
-                {entry.path}
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-muted-foreground">
-            Hiển thị {Math.min(matching.length, LISTED_PATHS)} /{" "}
-            {matching.length.toLocaleString("vi-VN")} đường dẫn.
-          </p>
-        </>
+          <div className="space-y-1.5">
+            <ul
+              className="max-h-48 overflow-y-auto rounded-md border bg-card px-3 py-2 font-mono text-xs leading-6"
+              aria-label="Tệp sẽ được tải lên"
+            >
+              {matching.slice(0, LISTED_PATHS).map((entry) => (
+                <li key={entry.path} className="break-all">
+                  {entry.path}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              Hiển thị {Math.min(matching.length, LISTED_PATHS)} /{" "}
+              {matching.length.toLocaleString("vi-VN")} đường dẫn.
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -176,21 +209,34 @@ function UploadResult({
 }) {
   const { snapshot } = result;
   return (
-    <Alert data-testid="upload-result">
+    <Alert
+      data-testid="upload-result"
+      className={cn(
+        "p-4",
+        result.created && "border-success/35 bg-success/5 dark:bg-success/10",
+      )}
+    >
+      {result.created ? (
+        <CheckCircle2Icon className="text-success" />
+      ) : (
+        <InfoIcon />
+      )}
       <AlertTitle>
         {result.created
           ? "Đã tải lên bản mã nguồn mới"
           : "Bản mã nguồn này đã có trong dự án"}
       </AlertTitle>
-      <AlertDescription className="space-y-1">
-        <p className="font-medium break-all">{snapshotName(snapshot)}</p>
+      <AlertDescription className="space-y-1.5">
+        <p className="font-medium break-all text-foreground">
+          {snapshotName(snapshot)}
+        </p>
         {!result.created && (
           <p>
             Các byte giống hệt một bản đã tải lên trước đó, nên không tạo bản
             mới; đây là bản đã có.
           </p>
         )}
-        <p>
+        <p className="tabular-nums">
           {snapshot.file_count ?? "—"} tệp · {formatBytes(snapshot.size_bytes)}
         </p>
         {result.skipped_symlinks > 0 && (
@@ -208,7 +254,12 @@ function UploadResult({
         {snapshot.sha256 && (
           <p className="flex items-center gap-1">
             SHA-256{" "}
-            <code title={snapshot.sha256}>{shortHash(snapshot.sha256)}</code>
+            <code
+              title={snapshot.sha256}
+              className="font-mono text-xs text-foreground/80"
+            >
+              {shortHash(snapshot.sha256)}
+            </code>
             <CopyButton value={snapshot.sha256} label="Sao chép SHA-256" />
           </p>
         )}
@@ -218,6 +269,7 @@ function UploadResult({
             disabled={snapshot.status !== "ready"}
             onClick={() => onScan(snapshot)}
           >
+            <ScanSearchIcon data-icon="inline-start" />
             Quét bản này
           </Button>
         </div>
@@ -381,133 +433,161 @@ export function UploadSourceDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" ref={trigger}>
+        <Button ref={trigger}>
           <UploadIcon data-icon="inline-start" />
           Tải mã nguồn lên
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl"
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
         // A stray click beside the dialog must not cancel a long upload; Escape and "Hủy" do.
         onInteractOutside={(event) => {
           if (busy) event.preventDefault();
         }}
       >
-        <DialogHeader>
-          <DialogTitle>Tải mã nguồn lên</DialogTitle>
-          <DialogDescription>
-            Mã chỉ được phân tích, không bao giờ được chạy hay cài đặt. Giới
-            hạn: ZIP tối đa {formatBytes(UPLOAD_LIMITS.archiveBytes)},{" "}
-            {UPLOAD_LIMITS.files.toLocaleString("vi-VN")} tệp,{" "}
-            {formatBytes(UPLOAD_LIMITS.unpackedBytes)} sau khi giải nén; đường
-            dẫn tuyệt đối hoặc chứa .. bị từ chối, symlink bị bỏ qua.
-          </DialogDescription>
+        <DialogHeader className="flex-row items-start gap-3 border-b py-4 pr-12 pl-5 sm:pl-6">
+          <span
+            aria-hidden
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+          >
+            <UploadIcon className="size-4.5" />
+          </span>
+          <div className="min-w-0 space-y-1">
+            <DialogTitle className="text-lg leading-snug font-semibold">
+              Tải mã nguồn lên
+            </DialogTitle>
+            <DialogDescription className="leading-relaxed">
+              Mã chỉ được phân tích, không bao giờ được chạy hay cài đặt. Giới
+              hạn: ZIP tối đa {formatBytes(UPLOAD_LIMITS.archiveBytes)},{" "}
+              {UPLOAD_LIMITS.files.toLocaleString("vi-VN")} tệp,{" "}
+              {formatBytes(UPLOAD_LIMITS.unpackedBytes)} sau khi giải nén; đường
+              dẫn tuyệt đối hoặc chứa .. bị từ chối, symlink bị bỏ qua.
+            </DialogDescription>
+          </div>
         </DialogHeader>
-        {result ? (
-          <UploadResult
-            result={result}
-            onScan={(snapshot) => {
-              setOpen(false);
-              reset();
-              onScan(snapshot, trigger.current);
-            }}
-          />
-        ) : (
-          <div className="space-y-4">
-            <Tabs
-              value={mode}
-              onValueChange={(value) => {
-                if (!busy) setMode(value as Mode);
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          {result ? (
+            <UploadResult
+              result={result}
+              onScan={(snapshot) => {
+                setOpen(false);
+                reset();
+                onScan(snapshot, trigger.current);
               }}
-            >
-              <TabsList>
-                <TabsTrigger value="zip">Tệp ZIP</TabsTrigger>
-                <TabsTrigger value="folder">Thư mục</TabsTrigger>
-              </TabsList>
-              <TabsContent value="zip" className="pt-4">
-                <Field>
-                  <FieldLabel htmlFor="upload-zip">Chọn tệp ZIP</FieldLabel>
-                  <Input
-                    id="upload-zip"
-                    ref={zipInput}
-                    type="file"
-                    accept=".zip,application/zip"
+            />
+          ) : (
+            <div className="space-y-4">
+              <Tabs
+                value={mode}
+                onValueChange={(value) => {
+                  if (!busy) setMode(value as Mode);
+                }}
+                className="gap-4"
+              >
+                <TabsList
+                  aria-label="Cách tải lên"
+                  className="grid w-full grid-cols-2 group-data-horizontal/tabs:h-10"
+                >
+                  <TabsTrigger value="zip">
+                    <FileArchiveIcon aria-hidden />
+                    Tệp ZIP
+                  </TabsTrigger>
+                  <TabsTrigger value="folder">
+                    <FolderOpenIcon aria-hidden />
+                    Thư mục
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="zip">
+                  <Field>
+                    <FieldLabel htmlFor="upload-zip">Chọn tệp ZIP</FieldLabel>
+                    <Input
+                      id="upload-zip"
+                      ref={zipInput}
+                      type="file"
+                      accept=".zip,application/zip"
+                      disabled={busy}
+                      className={FILE_INPUT}
+                      onChange={(event) =>
+                        setZip(event.target.files?.[0] ?? null)
+                      }
+                    />
+                    {zip ? (
+                      <FieldDescription className="tabular-nums">
+                        {zip.name} · {formatBytes(zip.size)}
+                      </FieldDescription>
+                    ) : (
+                      <FieldDescription>
+                        Một tệp .zip chứa mã nguồn; máy chủ kiểm tra và giải nén
+                        nó thành một bản mã nguồn bất biến.
+                      </FieldDescription>
+                    )}
+                  </Field>
+                  {zipTooLarge && (
+                    <Alert variant="destructive" className="mt-3">
+                      <AlertDescription>
+                        Tệp lớn hơn giới hạn{" "}
+                        {formatBytes(UPLOAD_LIMITS.archiveBytes)}.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </TabsContent>
+                <TabsContent value="folder">
+                  <FolderPicker
+                    entries={entries}
+                    exclusions={exclusions}
                     disabled={busy}
-                    onChange={(event) =>
-                      setZip(event.target.files?.[0] ?? null)
+                    onPick={(files) => {
+                      setEntries(folderEntries(files));
+                      setPackError(null);
+                    }}
+                    onToggle={(name) =>
+                      setExclusions((current) => {
+                        const next = new Set(current);
+                        if (!next.delete(name)) next.add(name);
+                        return next;
+                      })
                     }
                   />
-                  {zip && (
-                    <FieldDescription>
-                      {zip.name} · {formatBytes(zip.size)}
-                    </FieldDescription>
-                  )}
-                </Field>
-                {zipTooLarge && (
-                  <Alert variant="destructive" className="mt-3">
-                    <AlertDescription>
-                      Tệp lớn hơn giới hạn{" "}
-                      {formatBytes(UPLOAD_LIMITS.archiveBytes)}.
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </TabsContent>
-              <TabsContent value="folder" className="pt-4">
-                <FolderPicker
-                  entries={entries}
-                  exclusions={exclusions}
-                  disabled={busy}
-                  onPick={(files) => {
-                    setEntries(folderEntries(files));
-                    setPackError(null);
-                  }}
-                  onToggle={(name) =>
-                    setExclusions((current) => {
-                      const next = new Set(current);
-                      if (!next.delete(name)) next.add(name);
-                      return next;
-                    })
-                  }
+                </TabsContent>
+              </Tabs>
+              {phase === "packing" && packed && (
+                <progress
+                  className={PROGRESS}
+                  aria-label="Tiến độ đóng gói"
+                  value={packed.done}
+                  max={packed.total}
                 />
-              </TabsContent>
-            </Tabs>
-            {phase === "packing" && packed && (
-              <progress
-                className="h-2 w-full"
-                aria-label="Tiến độ đóng gói"
-                value={packed.done}
-                max={packed.total}
-              />
-            )}
-            {phase === "sending" && (
-              <progress
-                className="h-2 w-full"
-                aria-label="Tiến độ tải lên"
-                value={Math.round(progress * 100)}
-                max={100}
-              />
-            )}
-            {/* Always mounted, so screen readers announce each change of the text. */}
-            <p
-              role="status"
-              className={cn(
-                "text-sm text-muted-foreground",
-                !status && "sr-only",
               )}
-            >
-              {status}
-            </p>
-            {(packError || mutation.error) && (
-              <Alert variant="destructive">
-                <AlertDescription>
-                  {packError ??
-                    (mutation.error && uploadErrorMessage(mutation.error))}
-                </AlertDescription>
-              </Alert>
-            )}
-          </div>
-        )}
-        <DialogFooter>
+              {phase === "sending" && (
+                <progress
+                  className={PROGRESS}
+                  aria-label="Tiến độ tải lên"
+                  value={Math.round(progress * 100)}
+                  max={100}
+                />
+              )}
+              {/* Always mounted, so screen readers announce each change of the text. */}
+              <p
+                role="status"
+                className={cn(
+                  "text-sm text-muted-foreground tabular-nums",
+                  !status && "sr-only",
+                )}
+              >
+                {status}
+              </p>
+              {(packError || mutation.error) && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    {packError ??
+                      (mutation.error && uploadErrorMessage(mutation.error))}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </div>
+          )}
+        </div>
+        <DialogFooter className="mx-0 mb-0 shrink-0 px-5 py-3.5 sm:px-6">
           {result ? (
             <Button
               variant="outline"
@@ -535,6 +615,7 @@ export function UploadSourceDialog({
                 disabled={busy || !canSubmit}
                 onClick={() => void submit()}
               >
+                {!busy && <UploadIcon data-icon="inline-start" />}
                 {busy ? "Đang xử lý…" : "Tải lên"}
               </Button>
             </>
