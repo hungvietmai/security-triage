@@ -36,7 +36,7 @@ import {
  *   system-wide alerts page, whose row opens the same unit (deep link).
  * The scan runs real scanners: allow several minutes.
  *
- * Test data stays out of the demo: the suite refuses the demo stack (127.0.0.1:5173 or :8000)
+ * Test data stays out of the demo: the suite refuses the demo stack (127.0.0.1:5180 or :8080, and the former 5173 or :8000)
  * unless FULL_STACK_ALLOW_DEMO=1, and after its last test it cancels, trashes and permanently
  * deletes every project it created (through the data-management API), so a run leaves nothing
  * behind; `python -m scripts.check_integrity` on the stack is clean afterwards.

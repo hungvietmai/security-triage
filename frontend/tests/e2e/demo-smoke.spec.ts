@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * READ-ONLY smoke test of a running stack, safe for the demo (it holds the thesis's research data):
  *
- *   DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test demo-smoke
+ *   DEMO_SMOKE_URL=http://127.0.0.1:5180 npx playwright test demo-smoke
  *
  * It opens the main pages, a scan with a result, one unit's sheet (with its dossier when the scan's
  * profile has one) and checks the scan's SARIF download answers. It never writes: every request

@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
  * names the expected values written from stored reports (artifacts/compare-perf/make_e2e_expected.py):
  *
  *   # Read-only: it opens stored scans, so it may point at the demo stack that holds them.
- *   FULL_STACK_URL=http://127.0.0.1:5173 \
+ *   FULL_STACK_URL=http://127.0.0.1:5180 \
  *   FULL_STACK_COMPARE_EXPECTED=../artifacts/compare-perf/e2e-expected.json \
  *   FULL_STACK_OUTPUT=../artifacts/compare-perf/e2e \
  *     npx playwright test scan-compare-full-stack

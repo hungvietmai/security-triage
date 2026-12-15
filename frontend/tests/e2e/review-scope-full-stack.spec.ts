@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
  * (artifacts/cwe89-deep-eval/acceptance-api.json):
  *
  *   # Read-only: it opens stored scans, so it may point at the demo stack that holds them.
- *   FULL_STACK_URL=http://127.0.0.1:5173 \
+ *   FULL_STACK_URL=http://127.0.0.1:5180 \
  *   FULL_STACK_SCOPE_EXPECTED=../artifacts/cwe89-deep-eval/acceptance-api.json \
  *   FULL_STACK_OUTPUT=../artifacts/cwe89-deep-eval/e2e \
  *     npx playwright test review-scope-full-stack

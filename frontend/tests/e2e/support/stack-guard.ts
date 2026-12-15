@@ -1,16 +1,18 @@
 /**
- * Automated tests write projects, uploads, scans and verdicts. The demo stack (`docker compose`
- * project `security-triage`, http://127.0.0.1:5173 and its API on :8000) holds the thesis's
- * research data and the demonstration, and so may a copy of it (a test stack started from a backup
- * of the demo data, e.g. `st-app`). A writing suite runs only where both checks pass:
+ * Automated tests write projects, uploads, scans and verdicts. The defence demo (`docker compose`
+ * project `st-defence`, http://127.0.0.1:5180 and its API on :8080 since 2026-12-15; before that
+ * project `security-triage` on 5173 and 8000) holds the thesis's research data and the
+ * demonstration, and so may a copy of it (the rehearsal stack `st-rehearsal`, started from a backup
+ * of the demo data). A writing suite runs only where both checks pass:
  *
- * 1. `demoStackRefusal`: the address is not the demo's (a loopback host on port 5173 or 8000), unless
+ * 1. `demoStackRefusal`: the address is not the demo's (a loopback host on port 5180 or 8080, or on the
+ *    former demo ports 5173 or 8000, now the compose defaults of a development stack), unless
  *    FULL_STACK_ALLOW_DEMO=1;
  * 2. `refuseResearchData` (before the first test): the API holds no project with the research
  *    protection, active or archived, unless FULL_STACK_ALLOW_RESEARCH_DATA=1. A check that cannot
  *    be made (the API does not answer, or answers an error) refuses too.
  */
-const DEMO_PORTS = new Set(["5173", "8000"]);
+const DEMO_PORTS = new Set(["5180", "8080", "5173", "8000"]);
 const PAGE = 100;
 
 /**
@@ -46,7 +48,7 @@ export function demoStackRefusal(
   if (isLoopback(parsed.hostname) && DEMO_PORTS.has(port))
     return (
       `${url} is the demo stack (research data). Run writing suites against a test stack, ` +
-      "e.g. FULL_STACK_URL=http://127.0.0.1:55173, or set FULL_STACK_ALLOW_DEMO=1 on purpose."
+      "e.g. FULL_STACK_URL=http://127.0.0.1:35173 (the st-test stack), or set FULL_STACK_ALLOW_DEMO=1 on purpose."
     );
   return null;
 }
