@@ -14,6 +14,7 @@ import {
 import {
   ALL_PROFILES,
   hiddenProfilesNote,
+  isUnknownProfileError,
   profileGroupName,
   profileName,
   statisticsFilter,
@@ -62,6 +63,8 @@ export function AggregateUnitsSummary({
         Đang tải số liệu tổng…
       </p>
     );
+  // An unknown configuration is said once by the page (UnknownProfileNotice), with the way back.
+  if (isUnknownProfileError(query.error)) return null;
   if (query.isError)
     return (
       <QueryError

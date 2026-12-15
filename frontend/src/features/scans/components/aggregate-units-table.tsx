@@ -38,6 +38,7 @@ import {
 } from "@/features/scans/utils/reviews";
 import {
   ALL_PROFILES,
+  isUnknownProfileError,
   STANDARD_PROFILES,
   statisticsFilter,
 } from "@/features/scans/utils/profiles";
@@ -120,6 +121,8 @@ export function AggregateUnitsTable({
     },
   });
   if (query.isPending) return <p role="status">Đang tải danh sách mục…</p>;
+  // An unknown configuration is said once by the page, whichever request answers first.
+  if (isUnknownProfileError(query.error)) return null;
   if (query.isError)
     return (
       <QueryError

@@ -334,6 +334,10 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
     from `/findings`.
   - It checks the dashboard numbers and the rendered counts of the first listed scan with a result
     against the API.
+  - It checks both views of "all configurations" against `by_profile`: in normal use the standard rows,
+    the hidden line (research configurations counted, unrecorded scans named apart) and cards equal to
+    the overview of the standard set; in the research view one row per entry. A number of that table,
+    opened with the cumulative scope, gives the same total on `/findings`.
 
 The API serves "lọc" where stored reasons say "gạn" (backend `workflows/scans/terms.py`); never
 reintroduce "gạn" in UI text.

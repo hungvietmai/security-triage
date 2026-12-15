@@ -667,6 +667,13 @@ describe("The alerts page", () => {
 
   it("names a configuration it does not know once, and switches to the default", async () => {
     seed();
+    // The list's answer first: the page still says it once, never with a retry.
+    server.use(
+      http.get("/api/v1/overview", async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return undefined;
+      }),
+    );
     const { user, router } = await renderApp(
       "/findings?profile=typo&list=review",
     );

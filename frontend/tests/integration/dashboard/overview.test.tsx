@@ -322,6 +322,11 @@ describe("Dashboard overview", () => {
     ).toHaveTextContent("Tất cả cấu hình chuẩn");
     expect(card("Lượt quét").getByText("6")).toBeInTheDocument();
     expect(lastOverview().getAll("profile")).toEqual([IMPROVED, THESIS]);
+    // The scan list filters one configuration at a time: one link per standard configuration.
+    for (const profile of [IMPROVED, THESIS])
+      expect(
+        card("Lượt quét").getByRole("link", { name: profile }),
+      ).toHaveAttribute("href", `/scans?profile=${profile}`);
 
     await user.click(
       main().getByRole("checkbox", {
@@ -340,6 +345,9 @@ describe("Dashboard overview", () => {
     ).toHaveTextContent("Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)");
     expect(await card("Lượt quét").findByText("7")).toBeInTheDocument();
     expect(lastOverview().has("profile")).toBe(false);
+    expect(
+      card("Lượt quét").getByRole("link", { name: "Xem mọi lượt quét" }),
+    ).toHaveAttribute("href", "/scans?research=true");
     const research = within(
       main().getByRole("table", { name: "Số liệu theo cấu hình" }),
     )
