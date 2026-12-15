@@ -442,6 +442,30 @@ Cách dùng và quy tắc: [../van-hanh.md](../van-hanh.md) mục 8.
   - `check_integrity` sạch.
   - Khi stack có dữ liệu nghiên cứu, spec ghi dữ liệu dừng ở `beforeAll` mà không tạo gì.
 
+### 3.15 CI trên GitHub qua PR nháp #5 (15/12)
+
+- PR nháp #5 (`feat/app-completion` → `main`) chỉ để CI chạy; không merge.
+- **Lượt đầu, run `49491665891` ở `0bf4e5a`.** Hai lỗi có từ trước công việc này lộ ra; các job chạy tại máy (mục
+  3.11) không bắt được chúng:
+  - **`scan-parity`.** Hai bước `scan_one_family.py` trong `ci.yml` chứa chuỗi `\n` theo nghĩa đen (từ `4a3fd13`,
+    trước tag bảo vệ). Bash nhận thêm các đối số `n` nên bước dừng ngay. Lần chạy tại máy gõ lại lệnh bằng tay nên
+    không gặp. Đã sửa ở `5dc4230`.
+  - **`frontend`.** Mọi kiểm thử tải lên thất bại trên Node 24.22.3 của GitHub. Trên máy, Node 24.4.0 thì đạt.
+    - Nguyên nhân: Vitest chép `FormData` của jsdom sang `FormData` của Node. `makeEntry` của undici trong Node
+      mới lại bọc `Blob` bằng `File` toàn cục, tức `File` của jsdom. `File` đó không đọc được `Blob` của Node, nên
+      máy chủ giả nhận một tệp rỗng.
+    - Đã sửa ở `11ce572`, chỉ trong thiết lập kiểm thử và máy chủ giả; mã ứng dụng không đổi.
+    - Kiểm lại bằng cả bộ kiểm thử trong Docker: 302/302 trên Node 24.4.0 và trên Node 24.22.3.
+- **Lượt hai, run `49497333139` ở `5587b56`.**
+  - `docker-integration` đạt: PostgreSQL 3 722 đạt, 62 xfail, coverage 94,05 %; ruff sạch; pip-audit không có lỗ
+    hổng; migration từ base tới `0015`, `alembic check` sạch.
+  - `scan-parity` đạt, kể cả hai bước quét pygoat và `send`, mọi phép kiểm `true`.
+  - `reconciliation-integration` đạt.
+  - `frontend` đạt: 302 kiểm thử, build, Playwright với API giả 4 đạt và 28 spec toàn stack bỏ qua (CI không có
+    stack đầy đủ).
+  - `experiments` thất bại như dự kiến: 201 test, đúng 4 thất bại ở `reconcile.py` (mục 3.12), giống tag bảo vệ.
+  - Workflow `Research publication receipt` đạt với bước kiểm sai lệch có kiểm soát của Wave C.
+
 ## 4. Triển khai lên bản demo (15/12/2026)
 
 **Phiên bản triển khai.**
