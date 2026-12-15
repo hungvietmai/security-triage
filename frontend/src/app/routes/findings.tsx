@@ -86,7 +86,7 @@ export function FindingsRoute() {
   });
   const unknown = isUnknownProfileError(overview.error);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         eyebrow="Phân tích"
         title="Cảnh báo"

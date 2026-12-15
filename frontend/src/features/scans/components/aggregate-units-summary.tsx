@@ -47,8 +47,8 @@ function Count({
   return (
     <div
       className={cn(
-        // One line per count (label, then the number at the end), so the list below starts higher.
-        "flex min-w-0 items-baseline justify-between gap-3 rounded-lg px-3 py-2",
+        // One short chip per count (label, then the number), so the list below starts higher.
+        "flex min-w-0 items-baseline gap-2 rounded-lg px-3 py-1.5 whitespace-nowrap",
         verdict
           ? "outline-1 -outline-offset-1 outline-muted-foreground/35 outline-dashed"
           : emphasis
@@ -184,12 +184,12 @@ export function AggregateUnitsSummary({
       }
     >
       <div className="grid divide-y xl:grid-cols-2 xl:divide-x xl:divide-y-0">
-        <div className="flex flex-col gap-3 p-4 sm:p-5">
+        <div className="flex flex-col gap-2 px-4 py-3 sm:px-5">
           <h3 className="text-xs font-medium text-muted-foreground">
             {LIST_HEADING}
           </h3>
           <dl
-            className="grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-4"
+            className="flex flex-1 flex-wrap content-start gap-2"
             aria-label={LIST_HEADING}
           >
             {(Object.keys(UNIT_BUCKETS) as UnitBucket[]).map((bucket) => (
@@ -202,13 +202,13 @@ export function AggregateUnitsSummary({
             ))}
           </dl>
         </div>
-        <div className="flex flex-col gap-3 p-4 sm:p-5">
+        <div className="flex flex-col gap-2 px-4 py-3 sm:px-5">
           <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <UserCheckIcon aria-hidden className="size-3.5" />
             {VERDICT_COLUMN}
           </h3>
           <dl
-            className="grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-4"
+            className="flex flex-1 flex-wrap content-start gap-2"
             aria-label={VERDICT_COLUMN}
           >
             <Count
