@@ -536,6 +536,63 @@ describe("The alerts page", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens a breakdown number with the same configuration, scope and view, and the same total", async () => {
+    seed();
+    const { user, router } = await renderApp(
+      "/findings?profile=all&scope=all&research=true",
+    );
+    const summary = within(
+      await main().findByRole("region", { name: "Số liệu tổng" }),
+    );
+    // The cumulative scope counts the older scan of the shop's snapshot too: 3 review units.
+    const link = await summary.findByRole("link", {
+      name: /^3 đơn vị Danh sách rà chính .*minimal-v0\.3/,
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      `/findings?profile=${IMPROVED}&list=review&research=true&scope=all`,
+    );
+    await user.click(link);
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({
+        profile: IMPROVED,
+        list: "review",
+        scope: "all",
+        research: true,
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        table()
+          .getAllByRole("link", { name: /^Mở mục / })
+          .map((link) => link.textContent),
+      ).toEqual(["src/run.js:12", "old/legacy.js:12", "lib/b.py:12"]),
+    );
+    expect(Object.fromEntries(lastRequest().searchParams)).toMatchObject({
+      profile: IMPROVED,
+      list: "review",
+      scope: "all",
+    });
+    expect(
+      within(main().getByLabelText("Đơn vị cảnh báo theo danh sách")).getByText(
+        "Danh sách rà chính:",
+      ).nextSibling,
+    ).toHaveTextContent("3");
+  });
+
+  it("links a breakdown number without a scope in normal use, where only the newest result counts", async () => {
+    seed();
+    await renderApp("/findings?profile=all&scope=all");
+    const summary = within(
+      await main().findByRole("region", { name: "Số liệu tổng" }),
+    );
+    expect(
+      await summary.findByRole("link", {
+        name: /^2 đơn vị Danh sách rà chính .*minimal-v0\.3/,
+      }),
+    ).toHaveAttribute("href", `/findings?profile=${IMPROVED}&list=review`);
+  });
+
   it("offers the cumulative scope only in the research view and counts the newest result otherwise", async () => {
     seed();
     const { router } = await renderApp("/findings?scope=all");

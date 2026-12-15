@@ -259,8 +259,9 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
     the same set as the totals, each row naming its own configuration. The scan card's footer links each
     standard configuration's scans (the scan list filters one configuration), or every scan in the
     research view.
-  - A number links to `/findings` with the same `profile`, `list` (and `project`); the linked total equals
-    the number. Cards name what they count: projects, snapshots, scans, alert units; the reviewer's card is
+  - A number links to `/findings` with the same `profile`, `list`, `project`, `research` and, when it is
+    `all`, `scope` (`ProfileBreakdown` takes the scope it was counted in; the project tab passes its local
+    one); the linked total equals the number. Cards name what they count: projects, snapshots, scans, alert units; the reviewer's card is
     "Đã có kết luận người rà" ("thẩm định" names the analysis step).
   - Polling follows `by_profile` (any configuration queued or running), not the filtered `scans`.
   - Tests: `overview.test.tsx`, `findings-page.test.tsx`, `project-findings.test.tsx`.
@@ -301,7 +302,8 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
   - Tests: `tests/integration/scans/review-sheet.test.tsx`, `unit-deep-link.test.tsx`.
 - **System-wide alerts.** `get-aggregate-units.ts`; `aggregate-units-{filters,summary,table}.tsx`,
   `project-units.tsx`. The `/findings` route (URL state, `app/routes/findings-search.ts`) and the project's
-  "Cảnh báo" tab (local state, its configuration in the page URL) list `GET /units`; totals come from
+  "Cảnh báo" tab (local state, its configuration in the page URL; its page returns to 1 whenever what it
+  lists changes, Back and Forward included) list `GET /units`; totals come from
   `/overview` (configuration, scope and project only) with `OVERVIEW_SCOPE_NOTE`; a row opens
   `/scans/$scanId?unit=`. Tests:
   `tests/integration/findings/findings-page.test.tsx`, `tests/integration/projects/project-findings.test.tsx`.

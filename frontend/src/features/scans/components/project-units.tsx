@@ -30,7 +30,15 @@ export function ProjectUnits({
   const filters: AggregateUnitsFilters = research
     ? local
     : { ...local, scope: "latest" };
+  // Any change of what is listed starts again from the first page, including a configuration
+  // changed by Back or Forward (it lives in the page URL, the other filters here).
+  const view = JSON.stringify([profile, research, filters]);
+  const [seen, setSeen] = useState(view);
   const [page, setPage] = useState(1);
+  if (seen !== view) {
+    setSeen(view);
+    setPage(1);
+  }
   return (
     <div className="space-y-4">
       <ProfileFilter
@@ -41,7 +49,6 @@ export function ProjectUnits({
           onProfileChange(next);
           if (next.research === false)
             setFilters((current) => ({ ...current, scope: "latest" }));
-          setPage(1);
         }}
         description={profileFilterNote(profile, research)}
       />
@@ -54,10 +61,7 @@ export function ProjectUnits({
       <AggregateUnitsFilterBar
         value={filters}
         showScope={research}
-        onChange={(next) => {
-          setFilters((current) => ({ ...current, ...next }));
-          setPage(1);
-        }}
+        onChange={(next) => setFilters((current) => ({ ...current, ...next }))}
       />
       <AggregateUnitsTable
         filters={filters}

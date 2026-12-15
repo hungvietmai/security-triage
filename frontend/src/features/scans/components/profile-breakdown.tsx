@@ -11,6 +11,7 @@ import { paths } from "@/config/paths";
 import {
   ALL_PROFILES_NOTE,
   VERDICT_COLUMN,
+  type OverviewScope,
   type ProfileTotals,
   type UnitBucket,
 } from "@/features/scans/types";
@@ -46,7 +47,7 @@ function ordered(profiles: ProfileTotals[]) {
 /**
  * The counted results of each configuration on a row of its own, never added up: the same code
  * scanned under two configurations is a unit of each. A unit count opens the alerts page with the
- * same configuration, list and project. Normal use lists the standard configurations and only
+ * same configuration, list, project, scope and view, so the page's total is the number. Normal use lists the standard configurations and only
  * counts the others; scans that recorded no configuration are a row of their own in the research
  * view only, never counted as a research configuration.
  */
@@ -54,11 +55,14 @@ export function ProfileBreakdown({
   profiles,
   projectId,
   research = false,
+  scope = "latest",
 }: {
   profiles: ProfileTotals[];
   projectId?: string;
   /** Shows research configurations as rows (else only counted) and keeps them selectable in links. */
   research?: boolean;
+  /** The scope the rows were counted in; links carry it (`all` exists in the research view only). */
+  scope?: OverviewScope;
 }) {
   const { shown, ...left } = visibleProfiles(profiles, research);
   const rows = ordered(shown);
@@ -128,6 +132,7 @@ export function ProfileBreakdown({
                             list: bucket,
                             project: projectId,
                             research: research || undefined,
+                            scope: scope === "all" ? scope : undefined,
                           }}
                           aria-label={`${num(row.units[bucket])} đơn vị ${UNIT_BUCKETS[bucket]} của ${name}: mở trang Cảnh báo`}
                           className="underline-offset-4 hover:underline"

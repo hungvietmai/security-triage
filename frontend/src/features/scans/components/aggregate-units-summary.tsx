@@ -88,6 +88,7 @@ export function AggregateUnitsSummary({
           profiles={overview.by_profile}
           projectId={projectId}
           research={research}
+          scope={scope}
         />
         <p className="text-xs text-muted-foreground">{VERDICT_DISCLAIMER}</p>
       </section>

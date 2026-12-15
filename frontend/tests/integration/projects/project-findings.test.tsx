@@ -180,6 +180,88 @@ describe("The alerts tab of a project", () => {
     await waitFor(() => expect(paths()).toEqual(["src/thesis.js:12"]));
   });
 
+  it("opens a breakdown number on the alerts page with the tab's scope and view, and the same total", async () => {
+    const { shop, mine } = seed();
+    const older = makeScan({
+      project_id: shop.id,
+      profile: IMPROVED,
+      snapshot: mine.snapshot,
+      created_at: "2026-09-01T00:00:00Z",
+      unit_counts: { P1: 1, P2: 0, U: 0, P3: 0, P4: 0 },
+      disposition_counts: { review: 1 },
+    });
+    db.scans.push(older);
+    db.units[older.id] = [makeUnit({ path: "src/old.js" })];
+    const { user, router } = await renderApp(
+      `/projects/${shop.id}?tab=findings&profile=all&research=true`,
+    );
+    await user.click(await main().findByRole("combobox", { name: "Phạm vi" }));
+    await user.click(
+      screen.getByRole("option", { name: "Mọi lượt quét có kết quả" }),
+    );
+    await waitFor(() => expect(paths()).toContain("src/old.js:12"));
+    const link = await within(
+      main().getByRole("table", { name: "Số liệu theo cấu hình" }),
+    ).findByRole("link", {
+      name: /^2 đơn vị Danh sách rà chính .*minimal-v0\.3/,
+    });
+    await user.click(link);
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/findings"),
+    );
+    expect(router.state.location.search).toMatchObject({
+      profile: IMPROVED,
+      list: "review",
+      project: shop.id,
+      scope: "all",
+      research: true,
+    });
+    // The same two units (the older scan's included), and the same total in the summary.
+    await waitFor(() =>
+      expect(paths()).toEqual(["src/run.js:12", "src/old.js:12"]),
+    );
+    expect(
+      within(main().getByLabelText("Đơn vị cảnh báo theo danh sách")).getByText(
+        "Danh sách rà chính:",
+      ).nextSibling,
+    ).toHaveTextContent("2");
+  });
+
+  it("starts again from the first page when the configuration changes by Back or Forward", async () => {
+    const { shop, mine } = seed();
+    db.units[mine.id] = Array.from({ length: 23 }, (_, index) =>
+      makeUnit({ path: `src/m${String(index).padStart(2, "0")}.js` }),
+    );
+    const thesis = makeScan({
+      project_id: shop.id,
+      profile: THESIS,
+      snapshot: mine.snapshot,
+      created_at: "2026-10-09T00:00:00Z",
+      disposition_counts: { review: 1 },
+    });
+    db.scans.push(thesis);
+    db.units[thesis.id] = [makeUnit({ path: "src/thesis.js" })];
+    const { user, router } = await renderApp(
+      `/projects/${shop.id}?tab=findings`,
+    );
+    await waitFor(() => expect(paths()).toHaveLength(20));
+    await user.click(main().getByRole("button", { name: "Trang sau" }));
+    await waitFor(() => expect(paths()).toHaveLength(3));
+
+    await router.navigate({
+      to: "/projects/$projectId",
+      params: { projectId: shop.id },
+      search: { tab: "findings", profile: THESIS },
+    });
+    await waitFor(() => expect(paths()).toEqual(["src/thesis.js:12"]));
+    router.history.back();
+    await waitFor(() => expect(paths()).toHaveLength(20));
+    expect(paths()[0]).toBe("src/m00.js:12");
+    expect(
+      main().queryByText(/^Trang này không có mục/),
+    ).not.toBeInTheDocument();
+  });
+
   it("offers the cumulative scope only in the research view, and drops it when leaving that view", async () => {
     const { shop, mine } = seed();
     const older = makeScan({
