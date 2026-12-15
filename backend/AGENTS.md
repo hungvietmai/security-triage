@@ -101,7 +101,17 @@ write path.
   - Only `completed` and `partial` scans have results. The `latest` scope is the newest scan with a
     result per (snapshot, profile); `profile` is `coalesce(config.profile_id, config.profile)`.
   - Never sum several scans of one snapshot and profile.
-  - Tests: `tests/workflows/scans/test_listing_api.py` (fixtures in `seed.py`).
+  - Never merge units of different profiles: no mapping between them is reliable yet. `/overview` and
+    `/units` take `profile` (`aggregate.result_scans(profile=)`); omitted, every profile is counted, each
+    on its own. `/overview` always returns `by_profile` (each profile's scans by state, `result_scans`,
+    `snapshots_with_result`, units, verdicts; independent of the filter) and `spans_profiles`, so a client
+    never has to present a sum over profiles as distinct locations. `listing_service._totals` builds both
+    from the same scans, so each entry equals `/overview?profile=`; group by profile in Python or over a
+    subquery (`_scan_states`): PostgreSQL rejects `GROUP BY` on the JSON `PROFILE` expression.
+  - A `profile` that is neither in `settings.scan_profiles` nor used by a stored scan answers 404
+    (`ScanProfileNotFound`), not zeros. `/scans?profile=` stays a plain filter (unknown: empty page).
+  - Tests: `tests/workflows/scans/test_listing_api.py`, `test_profile_statistics_api.py` (fixtures in
+    `seed.py`).
 - **Review sheet** (`review_*`, `features/reviews`, migration `0012`): verdicts are appended to
   `unit_reviews`, keyed by `(scan_id, unit_key)`, and the newest is current. Nothing the analysis computes
   may read the table: no filter, list, priority, report, SARIF or evaluator. A test asserts that a verdict

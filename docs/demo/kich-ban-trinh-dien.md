@@ -20,19 +20,33 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
 - **Nói:** ứng dụng gộp cảnh báo của Semgrep, CodeQL, Bandit và ESLint theo vị trí trong mã, xếp thứ tự
   rà và chỉ lọc khi có bằng chứng được ghi lại.
-- **Thao tác:** trang **Tổng quan**.
+- **Thao tác:** trang **Tổng quan**. Bộ lọc **Cấu hình phân tích** đang ở cấu hình cải tiến
+  `minimal-v0.3` (mặc định).
 - **Thấy:**
-  - các ô số: dự án, bản mã nguồn, lượt quét (kèm số đang chạy), mục cần rà, mục đã thẩm định;
-  - câu ghi rõ số mục chỉ tính lượt quét có kết quả mới nhất của mỗi bản mã nguồn và chế độ, nên không
-    đếm trùng;
-  - **Lượt quét gần đây**, **Dịch vụ** (API, PostgreSQL, Redis, S3, worker).
+  - các ô số tách bốn đại lượng: **dự án**, **bản mã nguồn** (kèm số bản có kết quả được tính), **lượt
+    quét** của cấu hình (kèm số đang chạy và số lượt quét có kết quả được tính), **đơn vị cảnh báo cần rà**
+    (kèm tham khảo, đã lọc, ngoài phạm vi) và số **đã có kết luận người rà**;
+  - câu ghi rõ: trong mỗi cấu hình, mỗi bản mã nguồn chỉ tính lượt quét mới nhất có kết quả, không cộng dồn
+    các lần quét lặp lại. Lượt quét thất bại, bị gián đoạn hay đã hủy chỉ được đếm là lượt quét;
+  - **Lượt quét gần đây** (mỗi dòng ghi cấu hình của nó), **Dịch vụ** (API, PostgreSQL, Redis, S3,
+    worker).
+- **Thao tác:** chọn **Cấu hình thực nghiệm đề án · minimal-v0.2**, rồi **Tất cả cấu hình**.
+- **Thấy:**
+  - với `minimal-v0.2`, các số của riêng cấu hình đó (nếu chưa quét bằng nó: "—" và tên các cấu hình có kết
+    quả);
+  - với **Tất cả cấu hình**, bảng **Số liệu theo cấu hình**, mỗi cấu hình một hàng, không có một tổng số đơn
+    vị. Lời giải thích nói rằng cùng một mã quét bằng hai cấu hình được tính một lần cho mỗi cấu hình, nên
+    cộng lại không ra số vị trí lỗi duy nhất;
+  - URL ghi cấu hình đã chọn (`?profile=…`).
+- **Nói (nếu được hỏi về các cấu hình khác):** các cấu hình nghiên cứu và thử nghiệm vẫn được giữ để tái lập
+  nghiên cứu. Chúng hiện khi đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**.
 
 ## 2. Danh sách lượt quét (1 phút)
 
 - **Thao tác:** menu **Lượt quét**. Lọc trạng thái "Thất bại", rồi bỏ lọc. Gõ `curling` vào ô tìm.
 - **Thấy:**
-  - mọi lượt quét với dự án, nguồn, chế độ, trạng thái và số mục theo từng danh sách: rà chính, tham
-    khảo, đã lọc, ngoài phạm vi;
+  - mọi lượt quét (mặc định mọi cấu hình; lọc được theo cấu hình) với dự án, nguồn, cấu hình, trạng thái và
+    số đơn vị của chính lượt quét đó theo từng danh sách: rà chính, tham khảo, đã lọc, ngoài phạm vi;
   - lượt quét không có kết quả ghi "—" chứ không ghi 0;
   - bộ lọc nằm trên URL nên gửi đường dẫn là mở đúng trạng thái đó.
 
@@ -51,7 +65,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 - **Thấy:**
   - kết quả tải lên với số tệp và SHA-256;
   - tải lại đúng thư mục đó sẽ báo "đã có trong dự án".
-- **Thao tác:** **Quét bản này** → giữ chế độ mặc định `minimal-v0.3` → **Tạo scan**.
+- **Thao tác:** **Quét bản này** → giữ cấu hình mặc định `minimal-v0.3` → **Tạo scan**. Biểu mẫu chỉ liệt
+  kê `minimal-v0.3` và `minimal-v0.2`; các cấu hình nghiên cứu hiện sau khi đánh dấu ô bên dưới.
 - **Thấy:** trang lượt quét chuyển từ "Đang chờ" sang "Đang chạy", có nút **Hủy lượt quét**. Mẫu nhỏ quét
   xong trong khoảng 1–2 phút. Trong lúc chờ, chuyển sang lượt quét `curling` đã chạy sẵn (bước 4).
 
@@ -85,12 +100,16 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
 ## 6. Cảnh báo toàn hệ thống (1 phút)
 
-- **Thao tác:** menu **Cảnh báo**. Lọc **Kết luận người rà = Lỗ hổng thật**, rồi bỏ lọc và chọn
-  **Danh sách = Đã lọc**.
+- **Thao tác:** ở trang **Tổng quan**, bấm **Mở danh sách rà chính ở trang Cảnh báo** trong ô **Đơn vị cảnh
+  báo cần rà**. Sau đó lọc **Kết luận người rà = Lỗ hổng thật**, rồi bỏ lọc và chọn **Danh sách = Đã lọc**.
 - **Thấy:**
-  - mục của mọi dự án, kèm dự án, nguồn, vị trí, nhóm CWE, mức, danh sách và kết luận;
-  - bấm một dòng là mở đúng mục đó trong lượt quét của nó.
-  - Phạm vi mặc định là lượt quét mới nhất có kết quả, như trang Tổng quan.
+  - trang Cảnh báo mở với đúng cấu hình và danh sách của con số vừa bấm. Số "Danh sách rà chính" ở phần số
+    liệu tổng bằng số trên trang Tổng quan;
+  - đơn vị cảnh báo của mọi dự án, kèm dự án, nguồn, cấu hình, vị trí, nhóm CWE, mức, danh sách và kết
+    luận;
+  - bấm một dòng là mở đúng mục đó trong lượt quét của nó;
+  - phạm vi mặc định là lượt quét mới nhất có kết quả trong cấu hình đã chọn, như trang Tổng quan.
+    Chọn **Tất cả cấu hình** thì trang ghi rằng một vị trí có thể xuất hiện một lần cho mỗi cấu hình.
 
 ## 7. Câu hỏi thường gặp
 
@@ -99,7 +118,13 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 - **"Mục đã lọc có mất không?"** Không. Mục đã lọc vẫn xem được cùng lý do lọc, cảnh báo gốc vẫn có trong
   SARIF với trạng thái suppression.
 - **"Số liệu trên giao diện có khớp cơ sở dữ liệu?"** Mọi số đều do API tính. Kiểm thử tự động so số của
-  danh sách với trang chi tiết từng lượt quét, xem mục 8.
+  danh sách với trang chi tiết từng lượt quét, và số của trang Tổng quan với API theo từng cấu hình, xem
+  mục 8.
+- **"Quét lại nhiều lần có làm số tăng không?"** Không. Trong một cấu hình, mỗi bản mã nguồn chỉ tính lượt
+  quét mới nhất có kết quả. Số lượt quét thì tăng, vì đó là số lần chạy.
+- **"Tổng các cấu hình có phải số lỗi duy nhất không?"** Không. Cùng một mã quét bằng hai cấu hình được tính
+  một lần cho mỗi cấu hình. Hệ thống chưa hợp nhất cảnh báo giữa các cấu hình vì chưa có phương pháp ánh xạ
+  đáng tin cậy, nên trang chỉ trình bày số theo từng cấu hình.
 
 ## 8. Kiểm tra tự động trước buổi bảo vệ
 
@@ -108,5 +133,7 @@ cd frontend
 FULL_STACK_URL=http://127.0.0.1:5173 npx playwright test app-completion-full-stack
 ```
 
-Spec này đi lại các bước 1–6 trên stack thật: tải mẫu lên, quét, thẩm định, lọc và đối chiếu số. Kết quả
-lần chạy gần nhất ghi ở [../plans/app-completion.md](../plans/app-completion.md).
+Spec này đi lại các bước 1–6 trên stack thật: tải mẫu lên, quét, thẩm định, lọc và đối chiếu số. Số trên
+trang Tổng quan được đối chiếu với `/overview?profile=minimal-v0.3`, và từng hàng của "Tất cả cấu hình" với
+`/overview?profile=` của cấu hình đó. Kết quả lần chạy gần nhất ghi ở
+[../plans/app-completion.md](../plans/app-completion.md).

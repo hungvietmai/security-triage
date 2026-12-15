@@ -496,8 +496,8 @@ Xóa theo cascade: project → snapshot → scan → tool_run → finding.
 | POST | `/projects/{id}/scans` | Tạo lượt quét npm hoặc GitHub, hoặc (từ 14/12/2026) quét một bản mã nguồn dự án đã có: `source: {"kind": "snapshot", "snapshot_id"}`; bản tải lên hoặc nguồn đã quét trước đó, 404 nếu không thuộc dự án, 409 nếu chưa sẵn sàng. Không gửi được vào hàng đợi (Redis hỏng): lượt quét được ghi `failed` kèm lý do, trả 503 `{"detail": …}` sau vài giây |
 | GET | `/scans`, `/projects/{id}/scans` | (Từ 14/12/2026.) Mọi lượt quét, mới nhất trước, lọc theo `project_id`, `status`, `profile`, `q` (tên dự án, tọa độ nguồn, tên bản tải lên, profile), `sort`. Mỗi dòng có dự án, bản mã nguồn, profile, trạng thái và, chỉ với lượt quét có kết quả (`completed`, `partial`), số đơn vị theo danh sách (rà chính, tham khảo, đã lọc, ngoài phạm vi) đếm đúng như `/scans/{id}` (`aggregate.py` dùng lại `result_filters` và cách xếp nhóm), cùng số kết luận thẩm định; lượt quét không có kết quả có `counts: null`. `GET /scan-profiles` liệt kê profile đã dùng |
 | GET, POST | `/projects/{id}/snapshots` | (Từ 14/12/2026.) Liệt kê bản mã nguồn của dự án (gói npm, commit GitHub, bản tải lên), mỗi bản có số lượt quét và lượt quét mới nhất. `POST` nhận tệp ZIP (`multipart/form-data`, trường `file`, tùy chọn `name` là tên thư mục khi trình duyệt tự đóng gói một thư mục): ≤ 50 MB, ≤ 20 000 tệp, ≤ 200 MB sau giải nén, không đường dẫn tuyệt đối hay `..`, không tệp mã hóa; symlink bị bỏ qua và đếm. Kiểm tra và chuyển thành tar.gz chuẩn hóa một thư mục gốc `upload/` trong `upload_archive.py`, không giải nén ra đĩa và không chạy gì; lưu như mọi snapshot (`provenance_kind = user_upload`, `upload_name`). Cùng nội dung tải lại trả bản cũ (200, `created: false`). 413 quá cỡ, 422 bị từ chối (kèm lý do), 503 kho S3 hỏng |
-| GET | `/overview` | (Từ 14/12/2026.) Số dự án, bản mã nguồn, lượt quét theo trạng thái, và số đơn vị theo danh sách cùng số kết luận thẩm định của các lượt quét được tính. `scope=latest` (mặc định): chỉ lượt quét có kết quả mới nhất của mỗi cặp (bản mã nguồn, profile), để một đoạn mã không bị đếm hai lần; `scope=all`: mọi lượt quét có kết quả; `project_id` giới hạn trong một dự án |
-| GET | `/units` | (Từ 14/12/2026.) Đơn vị của nhiều lượt quét cùng lúc (cùng phạm vi `latest`/`all`), mỗi đơn vị kèm lượt quét, dự án, bản mã nguồn và kết luận thẩm định hiện tại. Lọc theo `project_id`, `list` (review, reference, filtered, out_of_scope), `family`, `tier`, `tool`, `verdict` (confirmed, false_positive, uncertain, unreviewed), `q` (đường dẫn tệp). Thứ tự: danh sách rà chính, rồi tham khảo, rồi các mục còn lại; mỗi nhóm theo mức, lượt quét mới trước |
+| GET | `/overview` | (Từ 14/12/2026; lọc theo cấu hình từ 15/12/2026.) Số dự án, bản mã nguồn, lượt quét theo trạng thái, và số đơn vị theo danh sách cùng số kết luận thẩm định của các lượt quét được tính. `profile` (tùy chọn) giới hạn lượt quét, lượt quét có kết quả, đơn vị và kết luận vào một cấu hình phân tích; bỏ trống là mọi cấu hình, mỗi cấu hình được tính riêng và **không bao giờ hợp nhất**: một vị trí được hai cấu hình quét là hai đơn vị. Profile không được đăng ký và chưa lượt quét nào dùng trả 404 `Scan profile not found` (không trả số 0); profile đã đăng ký mà chưa có lượt quét trả 0. `scope=latest` (mặc định): trong mỗi cấu hình chỉ lượt quét có kết quả (`completed`, `partial`) mới nhất của mỗi bản mã nguồn, nên các lần quét lặp lại không bị cộng dồn; `scope=all`: mọi lượt quét có kết quả, cộng dồn cả lần quét lặp lại; `project_id` giới hạn trong một dự án. Phản hồi tách rõ: `projects`, `snapshots` (mọi bản mã nguồn đã lưu, không phụ thuộc cấu hình), `scans` (lượt quét theo trạng thái của cấu hình đã chọn), `result_scans` (lượt quét có kết quả được tính), `snapshots_with_result` (bản mã nguồn khác nhau có kết quả được tính), `units`, `verdicts`, `profile` (cấu hình đã lọc, `null` là mọi cấu hình), `spans_profiles` (`true` khi `units` cộng kết quả của nhiều cấu hình, tức không phải số vị trí khác nhau) và luôn có `by_profile`: cùng các số đó cho từng cấu hình có lượt quét, không phụ thuộc `profile`, mỗi phần tử bằng `/overview?profile=` của cấu hình đó |
+| GET | `/units` | (Từ 14/12/2026.) Đơn vị của nhiều lượt quét cùng lúc (cùng phạm vi `latest`/`all`), mỗi đơn vị kèm lượt quét, dự án, bản mã nguồn và kết luận thẩm định hiện tại. Lọc theo `project_id`, `profile` (như `/overview`: cùng 404; bỏ trống thì một vị trí được nhiều cấu hình quét xuất hiện một lần cho mỗi cấu hình), `list` (review, reference, filtered, out_of_scope), `family`, `tier`, `tool`, `verdict` (confirmed, false_positive, uncertain, unreviewed), `q` (đường dẫn tệp). Thứ tự: danh sách rà chính, rồi tham khảo, rồi các mục còn lại; mỗi nhóm theo mức, lượt quét mới trước |
 | POST, GET | `/scans/{id}/units/{unit_id}/reviews`, `/scans/{id}/reviews` | (Từ 14/12/2026.) **Phiếu thẩm định.** Người rà ghi kết luận (`confirmed`, `false_positive`, `uncertain`) kèm ghi chú và tên (tự khai, vì ứng dụng không có tài khoản) cho một đơn vị của lượt quét có kết quả (409 với lượt quét khác). Bảng `unit_reviews` (migration `0012`) chỉ thêm, gắn với `unit_key` của lượt quét; kết luận mới nhất là kết luận hiện tại, các kết luận trước là lịch sử. `/scans/{id}/reviews` trả phiếu của cả lượt quét cùng số đếm. Không quyết định lọc, danh sách, mức ưu tiên, báo cáo, SARIF hay bộ đánh giá nào đọc bảng này |
 | POST | `/scans/{id}/cancel`, `/scans/{id}/retry` | Hủy lượt quét đang chờ hoặc đang chạy (409 nếu đã xong); quét lại lượt `failed`, `interrupted` hay `cancelled` thành một lượt quét mới cùng snapshot và profile (`retry_of`); mỗi lượt quét chỉ được quét lại một lần, gọi lại trả đúng lượt đã tạo |
 | GET | `/scans/{id}`, `/scans/{id}/units`, `/scans/{id}/units/{unit_id}` | Trạng thái, các nhóm phân tích (`families`), hàng đợi, bằng chứng. `/units` lọc được theo `family`, `tier`, `tool`, `disposition`; mỗi đơn vị có `analysis_family`, `cwe`, `evidence_state`, `kept_because`. `order=queue\|evidence\|placement` chọn thứ tự (`placement`, thêm từ 02/12/2026: danh sách rà chính trước, rồi danh sách tham khảo, rồi các mục còn lại, mỗi nhóm theo hàng đợi; bảng mặc định của giao diện dùng nó; chỉ đổi thứ tự hiển thị); mặc định là `review_order` của lượt quét (`evidence` với `multi-cwe-v0.14`). Ở thứ tự bằng chứng, mỗi đơn vị có `review_order` (vị trí, vị trí hàng đợi, tín hiệu, lý do). Ở `/units/{unit_id}`, mỗi cảnh báo thô có `sarif_run_index` và `sarif_result_index`: vị trí của nó trong `/report.sarif` (`report.sarif_positions`); khung chi tiết đơn vị mở đúng kết quả đó |
@@ -546,13 +546,25 @@ migration `0011`.
 
 Các trang:
 
-- **Tổng quan:** số dự án, bản mã nguồn, lượt quét (kèm số đang chạy), mục cần rà và mục đã thẩm định,
-  lấy từ `/overview` với phạm vi được ghi trên màn hình; lượt quét gần đây, dự án gần đây, dịch vụ.
+- **Tổng quan:** bộ lọc **Cấu hình phân tích** (trong URL: `profile`, `research`), mặc định cấu hình cải
+  tiến đang dùng `minimal-v0.3`; chọn được `minimal-v0.2` (cấu hình thực nghiệm đề án), "Tất cả cấu hình",
+  và các cấu hình nghiên cứu, thử nghiệm sau khi đánh dấu "Hiện cấu hình nghiên cứu và thử nghiệm".
+  - Với một cấu hình: số dự án, bản mã nguồn (kèm số bản có kết quả được tính), lượt quét của cấu hình
+    (kèm số đang chạy và số lượt quét có kết quả được tính), đơn vị cảnh báo cần rà (kèm tham khảo, đã lọc,
+    ngoài phạm vi) và số đã có kết luận người rà; mọi số đều lấy từ `/overview?profile=`. Mỗi số đơn vị là
+    một liên kết sang trang Cảnh báo với cùng cấu hình và danh sách. Cấu hình chưa có kết quả hiện "—" và
+    nêu các cấu hình có kết quả.
+  - Với "Tất cả cấu hình": bảng **Số liệu theo cấu hình** (`by_profile`), mỗi cấu hình một hàng, kèm lời
+    giải thích rằng cùng một mã quét bằng nhiều cấu hình được tính một lần cho mỗi cấu hình; trang không
+    hiện tổng số đơn vị như thể đó là số vị trí lỗi duy nhất.
+  - Lượt quét gần đây (mọi cấu hình, mỗi dòng ghi cấu hình của nó), dự án gần đây, dịch vụ.
 - **Dự án:** danh sách và chi tiết có tab.
   - **Mã nguồn:** danh sách bản mã nguồn, tải tệp ZIP hoặc thư mục lên, quét lại một bản đã có.
   - **Lượt quét:** lượt quét của dự án.
-  - **Cảnh báo:** các mục của dự án kèm số tổng quan.
-- **Lượt quét:** mọi lượt quét, lọc theo trạng thái, profile, từ khóa; lọc nằm trong URL.
+  - **Cảnh báo:** các mục của dự án kèm số tổng quan, với cùng bộ lọc cấu hình (trong URL của trang dự
+    án, giữ khi đổi tab).
+- **Lượt quét:** mọi lượt quét, lọc theo trạng thái, cấu hình (mặc định mọi cấu hình; cấu hình nghiên cứu
+  sau khi đánh dấu), từ khóa; lọc nằm trong URL. Số của mỗi dòng là của chính lượt quét đó.
 - **Chi tiết lượt quét:**
   - trạng thái tự làm mới; bảng nhóm phân tích theo CWE kèm trạng thái lượt chạy và bước bằng chứng
     của từng nhóm;
@@ -562,8 +574,14 @@ Các trang:
   - phiếu thẩm định: ghi kết luận, lịch sử, tải phiếu CSV hoặc JSON;
   - báo cáo trước–sau theo nhóm có nút tải JSON và SARIF;
   - đường dẫn `?unit=` mở thẳng một đơn vị.
-- **Cảnh báo:** mục của mọi lượt quét được tính, lọc theo phạm vi, danh sách, nhóm, mức, công cụ, kết
-  luận, đường dẫn; mỗi dòng mở đúng đơn vị đó trong lượt quét của nó.
+- **Cảnh báo:** đơn vị cảnh báo của các lượt quét được tính theo cấu hình đã chọn (cùng bộ lọc và mặc định
+  như trang Tổng quan), lọc theo phạm vi, danh sách, nhóm, mức, công cụ, kết luận, đường dẫn; mỗi dòng
+  mở đúng đơn vị đó trong lượt quét của nó. Với "Tất cả cấu hình", số liệu tổng là bảng theo cấu hình và
+  trang ghi rằng một vị trí có thể xuất hiện một lần cho mỗi cấu hình. Phạm vi "mọi lượt quét có kết
+  quả" là xem lại lịch sử, cộng dồn lần quét lặp lại, không phải số liệu thống kê.
+- Biểu mẫu tạo lượt quét chỉ liệt kê `minimal-v0.3` (mặc định) và `minimal-v0.2`; mọi profile khác vẫn
+  được đăng ký và API vẫn nhận, hiện sau khi đánh dấu "Hiện cấu hình nghiên cứu và thử nghiệm". Danh sách
+  này nằm ở một chỗ (`frontend/src/features/scans/utils/profiles.ts`, `STANDARD_PROFILES`).
 - **Hệ thống:** năm ô (API, PostgreSQL, Redis, S3, worker quét) cùng công cụ phân tích của từng worker
   đang sống.
 - Trang 404.

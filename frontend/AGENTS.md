@@ -224,11 +224,27 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
   explanations of "—" and of each count are also screen-reader text in the cell (not only a hover
   tooltip), and its verdict column is `VERDICT_COLUMN`. Cross-scan totals come from the API's `latest`
   scope (the newest scan with a result of each snapshot and profile) and the page says so
-  (`OVERVIEW_SCOPE_NOTE`). The dashboard's numbers are the `/overview` numbers. Creating, retrying or
+  (`OVERVIEW_SCOPE_NOTE`). The dashboard's numbers are the `/overview` numbers of the configuration the
+  page shows. Creating, retrying or
   cancelling a scan invalidates the lists, `["overview"]` and the snapshot lists (creating also the
   profiles and `["units","list"]`); recording a verdict invalidates the lists and the overview. Tests:
   `tests/integration/scans/scan-list.test.tsx`, `tests/integration/projects/project-scans.test.tsx`,
   `tests/integration/dashboard/overview.test.tsx`.
+- **Configurations (profiles) in statistics.** The overview, `/findings` and the project's "Cảnh báo" tab
+  count one configuration at a time with `ProfileFilter` (`profile-filter.tsx`), kept in the URL
+  (`app/routes/profile-search.ts`: `profile` absent = `DEFAULT_PROFILE`, `all` = every configuration,
+  `research` = research profiles among the choices); `/scans` reuses it with absent = every configuration.
+  - `utils/profiles.ts` holds `STANDARD_PROFILES` (minimal-v0.3, minimal-v0.2): the ONE list the scan form
+    and every filter offer; anything else is listed only after `ResearchProfilesToggle` ("Hiện cấu hình
+    nghiên cứu và thử nghiệm") and stays named wherever a scan of it is shown (`profileName`). Never delete
+    or rename a profile. Test: `tests/integration/scans/standard-profiles.test.tsx`.
+  - "Every configuration" shows `ProfileBreakdown` (one row per `by_profile` entry, `ALL_PROFILES_NOTE`)
+    and never one total of units; the dashboard drops its unit and verdict cards then.
+  - A number links to `/findings` with the same `profile`, `list` (and `project`); the linked total equals
+    the number. Cards name what they count: projects, snapshots, scans, alert units; the reviewer's card is
+    "Đã có kết luận người rà" ("thẩm định" names the analysis step).
+  - Polling follows `by_profile` (any configuration queued or running), not the filtered `scans`.
+  - Tests: `overview.test.tsx`, `findings-page.test.tsx`, `project-findings.test.tsx`.
 - **Sources and uploads.** `get-snapshots.ts`, `upload-snapshot.ts`; `snapshots-table.tsx`,
   `project-sources.tsx`, `upload-source-dialog.tsx` (ZIP file or folder). A folder is packed in the browser
   by `utils/pack-folder.ts`, leaving out `DEFAULT_EXCLUSIONS` matched as whole directory segments; limits
@@ -266,8 +282,9 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
   - Tests: `tests/integration/scans/review-sheet.test.tsx`, `unit-deep-link.test.tsx`.
 - **System-wide alerts.** `get-aggregate-units.ts`; `aggregate-units-{filters,summary,table}.tsx`,
   `project-units.tsx`. The `/findings` route (URL state, `app/routes/findings-search.ts`) and the project's
-  "Cảnh báo" tab (local state) list `GET /units`; totals come from `/overview` (scope and project only) with
-  `OVERVIEW_SCOPE_NOTE`; a row opens `/scans/$scanId?unit=`. Tests:
+  "Cảnh báo" tab (local state, its configuration in the page URL) list `GET /units`; totals come from
+  `/overview` (configuration, scope and project only) with `OVERVIEW_SCOPE_NOTE`; a row opens
+  `/scans/$scanId?unit=`. Tests:
   `tests/integration/findings/findings-page.test.tsx`, `tests/integration/projects/project-findings.test.tsx`.
 - **Browser stubs** (`tests/support/browser-api.ts`, `tests/e2e/policy-dossier.spec.ts`) answer `/policy` and
   the review routes; a page that requests an unstubbed route fails `assertHandled()`.

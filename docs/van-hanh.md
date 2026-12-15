@@ -60,7 +60,9 @@ Không dòng dữ liệu cũ nào bị sửa.
    docker compose exec api alembic current     # 0013 (head)
    docker compose exec api alembic check       # "No new upgrade operations detected."
    ```
-4. Kiểm tra: `/health/ready` ok; mở trang Tổng quan, Lượt quét và Cảnh báo; mở một lượt quét cũ.
+4. Kiểm tra: `/health/ready` ok; mở trang Tổng quan, Lượt quét và Cảnh báo; mở một lượt quét cũ. Ở trang
+   Tổng quan, chọn lần lượt `minimal-v0.3`, `minimal-v0.2` và **Tất cả cấu hình**, và đối chiếu với
+   `GET /api/v1/overview?profile=…`.
 5. Quay lui nếu cần:
    - dừng `api`, `worker` và `frontend`;
    - chạy `docker compose run --rm migrate alembic downgrade 0011`, việc này xóa bảng phiếu thẩm định và
@@ -147,6 +149,35 @@ So sánh hai phiên bản: [plans/app-completion-v03.md](plans/app-completion-v0
 - **Phiếu thẩm định:** kết luận của người rà (lỗ hổng thật, cảnh báo sai, cần xem thêm) được lưu riêng.
   - Phiếu không làm đổi kết quả phân tích, danh sách, SARIF hay báo cáo.
   - Tải phiếu ở trang lượt quét, dạng CSV (mở được bằng Excel) hoặc JSON.
+- **Số liệu thống kê theo cấu hình:** trang **Tổng quan**, trang **Cảnh báo** và tab **Cảnh báo** của dự án
+  có bộ lọc **Cấu hình phân tích**.
+  - Mặc định là cấu hình cải tiến đang dùng `minimal-v0.3`. Chọn được `minimal-v0.2` (cấu hình thực
+    nghiệm đề án) hoặc **Tất cả cấu hình**.
+  - Trong một cấu hình, mỗi bản mã nguồn chỉ tính lượt quét mới nhất có kết quả (hoàn tất hoặc hoàn tất
+    một phần). Quét lại cùng bản mã nguồn bằng cùng cấu hình không làm số tăng.
+  - Lượt quét đang chờ, đang chạy, thất bại, bị gián đoạn hoặc đã hủy được đếm ở ô **Lượt quét** nhưng không
+    bao giờ được tính vào đơn vị cảnh báo.
+  - **Tất cả cấu hình** hiện bảng mỗi cấu hình một hàng. Một bản mã nguồn quét bằng hai cấu hình được tính
+    một lần cho mỗi cấu hình. Vì vậy trang không cộng các cấu hình thành một tổng số đơn vị: tổng đó không
+    phải số vị trí lỗi duy nhất. Cảnh báo của các cấu hình khác nhau không được hợp nhất.
+  - Các ô phân biệt **dự án**, **bản mã nguồn** (mọi bản đã lưu, kèm số bản có kết quả được tính),
+    **lượt quét** và **đơn vị cảnh báo**.
+  - Bấm một số là mở trang Cảnh báo với cùng cấu hình và danh sách. Bộ lọc nằm trong URL (`profile`,
+    `research`), nên gửi đường dẫn là mở đúng số liệu đó.
+  - Phạm vi **Mọi lượt quét có kết quả** ở trang Cảnh báo cộng dồn cả lần quét lặp lại. Phạm vi này để xem
+    lại lịch sử, không dùng làm số liệu thống kê.
+  - API tương ứng: `GET /api/v1/overview?profile=minimal-v0.3` và `GET /api/v1/units?profile=…`.
+    - Bỏ `profile` thì mọi cấu hình được tính, mỗi cấu hình riêng trong `by_profile`.
+    - Profile không tồn tại trả 404 (`Scan profile not found`), không trả 0.
+  - Kết luận người rà gắn với từng lượt quét. Quét lại một bản mã nguồn thì lượt quét mới chưa có kết luận
+    nào, và số "đã có kết luận" của cấu hình đó tính theo lượt quét mới. Kết luận cũ vẫn xem được ở trang
+    của lượt quét cũ.
+- **Cấu hình nghiên cứu và thử nghiệm:** biểu mẫu tạo lượt quét và các bộ lọc chỉ liệt kê `minimal-v0.3` và
+  `minimal-v0.2`.
+  - Mọi cấu hình khác (`multi-cwe-*`, `command-injection-*`, `path-traversal-*`, `minimal-v0.1`…) vẫn được
+    đăng ký, API vẫn nhận và lượt quét cũ vẫn ghi đúng tên cấu hình.
+  - Các cấu hình này hiện sau khi đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**. Không cấu hình nào
+    bị xóa, vì cần chúng để tái lập nghiên cứu.
 - **Log:** `docker compose logs -f api worker`. Mỗi lượt quét lưu log và SARIF thô của từng công cụ trong
   kho S3; trang lượt quét liệt kê công cụ nào không hoàn tất.
 
