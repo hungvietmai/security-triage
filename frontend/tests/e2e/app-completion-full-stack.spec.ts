@@ -396,7 +396,12 @@ test("each listed scan shows the counts of its own scan page", async ({
       expect(item.counts?.[bucket]).toBe(scan.disposition_counts[bucket] ?? 0);
   }
 
-  // The page shows them: the first listed scan with a result, read from its row.
+  // The page shows them: the first listed scan with a result, read from its row. A new test stack
+  // has no scan before the upload test below: nothing to compare yet.
+  test.skip(
+    !listed.items.some((scan) => scan.counts),
+    "No listed scan holds a result",
+  );
   await page.goto("/scans");
   const rows = page.getByRole("main").getByRole("table").locator("tbody tr");
   // Loaded rows, not the skeleton: a loaded row links to its scan.
