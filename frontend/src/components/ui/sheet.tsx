@@ -76,7 +76,7 @@ function SheetContent({
               size="icon-sm"
             >
               <XIcon />
-              <span className="sr-only">Đóng ngăn</span>
+              <span className="sr-only">Thoát</span>
             </Button>
           </SheetPrimitive.Close>
         )}

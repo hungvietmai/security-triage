@@ -73,7 +73,7 @@ function DialogContent({
               size="icon-sm"
             >
               <XIcon />
-              <span className="sr-only">Đóng hộp thoại</span>
+              <span className="sr-only">Thoát</span>
             </Button>
           </DialogPrimitive.Close>
         )}
