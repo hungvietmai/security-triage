@@ -61,8 +61,9 @@ Không dòng dữ liệu cũ nào bị sửa.
    docker compose exec api alembic check       # "No new upgrade operations detected."
    ```
 4. Kiểm tra: `/health/ready` ok; mở trang Tổng quan, Lượt quét và Cảnh báo; mở một lượt quét cũ. Ở trang
-   Tổng quan, chọn lần lượt `minimal-v0.3`, `minimal-v0.2` và **Tất cả cấu hình**, và đối chiếu với
-   `GET /api/v1/overview?profile=…`.
+   Tổng quan, chọn lần lượt `minimal-v0.3`, `minimal-v0.2` và **Tất cả cấu hình chuẩn**, và đối chiếu với
+   `GET /api/v1/overview?profile=…` (với **Tất cả cấu hình chuẩn**:
+   `?profile=minimal-v0.3&profile=minimal-v0.2`).
 5. Quay lui nếu cần:
    - dừng `api`, `worker` và `frontend`;
    - chạy `docker compose run --rm migrate alembic downgrade 0011`, việc này xóa bảng phiếu thẩm định và
@@ -152,26 +153,35 @@ So sánh hai phiên bản: [plans/app-completion-v03.md](plans/app-completion-v0
 - **Số liệu thống kê theo cấu hình:** trang **Tổng quan**, trang **Cảnh báo** và tab **Cảnh báo** của dự án
   có bộ lọc **Cấu hình phân tích**.
   - Mặc định là cấu hình cải tiến đang dùng `minimal-v0.3`. Chọn được `minimal-v0.2` (cấu hình thực
-    nghiệm đề án) hoặc **Tất cả cấu hình**.
+    nghiệm đề án) hoặc **Tất cả cấu hình chuẩn** (hai cấu hình đó).
   - Trong một cấu hình, mỗi bản mã nguồn chỉ tính lượt quét mới nhất có kết quả (hoàn tất hoặc hoàn tất
     một phần). Quét lại cùng bản mã nguồn bằng cùng cấu hình không làm số tăng.
   - Lượt quét đang chờ, đang chạy, thất bại, bị gián đoạn hoặc đã hủy được đếm ở ô **Lượt quét** nhưng không
     bao giờ được tính vào đơn vị cảnh báo.
-  - **Tất cả cấu hình** hiện bảng mỗi cấu hình một hàng. Một bản mã nguồn quét bằng hai cấu hình được tính
-    một lần cho mỗi cấu hình. Vì vậy trang không cộng các cấu hình thành một tổng số đơn vị: tổng đó không
-    phải số vị trí lỗi duy nhất. Cảnh báo của các cấu hình khác nhau không được hợp nhất.
-  - Khi chưa đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**, bảng chỉ có hàng của `minimal-v0.3` và
-    `minimal-v0.2`; các cấu hình khác có lượt quét chỉ được nêu số lượng trong một dòng. Danh sách đơn vị
-    ở trang Cảnh báo vẫn gồm đơn vị của mọi cấu hình, mỗi dòng ghi cấu hình của nó.
+  - **Tất cả cấu hình chuẩn** hiện bảng mỗi cấu hình một hàng. Một bản mã nguồn quét bằng hai cấu hình
+    được tính một lần cho mỗi cấu hình. Vì vậy trang không cộng các cấu hình thành một tổng số đơn vị: tổng
+    đó không phải số vị trí lỗi duy nhất. Cảnh báo của các cấu hình khác nhau không được hợp nhất.
+  - Khi chưa đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**, mọi con số chỉ tính `minimal-v0.3` và
+    `minimal-v0.2`: các ô, bảng, số liệu tổng và danh sách đơn vị ở trang Cảnh báo. Các cấu hình khác có
+    lượt quét chỉ được nêu số lượng trong một dòng; lượt quét cũ không ghi cấu hình được nêu riêng trong
+    dòng đó, không bị tính là cấu hình nghiên cứu.
+  - Sau khi đánh dấu, lựa chọn đó thành **Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)**: bảng có một hàng
+    cho mỗi cấu hình, kể cả hàng **Lượt quét không ghi cấu hình**, và các con số gồm mọi cấu hình.
   - Các ô phân biệt **dự án**, **bản mã nguồn** (mọi bản đã lưu, kèm số bản có kết quả được tính),
     **lượt quét** và **đơn vị cảnh báo**.
-  - Bấm một số là mở trang Cảnh báo với cùng cấu hình và danh sách. Bộ lọc nằm trong URL (`profile`,
-    `research`), nên gửi đường dẫn là mở đúng số liệu đó.
-  - Phạm vi **Mọi lượt quét có kết quả** ở trang Cảnh báo cộng dồn cả lần quét lặp lại. Phạm vi này để xem
-    lại lịch sử, không dùng làm số liệu thống kê.
+  - Bấm một số là mở trang Cảnh báo với cùng cấu hình, danh sách, phạm vi và chế độ. Bộ lọc nằm trong URL
+    (`profile`, `research`, `scope`), nên gửi đường dẫn là mở đúng số liệu đó.
+  - Phạm vi **Mọi lượt quét có kết quả** cộng dồn cả lần quét lặp lại. Phạm vi này để xem lại lịch sử,
+    không dùng làm số liệu thống kê, nên chỉ có sau khi đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**.
+    Đường dẫn có `scope=all` mà không có `research=true` được tính theo lượt quét mới nhất.
+  - Đường dẫn ghi một cấu hình không tồn tại (gõ sai) hiện "Không có cấu hình phân tích tên …" và nút
+    chuyển về cấu hình mặc định.
   - API tương ứng: `GET /api/v1/overview?profile=minimal-v0.3` và `GET /api/v1/units?profile=…`.
-    - Bỏ `profile` thì mọi cấu hình được tính, mỗi cấu hình riêng trong `by_profile`.
-    - Profile không tồn tại trả 404 (`Scan profile not found`), không trả 0.
+    - `profile` lặp lại được (`?profile=minimal-v0.3&profile=minimal-v0.2`): số của tập là tổng từng cấu
+      hình, mỗi cấu hình vẫn tính riêng. Phản hồi ghi tập đã lọc trong `profiles`.
+    - Bỏ `profile` thì mọi cấu hình được tính, kể cả lượt quét không ghi cấu hình, mỗi cấu hình riêng trong
+      `by_profile`. `by_profile` luôn đủ mọi cấu hình, dù lọc thế nào.
+    - Profile không tồn tại (bất kỳ tên nào trong tập) trả 404 (`Scan profile not found`), không trả 0.
   - Kết luận người rà gắn với từng lượt quét. Quét lại một bản mã nguồn thì lượt quét mới chưa có kết luận
     nào, và số "đã có kết luận" của cấu hình đó tính theo lượt quét mới. Kết luận cũ vẫn xem được ở trang
     của lượt quét cũ.

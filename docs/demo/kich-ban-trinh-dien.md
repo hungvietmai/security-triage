@@ -30,16 +30,19 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
     các lần quét lặp lại. Lượt quét thất bại, bị gián đoạn hay đã hủy chỉ được đếm là lượt quét;
   - **Lượt quét gần đây** (mỗi dòng ghi cấu hình của nó), **Dịch vụ** (API, PostgreSQL, Redis, S3,
     worker).
-- **Thao tác:** chọn **Cấu hình thực nghiệm đề án · minimal-v0.2**, rồi **Tất cả cấu hình**.
+- **Thao tác:** chọn **Cấu hình thực nghiệm đề án · minimal-v0.2**, rồi **Tất cả cấu hình chuẩn**.
 - **Thấy:**
   - với `minimal-v0.2`, các số của riêng cấu hình đó (nếu chưa quét bằng nó: "—" và tên các cấu hình có kết
     quả);
-  - với **Tất cả cấu hình**, bảng **Số liệu theo cấu hình**, mỗi cấu hình một hàng, không có một tổng số đơn
-    vị. Lời giải thích nói rằng cùng một mã quét bằng hai cấu hình được tính một lần cho mỗi cấu hình, nên
-    cộng lại không ra số vị trí lỗi duy nhất;
+  - với **Tất cả cấu hình chuẩn**, bảng **Số liệu theo cấu hình**, mỗi cấu hình chuẩn một hàng, không có một
+    tổng số đơn vị. Lời giải thích nói rằng cùng một mã quét bằng hai cấu hình được tính một lần cho mỗi cấu
+    hình, nên cộng lại không ra số vị trí lỗi duy nhất. Các ô dự án, bản mã nguồn, lượt quét chỉ tính hai cấu
+    hình chuẩn; nếu có cấu hình nghiên cứu, một dòng nêu số cấu hình đang ẩn;
   - URL ghi cấu hình đã chọn (`?profile=…`).
 - **Nói (nếu được hỏi về các cấu hình khác):** các cấu hình nghiên cứu và thử nghiệm vẫn được giữ để tái lập
-  nghiên cứu. Chúng hiện khi đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**.
+  nghiên cứu. Chúng hiện khi đánh dấu **Hiện cấu hình nghiên cứu và thử nghiệm**; khi đó lựa chọn trên thành
+  **Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)**, có thêm hàng **Lượt quét không ghi cấu hình** nếu có lượt
+  quét cũ không lưu tên cấu hình. Không nên dùng chế độ này khi trình bày số liệu.
 
 ## 2. Danh sách lượt quét (1 phút)
 
@@ -108,8 +111,10 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   - đơn vị cảnh báo của mọi dự án, kèm dự án, nguồn, cấu hình, vị trí, nhóm CWE, mức, danh sách và kết
     luận;
   - bấm một dòng là mở đúng mục đó trong lượt quét của nó;
-  - phạm vi mặc định là lượt quét mới nhất có kết quả trong cấu hình đã chọn, như trang Tổng quan.
-    Chọn **Tất cả cấu hình** thì trang ghi rằng một vị trí có thể xuất hiện một lần cho mỗi cấu hình.
+  - phạm vi luôn là lượt quét mới nhất có kết quả trong cấu hình đã chọn, như trang Tổng quan; bộ chọn phạm
+    vi (cộng dồn lần quét lặp lại) chỉ có ở chế độ nghiên cứu. Chọn **Tất cả cấu hình chuẩn** thì trang ghi
+    rằng một vị trí có thể xuất hiện một lần cho mỗi cấu hình, và bấm một số trong bảng theo cấu hình mở
+    trang Cảnh báo có tổng bằng đúng số đó.
 
 ## 7. Câu hỏi thường gặp
 
@@ -134,6 +139,8 @@ FULL_STACK_URL=http://127.0.0.1:5173 npx playwright test app-completion-full-sta
 ```
 
 Spec này đi lại các bước 1–6 trên stack thật: tải mẫu lên, quét, thẩm định, lọc và đối chiếu số. Số trên
-trang Tổng quan được đối chiếu với `/overview?profile=minimal-v0.3`, và từng hàng của "Tất cả cấu hình" với
-`/overview?profile=` của cấu hình đó. Kết quả lần chạy gần nhất ghi ở
+trang Tổng quan được đối chiếu với `/overview?profile=minimal-v0.3`. Với "Tất cả cấu hình chuẩn", từng hàng
+được đối chiếu với `/overview?profile=` của cấu hình đó, các ô với
+`/overview?profile=minimal-v0.3&profile=minimal-v0.2`, và dòng cấu hình đang ẩn với `by_profile`. Ở chế độ
+nghiên cứu, bảng phải có một hàng cho mỗi phần tử `by_profile`. Kết quả lần chạy gần nhất ghi ở
 [../plans/app-completion.md](../plans/app-completion.md).

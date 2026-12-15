@@ -547,23 +547,34 @@ migration `0011`.
 Các trang:
 
 - **Tổng quan:** bộ lọc **Cấu hình phân tích** (trong URL: `profile`, `research`), mặc định cấu hình cải
-  tiến đang dùng `minimal-v0.3`; chọn được `minimal-v0.2` (cấu hình thực nghiệm đề án), "Tất cả cấu hình",
-  và các cấu hình nghiên cứu, thử nghiệm sau khi đánh dấu "Hiện cấu hình nghiên cứu và thử nghiệm".
+  tiến đang dùng `minimal-v0.3`; chọn được `minimal-v0.2` (cấu hình thực nghiệm đề án) và "Tất cả cấu hình
+  chuẩn" (hai cấu hình trên). Sau khi đánh dấu "Hiện cấu hình nghiên cứu và thử nghiệm" (chế độ nghiên cứu,
+  `research=true`), lựa chọn đó thành "Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)" và các cấu hình nghiên
+  cứu, thử nghiệm chọn được từng cái.
   - Với một cấu hình: số dự án, bản mã nguồn (kèm số bản có kết quả được tính), lượt quét của cấu hình
     (kèm số đang chạy và số lượt quét có kết quả được tính), đơn vị cảnh báo cần rà (kèm tham khảo, đã lọc,
     ngoài phạm vi) và số đã có kết luận người rà; mọi số đều lấy từ `/overview?profile=`. Mỗi số đơn vị là
     một liên kết sang trang Cảnh báo với cùng cấu hình và danh sách. Cấu hình chưa có kết quả hiện "—" và
     nêu các cấu hình có kết quả.
-  - Với "Tất cả cấu hình": bảng **Số liệu theo cấu hình** (`by_profile`), mỗi cấu hình một hàng, kèm lời
-    giải thích rằng cùng một mã quét bằng nhiều cấu hình được tính một lần cho mỗi cấu hình; trang không
-    hiện tổng số đơn vị như thể đó là số vị trí lỗi duy nhất. Khi chưa đánh dấu cấu hình nghiên cứu, bảng
-    chỉ có hai cấu hình dùng thông thường và nêu số cấu hình khác đang ẩn.
+  - Với "Tất cả cấu hình chuẩn": bảng **Số liệu theo cấu hình** (`by_profile`), mỗi cấu hình chuẩn có lượt
+    quét một hàng, kèm lời giải thích rằng cùng một mã quét bằng nhiều cấu hình được tính một lần cho mỗi
+    cấu hình; trang không hiện tổng số đơn vị như thể đó là số vị trí lỗi duy nhất. Các ô dự án, bản mã
+    nguồn và lượt quét lấy từ `/overview?profile=minimal-v0.3&profile=minimal-v0.2`, nên không gồm cấu hình
+    đang ẩn. Một dòng nêu số cấu hình nghiên cứu, thử nghiệm đang ẩn và, riêng, lượt quét không ghi cấu
+    hình (không bao giờ đếm chúng là một cấu hình nghiên cứu). Ô lượt quét liên kết sang danh sách lượt quét
+    của từng cấu hình chuẩn.
+  - Với "Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)": các ô lấy từ `/overview` không có `profile`, bảng có
+    một hàng cho mỗi phần tử `by_profile`, kể cả hàng **Lượt quét không ghi cấu hình** (không có liên kết,
+    vì không bộ lọc nào chọn riêng được các lượt quét đó).
+  - Cấu hình trong URL mà API không biết (404) được báo một lần: "Không có cấu hình phân tích tên …", kèm
+    nút chuyển về cấu hình mặc định; không có nút thử lại, không có ô số.
   - Lượt quét gần đây (mọi cấu hình, mỗi dòng ghi cấu hình của nó), dự án gần đây, dịch vụ.
 - **Dự án:** danh sách và chi tiết có tab.
   - **Mã nguồn:** danh sách bản mã nguồn, tải tệp ZIP hoặc thư mục lên, quét lại một bản đã có.
   - **Lượt quét:** lượt quét của dự án.
   - **Cảnh báo:** các mục của dự án kèm số tổng quan, với cùng bộ lọc cấu hình (trong URL của trang dự
-    án, giữ khi đổi tab).
+    án, giữ khi đổi tab) và cùng quy tắc như trang Cảnh báo; các bộ lọc khác và phạm vi nằm trong tab, và
+    tab về trang 1 mỗi khi điều được liệt kê thay đổi (kể cả khi bấm Quay lại, Tiến tới).
 - **Lượt quét:** mọi lượt quét, lọc theo trạng thái, cấu hình (mặc định mọi cấu hình; cấu hình nghiên cứu
   sau khi đánh dấu), từ khóa; lọc nằm trong URL. Số của mỗi dòng là của chính lượt quét đó.
 - **Chi tiết lượt quét:**
@@ -576,10 +587,14 @@ Các trang:
   - báo cáo trước–sau theo nhóm có nút tải JSON và SARIF;
   - đường dẫn `?unit=` mở thẳng một đơn vị.
 - **Cảnh báo:** đơn vị cảnh báo của các lượt quét được tính theo cấu hình đã chọn (cùng bộ lọc và mặc định
-  như trang Tổng quan), lọc theo phạm vi, danh sách, nhóm, mức, công cụ, kết luận, đường dẫn; mỗi dòng
-  mở đúng đơn vị đó trong lượt quét của nó. Với "Tất cả cấu hình", số liệu tổng là bảng theo cấu hình và
-  trang ghi rằng một vị trí có thể xuất hiện một lần cho mỗi cấu hình. Phạm vi "mọi lượt quét có kết
-  quả" là xem lại lịch sử, cộng dồn lần quét lặp lại, không phải số liệu thống kê.
+  như trang Tổng quan), lọc theo danh sách, nhóm, mức, công cụ, kết luận, đường dẫn; mỗi dòng mở đúng đơn
+  vị đó trong lượt quét của nó. Với "Tất cả cấu hình chuẩn" (hoặc "Mọi cấu hình" ở chế độ nghiên cứu), số
+  liệu tổng là bảng theo cấu hình, danh sách gồm đơn vị của đúng tập cấu hình đó và trang ghi rằng một vị trí
+  có thể xuất hiện một lần cho mỗi cấu hình. Bộ chọn **Phạm vi** chỉ có ở chế độ nghiên cứu: "mọi lượt quét
+  có kết quả" là xem lại lịch sử, cộng dồn lần quét lặp lại, không phải số liệu thống kê; đường dẫn có
+  `scope=all` mà không có `research` được tính theo lượt quét mới nhất. Mỗi số của bảng theo cấu hình mở
+  trang Cảnh báo với cùng cấu hình, danh sách, dự án, phạm vi và chế độ, nên tổng trên trang đó bằng con số
+  vừa bấm. Cấu hình không tồn tại được báo như ở trang Tổng quan.
 - Biểu mẫu tạo lượt quét chỉ liệt kê `minimal-v0.3` (mặc định) và `minimal-v0.2`; mọi profile khác vẫn
   được đăng ký và API vẫn nhận, hiện sau khi đánh dấu "Hiện cấu hình nghiên cứu và thử nghiệm". Danh sách
   này nằm ở một chỗ (`frontend/src/features/scans/utils/profiles.ts`, `STANDARD_PROFILES`).

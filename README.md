@@ -492,8 +492,9 @@ npm run gen:api    # sau khi xuất lại openapi.json từ backend
 Trang hiện có: Tổng quan, Dự án (`?page=`), Chi tiết dự án (`?tab=`), Lượt quét,
 Chi tiết lượt quét (hàng đợi P1→P4, danh sách rà chính và đã gạn, bằng chứng, báo cáo
 trước–sau), Cảnh báo, Hệ thống, 404. Tổng quan và Cảnh báo thống kê theo **cấu hình phân tích**
-(`?profile=`, mặc định `minimal-v0.3`; "Tất cả cấu hình" trình bày từng cấu hình riêng, không cộng
-thành số vị trí lỗi duy nhất); xem [docs/van-hanh.md](docs/van-hanh.md). Tính năng mà
+(`?profile=`, mặc định `minimal-v0.3`; "Tất cả cấu hình chuẩn" trình bày từng cấu hình chuẩn riêng, không
+cộng thành số vị trí lỗi duy nhất; cấu hình nghiên cứu chỉ hiện ở chế độ nghiên cứu); xem
+[docs/van-hanh.md](docs/van-hanh.md). Tính năng mà
 backend chưa có được hiển thị rõ là "Chưa triển khai"; giao diện không dùng dữ liệu mẫu
 hay kết quả quét giả.
 
