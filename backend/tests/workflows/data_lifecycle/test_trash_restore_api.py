@@ -249,6 +249,23 @@ def test_a_scan_in_the_trash_cannot_be_retried_but_its_project_can_scan(
     assert created.status_code == 202 and len(sent) == 1
 
 
+def test_an_archived_scan_is_not_retried_until_unarchived(
+    client: TestClient, session: Session, store: MemoryStore, monkeypatch: Any
+) -> None:
+    sent: list[str] = []
+    monkeypatch.setattr(scan_task.run_scan, "delay", sent.append)
+    tree = seed_tree(session, store, statuses=("interrupted",))
+    scan = str(tree.scan_ids[0])
+    assert act(client, "scans", scan, "archive").status_code == 200
+    refused = client.post(f"{API}/scans/{scan}/retry")
+    assert refused.status_code == 409
+    assert refused.json()["detail"] == (
+        "Lượt quét này đang được lưu trữ; bỏ lưu trữ trước khi quét lại."
+    )
+    assert act(client, "scans", scan, "unarchive").status_code == 200
+    assert client.post(f"{API}/scans/{scan}/retry").status_code == 202 and len(sent) == 1
+
+
 def test_unknown_records_answer_404(client: TestClient, store: MemoryStore) -> None:
     ident = uuid.uuid4()
     for collection in ("projects", "snapshots", "scans"):

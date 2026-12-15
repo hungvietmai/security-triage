@@ -16,13 +16,14 @@ from app.features.scans.models import Scan
 from app.features.sources.models import SourceSnapshot
 from app.workflows.data_lifecycle.exceptions import RecordClosed
 
-__all__ = ["RecordClosed", "ensure_not_trashed", "ensure_open_for_scans"]
+__all__ = ["RecordClosed", "ensure_not_trashed", "ensure_open_for_retry", "ensure_open_for_scans"]
 
 PROJECT_TRASHED = "Dự án đang ở Thùng rác; khôi phục dự án trước khi thêm dữ liệu hay ghi kết luận."
 PROJECT_ARCHIVED = "Dự án đang được lưu trữ; bỏ lưu trữ trước khi quét hay tải mã nguồn lên."
 SNAPSHOT_TRASHED = "Bản mã nguồn này đang ở Thùng rác; khôi phục nó trước khi quét lại."
 SNAPSHOT_ARCHIVED = "Bản mã nguồn này đang được lưu trữ; bỏ lưu trữ trước khi quét lại."
 SCAN_TRASHED = "Lượt quét này đang ở Thùng rác; khôi phục nó trước."
+SCAN_ARCHIVED = "Lượt quét này đang được lưu trữ; bỏ lưu trữ trước khi quét lại."
 
 
 def _lock_project(session: Session, project_id: object) -> Project:
@@ -71,3 +72,12 @@ def ensure_not_trashed(session: Session, scan: Scan) -> None:
         raise RecordClosed(SNAPSHOT_TRASHED)
     if scan.trashed_at is not None:
         raise RecordClosed(SCAN_TRASHED)
+
+
+def ensure_open_for_retry(session: Session, scan: Scan) -> None:
+    """A retry is a new scan: nothing in its chain may be in the trash or archived."""
+    ensure_not_trashed(session, scan)
+    snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
+    ensure_open_for_scans(session, session.get_one(Project, snapshot.project_id), snapshot)
+    if scan.archived_at is not None:
+        raise RecordClosed(SCAN_ARCHIVED)

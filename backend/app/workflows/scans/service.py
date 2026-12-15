@@ -204,8 +204,7 @@ def retry_scan(session: Session, scan: Scan) -> tuple[Scan, bool]:
             f"this one is {scan.status}"
         )
     snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
-    guard.ensure_not_trashed(session, scan)
-    guard.ensure_open_for_scans(session, session.get_one(Project, snapshot.project_id), snapshot)
+    guard.ensure_open_for_retry(session, scan)
     if snapshot.status == "failed":
         snapshot.status, snapshot.error_message = "validating", None  # try the download again
     retry = Scan(

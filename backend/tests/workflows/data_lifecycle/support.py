@@ -187,6 +187,7 @@ def seed_tree(
     statuses: tuple[str, ...] = ("completed",),
     coordinate: str = "npm:demo@1.0.0",
     minutes: int = 0,
+    profile: str = "command-injection-v0.5",
 ) -> Tree:
     """A project with `snapshots` snapshots and, in each, one scan per status (with results
     when the status has them)."""
@@ -204,6 +205,7 @@ def seed_tree(
             seeded = seed.scan(
                 session,
                 source,
+                profile=profile,
                 status=status,
                 units=UNITS if has_result else [],
                 minutes=minutes + index * 10 + offset,

@@ -108,3 +108,91 @@ def test_profiles_and_snapshot_counts_follow_the_states(
     assert client.get(
         f"{API}/scan-profiles", params={"project_id": str(tree.project_id)}
     ).json() == ["command-injection-v0.5"]
+
+
+def by_profile(client: TestClient, **params: Any) -> dict[str, dict[str, Any]]:
+    """`/overview`'s per-profile rows, each checked against the overview, units and scans lists
+    filtered to that profile, and summed against the unfiltered overview."""
+    overview = client.get(f"{API}/overview", params=params).json()
+    rows = {row["profile"]: row for row in overview["by_profile"]}
+    assert sum(row["scans"]["total"] for row in rows.values()) == overview["scans"]["total"]
+    assert sum(row["units"]["units"] for row in rows.values()) == overview["units"]["units"]
+    assert sum(row["result_scans"] for row in rows.values()) == overview["result_scans"]
+    for name, row in rows.items():
+        filtered = client.get(f"{API}/overview", params={**params, "profile": name}).json()
+        for key in ("scans", "result_scans", "snapshots_with_result", "units", "verdicts"):
+            assert filtered[key] == row[key], (name, key)
+        units = client.get(f"{API}/units", params={**params, "profile": name, "limit": 1}).json()
+        assert units["total"] == row["units"]["units"]
+        scans = client.get(f"{API}/scans", params={**params, "profile": name, "limit": 1}).json()
+        assert scans["total"] == row["scans"]["total"]
+    return {
+        name: {
+            "scans": row["scans"]["total"],
+            "results": row["result_scans"],
+            "units": row["units"]["units"],
+            "reviewed": row["verdicts"]["reviewed"],
+        }
+        for name, row in rows.items()
+    }
+
+
+def test_per_profile_statistics_follow_trash_archive_and_restore(
+    client: TestClient, session: Session, store: MemoryStore
+) -> None:
+    standard = seed_tree(
+        session, store, name="Chuẩn", statuses=("completed", "failed"), profile="minimal-v0.3"
+    )
+    research = seed_tree(
+        session,
+        store,
+        name="Nghiên cứu",
+        coordinate="npm:r@1.0.0",
+        statuses=("completed", "completed"),
+        profile="minimal-v0.2",
+        protection="research",
+    )
+    start = by_profile(client)
+    assert start == {
+        "minimal-v0.2": {"scans": 2, "results": 1, "units": len(UNITS), "reviewed": 1},
+        "minimal-v0.3": {"scans": 2, "results": 1, "units": len(UNITS), "reviewed": 1},
+    }
+
+    act(client, "projects", research.project_id, "archive")  # allowed for research data
+    assert by_profile(client) == {"minimal-v0.3": start["minimal-v0.3"]}
+    assert by_profile(client, include_archived=True) == start
+    act(client, "scans", standard.scan_ids[0], "trash")
+    assert by_profile(client) == {
+        "minimal-v0.3": {"scans": 1, "results": 0, "units": 0, "reviewed": 0}
+    }
+    act(client, "projects", standard.project_id, "trash")
+    assert by_profile(client) == {}
+    overview = client.get(f"{API}/overview").json()
+    assert (overview["projects"], overview["scans"]["total"], overview["units"]["units"]) == (
+        0,
+        0,
+        0,
+    )
+
+    act(client, "projects", standard.project_id, "restore")
+    act(client, "scans", standard.scan_ids[0], "restore")
+    act(client, "projects", research.project_id, "unarchive")
+    assert by_profile(client) == start
+
+
+def test_a_profile_only_trashed_or_archived_scans_ran_is_unknown_to_the_filters(
+    client: TestClient, session: Session, store: MemoryStore
+) -> None:
+    """Registered profiles are always known; a retired one only through a scan that is shown."""
+    tree = seed_tree(session, store, profile="retired-v0.1")
+    url = f"{API}/overview"
+    assert client.get(url, params={"profile": "retired-v0.1"}).status_code == 200
+    act(client, "projects", tree.project_id, "archive")
+    assert client.get(url, params={"profile": "retired-v0.1"}).status_code == 404
+    response = client.get(url, params={"profile": "retired-v0.1", "include_archived": True})
+    assert response.status_code == 200 and response.json()["result_scans"] == 1
+    act(client, "projects", tree.project_id, "unarchive")
+    act(client, "projects", tree.project_id, "trash")
+    assert client.get(f"{API}/units", params={"profile": "retired-v0.1"}).status_code == 404
+    act(client, "projects", tree.project_id, "restore")
+    assert client.get(f"{API}/units", params={"profile": "retired-v0.1"}).json()["total"] == 3
