@@ -651,7 +651,8 @@ Các trang:
     dự án) điều khiển bảo vệ; dự án không ở trạng thái đang dùng thì không tạo lượt quét hay tải lên được;
   - nhãn **Dữ liệu nghiên cứu** hay **Được bảo vệ** kèm lý do; nút chuyển vào Thùng rác và xóa vĩnh viễn bị khóa
     và ghi lý do với dữ liệu được bảo vệ;
-  - mọi thao tác mở hộp thoại **phạm vi ảnh hưởng** (số liệu của `/data/impact`, lý do bị chặn của từng mục);
+  - mọi thao tác mở hộp thoại **phạm vi ảnh hưởng** (số liệu của `/data/impact`, lý do bị chặn của từng mục;
+    khi lượt quét đang chờ hay đang chạy chặn thao tác, nút **Hủy lượt quét trước** hủy chúng rồi tính lại);
     xóa vĩnh viễn phải gõ đúng tên hay câu xác nhận; sau thao tác hộp thoại ghi kết quả từng mục, và các danh
     sách, Tổng quan, Cảnh báo, Thùng rác được làm mới.
 - Trang 404.
