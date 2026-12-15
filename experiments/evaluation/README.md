@@ -110,7 +110,10 @@ are expected to stay the same for the same snapshot, profile and tool versions.
   mechanisms were developed with these sources in view, so none of it is an independent test.
 - **`independent*/` were scanned once, after their protocols were hashed.** Do not rescan those
   sources or edit the files listed in each `PREREGISTRATION.json`: a test compares them, and
-  accepts only the change recorded in `independent-secbench/DEVIATIONS.json`. They hold
+  accepts only the change recorded in `independent-secbench/DEVIATIONS.json` and the exact file,
+  hash pair and registrations recorded in `REGISTERED_FILE_DEVIATIONS.json` (`reconcile.py`
+  changed by `ebb9f21`, with its effect on one site of the second check; see
+  `REGISTERED_FILE_DEVIATIONS.md`). They hold
   documented vulnerable sites and no safe labels, so they give coverage and lost true
   positives, never precision. Results on 2026-11-14: 3/3 sites reported (first check), 32 of
   43 in completed scans (second; CodeQL alone 27, Semgrep alone 12), 6/6 (third); no

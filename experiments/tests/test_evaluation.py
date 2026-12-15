@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments" / "evaluation"))
 import before_after  # noqa: E402
+import registered_deviations  # noqa: E402
 import summarize  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "experiments" / "evaluation" / "independent"))
@@ -55,14 +56,22 @@ EVALUATION = ROOT / "experiments" / "evaluation"
 PIPELINE_CHANGES = json.loads((EVALUATION / "PIPELINE_CHANGES.json").read_bytes())[
     "changed_after_registered_scans"
 ]
+DEVIATIONS = registered_deviations.load()
 
 
-def _assert_registered(case, relative, registered):
-    """A registered file is unchanged, or it is pipeline code with a recorded change."""
+def _assert_registered(case, relative, registered, registration=None):
+    """A registered file is unchanged, or it is pipeline code with a recorded change.
+
+    `registration` is the PREREGISTRATION.json that hashed the file (relative to the repository):
+    a deviation recorded in REGISTERED_FILE_DEVIATIONS.json excuses exactly that file, hash pair and
+    registration, and nothing else.
+    """
     import hashlib
 
     actual = hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
     if actual == registered:
+        return
+    if registered_deviations.recorded(DEVIATIONS, relative, registered, actual, registration):
         return
     case.assertIn(relative, PIPELINE_CHANGES, f"{relative} changed without a record")
     case.assertEqual(PIPELINE_CHANGES[relative]["registered_sha256"], registered)
@@ -450,6 +459,7 @@ class LaterIndependentChecksTests(unittest.TestCase):
         )["changed_after_registration"]
         for wave in self.WAVES:
             record = json.loads((EVALUATION / wave / "PREREGISTRATION.json").read_bytes())
+            registration = f"experiments/evaluation/{wave}/PREREGISTRATION.json"
             for relative, registered in record["sha256"].items():
                 with self.subTest(wave=wave, file=relative):
                     actual = hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
@@ -458,7 +468,7 @@ class LaterIndependentChecksTests(unittest.TestCase):
                         self.assertEqual(registered, deviations[relative]["registered_sha256"])
                         self.assertEqual(actual, deviations[relative]["current_sha256"])
                     else:
-                        _assert_registered(self, relative, registered)
+                        _assert_registered(self, relative, registered, registration)
 
     def test_post_hoc_reading_is_reproduced_and_separates_unmerged_alerts_from_silence(self):
         folder = EVALUATION / "independent-secbench"
@@ -632,9 +642,10 @@ class LabeledCheckResultsTests(unittest.TestCase):
                     actual = hashlib.sha256((LABELED / folder / name).read_bytes()).hexdigest()
                     self.assertEqual(actual, sha256)
         record = json.loads((LABELED / "PREREGISTRATION.json").read_bytes())
+        registration = "experiments/evaluation/independent-labeled/PREREGISTRATION.json"
         for relative, registered in record["sha256"].items():
             with self.subTest(file=relative):
-                _assert_registered(self, relative, registered)
+                _assert_registered(self, relative, registered, registration)
 
 
 class FilterCheckTests(unittest.TestCase):
@@ -780,9 +791,10 @@ class FilterCheckResultsTests(unittest.TestCase):
                     actual = hashlib.sha256((folder / name).read_bytes()).hexdigest()
                     self.assertEqual(actual, sha256)
         record = json.loads((FILTER / "PREREGISTRATION.json").read_bytes())
+        registration = "experiments/evaluation/independent-filter/PREREGISTRATION.json"
         for relative, registered in record["sha256"].items():
             with self.subTest(file=relative):
-                _assert_registered(self, relative, registered)
+                _assert_registered(self, relative, registered, registration)
 
 
 class PairsRunKitTests(unittest.TestCase):

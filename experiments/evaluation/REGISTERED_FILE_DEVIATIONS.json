@@ -1,0 +1,73 @@
+{
+  "schema": "registered-file-deviations-v1",
+  "recorded": "2026-12-15",
+  "approval": {
+    "date": "2026-12-15",
+    "by": "repository owner",
+    "scope": "The owner approved recording this one deviation with its effect, as an exception to the earlier rule that a deviation is recorded only when the result is unchanged. Conditions: the registrations, their hashes, the data and the original results stay unchanged; the record states the commit, the hash pair, the cause, the effect on lsof_0.1.0 lib/lsof.js:37, the metrics that changed and those that did not, and that independent-python could not be replayed; the integrity exception covers exactly this file and hash pair in exactly the listed registrations; minimal-v0.2 is not changed and no thesis figure is updated."
+  },
+  "deviations": [
+    {
+      "path": "backend/app/triage/reconcile.py",
+      "registered_sha256": "3cef7d864901c6e1e871ca5c3262ed172cdfd6e02b05f26900bac334935c5ac2",
+      "current_sha256": "05a6dbe1c66338b6a730ddd82f793c3e174ef02ffcd00024eb450a6c95853555",
+      "registrations": [
+        "experiments/evaluation/independent-secbench/PREREGISTRATION.json",
+        "experiments/evaluation/independent-python/PREREGISTRATION.json",
+        "experiments/evaluation/independent-labeled/PREREGISTRATION.json",
+        "experiments/evaluation/independent-filter/PREREGISTRATION.json"
+      ],
+      "registered_in_commit": "c0e00a99ce94cdfa41bb9b31d3547b11dbd5136a",
+      "last_commit_with_registered_bytes": "9763e9f8bbd865043825b1c3c6cc25be5491149f",
+      "changed_by": [
+        {
+          "commit": "ebb9f21168e8477149b1654868b397db5e4ed45c",
+          "date": "2026-12-02T13:23:18+07:00",
+          "in_tags": ["defence-2026-12-02"],
+          "change": "ReconciledUnit gains an optional arguments_unknown field, copied from the sink when the call locator could not split the call's arguments with certainty (+5 -2 lines). The same commit changes backend/app/triage/sinks_javascript.py (the JavaScript call reader v1, not among the registered hashes) so that it sets that flag, and backend/app/triage/types.py."
+        }
+      ],
+      "cause": "In lsof_0.1.0 lib/lsof.js the call cp.exec('lsof -i tcp:' + port, function(err, d) {...}) spans lines 37 to 67. A line comment inside the callback (line 56, \"// These are things like '(LISTEN)' or '(ESTABLISHED)'. ...\") holds quotes and brackets that can move argument boundaries. The reader v1 of ebb9f21 treats such syntax as not splittable with certainty, marks the call's arguments unknown, and the unit loses the argument-based flow claim that placed it in P1.",
+      "replay": {
+        "evidence_folder": "artifacts/reconcile-deviation-2026-12-15 (outside the repository)",
+        "evidence_sha256sums_sha256": "8bddee843f9b901d92dccdca76758c69a03ea15fcb7cf1548118eedb758ed54f",
+        "method": "Stored tool outputs of independent-secbench (46 sources with a stored run) replayed through the reconciliation and triage code of each arm, nothing rescanned or downloaded; the comparison script was hashed before any arm ran. Mode 'translate' reproduces the stored results of the registered tree exactly (46/46) and is the mode reported here.",
+        "arms": {
+          "A_registered": "the tree of c0e00a9: reproduces configurations.json and posthoc-missed.json exactly, 46/46 sources",
+          "A_R": "A_registered with reconcile.py of ebb9f21 only: 46/46 sources identical to A_registered, no metric changes",
+          "A_RS": "A_registered with reconcile.py, sinks_javascript.py and types.py of ebb9f21: one source differs, lsof_0.1.0",
+          "B_before_vs_C_change": "ebb9f21^ against ebb9f21: one source differs, lsof_0.1.0",
+          "C_change_vs_D_head": "ebb9f21 against 14ad5aa: 46/46 identical"
+        },
+        "effect_of_this_change": {
+          "site": "lsof_0.1.0:lib/lsof.js:37",
+          "before": {"priority": "P1", "reported": true, "tools": ["codeql", "eslint", "semgrep"], "in_first_tiers": true, "filtered": false},
+          "after": {"priority": "P2", "reported": true, "tools": ["codeql", "eslint", "semgrep"], "in_first_tiers": true, "filtered": false},
+          "changed_metrics": {
+            "kept_sites_by_priority": {
+              "registered": {"P1": 14, "P2": 15, "P3": 3, "P4": 0, "U": 0},
+              "with_this_change": {"P1": 13, "P2": 16, "P3": 3, "P4": 0, "U": 0}
+            }
+          },
+          "unchanged_metrics": [
+            "documented_sites_scanned (43)",
+            "reported_by_configuration (all sources 32, CodeQL 27, Semgrep 12, ESLint 27, Semgrep or CodeQL 29, first tiers P1+P2 after filtering 29, all sources after filtering 32)",
+            "reported_by_one_tool_only",
+            "every other key of configurations.json and posthoc-missed.json"
+          ]
+        },
+        "not_covered_by_this_record": "Replaying the tree just before ebb9f21 already differs from the registered result at two other sites (node-latex-pdf_0.0.2 node-latex-pdf.js:10 and wc-cmd_1.0.9 index.js:49, no longer reported): documented_sites_scanned 43 to 41, all sources 32 to 30, CodeQL 27 to 26, ESLint 27 to 25, Semgrep 12 to 11, first tiers after filtering 29 to 28. Those differences come from other changes between the registration and ebb9f21^, not from reconcile.py, and their cause has not been traced. The current code therefore does not reproduce the registered independent-secbench result in full; the registered results stand as produced by the registered code."
+      },
+      "not_replayed": {
+        "independent-python": "No snapshot of the three Python sources is on the machine, so the wave could not be replayed. A code reading only: the Python call locators of the registered tree and of the current tree never set arguments_unknown. This is not experimental evidence.",
+        "independent-filter": "No snapshot of its 20 sources is on the machine; not replayed.",
+        "independent-labeled": "Its archive was found (multi-cwe-p2b upstream semgrep-rules.tgz) but the check was not replayed; no claim is made about it."
+      },
+      "thesis_use": "The figures of this wave that the project documents use (docs/research.md: 43 completed scans, 32 sites reported by the union of tools, CodeQL 27, Semgrep 12, none filtered) and the registered result's first tiers holding 29 of those 32 sites come from the registered result and are reproduced from the saved exports by the committed scoring scripts. This change alters none of them: it moves one site between P1 and P2, both inside the first tiers. The review-order figures of the frozen evaluator 0.9.4 do not use this wave; they rest on the minimal-v0.2 outputs of gate-v2, H7-flow and H5-JS, which replaying minimal-v0.2 with the current code, which contains ebb9f21, reproduced byte for byte (36/36, 33/33, 65/65; docs/plans/app-completion-v03.md).",
+      "traceability": {
+        "registered_code": "git show c0e00a99ce94cdfa41bb9b31d3547b11dbd5136a:backend/app/triage/reconcile.py (bytes of 9763e9f, sha256 3cef7d86...)",
+        "defence_code": "git show defence-2026-12-02:backend/app/triage/reconcile.py (bytes of ebb9f21, sha256 05a6dbe1...)"
+      }
+    }
+  ]
+}

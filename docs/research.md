@@ -309,7 +309,11 @@ trình bày cả hai kịch bản.
      được vào lời gọi. Xem
      [independent-secbench/](../experiments/evaluation/independent-secbench/PROTOCOL.md),
      [independent-python/](../experiments/evaluation/independent-python/PROTOCOL.md) và
-     [thesis/chuong-3-thuc-nghiem.md](thesis/chuong-3-thuc-nghiem.md).
+     [thesis/chuong-3-thuc-nghiem.md](thesis/chuong-3-thuc-nghiem.md). Sai lệch ghi nhận ngày
+     15/12: `reconcile.py` đổi sau khi đăng ký (commit `ebb9f21`, trước tag bảo vệ). Phát lại
+     cho thấy thay đổi đó chỉ chuyển một vị trí từ P1 xuống P2, các số trên không đổi; mã hiện
+     tại không tái lập đầy đủ kết quả đăng ký. Xem
+     [REGISTERED_FILE_DEVIATIONS.md](../experiments/evaluation/REGISTERED_FILE_DEVIATIONS.md).
    - Kiểm tra độc lập đợt 4 (14/11): 210 dòng mã minh họa của kho semgrep-rules, có cả nhãn
      "có lỗi" (135) và "an toàn" (75) do tác giả luật viết. Lượt quét đã đăng ký **thất bại**
      vì một tệp Python sai cú pháp làm bộ định vị lời gọi dừng cả lượt quét (đã sửa). Lượt
