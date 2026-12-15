@@ -21,8 +21,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
    | send — duyệt đường dẫn (GitHub, trước bản vá) | `visionmedia/send@463d1c9`, commit trước bản vá của một advisory GHSA | 5 đơn vị bậc U: 4 CWE-22 ở `lib/send.js`, 1 CWE-79 ở `test/send.js`; danh sách rà chính | 6 |
    | PyGoat — ứng dụng web cố ý có lỗi (Python, JavaScript) | `adeyosemanputra/pygoat@2aa4cc1` | 16 đơn vị: P1 4, U 9, P3 3; năm nhóm CWE-22, 78, 79, 89, 918; rà chính 10, tham khảo 6 | 4 |
 
-   - Trang Tổng quan với `minimal-v0.3` lúc chuẩn bị xong: 3 dự án, 3 bản mã nguồn, 3 lượt quét, 22 đơn vị cảnh
-     báo (rà chính 16, tham khảo 6, đã lọc 0). `minimal-v0.2` cho đúng các số đó.
+   - Trang Tổng quan với `minimal-v0.3` lúc chuẩn bị xong: 3 dự án, 3 bản mã nguồn, 3 lượt quét; ô **Đơn vị cảnh
+     báo cần rà** ghi 16, kèm "Tham khảo 6 · Đã lọc 0" (22 đơn vị tất cả). `minimal-v0.2` cho đúng các số đó.
    - Đây là dữ liệu phát triển của dự án, không phải tập kiểm thử của đề án. Không dùng các số này làm kết quả
      nghiên cứu.
    - Mọi dự án nghiên cứu và thực nghiệm (297 dự án, gồm lượt nghiệm thu bản bảo vệ 02/12) đã được **lưu trữ**:
@@ -47,8 +47,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
     (kèm tham khảo, đã lọc, ngoài phạm vi) và số **đã có kết luận người rà**;
   - câu ghi rõ: trong mỗi cấu hình, mỗi bản mã nguồn chỉ tính lượt quét mới nhất có kết quả, không cộng dồn
     các lần quét lặp lại. Lượt quét thất bại, bị gián đoạn hay đã hủy chỉ được đếm là lượt quét;
-  - **Lượt quét gần đây** (mỗi dòng ghi cấu hình của nó), **Dịch vụ** (API, PostgreSQL, Redis, S3,
-    worker).
+  - **Lượt quét gần đây** (mỗi dòng ghi cấu hình của nó), **Dịch vụ** (PostgreSQL, Redis, SeaweedFS S3,
+    worker quét; trạng thái API xem ở trang **Hệ thống**).
 - **Thao tác:** chọn **Cấu hình thực nghiệm đề án · minimal-v0.2**, rồi **Tất cả cấu hình chuẩn**.
 - **Thấy:**
   - với `minimal-v0.2`, các số của riêng cấu hình đó (nếu chưa quét bằng nó: "—" và tên các cấu hình có kết

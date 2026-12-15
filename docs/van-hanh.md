@@ -40,12 +40,13 @@ toàn bộ dự án, lượt quét và phiếu thẩm định.
 
 ## 3. Nâng cấp một stack đang có dữ liệu
 
-Bản `feat/app-completion` thêm hai migration, đều chỉ thêm và có downgrade:
+Bản `feat/app-completion` thêm bốn migration so với bản bảo vệ (`0011`), đều có downgrade:
 
 - `0012`: bảng `unit_reviews` (phiếu thẩm định);
-- `0013`: cột `source_snapshots.upload_name` và loại nguồn gốc `user_upload`.
+- `0013`: cột `source_snapshots.upload_name` và loại nguồn gốc `user_upload`;
+- `0014` và `0015`: quản lý dữ liệu (xem đoạn dưới và mục 8.6).
 
-Không dòng dữ liệu cũ nào bị sửa.
+`0012` và `0013` không sửa dòng dữ liệu cũ nào.
 
 Bản `feat/data-management` (15/12/2026) thêm migration `0014`: trạng thái lưu trữ và thùng rác
 (`archived_at`, `trashed_at`) cho dự án, bản mã nguồn và lượt quét, cột bảo vệ của dự án
@@ -62,8 +63,8 @@ biệt hoa thường). Quy trình nâng cấp và kiểm tra riêng cho bản n�
 3. Dựng và chạy bản mới từ thư mục mã nguồn của bản đó:
    ```bash
    docker compose up --build -d
-   docker compose logs migrate                 # phải thấy "Running upgrade 0011 -> 0012" và "0012 -> 0013"
-   docker compose exec api alembic current     # 0013 (head)
+   docker compose logs migrate                 # phải thấy từng bước "Running upgrade" tới "0014 -> 0015"
+   docker compose exec api alembic current     # 0015 (head)
    docker compose exec api alembic check       # "No new upgrade operations detected."
    ```
 4. Kiểm tra: `/health/ready` ok; mở trang Tổng quan, Lượt quét và Cảnh báo; mở một lượt quét cũ. Ở trang
@@ -72,8 +73,9 @@ biệt hoa thường). Quy trình nâng cấp và kiểm tra riêng cho bản n�
    `?profile=minimal-v0.3&profile=minimal-v0.2`).
 5. Quay lui nếu cần:
    - dừng `api`, `worker` và `frontend`;
-   - chạy `docker compose run --rm migrate alembic downgrade 0011`, việc này xóa bảng phiếu thẩm định và
-     tên các bản tải lên;
+   - chạy `docker compose run --rm migrate alembic downgrade <revision của bản cũ>` bằng image mới, trước khi
+     gắn lại tag cũ. Về bản bảo vệ là `0011`, việc này xóa bảng phiếu thẩm định và tên các bản tải lên. Về một bản
+     `0013` thì bỏ trạng thái lưu trữ, Thùng rác và bảo vệ (mục 8.6);
    - gắn lại các tag `pre-upgrade` và chạy lại.
 
    Nếu đã có bản tải lên, phải phục hồi bản sao lưu ở bước 2 thay vì downgrade.

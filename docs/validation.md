@@ -13,7 +13,7 @@ quả nghiên cứu đã được phép kết luận: xem [research.md §4](rese
 | `pre-push` | Toàn bộ test frontend (Vitest) và backend (pytest, ngưỡng coverage 90%) | `.husky/pre-push` |
 | CI `experiments` | Toàn bộ test thực nghiệm (85 tại `8e99ecc`) | `.github/workflows/ci.yml` |
 | CI `reconciliation-integration` | Build image thực nghiệm; chạy scanner thật và priority v0.1 trên curling (hai cấu hình), R1 và OWASP Python; kiểm tiêu chí chấp nhận của bộ gộp và chính sách | như trên |
-| CI `scan-parity` | Ba lượt quét qua API trên stack Docker: (1) curling với `profile=command-injection-v0.1` ghi rõ (cấu hình của CLI; từ 15/12/2026 mặc định của API là `minimal-v0.3`), phải bằng CLI (`scan_parity.py`, kiểm cả `api_default_profile`); (2) `pygoat` (Python và JS/TS) với `profile=multi-cwe-v0.8` truyền rõ: một nhóm CWE-22, hai ngôn ngữ hoàn tất, các cảnh báo CWE-22 Python đã chốt có trong báo cáo và SARIF tải về; (3) `visionmedia/send` với `profile=multi-cwe-v0.8`: bốn cảnh báo CWE-22 JS/TS đã chốt có trong báo cáo và SARIF, thất bại nếu nhánh JS/TS trả 0 (`scan_one_family.py`, `experiments/diagnostics/expected/`). Mặc định: form `multi-cwe-v0.21` (từ 25/11; job này vẫn truyền rõ `multi-cwe-v0.8`), API `command-injection-v0.1` | như trên |
+| CI `scan-parity` | Ba lượt quét qua API trên stack Docker: (1) curling với `profile=command-injection-v0.1` ghi rõ (cấu hình của CLI; từ 15/12/2026 mặc định của API là `minimal-v0.3`), phải bằng CLI (`scan_parity.py`, kiểm cả `api_default_profile`); (2) `pygoat` (Python và JS/TS) với `profile=multi-cwe-v0.8` truyền rõ: một nhóm CWE-22, hai ngôn ngữ hoàn tất, các cảnh báo CWE-22 Python đã chốt có trong báo cáo và SARIF tải về; (3) `visionmedia/send` với `profile=multi-cwe-v0.8`: bốn cảnh báo CWE-22 JS/TS đã chốt có trong báo cáo và SARIF, thất bại nếu nhánh JS/TS trả 0 (`scan_one_family.py`, `experiments/diagnostics/expected/`). Mặc định của form và API từ 15/12/2026: `minimal-v0.3`; job này truyền rõ profile ở cả ba lượt quét | như trên |
 | CI `frontend` | Lint, format, kiểu API sinh từ `openapi.json`, Vitest, build, E2E Playwright (HTTP giả) | như trên |
 | CI `docker-integration` | Dựng toàn stack; test API trên PostgreSQL; ruff, mypy, pip-audit; migration hai chiều; `openapi.json` khớp API; phiên bản scanner và hash profile của worker; proxy, readiness, worker | như trên |
 | `research-publication` | Kiểm 98 đầu vào của `EXECUTION_LOCK.sha256`; chỉ chấp nhận sai lệch đã ghi trong `EXECUTION_LOCK_DEVIATIONS.json` (hiện có `.gitattributes`, ghi nhận 2026-12-15). Chạy khi khóa, bản ghi hoặc hai script kiểm thay đổi, và chạy tay được | `.github/workflows/research-publication.yml` |
@@ -237,12 +237,8 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
   `kill-process-by-name@1.0.5` và `child_process.exec(...)` trong `umount@1.1.6`: luật
   `sink-locator-v0` không định vị lời gọi, nên cảnh báo đúng dòng lỗi của CodeQL và ESLint
   thành ứng viên `unmatched_location` ở hàng U thay vì được gộp. Trên đợt kiểm tra độc lập
-  thứ hai có 4 ca trong 43 lượt quét hoàn tất. Sửa cần phiên bản bộ định vị và profile mới.
-- **Thông báo lỗi khi phiên bản npm không tồn tại** (phát hiện 2026-11-14, sửa 2026-12-01 theo
-  nghiệm thu E, D11): registry trả 404, lượt quét thất bại đúng nhưng ghi `Malformed registry
-  metadata` vì `SourceError` là `ValueError` và lời gọi tải nằm trong khối bắt lỗi phân tích cú
-  pháp. Nay lượt quét ghi `HTTP 404 from https://registry.npmjs.org/…`; có kiểm thử hồi quy.
-
+  thứ hai có 4 ca trong 43 lượt quét hoàn tất. Lỗi chỉ còn ở hai profile cũ, được giữ nguyên để tái lập;
+  các cấu hình chuẩn `minimal-v0.2` và `minimal-v0.3` dùng bộ định vị đã sửa.
 - **Lượt quét treo khi worker sập, Redis hỏng lúc gửi, trang Hệ thống xanh khi worker chết**
   (nghiệm thu E, D1/D3/D7, sửa 2026-12-01): xem vòng đời lượt quét trong
   [architecture.md](architecture.md) mục 5 và `artifacts/audit-2026-12-01/E/FIX-REPORT.md`.
@@ -265,8 +261,22 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
     viên chính `command-injection-v0.3`, nên Bandit CWE-78 của chúng vẫn dùng bộ định dạng SARIF cũ.
   - Ở đợt mục 32, lượt quét PraisonAI có `python/bandit` lỗi với cùng thông điệp. Nguyên nhân chưa xác minh, vì đó là
     nguồn có nhãn và không được chạy lại.
+- **Lượt quét `failed` vẫn có thể lưu đơn vị** (rà độc lập 14/12, ghi chú). Trang chi tiết lượt quét đếm các đơn vị
+  đó, còn danh sách và số liệu thì không, vì theo vòng đời đã định chỉ `completed` và `partial` có kết quả.
+- **Cùng tên `minimal-v0.3` ứng với ba bản bộ đọc v2:** `c49f6c22`, `c8b7776b`, `0b244270` (từ 15/12, 05:17). Kết
+  quả đã lưu của các lượt quét cũ giữ nguyên; bản đang chạy được ghim bằng kiểm thử
+  (`docs/plans/app-completion.md` mục 4.2).
 
 ## 4. Lỗi đã sửa
+
+- **Thẻ "Phiếu thẩm định" của lượt quét đã lưu trữ ghi 0/0** (rà độc lập 15/12, sửa cùng ngày). Bản tóm tắt của
+  một lượt quét lọc theo trạng thái hiển thị của danh sách, nên lượt quét của dự án lưu trữ hay ở Thùng rác đếm 0
+  đơn vị và 0 kết luận. Nay bản tóm tắt của chính một lượt quét không lọc theo trạng thái. Kiểm thử hồi quy:
+  `test_the_sheet_of_a_scan_put_away_still_counts_its_units_and_verdicts`.
+- **Thông báo lỗi khi phiên bản npm không tồn tại** (phát hiện 2026-11-14, sửa 2026-12-01 theo
+  nghiệm thu E, D11): registry trả 404, lượt quét thất bại đúng nhưng ghi `Malformed registry
+  metadata` vì `SourceError` là `ValueError` và lời gọi tải nằm trong khối bắt lỗi phân tích cú
+  pháp. Nay lượt quét ghi `HTTP 404 from https://registry.npmjs.org/…`; có kiểm thử hồi quy.
 
 - **CF-10: bộ định vị JavaScript bỏ lời gọi có dấu ngoặc trong chú thích, chuỗi hay biểu thức chính quy
   (sửa 2026-12-14, commit `ca2d699`; mặc định từ 2026-12-15).** Bộ đọc v2 (`triage/sinks_javascript_v2.py`) chỉ bật ở
