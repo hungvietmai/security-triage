@@ -199,8 +199,21 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   trừ thành viên CWE-78 JavaScript/TypeScript, dùng bộ đọc lời gọi mới để sửa lỗi xác định vị trí CF-10 (chú
   thích, biểu thức chính quy hay template literal trong lời gọi làm bộ đọc cũ đọc sai đối số). Ba dự án trình diễn
   không có dạng mã đó nên kết quả như nhau. Khác biệt được đo riêng trên dữ liệu đã lưu, xem
-  [../plans/app-completion-v03.md](../plans/app-completion-v03.md).
-  `minimal-v0.2` là cấu hình đã đánh giá trong đề án, được giữ để tái lập.
+  [../plans/app-completion-v03.md](../plans/app-completion-v03.md). Bản sửa đã được kiểm trực tiếp trên stack
+  trình diễn bằng một đầu vào dựng sẵn: `minimal-v0.3` cho 1 đơn vị P2 `server.js:6` ở danh sách rà chính,
+  `minimal-v0.2` cho 3 đơn vị bậc U ở danh sách tham khảo (kế hoạch, mục 4.1 và 4.2). `minimal-v0.2` là cấu hình
+  đã đánh giá trong đề án, được giữ để tái lập.
+- **"Sao trang Tổng quan ghi Đã lọc 0? Ứng dụng có lọc không?"**
+  - Hai cấu hình chuẩn không có quy tắc nào lọc cảnh báo (biểu mẫu quét ghi "không quy tắc nào lọc cảnh báo theo
+    bằng chứng"): mọi mục đều ở lại, chỉ được xếp thứ tự và chia danh sách.
+  - Các cấu hình nghiên cứu có quy tắc lọc. Ví dụ trong dữ liệu phát triển tổng hợp đã lưu trữ: lượt quét
+    `command-injection-v0.3` của dự án "Đa CWE - hai nhóm trong một file". Trong lượt quét đó, `app.py:34` bị lọc
+    theo quy tắc `G2_LITERAL_COMMAND` vì toàn bộ lệnh là hằng. Mục đó vẫn xem được trong danh sách **Đã lọc**, kèm
+    lý do.
+  - Cách mở:
+    - menu **Lượt quét** → đánh dấu **Hiện lượt quét đã lưu trữ** và **Hiện cấu hình nghiên cứu và thử nghiệm** →
+      gõ `hai nhóm trong một file` → chọn dòng `command-injection-v0.3`;
+    - hoặc mở thẳng <http://127.0.0.1:5173/scans/1cda606c-e600-4e48-882c-8d31adaaff27> (mã của CSDL trình diễn).
 - **"Tổng các cấu hình có phải số lỗi duy nhất không?"** Không. Cùng một mã quét bằng hai cấu hình được tính
   một lần cho mỗi cấu hình. Hệ thống chưa hợp nhất cảnh báo giữa các cấu hình vì chưa có phương pháp ánh xạ
   đáng tin cậy, nên trang chỉ trình bày số theo từng cấu hình.
