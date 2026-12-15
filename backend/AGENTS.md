@@ -190,7 +190,8 @@ write path.
     ASCII-only): research scripts find their project with `GET /projects?q=` and would otherwise
     silently create an unprotected duplicate (`tests/features/projects/test_name_held.py`).
   - Tests: `tests/workflows/data_lifecycle/` (fakes for S3 and Redis in `support.py`),
-    `tests/test_migration_0014.py`.
+    `tests/test_migration_0014.py`, `tests/test_migration_0015.py`,
+    `tests/features/projects/test_name_held.py`.
 - **Policy 404s:** `ScanWithoutPolicy` (the profile names no safety policy) and `DossierNotFound` (a unit
   without a dossier) replace the misleading "Location unit not found".
 
