@@ -1,4 +1,4 @@
-import { LockIcon, LockOpenIcon } from "lucide-react";
+import { LockIcon, LockOpenIcon, ShieldCheckIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -48,31 +48,46 @@ export function ProtectionControl({
 
   if (lifecycle.protection === "research")
     return (
-      <div className="space-y-1">
-        <ProtectionBadge lifecycle={lifecycle} />
-        <p className="text-sm text-muted-foreground">
-          {lifecycle.protection_reason ?? "Dữ liệu nghiên cứu của đề án"}. Bảo
-          vệ này cố định: dự án chỉ có thể được lưu trữ, không thể chuyển vào
-          Thùng rác hay xóa vĩnh viễn.
-        </p>
+      <div className="flex gap-3 rounded-lg bg-primary/5 p-3 ring-1 ring-primary/20 ring-inset">
+        <ShieldCheckIcon
+          aria-hidden
+          className="mt-0.5 size-4 shrink-0 text-primary"
+        />
+        <div className="space-y-1.5">
+          <ProtectionBadge lifecycle={lifecycle} />
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {lifecycle.protection_reason ?? "Dữ liệu nghiên cứu của đề án"}. Bảo
+            vệ này cố định: dự án chỉ có thể được lưu trữ, không thể chuyển vào
+            Thùng rác hay xóa vĩnh viễn.
+          </p>
+        </div>
       </div>
     );
 
   const error = protect.isError && (
-    <p role="alert" className="text-sm text-destructive">
+    <p role="alert" className="text-sm">
       {protect.error.message}
     </p>
   );
 
   if (lifecycle.protection === "user")
     return (
-      <div className="space-y-2">
-        <ProtectionBadge lifecycle={lifecycle} />
-        {lifecycle.protection_reason && (
-          <p className="text-sm text-muted-foreground">
-            Lý do: {lifecycle.protection_reason}
-          </p>
-        )}
+      <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-primary/5 p-3 ring-1 ring-primary/20 ring-inset">
+        <div className="flex min-w-0 gap-3">
+          <ShieldCheckIcon
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-primary"
+          />
+          <div className="min-w-0 space-y-1.5">
+            <ProtectionBadge lifecycle={lifecycle} />
+            {lifecycle.protection_reason && (
+              <p className="text-sm break-words text-muted-foreground">
+                Lý do: {lifecycle.protection_reason}
+              </p>
+            )}
+            {!confirming && error}
+          </div>
+        </div>
         <Button
           variant="outline"
           size="sm"
@@ -82,7 +97,6 @@ export function ProtectionControl({
           <LockOpenIcon data-icon="inline-start" />
           Bỏ bảo vệ
         </Button>
-        {!confirming && error}
         <Dialog open={confirming} onOpenChange={setConfirming}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
@@ -94,7 +108,7 @@ export function ProtectionControl({
               </DialogDescription>
             </DialogHeader>
             {lifecycle.protection_reason && (
-              <p className="text-sm">
+              <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm">
                 Lý do bảo vệ hiện tại: {lifecycle.protection_reason}
               </p>
             )}
@@ -130,28 +144,30 @@ export function ProtectionControl({
         <FieldLabel htmlFor={`protection-reason-${projectId}`}>
           Lý do bảo vệ (không bắt buộc)
         </FieldLabel>
-        <Input
-          id={`protection-reason-${projectId}`}
-          maxLength={500}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Input
+            id={`protection-reason-${projectId}`}
+            maxLength={500}
+            value={reason}
+            className="sm:flex-1"
+            onChange={(event) => setReason(event.target.value)}
+          />
+          <Button
+            variant="outline"
+            disabled={protect.isPending}
+            onClick={() =>
+              protect.mutate({ projectId, protection: "user", reason })
+            }
+          >
+            <LockIcon data-icon="inline-start" />
+            Bảo vệ dự án
+          </Button>
+        </div>
         <FieldDescription>
           Dự án được bảo vệ không thể bị chuyển vào Thùng rác hay xóa vĩnh viễn
           cho đến khi bỏ bảo vệ.
         </FieldDescription>
       </Field>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={protect.isPending}
-        onClick={() =>
-          protect.mutate({ projectId, protection: "user", reason })
-        }
-      >
-        <LockIcon data-icon="inline-start" />
-        Bảo vệ dự án
-      </Button>
       {error}
     </div>
   );

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { paths } from "@/config/paths";
 import { useReadiness } from "@/features/health/api/get-readiness";
-import { StatusDot } from "@/features/health/components/status-label";
+import { ServiceStatusDot } from "@/features/health/components/status-label";
 import { overallState } from "@/features/health/utils/service-state";
 
 const LABELS = {
@@ -23,8 +23,11 @@ export function SystemStatusIndicator() {
   return (
     <SidebarMenuButton asChild size="sm" tooltip="Trạng thái hệ thống">
       <Link to={paths.system.path}>
-        <StatusDot state={state} />
-        <span className="truncate text-muted-foreground">{LABELS[state]}</span>
+        <ServiceStatusDot state={state} />
+        {/* The sidebar is dark in both themes: its own text colour, not the page's. */}
+        <span className="truncate text-sidebar-foreground/75">
+          {LABELS[state]}
+        </span>
       </Link>
     </SidebarMenuButton>
   );

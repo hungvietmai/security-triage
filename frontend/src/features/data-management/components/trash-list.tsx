@@ -1,10 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { Trash2Icon } from "lucide-react";
+import {
+  FileArchiveIcon,
+  FolderKanbanIcon,
+  RotateCcwIcon,
+  ScanSearchIcon,
+  Trash2Icon,
+  XCircleIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
+import { TableFrame } from "@/components/common/table-frame";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Empty,
@@ -25,6 +33,7 @@ import {
 import { paths } from "@/config/paths";
 import { useTrash } from "@/features/data-management/api/get-trash";
 import { BulkActionsBar } from "@/features/data-management/components/bulk-actions-bar";
+import { PurgeButton } from "@/features/data-management/components/purge-button";
 import { useImpactDialog } from "@/features/data-management/hooks/use-impact-dialog";
 import {
   ACTION_LABELS,
@@ -32,24 +41,34 @@ import {
   TRASH_PAGE_SIZE,
   type DataAction,
   type DataItem,
+  type DataKind,
   type TrashItem,
 } from "@/features/data-management/types";
-import { formatDateTime } from "@/utils/format";
+import { cn } from "@/lib/utils";
+import { formatDateTime, formatRelative } from "@/utils/format";
 
 const INSIDE_TRASH =
   "Nằm trong một dự án hoặc bản mã nguồn cũng ở Thùng rác: khôi phục mục chứa nó trước.";
+
+const KIND_ICONS: Record<DataKind, LucideIcon> = {
+  project: FolderKanbanIcon,
+  snapshot: FileArchiveIcon,
+  scan: ScanSearchIcon,
+};
 
 function itemOf(item: TrashItem): DataItem {
   return { kind: item.kind, id: item.id, label: item.label };
 }
 
 function ItemLink({ item }: { item: TrashItem }) {
+  const className =
+    "font-medium break-all underline-offset-4 hover:text-primary hover:underline";
   if (item.kind === "scan")
     return (
       <Link
         to={paths.scan.path}
         params={{ scanId: item.id }}
-        className="font-medium break-all hover:underline"
+        className={className}
       >
         {item.label}
       </Link>
@@ -59,7 +78,7 @@ function ItemLink({ item }: { item: TrashItem }) {
       to={paths.project.path}
       params={{ projectId: item.project_id }}
       search={{ tab: item.kind === "snapshot" ? "sources" : "overview" }}
-      className="font-medium break-all hover:underline"
+      className={className}
     >
       {item.label}
     </Link>
@@ -140,14 +159,23 @@ function TrashContent({
         retrying={trash.isFetching}
       />
     );
-  if (trash.isPending) return <Skeleton className="h-40 w-full" />;
+  if (trash.isPending)
+    return (
+      <TableFrame className="contain-inline-size">
+        <div className="space-y-3 p-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} className="h-10 w-full" />
+          ))}
+        </div>
+      </TableFrame>
+    );
 
   const items = trash.data.items;
   if (trash.data.total === 0)
     return (
-      <Empty className="flex-none border border-dashed py-12">
+      <Empty className="flex-none border border-dashed bg-card/50 py-14">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
+          <EmptyMedia variant="icon" className="size-10 rounded-xl">
             <Trash2Icon />
           </EmptyMedia>
           <EmptyTitle>Thùng rác trống</EmptyTitle>
@@ -171,11 +199,28 @@ function TrashContent({
     onChoose(action, [itemOf(item)]);
 
   return (
-    <Card className="py-0">
-      <CardContent className="px-0" aria-busy={trash.isFetching}>
+    <TableFrame
+      className="contain-inline-size"
+      footer={
+        <PaginationBar
+          page={page}
+          pageSize={TRASH_PAGE_SIZE}
+          total={trash.data.total}
+          disabled={trash.isFetching}
+          onPageChange={onPageChange}
+        />
+      }
+    >
+      <div
+        aria-busy={trash.isFetching}
+        className={cn(
+          "transition-opacity",
+          trash.isPlaceholderData && "opacity-60",
+        )}
+      >
         <Table aria-label="Mục trong Thùng rác">
           <TableHeader>
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               <TableHead className="w-10 pl-4">
                 <Checkbox
                   aria-label="Chọn mọi mục trên trang"
@@ -189,78 +234,92 @@ function TrashContent({
               <TableHead>Tên</TableHead>
               <TableHead className="hidden md:table-cell">Dự án</TableHead>
               <TableHead className="hidden md:table-cell">Chứa</TableHead>
-              <TableHead>Vào Thùng rác</TableHead>
+              <TableHead className="hidden sm:table-cell">
+                Vào Thùng rác
+              </TableHead>
               <TableHead className="pr-4">
                 <span className="sr-only">Thao tác</span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {items.map((item) => (
-              <TableRow key={`${item.kind}:${item.id}`}>
-                <TableCell className="pl-4">
-                  <Checkbox
-                    aria-label={`Chọn ${KIND_LABELS[item.kind].toLowerCase()} ${item.label}`}
-                    checked={selected.has(item.id)}
-                    onCheckedChange={(checked) =>
-                      toggle(item, checked === true)
-                    }
-                  />
-                </TableCell>
-                <TableCell>{KIND_LABELS[item.kind]}</TableCell>
-                <TableCell className="max-w-64">
-                  <ItemLink item={item} />
-                  {item.inside_trash && (
-                    <p className="text-xs text-muted-foreground">
-                      {INSIDE_TRASH}
-                    </p>
-                  )}
-                </TableCell>
-                <TableCell className="hidden max-w-40 truncate md:table-cell">
-                  {item.project_name}
-                </TableCell>
-                <TableCell className="hidden text-sm md:table-cell">
-                  {holds(item)}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {formatDateTime(item.trashed_at)}
-                </TableCell>
-                <TableCell className="pr-4">
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      aria-label={`${ACTION_LABELS.restore}: ${item.label}`}
-                      disabled={item.inside_trash}
-                      title={item.inside_trash ? INSIDE_TRASH : undefined}
-                      onClick={() => openDialog("restore", item)}
+            {items.map((item) => {
+              const KindIcon = KIND_ICONS[item.kind];
+              const checked = selected.has(item.id);
+              return (
+                <TableRow
+                  key={`${item.kind}:${item.id}`}
+                  data-state={checked ? "selected" : undefined}
+                >
+                  <TableCell className="pl-4">
+                    <Checkbox
+                      aria-label={`Chọn ${KIND_LABELS[item.kind].toLowerCase()} ${item.label}`}
+                      checked={checked}
+                      onCheckedChange={(next) => toggle(item, next === true)}
+                    />
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <span className="inline-flex items-center gap-2 text-muted-foreground">
+                      <KindIcon aria-hidden className="size-4" />
+                      <span className="sr-only text-foreground sm:not-sr-only">
+                        {KIND_LABELS[item.kind]}
+                      </span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="max-w-72 min-w-36 whitespace-normal sm:min-w-48">
+                    <ItemLink item={item} />
+                    {item.inside_trash && (
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        {INSIDE_TRASH}
+                      </p>
+                    )}
+                  </TableCell>
+                  <TableCell className="hidden max-w-44 truncate md:table-cell">
+                    {item.project_name}
+                  </TableCell>
+                  <TableCell className="hidden text-sm text-muted-foreground tabular-nums md:table-cell">
+                    {holds(item)}
+                  </TableCell>
+                  <TableCell className="hidden whitespace-nowrap sm:table-cell">
+                    <time
+                      dateTime={item.trashed_at}
+                      className="text-sm tabular-nums"
                     >
-                      {ACTION_LABELS.restore}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      aria-label={`${ACTION_LABELS.purge}: ${item.label}`}
-                      onClick={() => openDialog("purge", item)}
-                    >
-                      {ACTION_LABELS.purge}
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
+                      {formatDateTime(item.trashed_at)}
+                    </time>
+                    <div className="text-xs text-muted-foreground">
+                      {formatRelative(item.trashed_at)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="pr-4">
+                    <div className="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label={`${ACTION_LABELS.restore}: ${item.label}`}
+                        disabled={item.inside_trash}
+                        title={item.inside_trash ? INSIDE_TRASH : undefined}
+                        onClick={() => openDialog("restore", item)}
+                      >
+                        <RotateCcwIcon data-icon="inline-start" />
+                        {ACTION_LABELS.restore}
+                      </Button>
+                      <PurgeButton
+                        size="sm"
+                        aria-label={`${ACTION_LABELS.purge}: ${item.label}`}
+                        onClick={() => openDialog("purge", item)}
+                      >
+                        <XCircleIcon data-icon="inline-start" />
+                        {ACTION_LABELS.purge}
+                      </PurgeButton>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
-      </CardContent>
-      <CardFooter className="border-t py-3">
-        <PaginationBar
-          page={page}
-          pageSize={TRASH_PAGE_SIZE}
-          total={trash.data.total}
-          disabled={trash.isFetching}
-          onPageChange={onPageChange}
-        />
-      </CardFooter>
-    </Card>
+      </div>
+    </TableFrame>
   );
 }

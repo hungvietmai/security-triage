@@ -1,9 +1,9 @@
-import { ScanSearchIcon } from "lucide-react";
+import { ScanSearchIcon, SearchXIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
+import { TableFrame } from "@/components/common/table-frame";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -18,6 +18,7 @@ import {
   type ScanSelection,
 } from "@/features/scans/components/scans-table";
 import { SCANS_PAGE_SIZE, type ScanListItem } from "@/features/scans/types";
+import { cn } from "@/lib/utils";
 
 /** Paginated scan table with its loading, empty, out-of-range and error states. */
 export function ScansList({
@@ -51,10 +52,10 @@ export function ScansList({
 
   if (data?.total === 0) {
     return (
-      <Empty className="flex-none border border-dashed py-12">
+      <Empty className="flex-none border border-dashed bg-card/50 py-12">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <ScanSearchIcon />
+          <EmptyMedia variant="icon" className="size-10 rounded-xl">
+            {filtered ? <SearchXIcon /> : <ScanSearchIcon />}
           </EmptyMedia>
           <EmptyTitle>
             {filtered ? "Không có lượt quét khớp bộ lọc" : "Chưa có lượt quét"}
@@ -71,7 +72,7 @@ export function ScansList({
 
   if (data && data.items.length === 0) {
     return (
-      <Empty className="flex-none border border-dashed py-12">
+      <Empty className="flex-none border border-dashed bg-card/50 py-12">
         <EmptyHeader>
           <EmptyTitle>Trang {params.page} không có lượt quét</EmptyTitle>
           <EmptyDescription>
@@ -88,18 +89,12 @@ export function ScansList({
   }
 
   return (
-    <Card className="py-0">
-      <CardContent className="px-0" aria-busy={scans.isFetching}>
-        <ScansTable
-          scans={data?.items ?? []}
-          loading={scans.isPending}
-          showProject={showProject}
-          selection={selection}
-          renderBadges={renderBadges}
-        />
-      </CardContent>
-      {data && (
-        <CardFooter className="border-t py-3">
+    <TableFrame
+      // The table's own width must not widen the page (the app's <main> has no min-w-0): the
+      // frame takes the column's width and the table scrolls inside it.
+      className="contain-inline-size"
+      footer={
+        data && (
           <PaginationBar
             page={params.page}
             pageSize={params.pageSize ?? SCANS_PAGE_SIZE}
@@ -107,8 +102,25 @@ export function ScansList({
             disabled={scans.isFetching}
             onPageChange={onPageChange}
           />
-        </CardFooter>
-      )}
-    </Card>
+        )
+      }
+    >
+      {/* A new filter or page dims the rows it is about to replace; polling does not. */}
+      <div
+        aria-busy={scans.isFetching}
+        className={cn(
+          "transition-opacity",
+          scans.isPlaceholderData && "opacity-60",
+        )}
+      >
+        <ScansTable
+          scans={data?.items ?? []}
+          loading={scans.isPending}
+          showProject={showProject}
+          selection={selection}
+          renderBadges={renderBadges}
+        />
+      </div>
+    </TableFrame>
   );
 }

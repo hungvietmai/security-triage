@@ -1,10 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/common/section-card";
 import { LifecycleActions } from "@/features/data-management/components/lifecycle-actions";
 import { ProtectionControl } from "@/features/data-management/components/protection-control";
 import type {
@@ -26,33 +20,40 @@ export function ManageDataCard({
   lifecycle: LifecycleRead;
   onChoose: (action: DataAction, items: DataItem[]) => void;
 }) {
+  const actions = lifecycle.state === "active";
+  // A project in the trash without protection has nothing to set here (ProtectionControl draws
+  // nothing): its actions are in the page's banner.
+  const protection =
+    item.kind === "project" &&
+    (lifecycle.state !== "trashed" || lifecycle.protection !== null);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Quản lý dữ liệu</CardTitle>
-        <CardDescription>
-          Lưu trữ ẩn mục khỏi danh sách và số liệu mặc định; Thùng rác ẩn nó ở
-          mọi nơi nhưng vẫn khôi phục được. Không có thao tác xóa từng cảnh báo:
-          kết luận đúng hay sai ghi ở phiếu thẩm định.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {lifecycle.state === "active" && (
-          <LifecycleActions
-            item={item}
-            lifecycle={lifecycle}
-            size="sm"
-            onChoose={onChoose}
-          />
-        )}
-        {item.kind === "project" && (
+    <SectionCard
+      title="Quản lý dữ liệu"
+      description="Lưu trữ ẩn mục khỏi danh sách và số liệu mặc định; Thùng rác ẩn nó ở mọi nơi nhưng vẫn khôi phục được. Không có thao tác xóa từng cảnh báo: kết luận đúng hay sai ghi ở phiếu thẩm định."
+      bodyClassName="space-y-4"
+    >
+      {actions && (
+        <LifecycleActions
+          item={item}
+          lifecycle={lifecycle}
+          size="sm"
+          onChoose={onChoose}
+        />
+      )}
+      {!actions && !protection && (
+        <p className="text-sm text-muted-foreground">
+          Khôi phục hoặc xóa vĩnh viễn từ thông báo ở đầu trang.
+        </p>
+      )}
+      {protection && (
+        <div className={actions ? "border-t pt-4" : undefined}>
           <ProtectionControl
             projectId={item.id}
             projectName={item.label}
             lifecycle={lifecycle}
           />
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+    </SectionCard>
   );
 }

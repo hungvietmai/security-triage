@@ -1,3 +1,4 @@
+import { CircleStopIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCancelScans } from "@/features/data-management/api/cancel-scans";
@@ -17,13 +18,14 @@ export function CancelScansButton({ scanIds }: { scanIds: string[] }) {
   });
   if (!asking)
     return (
-      <div className="mt-1">
+      <div className="mt-2">
         <Button
           size="sm"
           variant="outline"
           disabled={scanIds.length === 0}
           onClick={() => setAsking(true)}
         >
+          <CircleStopIcon data-icon="inline-start" />
           {`Hủy lượt quét trước (${scanIds.length})`}
         </Button>
       </div>
@@ -32,20 +34,29 @@ export function CancelScansButton({ scanIds }: { scanIds: string[] }) {
     <div
       role="group"
       aria-label="Xác nhận hủy lượt quét"
-      className="mt-1 space-y-2 rounded-md border border-destructive/40 p-2 text-foreground"
+      className="mt-2 space-y-2 rounded-lg bg-card p-3 text-foreground ring-1 ring-critical/30"
     >
-      <p className="text-xs">
+      <p className="text-xs leading-relaxed">
         Hủy {scanIds.length} lượt quét dưới đây? Lượt quét bị hủy dừng lại và
         không lưu kết quả; có thể quét lại sau.
       </p>
-      <ul aria-label="Lượt quét sẽ bị hủy" className="list-disc pl-5 text-xs">
+      <ul
+        // Without bullets some screen readers drop the list role: it is said explicitly.
+        role="list"
+        aria-label="Lượt quét sẽ bị hủy"
+        className="flex flex-wrap gap-1.5 text-xs"
+      >
         {scanIds.map((id) => (
-          <li key={id} title={id} className="font-mono">
+          <li
+            key={id}
+            title={id}
+            className="rounded bg-muted px-1.5 py-0.5 font-mono ring-1 ring-border"
+          >
             {id.slice(0, 8)}
           </li>
         ))}
       </ul>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
           variant="destructive"
@@ -66,7 +77,7 @@ export function CancelScansButton({ scanIds }: { scanIds: string[] }) {
         </Button>
       </div>
       {cancel.isError && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-xs">
           {cancel.error.message}
         </p>
       )}

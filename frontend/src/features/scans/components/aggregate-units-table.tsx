@@ -1,16 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { SearchXIcon } from "lucide-react";
+import { InfoIcon, SearchXIcon } from "lucide-react";
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
-import { Badge } from "@/components/ui/badge";
+import { TableFrame } from "@/components/common/table-frame";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -21,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { paths } from "@/config/paths";
 import { useAggregateUnits } from "@/features/scans/api/get-aggregate-units";
+import { TierBadge } from "@/features/scans/components/tier-badge";
 import { VerdictBadge } from "@/features/scans/components/verdict-badge";
 import {
   AGGREGATE_UNITS_PAGE_SIZE,
@@ -43,6 +46,7 @@ import {
   statisticsFilter,
 } from "@/features/scans/utils/profiles";
 import { describeSource, profileLabel } from "@/features/scans/utils/scan-list";
+import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/utils/format";
 
 function location(unit: AggregateUnit) {
@@ -55,8 +59,11 @@ function SourceCell({ unit }: { unit: AggregateUnit }) {
     ? (profileLabel(unit.scan.profile)?.short ?? unit.scan.profile)
     : "Không rõ chế độ";
   return (
-    <div className="max-w-52 space-y-0.5">
-      <p className="truncate" title={source.title}>
+    <div className="max-w-48 space-y-0.5">
+      <p
+        className="truncate font-mono text-xs text-foreground/85"
+        title={source.title}
+      >
         {source.text}
       </p>
       <p className="truncate text-xs text-muted-foreground">
@@ -80,6 +87,22 @@ function VerdictCell({ unit }: { unit: AggregateUnit }) {
     >
       <VerdictBadge verdict={current?.verdict} />
     </span>
+  );
+}
+
+/** A list that is still loading: the frame of the table, so the page does not jump. */
+function LoadingFrame() {
+  return (
+    <TableFrame className="contain-inline-size">
+      <div className="space-y-3 p-4">
+        <p role="status" className="text-sm text-muted-foreground">
+          Đang tải danh sách mục…
+        </p>
+        {Array.from({ length: 5 }, (_, index) => (
+          <Skeleton key={index} className="h-9 w-full" />
+        ))}
+      </div>
+    </TableFrame>
   );
 }
 
@@ -120,7 +143,7 @@ export function AggregateUnitsTable({
       offset: (page - 1) * AGGREGATE_UNITS_PAGE_SIZE,
     },
   });
-  if (query.isPending) return <p role="status">Đang tải danh sách mục…</p>;
+  if (query.isPending) return <LoadingFrame />;
   // An unknown configuration is said once by the page, whichever request answers first.
   if (isUnknownProfileError(query.error)) return null;
   if (query.isError)
@@ -135,29 +158,36 @@ export function AggregateUnitsTable({
   // A page past the end (an old link, a list that shrank) is not an empty list.
   const pastEnd = data.items.length === 0 && data.total > 0;
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {profile === ALL_PROFILES && (
-        <p className="text-sm text-muted-foreground">
-          {research
-            ? "Danh sách gồm đơn vị cảnh báo của mọi cấu hình, kể cả cấu hình nghiên cứu, thử nghiệm và lượt quét không ghi cấu hình"
-            : `Danh sách gồm đơn vị cảnh báo của các cấu hình chuẩn (${Object.keys(STANDARD_PROFILES).join(", ")})`}
-          : một vị trí mã được nhiều cấu hình quét xuất hiện một lần cho mỗi cấu
-          hình, nên tổng số mục không phải số vị trí lỗi duy nhất.
+        <p className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
+          <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {research
+              ? "Danh sách gồm đơn vị cảnh báo của mọi cấu hình, kể cả cấu hình nghiên cứu, thử nghiệm và lượt quét không ghi cấu hình"
+              : `Danh sách gồm đơn vị cảnh báo của các cấu hình chuẩn (${Object.keys(STANDARD_PROFILES).join(", ")})`}
+            : một vị trí mã được nhiều cấu hình quét xuất hiện một lần cho mỗi
+            cấu hình, nên tổng số mục không phải số vị trí lỗi duy nhất.
+          </span>
         </p>
       )}
       {pastEnd ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-6 text-muted-foreground">
-          <p>
-            Trang này không có mục; danh sách khớp bộ lọc có {data.total} mục.
-          </p>
-          <Button variant="outline" size="sm" onClick={() => onPageChange(1)}>
-            Về trang đầu
-          </Button>
-        </div>
+        <Empty className="flex-none border border-dashed bg-card/50 py-10">
+          <EmptyHeader className="max-w-md">
+            <EmptyDescription>
+              Trang này không có mục; danh sách khớp bộ lọc có {data.total} mục.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" size="sm" onClick={() => onPageChange(1)}>
+              Về trang đầu
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : data.items.length === 0 ? (
-        <Empty className="flex-none border border-dashed py-10">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
+        <Empty className="flex-none border border-dashed bg-card/50 py-10">
+          <EmptyHeader className="max-w-lg">
+            <EmptyMedia variant="icon" className="size-10 rounded-xl">
               <SearchXIcon />
             </EmptyMedia>
             <EmptyTitle>Không có mục nào khớp bộ lọc</EmptyTitle>
@@ -170,96 +200,114 @@ export function AggregateUnitsTable({
           </EmptyHeader>
         </Empty>
       ) : (
-        <Table aria-label="Mục cảnh báo">
-          <TableHeader>
-            <TableRow>
-              {[
-                ...(showProject ? ["Dự án"] : []),
-                "Nguồn",
-                "Vị trí",
-                "Nhóm/CWE",
-                "Mức",
-                "Danh sách",
-                "Công cụ",
-                VERDICT_COLUMN,
-              ].map((heading) => (
-                <TableHead key={heading}>{heading}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((unit) => (
-              <TableRow key={`${unit.scan.id}/${unit.id}`}>
-                {showProject && (
-                  <TableCell className="max-w-36 truncate">
-                    <Link
-                      to={paths.project.path}
-                      params={{ projectId: unit.scan.project_id }}
-                      search={{
-                        tab: "findings",
-                        profile,
-                        research: research || undefined,
-                      }}
-                      className="underline-offset-4 hover:underline"
-                    >
-                      {unit.scan.project_name}
-                    </Link>
-                  </TableCell>
-                )}
-                <TableCell>
-                  <SourceCell unit={unit} />
-                </TableCell>
-                <TableCell>
-                  <Link
-                    to={paths.scan.path}
-                    params={{ scanId: unit.scan.id }}
-                    search={{ unit: unit.id }}
-                    aria-label={`Mở mục ${location(unit)}`}
-                    className="block max-w-56 font-mono text-xs break-all text-primary underline-offset-4 hover:underline"
-                  >
-                    {location(unit)}
-                  </Link>
-                </TableCell>
-                <TableCell>
-                  <span
-                    title={
-                      unit.analysis_family
-                        ? FAMILIES[unit.analysis_family]
-                        : "Chưa ghi nhận nhóm"
-                    }
-                  >
-                    {unit.cwe ??
-                      (unit.analysis_family
-                        ? FAMILIES[unit.analysis_family]
-                        : "—")}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline">{unit.priority}</Badge>
-                </TableCell>
-                <TableCell className="whitespace-normal">
-                  {bucketLabel(bucketOf(unit))}
-                </TableCell>
-                <TableCell className="max-w-32 text-xs whitespace-normal">
-                  {toolNames(unit.tools) || "—"}
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  <VerdictCell unit={unit} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-      {/* Past the end it would read "41–40 / 40"; the notice above offers the way back. */}
-      {!pastEnd && (
-        <PaginationBar
-          page={page}
-          pageSize={data.limit}
-          total={data.total}
-          disabled={query.isFetching}
-          onPageChange={onPageChange}
-        />
+        <TableFrame
+          className="contain-inline-size"
+          footer={
+            <PaginationBar
+              page={page}
+              pageSize={data.limit}
+              total={data.total}
+              disabled={query.isFetching}
+              onPageChange={onPageChange}
+            />
+          }
+        >
+          <div
+            aria-busy={query.isFetching}
+            className={cn(
+              "transition-opacity",
+              query.isPlaceholderData && "opacity-60",
+            )}
+          >
+            <Table
+              aria-label="Mục cảnh báo"
+              className="[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4"
+            >
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  {showProject && (
+                    <TableHead className="hidden md:table-cell">
+                      Dự án
+                    </TableHead>
+                  )}
+                  <TableHead className="hidden md:table-cell">Nguồn</TableHead>
+                  <TableHead>Vị trí</TableHead>
+                  <TableHead>Nhóm/CWE</TableHead>
+                  <TableHead>Mức</TableHead>
+                  <TableHead>Danh sách</TableHead>
+                  <TableHead className="hidden xl:table-cell">
+                    Công cụ
+                  </TableHead>
+                  <TableHead>{VERDICT_COLUMN}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.items.map((unit) => (
+                  <TableRow key={`${unit.scan.id}/${unit.id}`}>
+                    {showProject && (
+                      <TableCell className="hidden max-w-36 md:table-cell">
+                        <Link
+                          to={paths.project.path}
+                          params={{ projectId: unit.scan.project_id }}
+                          search={{
+                            tab: "findings",
+                            profile,
+                            research: research || undefined,
+                          }}
+                          title={unit.scan.project_name}
+                          className="block truncate underline-offset-4 hover:underline"
+                        >
+                          {unit.scan.project_name}
+                        </Link>
+                      </TableCell>
+                    )}
+                    <TableCell className="hidden md:table-cell">
+                      <SourceCell unit={unit} />
+                    </TableCell>
+                    <TableCell className="min-w-44 whitespace-normal">
+                      <Link
+                        to={paths.scan.path}
+                        params={{ scanId: unit.scan.id }}
+                        search={{ unit: unit.id }}
+                        aria-label={`Mở mục ${location(unit)}`}
+                        className="block max-w-72 font-mono text-xs break-all text-primary underline-offset-4 hover:underline"
+                      >
+                        {location(unit)}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <span
+                        className="font-medium"
+                        title={
+                          unit.analysis_family
+                            ? FAMILIES[unit.analysis_family]
+                            : "Chưa ghi nhận nhóm"
+                        }
+                      >
+                        {unit.cwe ??
+                          (unit.analysis_family
+                            ? FAMILIES[unit.analysis_family]
+                            : "—")}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <TierBadge tier={unit.priority} />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {bucketLabel(bucketOf(unit))}
+                    </TableCell>
+                    <TableCell className="hidden max-w-32 min-w-20 text-xs whitespace-normal text-muted-foreground xl:table-cell">
+                      {toolNames(unit.tools) || "—"}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <VerdictCell unit={unit} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </TableFrame>
       )}
     </div>
   );

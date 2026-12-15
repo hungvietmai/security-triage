@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { RotateCcwIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
+import { ToneBadge } from "@/components/common/tone-badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -17,31 +18,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { paths } from "@/config/paths";
-import {
-  SCAN_STATUSES,
-  VERDICT_COLUMN,
-  type ScanListItem,
-  type ScanStatus,
-} from "@/features/scans/types";
+import { ScanStatusBadge } from "@/features/scans/components/scan-status-badge";
+import { VERDICT_COLUMN, type ScanListItem } from "@/features/scans/types";
 import { describeSource, profileLabel } from "@/features/scans/utils/scan-list";
+import { cn } from "@/lib/utils";
 import { formatDateTime, formatRelative } from "@/utils/format";
 
 const NO_RESULT_TOOLTIP = "Lượt quét không có kết quả";
 const VERDICTS_TOOLTIP =
   "Số mục của danh sách rà chính đã có kết luận của người rà; đây là kết luận của người, không phải kết quả phân tích.";
-
-const STATUS_VARIANTS: Record<
-  ScanStatus,
-  "secondary" | "outline" | "destructive"
-> = {
-  queued: "secondary",
-  running: "secondary",
-  completed: "outline",
-  partial: "outline",
-  failed: "destructive",
-  interrupted: "destructive",
-  cancelled: "outline",
-};
 
 const COUNT_LABELS = [
   ["review", "Rà", "Mục ở danh sách rà chính"],
@@ -77,12 +62,23 @@ function CountsCell({ counts }: { counts: ScanListItem["counts"] }) {
       {COUNT_LABELS.map(([key, label, tooltip]) => (
         <Tooltip key={key}>
           <TooltipTrigger asChild>
-            <div className="flex flex-col" data-count={key}>
-              <dt className="text-muted-foreground">
+            <div className="flex flex-col gap-0.5" data-count={key}>
+              <dt className="text-[11px] text-muted-foreground">
                 {label}
                 <span className="sr-only"> ({tooltip})</span>
               </dt>
-              <dd className="font-medium tabular-nums">{counts[key]}</dd>
+              <dd
+                className={cn(
+                  "text-sm leading-none tabular-nums",
+                  key === "review"
+                    ? "font-semibold"
+                    : counts[key] === 0
+                      ? "text-muted-foreground"
+                      : "font-medium",
+                )}
+              >
+                {counts[key]}
+              </dd>
             </div>
           </TooltipTrigger>
           <TooltipContent>{tooltip}</TooltipContent>
@@ -100,7 +96,7 @@ function VerdictsCell({ scan }: { scan: ScanListItem }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="text-xs whitespace-nowrap tabular-nums">
+        <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
           {scan.verdicts.reviewed_on_review_list}/{scan.counts.review} mục rà
           chính
           <span className="sr-only">. {VERDICTS_TOOLTIP}</span>
@@ -138,16 +134,16 @@ function SkeletonRow({
       <TableCell>
         <Skeleton className="h-4 w-40" />
       </TableCell>
-      <TableCell className="hidden lg:table-cell">
+      <TableCell className="hidden xl:table-cell">
         <Skeleton className="h-4 w-24" />
       </TableCell>
       <TableCell>
-        <Skeleton className="h-5 w-20" />
+        <Skeleton className="h-6 w-20" />
       </TableCell>
       <TableCell className="hidden md:table-cell">
-        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-6 w-44" />
       </TableCell>
-      <TableCell className="hidden lg:table-cell">
+      <TableCell className="hidden xl:table-cell">
         <Skeleton className="h-4 w-24" />
       </TableCell>
     </TableRow>
@@ -167,13 +163,14 @@ function ScanRow({
 }) {
   const source = describeSource(scan.snapshot);
   const profile = scan.profile ? profileLabel(scan.profile) : null;
+  const selected = selection?.selected.has(scan.id) ?? false;
   return (
-    <TableRow>
+    <TableRow data-state={selected ? "selected" : undefined}>
       {selection && (
         <TableCell className="w-10">
           <Checkbox
             aria-label={`Chọn lượt quét ${scan.id.slice(0, 8)}`}
-            checked={selection.selected.has(scan.id)}
+            checked={selected}
             onCheckedChange={(checked) =>
               selection.onToggle(scan, checked === true)
             }
@@ -186,7 +183,7 @@ function ScanRow({
             <Link
               to={paths.scan.path}
               params={{ scanId: scan.id }}
-              className="font-medium hover:underline"
+              className="font-medium underline-offset-4 hover:text-primary hover:underline"
             >
               <time dateTime={scan.created_at}>
                 {formatRelative(scan.created_at)}
@@ -196,46 +193,50 @@ function ScanRow({
           <TooltipContent>{formatDateTime(scan.created_at)}</TooltipContent>
         </Tooltip>
         {scan.retry_of && (
-          <div className="text-xs text-muted-foreground">Quét lại</div>
+          <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+            <RotateCcwIcon aria-hidden className="size-3" />
+            Quét lại
+          </div>
         )}
-        {badges && <div className="flex flex-wrap gap-1 pt-1">{badges}</div>}
+        {badges && <div className="flex flex-wrap gap-1 pt-1.5">{badges}</div>}
       </TableCell>
       {showProject && (
-        <TableCell className="hidden max-w-32 md:table-cell">
+        <TableCell className="hidden max-w-44 md:table-cell">
           <Link
             to={paths.project.path}
             params={{ projectId: scan.project_id }}
-            className="block truncate hover:underline"
+            className="block truncate underline-offset-4 hover:underline"
+            title={scan.project_name}
           >
             {scan.project_name}
           </Link>
         </TableCell>
       )}
-      <TableCell className="max-w-44">
+      <TableCell className="max-w-48">
         <div className="flex items-center gap-2">
           <span
-            className="truncate font-mono text-xs"
+            className="truncate font-mono text-xs text-foreground/85"
             title={source.title}
             data-testid="scan-source"
           >
             {source.text}
           </span>
           {source.upload && (
-            <Badge variant="secondary" className="shrink-0">
+            <ToneBadge tone="neutral" dot={false} className="h-5 px-1.5">
               Tải lên
-            </Badge>
+            </ToneBadge>
           )}
         </div>
       </TableCell>
-      <TableCell className="hidden max-w-36 lg:table-cell">
+      <TableCell className="hidden max-w-40 lg:table-cell">
         {!scan.profile ? (
           <span className="text-muted-foreground">—</span>
         ) : profile ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <div>
+              <div className="space-y-0.5">
                 <div className="truncate text-sm">{profile.short}</div>
-                <div className="truncate font-mono text-xs text-muted-foreground">
+                <div className="truncate font-mono text-[11px] text-muted-foreground">
                   {scan.profile}
                 </div>
               </div>
@@ -243,25 +244,28 @@ function ScanRow({
             <TooltipContent className="max-w-sm">{profile.full}</TooltipContent>
           </Tooltip>
         ) : (
-          <span className="truncate font-mono text-xs">{scan.profile}</span>
+          <span className="block truncate font-mono text-xs">
+            {scan.profile}
+          </span>
         )}
       </TableCell>
       <TableCell>
-        <Badge variant={STATUS_VARIANTS[scan.status]} data-status={scan.status}>
-          {SCAN_STATUSES[scan.status]}
-        </Badge>
+        <ScanStatusBadge status={scan.status} />
       </TableCell>
       <TableCell className="hidden md:table-cell">
         <CountsCell counts={scan.counts} />
       </TableCell>
-      <TableCell className="hidden lg:table-cell">
+      <TableCell className="hidden xl:table-cell">
         <VerdictsCell scan={scan} />
       </TableCell>
     </TableRow>
   );
 }
 
-/** Scan list shared by the system-wide page, a project's tab and (compactly) the dashboard. */
+/**
+ * Scan list shared by the system-wide page and a project's tab. It is the bare table: the list
+ * (`ScansList`) frames it and adds the pager.
+ */
 export function ScansTable({
   scans,
   loading = false,
@@ -283,7 +287,7 @@ export function ScansTable({
   return (
     <Table className="[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4">
       <TableHeader>
-        <TableRow>
+        <TableRow className="hover:bg-transparent">
           {selection && (
             <TableHead className="w-10">
               <Checkbox
@@ -305,7 +309,7 @@ export function ScansTable({
           <TableHead className="hidden lg:table-cell">Chế độ</TableHead>
           <TableHead>Trạng thái</TableHead>
           <TableHead className="hidden md:table-cell">Kết quả</TableHead>
-          <TableHead className="hidden lg:table-cell">
+          <TableHead className="hidden xl:table-cell">
             {VERDICT_COLUMN}
           </TableHead>
         </TableRow>
