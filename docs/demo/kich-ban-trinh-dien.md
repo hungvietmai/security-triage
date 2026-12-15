@@ -125,6 +125,10 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 - **"Số liệu trên giao diện có khớp cơ sở dữ liệu?"** Mọi số đều do API tính. Kiểm thử tự động so số của
   danh sách với trang chi tiết từng lượt quét, và số của trang Tổng quan với API theo từng cấu hình, xem
   mục 8.
+- **"Có xóa được dữ liệu không? Có xóa nhầm dữ liệu nghiên cứu không?"** Dự án, bản mã nguồn và lượt quét
+  được lưu trữ, chuyển vào Thùng rác, khôi phục, rồi mới xóa vĩnh viễn (gõ đúng tên), luôn sau khi xem phạm vi
+  ảnh hưởng. Dữ liệu thực nghiệm của đề án mang nhãn **Dữ liệu nghiên cứu**: chỉ lưu trữ được, backend từ chối
+  chuyển vào Thùng rác hay xóa. Không có thao tác xóa từng cảnh báo; đúng hay sai do phiếu thẩm định ghi.
 - **"Quét lại nhiều lần có làm số tăng không?"** Không. Trong một cấu hình, mỗi bản mã nguồn chỉ tính lượt
   quét mới nhất có kết quả. Số lượt quét thì tăng, vì đó là số lần chạy.
 - **"Tổng các cấu hình có phải số lỗi duy nhất không?"** Không. Cùng một mã quét bằng hai cấu hình được tính
@@ -133,9 +137,21 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
 ## 8. Kiểm tra tự động trước buổi bảo vệ
 
+Trên stack trình diễn chỉ chạy spec **chỉ đọc**; nó không ghi gì (mọi yêu cầu khác GET/HEAD bị chặn và làm
+spec thất bại):
+
 ```bash
 cd frontend
-FULL_STACK_URL=http://127.0.0.1:5173 npx playwright test app-completion-full-stack
+DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test demo-smoke
+```
+
+Spec có ghi dữ liệu chạy trên một stack thử riêng (ví dụ project `st-data`, cổng 55173; xem
+[../van-hanh.md](../van-hanh.md) mục 8.7). Nó từ chối địa chỉ của stack trình diễn (cổng 5173 hay 8000) trừ khi
+đặt `FULL_STACK_ALLOW_DEMO=1`, và sau lần chạy tự hủy, chuyển vào Thùng rác rồi xóa vĩnh viễn mọi dự án nó tạo:
+
+```bash
+cd frontend
+FULL_STACK_URL=http://127.0.0.1:55173 npx playwright test app-completion-full-stack
 ```
 
 Spec này đi lại các bước 1–6 trên stack thật: tải mẫu lên, quét, thẩm định, lọc và đối chiếu số. Số trên
