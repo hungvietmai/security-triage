@@ -6,13 +6,16 @@ import {
   type APIRequestContext,
   type Page,
 } from "@playwright/test";
-import { demoStackRefusal } from "@test/e2e/support/stack-guard";
+import {
+  demoStackRefusal,
+  refuseResearchData,
+} from "@test/e2e/support/stack-guard";
 
 /**
  * The completed application against the COMPLETE stack (Nginx, API, PostgreSQL, object store and a
  * live worker with its scanners). Skipped unless FULL_STACK_URL names the frontend:
  *
- *   FULL_STACK_URL=http://127.0.0.1:25173 npx playwright test app-completion-full-stack
+ *   FULL_STACK_URL=http://127.0.0.1:55173 npx playwright test app-completion-full-stack
  *
  * What it checks, in a real browser:
  * - the overview numbers on the dashboard are the numbers `/overview` returns for the configuration
@@ -46,6 +49,10 @@ const created: string[] = [];
 
 test.skip(!stack, "Set FULL_STACK_URL to run against the complete stack");
 test.skip(refusal !== null, refusal ?? "");
+// Nor on a stack that holds research data, e.g. a copy of the demo (FULL_STACK_ALLOW_RESEARCH_DATA).
+test.beforeAll(async ({ playwright }) => {
+  await refuseResearchData(playwright, stack);
+});
 test.use({ baseURL: stack });
 // One after the other: the upload test adds a snapshot and a scan, which the counting tests read.
 test.describe.configure({ mode: "serial" });

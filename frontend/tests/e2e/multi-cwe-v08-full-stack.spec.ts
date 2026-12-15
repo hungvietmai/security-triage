@@ -1,14 +1,17 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { demoStackRefusal } from "@test/e2e/support/stack-guard";
+import {
+  demoStackRefusal,
+  refuseResearchData,
+} from "@test/e2e/support/stack-guard";
 
 /**
  * multi-cwe-v0.8 (CWE-78, CWE-22, CWE-89, CWE-79, CWE-918; CWE-22 one family with a member per
  * language) against the COMPLETE stack (Nginx, API, worker with the real scanners, PostgreSQL, object
  * store). Skipped unless FULL_STACK_URL names the frontend:
  *
- *   FULL_STACK_URL=http://127.0.0.1:5173 FULL_STACK_OUTPUT=../artifacts/cwe22js-eval/ui-v08 \
+ *   FULL_STACK_URL=http://127.0.0.1:55173 FULL_STACK_OUTPUT=../artifacts/cwe22js-eval/ui-v08 \
  *   FULL_STACK_MIXED_SCAN=<scan id> FULL_STACK_PARTIAL_SCAN=<scan id> \
  *     npx playwright test multi-cwe-v08-full-stack
  *
@@ -23,6 +26,10 @@ const stack = process.env.FULL_STACK_URL;
 // It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
 const refusal = demoStackRefusal(stack);
 test.skip(refusal !== null, refusal ?? "");
+// Nor on a stack that holds research data, e.g. a copy of the demo (FULL_STACK_ALLOW_RESEARCH_DATA).
+test.beforeAll(async ({ playwright }) => {
+  await refuseResearchData(playwright, stack);
+});
 const output = process.env.FULL_STACK_OUTPUT;
 const SOURCE = {
   owner: "visionmedia",

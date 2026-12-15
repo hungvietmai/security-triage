@@ -1,7 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { demoStackRefusal } from "@test/e2e/support/stack-guard";
+import {
+  demoStackRefusal,
+  refuseResearchData,
+} from "@test/e2e/support/stack-guard";
 
 /**
  * The six-family profile (multi-cwe-v0.7: CWE-78, CWE-22 for Python, CWE-89, CWE-79, CWE-918 and
@@ -9,7 +12,7 @@ import { demoStackRefusal } from "@test/e2e/support/stack-guard";
  * scanners, PostgreSQL, object store). Like the other full-stack tests it needs a running stack and
  * network access for the worker, and is skipped unless FULL_STACK_URL names the frontend:
  *
- *   FULL_STACK_URL=http://127.0.0.1:5173 FULL_STACK_OUTPUT=../artifacts/cwe22js-eval/ui-v07 \
+ *   FULL_STACK_URL=http://127.0.0.1:55173 FULL_STACK_OUTPUT=../artifacts/cwe22js-eval/ui-v07 \
  *     npx playwright test multi-cwe-v07-full-stack
  *
  * The source is development data of the CWE-22 study (GHSA development split, pre-patch commit),
@@ -20,6 +23,10 @@ const stack = process.env.FULL_STACK_URL;
 // It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
 const refusal = demoStackRefusal(stack);
 test.skip(refusal !== null, refusal ?? "");
+// Nor on a stack that holds research data, e.g. a copy of the demo (FULL_STACK_ALLOW_RESEARCH_DATA).
+test.beforeAll(async ({ playwright }) => {
+  await refuseResearchData(playwright, stack);
+});
 const output = process.env.FULL_STACK_OUTPUT;
 // visionmedia/send at the parent of its fix commit 9c6ca9b2c0b8: the file-serving library whose
 // path handling the two CWE-22 queries report (development split of the GHSA inventory).

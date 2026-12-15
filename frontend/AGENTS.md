@@ -391,10 +391,15 @@ single alert or unit: a verdict on an alert stays in the review sheet.
   protected project refused, typed purge from the trash page).
 - **Test data stays out of the demo.** Every full-stack spec that writes calls
   `demoStackRefusal` (`tests/e2e/support/stack-guard.ts`, unit test `tests/unit/stack-guard.test.ts`)
-  and is skipped on loopback ports 5173/8000 unless `FULL_STACK_ALLOW_DEMO=1`; specs that create
+  and is skipped on loopback hosts (normalised: `localhost.`, `127.x`, `[::1]`, `[::]`, v4-mapped)
+  at ports 5173/8000 unless `FULL_STACK_ALLOW_DEMO=1`; and in `test.beforeAll` it calls
+  `refuseResearchData`, which pages through `GET /projects?state=active|archived` and fails the suite
+  before anything is written when a project has the `research` protection or the API cannot be asked,
+  unless `FULL_STACK_ALLOW_RESEARCH_DATA=1` (a copy of the demo data, e.g. `st-app`). Specs that create
   projects delete them in `afterAll` through the data-management API. `tests/e2e/demo-smoke.spec.ts`
   (`DEMO_SMOKE_URL`) is the only spec meant for the demo: it aborts every request other than GET/HEAD
-  and fails if one was attempted.
+  and fails if one was attempted. The three read-only full-stack specs (`path-traversal-ledger`,
+  `review-scope`, `scan-compare`) open stored scans and may point at the demo.
 
 ### Evidence-state block on the unit page (trial integration, 2026-12-01)
 

@@ -7,6 +7,7 @@ import { expect, type Locator, test } from "@playwright/test";
  * (artifacts/cwe22-ledger). Nothing is scanned. Skipped unless FULL_STACK_URL names the frontend and
  * FULL_STACK_LEDGER_EXPECTED names the expected values (artifacts/cwe22-ledger/e2e/expected.json):
  *
+ *   # Read-only: it opens stored scans, so it may point at the demo stack that holds them.
  *   FULL_STACK_URL=http://127.0.0.1:5173 \
  *   FULL_STACK_LEDGER_EXPECTED=../artifacts/cwe22-ledger/e2e/expected.json \
  *   FULL_STACK_OUTPUT=../artifacts/cwe22-ledger/e2e/run \

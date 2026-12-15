@@ -1,6 +1,9 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { zipSync, strToU8 } from "fflate";
-import { demoStackRefusal } from "@test/e2e/support/stack-guard";
+import {
+  demoStackRefusal,
+  refuseResearchData,
+} from "@test/e2e/support/stack-guard";
 
 /**
  * Data management in a real browser against the COMPLETE stack (API, PostgreSQL, SeaweedFS, Redis):
@@ -20,6 +23,10 @@ const created: string[] = [];
 
 test.skip(!stack, "Set FULL_STACK_URL to run against the complete stack");
 test.skip(refusal !== null, refusal ?? "");
+// Nor on a stack that holds research data, e.g. a copy of the demo (FULL_STACK_ALLOW_RESEARCH_DATA).
+test.beforeAll(async ({ playwright }) => {
+  await refuseResearchData(playwright, stack);
+});
 test.use({ baseURL: stack });
 
 const api = (path: string) => `${stack}/api/v1${path}`;

@@ -1,7 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { demoStackRefusal } from "@test/e2e/support/stack-guard";
+import {
+  demoStackRefusal,
+  refuseResearchData,
+} from "@test/e2e/support/stack-guard";
 
 /**
  * Against the COMPLETE stack (Nginx, API, worker with the real scanners, PostgreSQL, object
@@ -9,7 +12,7 @@ import { demoStackRefusal } from "@test/e2e/support/stack-guard";
  * network access for the worker, takes several minutes, and is therefore skipped unless
  * FULL_STACK_URL names the frontend, e.g.:
  *
- *   FULL_STACK_URL=http://127.0.0.1:5173 FULL_STACK_OUTPUT=../artifacts/e2e \
+ *   FULL_STACK_URL=http://127.0.0.1:55173 FULL_STACK_OUTPUT=../artifacts/e2e \
  *     npx playwright test multi-cwe-full-stack
  *
  * The source is development data that has both families: OWASP BenchmarkPython at a pinned
@@ -19,6 +22,10 @@ const stack = process.env.FULL_STACK_URL;
 // It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
 const refusal = demoStackRefusal(stack);
 test.skip(refusal !== null, refusal ?? "");
+// Nor on a stack that holds research data, e.g. a copy of the demo (FULL_STACK_ALLOW_RESEARCH_DATA).
+test.beforeAll(async ({ playwright }) => {
+  await refuseResearchData(playwright, stack);
+});
 const output = process.env.FULL_STACK_OUTPUT;
 const SOURCE = {
   owner: "OWASP-Benchmark",

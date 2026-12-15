@@ -1,7 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { demoStackRefusal } from "@test/e2e/support/stack-guard";
+import {
+  demoStackRefusal,
+  refuseResearchData,
+} from "@test/e2e/support/stack-guard";
 
 /**
  * The four-family profile (CWE-78, CWE-22, CWE-89 and CWE-79) against the COMPLETE stack
@@ -9,7 +12,7 @@ import { demoStackRefusal } from "@test/e2e/support/stack-guard";
  * full-stack tests it needs a running stack and network access for the worker, and is skipped
  * unless FULL_STACK_URL names the frontend:
  *
- *   FULL_STACK_URL=http://127.0.0.1:5173 FULL_STACK_OUTPUT=../artifacts/e2e-v05 \
+ *   FULL_STACK_URL=http://127.0.0.1:55173 FULL_STACK_OUTPUT=../artifacts/e2e-v05 \
  *     npx playwright test multi-cwe-v05-full-stack
  *
  * The source is development data without labels, the PyGoat commit of the v0.2 and v0.3 tests:
@@ -21,6 +24,10 @@ const stack = process.env.FULL_STACK_URL;
 // It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
 const refusal = demoStackRefusal(stack);
 test.skip(refusal !== null, refusal ?? "");
+// Nor on a stack that holds research data, e.g. a copy of the demo (FULL_STACK_ALLOW_RESEARCH_DATA).
+test.beforeAll(async ({ playwright }) => {
+  await refuseResearchData(playwright, stack);
+});
 const output = process.env.FULL_STACK_OUTPUT;
 const SOURCE = {
   owner: "adeyosemanputra",

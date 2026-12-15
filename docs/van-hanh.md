@@ -367,22 +367,44 @@ cứu về như cũ bằng `UPDATE projects SET protection = …, protection_rea
 - Test backend dùng CSDL riêng: SQLite trong bộ nhớ, hoặc một schema PostgreSQL tạm cho từng test (bị xóa
   sau test). Không test nào ghi vào dữ liệu của stack.
 - Các spec đầu cuối có ghi dữ liệu (`app-completion-full-stack`, `data-management-full-stack` và các spec
-  `multi-cwe*-full-stack`, tức mọi spec tạo dự án) **từ chối chạy** với địa chỉ của stack trình diễn
-  (`127.0.0.1`/`localhost` cổng 5173 hay 8000) trừ khi đặt `FULL_STACK_ALLOW_DEMO=1`. Ba spec full-stack
-  còn lại (`path-traversal-ledger`, `review-scope`, `scan-compare`) chỉ đọc lượt quét đã có, không ghi.
-  Các spec `multi-cwe*` không tự dọn dự án của chúng: sau khi chạy, xóa chúng ở trang Thùng rác. Chạy các
-  spec có ghi trên một stack thử riêng (mục 5), ví dụ:
+  `multi-cwe*-full-stack`, tức mọi spec tạo dự án) **từ chối chạy** khi một trong hai điều sau đúng
+  (`frontend/tests/e2e/support/stack-guard.ts`):
+  1. địa chỉ là của stack trình diễn: máy này (`localhost`, `localhost.`, `127.x.x.x`, `0.0.0.0`, `[::1]`,
+     `[::]`, IPv4-mapped `[::ffff:127.0.0.1]`) ở cổng 5173 hay 8000, trừ khi đặt `FULL_STACK_ALLOW_DEMO=1`
+     (spec bị bỏ qua, kèm lý do);
+  2. trước test đầu tiên, spec hỏi API (`GET /api/v1/projects?state=active` rồi `state=archived`, đọc hết mọi
+     trang) và thấy một dự án có bảo vệ `research`, hoặc không hỏi được (API lỗi, không trả lời): spec thất
+     bại ngay, chưa ghi gì. Một stack thử dựng từ bản sao dữ liệu trình diễn (ví dụ `st-app`) có dữ liệu
+     nghiên cứu, nên chỉ chạy spec có ghi trên đó khi chủ ý đặt `FULL_STACK_ALLOW_RESEARCH_DATA=1`.
+- Ba spec full-stack còn lại (`path-traversal-ledger`, `review-scope`, `scan-compare`) chỉ đọc lượt quét đã có,
+  không ghi. Các spec `multi-cwe*` không tự dọn dự án của chúng: sau khi chạy, xóa chúng ở trang Thùng rác.
+- Chạy các spec có ghi trên một stack thử riêng, với CSDL và kho trống (mục 5). Tạo tệp override ở thư mục gốc
+  của repo (tệp này không được commit; tên tùy ý), ví dụ `compose.st-data.yaml`:
+  ```yaml
+  services:
+    api:
+      ports: !override
+        - "127.0.0.1:58000:8000"
+    frontend:
+      ports: !override
+        - "127.0.0.1:55173:80"
+  ```
+  (hoặc không cần tệp: `API_PORT=58000 FRONTEND_PORT=55173 docker compose -p st-data …`, vì chỉ `api` và
+  `frontend` mở cổng ra máy). Rồi:
   ```bash
   docker compose -p st-data -f compose.yaml -f compose.st-data.yaml up --build -d   # cổng 55173/58000
   cd frontend && FULL_STACK_URL=http://127.0.0.1:55173 npx playwright test app-completion-full-stack
   docker compose -p st-data exec api python -m scripts.check_integrity
+  docker compose -p st-data down --volumes   # chỉ stack thử: xóa CSDL và kho của nó
   ```
+  Mọi lệnh cho stack thử phải có `-p st-data`; thiếu `-p` là chạm vào stack trình diễn (`name: security-triage`).
   `app-completion-full-stack.spec.ts` hủy, chuyển vào Thùng rác rồi xóa vĩnh viễn mọi dự án nó tạo sau lần
-  chạy (kể cả khi một bước thất bại), nên kiểm tra toàn vẹn sau đó phải sạch.
+  chạy (kể cả khi một bước thất bại), nên kiểm tra toàn vẹn sau đó phải sạch (có thể còn ghi chú
+  `scheduled_deletions` cho lượt quét vừa hủy, mục 8.4).
   `data-management-full-stack.spec.ts` làm việc đó qua giao diện thật: chọn hai dự án, chuyển vào Thùng rác
-  (dự án được bảo vệ bị từ chối kèm lý do), rồi xóa vĩnh viễn từ trang Thùng rác sau khi gõ tên. Chạy các spec
-  có ghi lần lượt, không song song: một spec tạo dự án trong lúc spec kia đối chiếu số trên trang Tổng quan với
-  API thì hai con số lệch nhau.
+  (dự án được bảo vệ bị từ chối kèm lý do), xóa vĩnh viễn từ trang Thùng rác sau khi gõ tên, rồi bỏ bảo vệ dự
+  án còn lại qua hộp thoại xác nhận. Chạy các spec có ghi lần lượt, không song song: một spec tạo dự án trong
+  lúc spec kia đối chiếu số trên trang Tổng quan với API thì hai con số lệch nhau.
 - Trên stack trình diễn chỉ chạy spec **chỉ đọc**: `DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test
   demo-smoke`. Nó mở các trang chính, một đơn vị và hồ sơ của nó, kiểm tra tải SARIF; mọi yêu cầu khác
   GET/HEAD bị chặn và làm spec thất bại, nên nó không ghi gì.

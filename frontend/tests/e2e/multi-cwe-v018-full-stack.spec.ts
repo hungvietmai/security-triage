@@ -1,14 +1,17 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { demoStackRefusal } from "@test/e2e/support/stack-guard";
+import {
+  demoStackRefusal,
+  refuseResearchData,
+} from "@test/e2e/support/stack-guard";
 
 /**
  * multi-cwe-v0.18 (multi-cwe-v0.12 with CWE-22 members that carry a reason ledger) against the COMPLETE
  * stack, from the form to the report and the downloaded SARIF, for both languages. Skipped unless
  * FULL_STACK_URL names the frontend:
  *
- *   FULL_STACK_URL=http://127.0.0.1:5173 FULL_STACK_OUTPUT=../artifacts/cwe22-completion/acceptance/e2e \
+ *   FULL_STACK_URL=http://127.0.0.1:55173 FULL_STACK_OUTPUT=../artifacts/cwe22-completion/acceptance/e2e \
  *     npx playwright test multi-cwe-v018-full-stack
  *
  * Development repositories only, never measured data:
@@ -28,6 +31,10 @@ const stack = process.env.FULL_STACK_URL;
 // It writes projects and scans: never on the demo stack (tests/e2e/support/stack-guard.ts).
 const refusal = demoStackRefusal(stack);
 test.skip(refusal !== null, refusal ?? "");
+// Nor on a stack that holds research data, e.g. a copy of the demo (FULL_STACK_ALLOW_RESEARCH_DATA).
+test.beforeAll(async ({ playwright }) => {
+  await refuseResearchData(playwright, stack);
+});
 const output = process.env.FULL_STACK_OUTPUT;
 const PROFILE_LABEL =
   "Quét thường, bản trước 24/11: CWE-78 chưa có sổ lý do · CWE-78 + CWE-22 + CWE-89 + CWE-79 + CWE-918 · CWE-89 Python: CodeQL + Semgrep; CWE-22 có sổ lý do; lọc CWE-22 JavaScript/TypeScript theo bằng chứng (G6)";
