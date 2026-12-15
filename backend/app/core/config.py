@@ -111,7 +111,7 @@ class Settings(BaseSettings):
     scan_time_limit_seconds: int | None = Field(default=None, ge=60)
     # Data management (app.workflows.data_lifecycle.outbox): the API retries the object-store
     # removals of permanent deletions that could not be done at once, every this many seconds
-    # (0: only right after a deletion and through `scripts.check_integrity --repair`).
+    # (0: only right after a deletion and through `scripts.check_integrity --retry-pending`).
     storage_drain_interval_seconds: int = Field(default=60, ge=0)
     # A worker may still be uploading an artifact of a scan when it is cancelled and then deleted
     # permanently (the upload checked the claim just before). The deletion of a scan a worker held

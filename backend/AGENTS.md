@@ -181,7 +181,10 @@ write path.
     `FencedStorage.ensure_held`), so it neither runs its scanners on nor holds the queue message
     (`tests/workflows/data_lifecycle/test_late_uploads.py`, `test_lifecycle.py`).
   - `scripts/check_integrity.py` (`integrity.py`) checks rows, objects, queue messages and pending
-    removals; `--repair` fixes what it can.
+    removals and changes nothing. `--retry-pending` only drains the due outbox rows;
+    `--delete-orphans` lists the objects no row names and the waiting messages of missing scans,
+    and deletes them only with `--yes` or "yes" at a terminal (re-checked before each deletion).
+    The old `--repair` is refused with a pointer to both.
   - `features/projects/service.create_project` refuses (409, `ProjectNameHeld`) the name of an
     archived or trashed project (case-folded, NFC, compared in Python since SQLite's `lower()` is
     ASCII-only): research scripts find their project with `GET /projects?q=` and would otherwise

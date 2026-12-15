@@ -302,12 +302,22 @@ ghi kết quả; chúng bị xóa cùng thư mục). Khi phạm vi có hơn 200 
 
 ### 8.5 Kiểm tra toàn vẹn
 
+Luôn chạy báo cáo trước, đọc nó, rồi mới chọn cách sửa:
+
 ```bash
-docker compose exec api python -m scripts.check_integrity            # chỉ báo cáo; mã thoát 1 nếu có vấn đề
-docker compose exec api python -m scripts.check_integrity --repair   # thử lại tệp chờ xóa, xóa tệp mồ côi,
-                                                                     # gỡ thông điệp của lượt quét không còn
-docker compose exec api python -m scripts.check_integrity --json
+docker compose exec api python -m scripts.check_integrity                  # chỉ báo cáo; mã thoát 1 nếu có vấn đề
+docker compose exec api python -m scripts.check_integrity --json           # báo cáo dạng JSON
+docker compose exec api python -m scripts.check_integrity --retry-pending  # chỉ thử lại tệp chờ xóa (an toàn)
+docker compose exec api python -m scripts.check_integrity --delete-orphans # liệt kê tệp, thông điệp mồ côi; hỏi rồi xóa
 ```
+
+- `--retry-pending` chỉ làm các lần xóa mà một thao tác xóa vĩnh viễn đã ghi trong `storage_deletions` và đã
+  đến hạn. API cũng tự làm việc này mỗi `STORAGE_DRAIN_INTERVAL_SECONDS`, nên thường chỉ cần chờ.
+- `--delete-orphans` xóa tệp dưới `snapshots/`, `scans/` không thuộc dòng nào và gỡ thông điệp chờ của lượt
+  quét không còn: những thứ không thao tác nào đã quyết định xóa. Lệnh in danh sách trước, rồi chỉ xóa khi gõ
+  `yes` ở dấu nhắc (cần terminal: `docker compose exec`, không có `-T`) hoặc khi có `--yes`; không có cả hai
+  thì không xóa gì (mã thoát 2). Một mục mà trong lúc chờ xác nhận đã có dòng dùng lại thì được giữ.
+- Hai lệnh sửa đều in lại báo cáo ở cuối. `--repair` cũ đã được tách thành hai lệnh trên và nay bị từ chối.
 
 Lệnh báo **vấn đề** (mã thoát 1): dòng mất dòng cha; dự án được bảo vệ hay lượt quét đang chạy nằm trong
 Thùng rác; tệp CSDL tham chiếu nhưng không có trong kho; tệp dưới `snapshots/` hay `scans/<id>/` không thuộc
@@ -379,7 +389,7 @@ xóa (mục đang ở Thùng rác hiện lại như thường); dữ liệu đã
 | Trang trắng sau khi nâng cấp | trình duyệt giữ bản cũ | tải lại trang (Ctrl+F5) |
 | Chuyển vào Thùng rác hay xóa trả 409 "được bảo vệ" | dự án là dữ liệu nghiên cứu hoặc người dùng đã bảo vệ | dùng **Lưu trữ**; với bảo vệ của người dùng, bỏ bảo vệ ở trang dự án trước |
 | 409 "Còn … lượt quét đang chờ hoặc đang chạy" | mục chứa lượt quét chưa xong | hủy các lượt quét được nêu, rồi làm lại |
-| Xóa vĩnh viễn báo "tệp sẽ được xóa sau" | kho S3 không trả lời lúc xóa | API tự thử lại; hoặc `python -m scripts.check_integrity --repair` |
+| Xóa vĩnh viễn báo "chưa xóa xong… tiếp tục xóa trong nền" | xóa nhiều, hoặc kho S3 không trả lời lúc xóa | API tự xóa tiếp và thử lại; kiểm tra bằng `python -m scripts.check_integrity`, rồi nếu cần `--retry-pending` |
 
 ## 10. Kiểm thử
 

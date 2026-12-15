@@ -1,7 +1,9 @@
-"""The integrity check across PostgreSQL, the object store and the Redis queue, and its repair.
+"""The integrity check across PostgreSQL, the object store and the Redis queue, and its repairs.
 
 `scripts.check_integrity` is run as the command line runs it (its exit code and output), with the
-object store and Redis replaced by fakes at the script's boundary.
+object store and Redis replaced by fakes at the script's boundary. The report changes nothing;
+`--retry-pending` only carries out recorded removals; `--delete-orphans` lists what no row names
+and deletes it only once confirmed (`--yes` or "yes" at a terminal).
 """
 
 import json
@@ -94,12 +96,13 @@ def test_seeded_data_and_a_full_purge_leave_a_clean_report(
     assert report["checked"]["objects"] == 3 and report["checked"]["pending_deletions"] == 0
 
 
-def test_orphans_and_missing_objects_are_problems_and_repair_removes_the_orphans(
+def test_orphans_and_missing_objects_are_problems_and_only_a_confirmed_deletion_removes_them(
     session: Session,
     store: MemoryStore,
     broker: MemoryQueue,
     command: Any,
     capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     tree = seed_tree(session, store)
     gone_scan = uuid.uuid4()
@@ -128,11 +131,41 @@ def test_orphans_and_missing_objects_are_problems_and_repair_removes_the_orphans
     assert command([]) == 1
     assert "VẤN ĐỀ: [orphan_objects]" in capsys.readouterr().out
 
-    assert command(["--repair"]) == 1  # the missing archive cannot be repaired
+    orphans = {f"scans/{gone_scan}/python/codeql.sarif", "snapshots/forgotten.tgz"}
+    # Retrying the recorded removals never touches what no deletion decided to remove.
+    assert command(["--retry-pending"]) == 1
+    assert orphans <= store.keys()
+    # Without a terminal and without --yes: listed, nothing deleted.
+    assert command(["--delete-orphans"]) == 2
+    captured = capsys.readouterr()
+    assert f"tệp {BUCKET}/snapshots/forgotten.tgz" in captured.out
+    assert "Không có terminal để hỏi" in captured.err
+    assert orphans <= store.keys()
+    # At a terminal, any answer but "yes" deletes nothing.
+    monkeypatch.setattr(check_integrity, "_ask", lambda prompt: "y")
+    assert command(["--delete-orphans"]) == 1
+    assert orphans <= store.keys()
+    monkeypatch.setattr(check_integrity, "_ask", lambda prompt: " YES ")
+    assert command(["--delete-orphans"]) == 1  # the missing archive cannot be repaired
     output = capsys.readouterr().out
-    assert "2 tệp mồ côi đã xóa" in output
+    assert "Sẽ xóa 2 mục không thuộc dòng nào:" in output
+    assert "Đã xóa 2 tệp mồ côi" in output
     assert "orphan_objects" not in output and "missing_objects" in output
+    assert not orphans & store.keys()
     assert "snapshots/uploading.tgz" in store.keys()
+    assert f"scans/{tree.scan_ids[0]}/python/extra.log" in store.keys()  # unrecorded: kept
+
+
+def test_repair_was_split_and_names_the_two_options(
+    command: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        command(["--repair"])
+    assert stopped.value.code == 2
+    error = capsys.readouterr().err
+    assert "--retry-pending" in error and "--delete-orphans" in error
+    with pytest.raises(SystemExit):
+        command(["--yes"])
 
 
 def test_queue_messages_and_lost_tasks(
@@ -162,12 +195,14 @@ def test_queue_messages_and_lost_tasks(
     assert notes["messages_for_ended_scans"] == [f"{completed} (completed)"]
     assert notes["expired_leases"] == [running]
 
-    assert command(["--repair", "--grace-minutes", "10"]) == 1
+    assert command(["--retry-pending", "--grace-minutes", "10"]) == 1
+    assert sorted(broker.queued_scans()) == sorted([missing, completed])  # untouched
+    assert command(["--delete-orphans", "--yes", "--grace-minutes", "10"]) == 1
     assert broker.queued_scans() == [completed]
     assert command(["--no-redis"]) == 0
 
 
-def test_pending_removals_are_problems_until_repaired(
+def test_pending_removals_are_problems_until_retried(
     session: Session, store: MemoryStore, broker: MemoryQueue, command: Any
 ) -> None:
     store.put_object(
@@ -188,7 +223,8 @@ def test_pending_removals_are_problems_until_repaired(
     # The object is covered by its recorded removal: it is pending, not an orphan.
     assert set(codes(report)) == {"pending_deletions"}
     assert "2 lần: StoreDown" in codes(report)["pending_deletions"][0]
-    assert command(["--repair"]) == 0
+    assert "--retry-pending" in report.problems[0].message
+    assert command(["--retry-pending"]) == 0
     assert store.keys() == set()
 
 
@@ -224,11 +260,12 @@ def test_rows_without_their_parent_and_scans_running_in_the_trash(
     assert "queue_messages" not in report.checked
 
 
-def test_a_snapshot_being_acquired_owns_its_archive_and_repair_keeps_it(
+def test_a_snapshot_being_acquired_owns_its_archive_and_orphan_deletion_keeps_it(
     session: Session, store: MemoryStore, broker: MemoryQueue, command: Any
 ) -> None:
     """The worker stores a named source before it marks the snapshot ready: that archive is the
-    row's, not an orphan, and --repair must leave it; a validating row without one is fine too."""
+    row's, not an orphan, and --delete-orphans must leave it; a validating row without one is fine
+    too."""
     tree = seed_tree(session, store, statuses=("failed",))
     snapshot = session.get_one(SourceSnapshot, tree.snapshot_ids[0])
     snapshot.status, snapshot.sha256 = "validating", None
@@ -239,5 +276,5 @@ def test_a_snapshot_being_acquired_owns_its_archive_and_repair_keeps_it(
     session.commit()
     report = integrity.check(session, store, broker, bucket=BUCKET)  # type: ignore[arg-type]
     assert report.clean, report.as_dict()
-    assert command(["--repair"]) == 0
+    assert command(["--delete-orphans", "--yes"]) == 0
     assert snapshot.object_key in store.keys()

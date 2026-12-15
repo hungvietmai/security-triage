@@ -15,8 +15,13 @@
   due yet. While such a sweep waits, a worker may still hold the deleted scan's message (it stops
   at its next step and writes nothing): that is a note too, and the folder is not an orphan.
 
-`repair` first retries the recorded removals, removes the orphan objects and the queue messages of
-scans that do not exist; then the caller checks again.
+Two separate repairs, never run by the check itself:
+
+- `retry_pending` carries out the recorded removals that are due (the outbox rows a permanent
+  deletion wrote): safe, it removes only what a deletion already decided to remove.
+- `orphans` lists, and `delete_orphans` removes, the objects no row names and the waiting queue
+  messages of scans that do not exist. That deletes data no deletion decided on, so the command
+  prints the list first and asks for a confirmation (`scripts.check_integrity --delete-orphans`).
 """
 
 import uuid
@@ -323,7 +328,7 @@ def check(
     report.checked["scheduled_deletions"] = len(delayed)
     report.problem(
         "pending_deletions",
-        "Tệp chờ xóa sau khi xóa vĩnh viễn (chạy lại với --repair)",
+        "Tệp chờ xóa sau khi xóa vĩnh viễn (API tự thử lại; hoặc chạy với --retry-pending)",
         [
             f"{row['bucket']}/{row['key']} ({row['kind']}, {row['attempts']} lần: "
             f"{row['last_error'] or 'chưa thử'})"
@@ -402,33 +407,77 @@ def check(
     return report
 
 
+def retry_pending(session_factory: Callable[[], Session], storage: "S3Client") -> outbox.Drained:
+    """Carry out the recorded removals that are due; nothing else is removed."""
+    return outbox.drain(session_factory, storage)
+
+
 @dataclass
-class Repaired:
-    drained: int = 0
-    drain_failed: int = 0
-    orphans_removed: int = 0
-    messages_removed: int = 0
+class Orphans:
+    """What `delete_orphans` would remove: objects no row names (older than the grace period, not
+    covered by a recorded removal) and waiting queue messages of scans that do not exist."""
+
+    objects: list[StoredObject] = field(default_factory=list)
+    messages: list[str] = field(default_factory=list)
+
+    @property
+    def empty(self) -> bool:
+        return not self.objects and not self.messages
+
+    def lines(self) -> list[str]:
+        return [f"tệp {item.bucket}/{item.key}" for item in self.objects] + [
+            f"thông điệp hàng đợi của lượt quét {scan_id}" for scan_id in self.messages
+        ]
 
 
-def repair(
-    session_factory: Callable[[], Session],
+def orphans(
+    session: Session,
     storage: "S3Client",
     broker: "Redis | None",
     *,
     bucket: str,
     now: datetime | None = None,
     grace: timedelta = DEFAULT_GRACE,
-) -> Repaired:
+) -> Orphans:
     now = now or datetime.now(UTC)
-    done = Repaired()
-    drained = outbox.drain(session_factory, storage)
-    done.drained, done.drain_failed = len(drained.done), len(drained.failed)
-    with session_factory() as session:
-        for item in inventory(session, storage, bucket=bucket, now=now, grace=grace).orphans:
-            storage.delete_object(Bucket=item.bucket, Key=item.key)
-            done.orphans_removed += 1
-        scans = {str(ident) for ident in session.scalars(select(Scan.id))}
+    found = Orphans(
+        objects=inventory(session, storage, bucket=bucket, now=now, grace=grace).orphans
+    )
     if broker is not None:
-        missing = [item.scan_id for item in queue.queued(broker) if item.scan_id not in scans]
-        done.messages_removed = queue.remove_scan_messages(broker, missing)
+        scans = {str(ident) for ident in session.scalars(select(Scan.id))}
+        found.messages = sorted(
+            {item.scan_id for item in queue.queued(broker) if item.scan_id not in scans}
+        )
+    return found
+
+
+@dataclass
+class Deleted:
+    objects: int = 0
+    messages: int = 0
+
+
+def delete_orphans(
+    session_factory: Callable[[], Session],
+    storage: "S3Client",
+    broker: "Redis | None",
+    confirmed: Orphans,
+    *,
+    bucket: str,
+    now: datetime | None = None,
+    grace: timedelta = DEFAULT_GRACE,
+) -> Deleted:
+    """Remove what was listed and confirmed, and is still an orphan now (a row may have come to
+    name it meanwhile: it is then left alone)."""
+    with session_factory() as session:
+        still = orphans(session, storage, broker, bucket=bucket, now=now, grace=grace)
+    done = Deleted()
+    listed = {(item.bucket, item.key) for item in confirmed.objects}
+    for item in still.objects:
+        if (item.bucket, item.key) in listed:
+            storage.delete_object(Bucket=item.bucket, Key=item.key)
+            done.objects += 1
+    if broker is not None:
+        messages = [scan_id for scan_id in still.messages if scan_id in set(confirmed.messages)]
+        done.messages = queue.remove_scan_messages(broker, messages)
     return done

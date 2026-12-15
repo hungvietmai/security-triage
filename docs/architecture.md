@@ -511,7 +511,8 @@ unit_assessment; scan → unit_review; `scans.retry_of` thành NULL khi lượt 
   xóa đã thay đổi"). Các dòng bị xóa trong một giao dịch,
   cùng giao dịch ghi `storage_deletions`; sau khi commit, API xóa tệp (thư mục `scans/<id>/`, archive
   `snapshots/<id>.tgz` không còn dòng nào dùng) và gỡ thông điệp Redis của lượt quét đã xóa. Tệp xóa lỗi được
-  thử lại (luồng nền của API, `scripts.check_integrity --repair`). Archive không dùng chung giữa các bản mã
+  thử lại (luồng nền của API, `scripts.check_integrity --retry-pending`; tệp không dòng nào dùng chỉ bị xóa bằng
+  `--delete-orphans`, sau khi lệnh liệt kê và người vận hành xác nhận). Archive không dùng chung giữa các bản mã
   nguồn (khóa theo id bản); nếu một dòng khác tham chiếu cùng khóa thì tệp được giữ.
 - Lượt quét đang chờ hay đang chạy chặn mọi thao tác chuyển vào Thùng rác hay xóa chứa nó; dự án và bản mã
   nguồn lưu trữ hay ở Thùng rác không nhận lượt quét, bản tải lên, lượt quét lại mới (khóa dòng dự án chia sẻ

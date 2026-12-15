@@ -15,8 +15,8 @@ tell the two apart.
 
 Drained right after the deletion's commit (the request, for a few seconds only: `deadline`), every
 `STORAGE_DRAIN_INTERVAL_SECONDS` by the API (`start_drainer`), and on demand by
-`python -m scripts.check_integrity --repair`. A removal that runs into the deadline keeps its row
-(removing an object twice is harmless) and goes on in the next round; it is not a failure.
+`python -m scripts.check_integrity --retry-pending`. A removal that runs into the deadline keeps its
+row (removing an object twice is harmless) and goes on in the next round; it is not a failure.
 """
 
 import logging
