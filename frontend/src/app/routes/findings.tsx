@@ -1,5 +1,5 @@
 import { getRouteApi } from "@tanstack/react-router";
-import { RotateCwIcon, XIcon } from "lucide-react";
+import { FolderKanbanIcon, RotateCwIcon, XIcon } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { useProject } from "@/features/projects/api/get-project";
@@ -19,6 +19,7 @@ import { isApiError } from "@/lib/api-client";
 
 const route = getRouteApi("/findings");
 
+/** The project the list is limited to, as a removable chip (it comes from a project's link). */
 function ProjectFilter({
   projectId,
   onClear,
@@ -30,10 +31,14 @@ function ProjectFilter({
   // Only a 404 means the project does not exist; any other failure says what went wrong.
   const failed = project.isError && !isApiError(project.error, 404);
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span>
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-accent/60 px-3 py-2 text-sm ring-1 ring-primary/20 sm:px-4">
+      <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5">
+        <FolderKanbanIcon
+          aria-hidden
+          className="size-4 shrink-0 text-primary"
+        />
         Chỉ dự án:{" "}
-        <span className="font-medium">
+        <span className="font-medium break-words">
           {project.data?.name ??
             (!project.isError
               ? "…"
@@ -53,7 +58,7 @@ function ProjectFilter({
           Thử lại
         </Button>
       )}
-      <Button variant="ghost" size="sm" onClick={onClear}>
+      <Button variant="ghost" size="sm" className="ml-auto" onClick={onClear}>
         <XIcon data-icon="inline-start" />
         Bỏ lọc dự án
       </Button>
@@ -83,6 +88,7 @@ export function FindingsRoute() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Phân tích"
         title="Cảnh báo"
         description="Đơn vị cảnh báo của các lượt quét có kết quả, gộp theo vị trí trong từng lượt quét. Mức ưu tiên là thứ tự rà, không phải nhãn đúng hay sai; mở một mục để xem bằng chứng và ghi kết luận."
       />
