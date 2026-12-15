@@ -11,7 +11,7 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
      project Compose `st-defence`, dựng từ `D:\security-triage-release`. Đừng dùng `docker compose up` trong một
      bản checkout: lệnh đó dựng môi trường phát triển, không phải bản trình diễn (xem
      [../van-hanh.md](../van-hanh.md) mục 5);
-   - <http://127.0.0.1:8000/api/v1/health/ready> phải trả `"status":"ok"`, mục `workers` có
+   - <http://127.0.0.1:8080/api/v1/health/ready> phải trả `"status":"ok"`, mục `workers` có
      `codeql`, `semgrep`, `bandit`, `eslint`.
 2. Dữ liệu trình diễn đã có sẵn trong CSDL của stack trình diễn (chuẩn bị ngày 15/12/2026, xem
    [../plans/app-completion.md](../plans/app-completion.md) mục 4.3). Ba dự án là mã nguồn thật, mỗi dự án đã
@@ -36,7 +36,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
      hình đã có kết quả. Việc dọn các dự án E2E và lưu trữ dữ liệu nghiên cứu trên demo dùng chức năng quản lý
      dữ liệu (ghi ở mục 4.3 của kế hoạch), không có trong script này.
 3. Chuẩn bị thư mục mẫu [mau-tai-len/](mau-tai-len/README.md) để tải lên trực tiếp.
-4. Mở trình duyệt ở <http://127.0.0.1:5173>, cửa sổ rộng ≥ 1280 px, giao diện sáng.
+4. Mở trình duyệt ở <http://127.0.0.1:5180>, cửa sổ rộng ≥ 1280 px, giao diện sáng. Từ 15/12/2026, bản trình diễn
+   dùng cổng 5180 (giao diện) và 8080 (API), chỉ trên loopback. Cổng 5173/8000 thuộc môi trường phát triển.
 
 ### Tập dượt (không trên bản trình diễn chính thức)
 
@@ -243,7 +244,7 @@ kết luận. Vì vậy chỉ tập trên **môi trường tập dượt**, đ�
   - Cách mở:
     - menu **Lượt quét** → đánh dấu **Hiện lượt quét đã lưu trữ** và **Hiện cấu hình nghiên cứu và thử nghiệm** →
       gõ `hai nhóm trong một file` → chọn dòng `command-injection-v0.3`;
-    - hoặc mở thẳng <http://127.0.0.1:5173/scans/1cda606c-e600-4e48-882c-8d31adaaff27> (mã của CSDL trình diễn).
+    - hoặc mở thẳng <http://127.0.0.1:5180/scans/1cda606c-e600-4e48-882c-8d31adaaff27> (mã của CSDL trình diễn).
 - **"Tổng các cấu hình có phải số lỗi duy nhất không?"** Không. Cùng một mã quét bằng hai cấu hình được tính
   một lần cho mỗi cấu hình. Hệ thống chưa hợp nhất cảnh báo giữa các cấu hình vì chưa có phương pháp ánh xạ
   đáng tin cậy, nên trang chỉ trình bày số theo từng cấu hình.
@@ -255,11 +256,11 @@ spec thất bại):
 
 ```bash
 cd frontend
-DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test demo-smoke
+DEMO_SMOKE_URL=http://127.0.0.1:5180 npx playwright test demo-smoke
 ```
 
 Spec có ghi dữ liệu chạy trên một stack thử riêng (ví dụ project `st-data`, cổng 55173; xem
-[../van-hanh.md](../van-hanh.md) mục 8.7). Nó từ chối địa chỉ của stack trình diễn (cổng 5173 hay 8000) trừ khi
+[../van-hanh.md](../van-hanh.md) mục 8.7). Nó từ chối địa chỉ của stack trình diễn (cổng 5180 hay 8080, và cổng cũ 5173 hay 8000) trừ khi
 đặt `FULL_STACK_ALLOW_DEMO=1`, và từ chối mọi stack có dự án mang nhãn **Dữ liệu nghiên cứu** (kể cả đang lưu
 trữ) trừ khi đặt `FULL_STACK_ALLOW_RESEARCH_DATA=1`. Sau lần chạy, nó chuyển vào Thùng rác rồi xóa vĩnh viễn mọi
 dự án nó tạo:

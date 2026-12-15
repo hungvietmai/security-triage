@@ -126,7 +126,7 @@ Từ 15/12/2026, bản trình diễn bảo vệ **không** dùng tên đó nữa
 
 | Môi trường | Project | Dựng từ | Cổng (giao diện / API) | Script (trên máy chạy demo, ngoài kho) |
 |---|---|---|---|---|
-| Bảo vệ (bản trình diễn chính thức) | `st-defence` | `D:\security-triage-release`, image ghim theo ID | 5173 / 8000 | `D:\st-audit\defence\defence.ps1 -Action status\|start\|stop\|backup\|restore` |
+| Bảo vệ (bản trình diễn chính thức) | `st-defence` | `D:\security-triage-release`, image ghim theo ID | 5180 / 8080, chỉ loopback | `D:\st-audit\defence\defence.ps1 -Action status\|start\|stop\|backup\|restore` |
 | Tập dượt | `st-rehearsal` | image của bản trình diễn, dữ liệu từ bản sao lưu của nó | 25173 / 28000 | `D:\st-audit\rehearsal\rehearsal.ps1 -Action status\|start\|stop\|reset` |
 | Kiểm thử | `st-test` | `D:\security-triage-app` | 35173 / 38000 | `D:\st-audit\test\test.ps1 -Action status\|start\|stop\|pgtest\|destroy` |
 | Phát triển | `security-triage` | bản checkout đang làm việc | 5273 / 8100 qua script, hoặc 5173 / 8000 nếu chạy tay | `D:\st-audit\dev\dev.ps1 -Action status\|start\|stop\|destroy` |
@@ -149,12 +149,14 @@ Từ 15/12/2026, bản trình diễn bảo vệ **không** dùng tên đó nữa
   đúng `st-rehearsal` hay `st-test`.
 - Script không ngăn được một lệnh `docker` gõ tay có ghi rõ `-p st-defence`, hay một lệnh `docker volume rm` theo
   tên. Đừng chạy các lệnh đó.
-- **Cổng:** khi bản trình diễn đang chạy, một `docker compose up` gõ tay trong bản checkout không mở được cổng
-  5173 / 8000 và báo lỗi. Bản trình diễn không bị ảnh hưởng. `dev.ps1` dùng cổng khác nên chạy song song được.
+- **Cổng.**
+  - Từ 15/12/2026, bản trình diễn dùng 5180 / 8080, ghi trong tệp ghim. Các cổng mặc định 5173 / 8000 của
+    `compose.yaml` thuộc môi trường phát triển.
+  - Công cụ hay script mặc định gọi `localhost:8000` hay `:5173` (một số script nghiên cứu trong
+    `experiments/evaluation`, phần hướng dẫn của vài spec cũ) không tới được bản trình diễn. Đã kiểm: khi chỉ bản
+    trình diễn chạy, hai địa chỉ đó không có gì trả lời.
+  - Giao diện gọi API qua địa chỉ tương đối `/api/v1`, cùng nguồn, qua nginx, nên đổi cổng không cần đổi CORS.
 - **Rủi ro còn lại, không do tên project:**
-  - Một số script nghiên cứu trong `experiments/evaluation` và phần chạy tay của vài spec cũ mặc định gọi
-    `http://localhost:8000` hay `:5173`, tức bản trình diễn khi nó đang chạy. Trong thời gian đóng băng, đừng chạy
-    chúng mà không trỏ `--api` hay `FULL_STACK_URL` tới `st-test`.
   - Các volume cũ `security-triage_*` (bản chép trước khi đổi tên) nay thuộc project phát triển. Một `down -v`, một
     `volume prune` hay một lần `dev.ps1 start` sẽ đụng tới chúng.
   - `docker system prune -a` khi bản trình diễn đang dừng sẽ xóa container và image của nó. Khi đó phục hồi bằng
@@ -408,7 +410,8 @@ cứu về như cũ bằng `UPDATE projects SET protection = …, protection_rea
   `multi-cwe*-full-stack`, tức mọi spec tạo dự án) **từ chối chạy** khi một trong hai điều sau đúng
   (`frontend/tests/e2e/support/stack-guard.ts`):
   1. địa chỉ là của stack trình diễn: máy này (`localhost`, `localhost.`, `127.x.x.x`, `0.0.0.0`, `[::1]`,
-     `[::]`, IPv4-mapped `[::ffff:127.0.0.1]`) ở cổng 5173 hay 8000, trừ khi đặt `FULL_STACK_ALLOW_DEMO=1`
+     `[::]`, IPv4-mapped `[::ffff:127.0.0.1]`) ở cổng 5180 hay 8080, hay ở cổng cũ 5173 hay 8000, trừ khi đặt
+     `FULL_STACK_ALLOW_DEMO=1`
      (spec bị bỏ qua, kèm lý do);
   2. trước test đầu tiên, spec hỏi API (`GET /api/v1/projects?state=active` rồi `state=archived`, đọc hết mọi
      trang) và thấy một dự án có bảo vệ `research`, hoặc không hỏi được (API lỗi, không trả lời): spec thất
@@ -444,7 +447,7 @@ cứu về như cũ bằng `UPDATE projects SET protection = …, protection_rea
   (dự án được bảo vệ bị từ chối kèm lý do), xóa vĩnh viễn từ trang Thùng rác sau khi gõ tên, rồi bỏ bảo vệ dự
   án còn lại qua hộp thoại xác nhận. Chạy các spec có ghi lần lượt, không song song: một spec tạo dự án trong
   lúc spec kia đối chiếu số trên trang Tổng quan với API thì hai con số lệch nhau.
-- Trên stack trình diễn chỉ chạy spec **chỉ đọc**: `DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test
+- Trên stack trình diễn chỉ chạy spec **chỉ đọc**: `DEMO_SMOKE_URL=http://127.0.0.1:5180 npx playwright test
   demo-smoke`. Nó mở các trang chính, một đơn vị và hồ sơ của nó, kiểm tra tải SARIF; mọi yêu cầu khác
   GET/HEAD bị chặn và làm spec thất bại, nên nó không ghi gì.
 

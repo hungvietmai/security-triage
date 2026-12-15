@@ -824,3 +824,27 @@ duyệt chặn mọi yêu cầu khác GET/HEAD; lượt trước là trước kh
 - 35 trang, 80 liên kết; 0 yêu cầu ghi, 0 lỗi trang, 0 yêu cầu thất bại.
 - Phản hồi lỗi duy nhất là 404 có chủ đích của `/policy`.
 - So với lượt trước, chữ trên trang chỉ khác ở thời gian tương đối và tên máy của worker. Không con số nào đổi.
+
+### 4.8 Đổi cổng bản trình diễn sang 5180/8080 (15/12/2026, 23:10–23:40, theo quyết định của chủ đề án)
+
+- **Lý do.** Một số script nghiên cứu cũ trong `experiments/evaluation` và phần hướng dẫn của vài spec cũ mặc định
+  gọi `localhost:8000` hay `:5173`. Đó từng là cổng của bản trình diễn. Theo yêu cầu, các script nghiên cứu đã khóa
+  không bị sửa.
+- **Chủ đề án cũng quyết định** giữ ba volume cũ `security-triage_*`.
+- **Kiểm trước.** Cổng 5180 và 8080 trên máy đang trống. Giao diện gọi API qua địa chỉ tương đối `/api/v1`, cùng
+  nguồn, qua nginx (`proxy_pass http://api:8000`). Danh sách CORS mặc định chỉ áp cho lời gọi khác nguồn, nên không
+  cần đổi. CSP dùng `'self'`.
+- **Đổi.** Tệp ghim `compose.defence.yaml` ghi `127.0.0.1:8080` và `127.0.0.1:5180`. Chỉ hai container `api` và
+  `frontend` được tạo lại; project, image, volume, cấu hình phân tích và dữ liệu giữ nguyên.
+- **Kiểm sau.**
+  - Số dòng và Tổng quan giống hệt trước khi đổi.
+  - Đối chiếu 43/0, toàn vẹn sạch, `demo-smoke` 2/2 trên 5180; Swagger và giao diện HTTP 200.
+  - Lượt duyệt chỉ đọc 35 trang không có yêu cầu ghi hay lỗi trang. Chữ trên trang chỉ khác ở thời gian tương đối.
+  - `127.0.0.1:8000` và `:5173` không còn gì trả lời, nên các script dùng địa chỉ mặc định không tới được bản trình
+    diễn.
+- **Chốt của spec E2E** (`frontend/tests/e2e/support/stack-guard.ts`) nay từ chối cả cổng 5180/8080 lẫn 5173/8000,
+  có kiểm thử đơn vị.
+- **Đã cập nhật** các script và bản ghi ngoài kho (`defence.ps1`, các bản chạy thử, `FROZEN.md`, `ROLLBACK.md`), kịch
+  bản trình diễn và hướng dẫn vận hành.
+- **Dừng các stack không cần cho buổi bảo vệ:** `rtime` và `st-rehearsal`. Chỉ dừng, dữ liệu giữ nguyên. Bản trình
+  diễn được đóng băng lại.
