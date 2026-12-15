@@ -237,7 +237,7 @@ export function HealthOverview() {
       ) : null}
 
       <section aria-labelledby="services-heading" className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">
           <h2 id="services-heading" className="text-base font-semibold">
             Dịch vụ{" "}
             <span className="ml-1 text-sm font-normal text-muted-foreground tabular-nums">
