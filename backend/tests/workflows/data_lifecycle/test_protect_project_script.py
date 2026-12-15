@@ -42,7 +42,10 @@ def test_a_measurement_project_is_marked_research_and_then_kept(
     assert (project.protection, project.protection_reason) == ("research", reason)
 
     # The API can neither remove it nor trash anything in it.
-    removed = client.put(f"{API}/projects/{tree.project_id}/protection", json={"protection": None})
+    removed = client.put(
+        f"{API}/projects/{tree.project_id}/protection",
+        json={"protection": None, "confirm_removal": True},
+    )
     assert removed.status_code == 409
     assert client.post(f"{API}/data/scans/{tree.scan_ids[0]}/trash").status_code == 409
 

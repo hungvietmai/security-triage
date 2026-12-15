@@ -244,7 +244,16 @@ theo ba bước có thể quay lại trước bước cuối.
   Lệnh từ chối dự án ở Thùng rác (khôi phục trước) và lý do rỗng. Không có lệnh bỏ `research`: nếu đặt nhầm,
   sửa thẳng trong PostgreSQL (`UPDATE projects SET protection = NULL, protection_reason = NULL WHERE id = …`)
   sau khi sao lưu.
-- `user` (**Được bảo vệ**): người dùng bật hoặc tắt ở trang dự án (`PUT /projects/{id}/protection`).
+- `user` (**Được bảo vệ**): người dùng bật hoặc tắt ở trang dự án (`PUT /projects/{id}/protection`). Bỏ bảo vệ
+  mở hộp thoại xác nhận; API chỉ nhận yêu cầu bỏ có `confirm_removal: true` (thiếu thì 409).
+- **Vòng đo phải dùng dự án được bảo vệ.** Dự án tạo sau migration `0014` không được bảo vệ, kể cả dự án của
+  một vòng đo. Trước khi chạy một vòng đo (script trong `experiments/` tạo hay tìm dự án theo tên), tạo dự án
+  rồi đặt `research` cho nó bằng lệnh trên, hoặc ít nhất bật bảo vệ `user`; kiểm tra bằng `--list`.
+- Script nghiên cứu tìm dự án bằng `GET /projects?q=<tên>&limit=1` và tạo mới khi không thấy. Dự án lưu trữ
+  hay ở Thùng rác không có trong danh sách đó, nên từ 15/12/2026 API **từ chối tạo dự án trùng tên** (không
+  phân biệt hoa thường, bỏ khoảng trắng hai đầu) với một dự án đang lưu trữ hay ở Thùng rác: 409 nêu tên, id
+  của dự án đó và cách khôi phục (bỏ lưu trữ, hoặc khôi phục từ Thùng rác). Script vì thế dừng kèm lỗi thay vì
+  lặng lẽ tạo một dự án trùng tên không được bảo vệ. Trùng tên với dự án đang dùng vẫn được phép.
 - Dự án được bảo vệ, cùng mọi bản mã nguồn và lượt quét của nó, không thể chuyển vào Thùng rác hay xóa
   vĩnh viễn: backend trả 409 kèm lý do, giao diện khóa nút và ghi lý do. Lưu trữ vẫn được phép. Một ràng
   buộc trong CSDL (`ck_project_protected_not_trashed`) chặn dự án được bảo vệ nằm trong Thùng rác.

@@ -127,6 +127,27 @@ describe("Create project dialog", () => {
     );
   });
 
+  it("refuses the name of an archived project and says how to bring it back", async () => {
+    const archived = makeProject({
+      name: "Đề án cũ",
+      archived_at: "2026-12-15T08:00:00Z",
+    });
+    db.projects = [archived];
+    const { user, dialog } = await openDialog();
+
+    await user.type(dialog.getByLabelText("Tên dự án"), "đề án cũ");
+    await user.click(dialog.getByRole("button", { name: "Tạo dự án" }));
+
+    expect(
+      await dialog.findByText(
+        new RegExp(
+          `Đã có dự án «Đề án cũ» \\(${archived.id}\\) đang được lưu trữ\\. Bỏ lưu trữ nó`,
+        ),
+      ),
+    ).toBeInTheDocument();
+    expect(db.projects).toHaveLength(1);
+  });
+
   it("shows the server's validation message inside the dialog only", async () => {
     server.use(
       http.post("/api/v1/projects", () =>

@@ -2,6 +2,15 @@ import { LockIcon, LockOpenIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useSetProtection } from "@/features/data-management/api/set-protection";
@@ -9,22 +18,27 @@ import { ProtectionBadge } from "@/features/data-management/components/lifecycle
 import type { LifecycleRead } from "@/features/data-management/types";
 
 /**
- * A project's protection. Research data (set when the data-management migration ran) is fixed and
- * only shown; the user can protect any other project, with an optional reason, and remove it.
+ * A project's protection. Research data (set by the data-management migration or by an operator)
+ * is fixed and only shown; the user can protect any other project, with an optional reason, and
+ * remove it after confirming in a dialog, since the project can then be trashed and deleted.
  */
 export function ProtectionControl({
   projectId,
+  projectName,
   lifecycle,
 }: {
   projectId: string;
+  projectName: string;
   lifecycle: LifecycleRead;
 }) {
   const [reason, setReason] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const protect = useSetProtection({
     mutationConfig: {
       meta: { handlesError: true },
       onSuccess: (project) => {
         setReason("");
+        setConfirming(false);
         toast.success(
           project.protection ? "Đã bảo vệ dự án." : "Đã bỏ bảo vệ dự án.",
         );
@@ -63,12 +77,48 @@ export function ProtectionControl({
           variant="outline"
           size="sm"
           disabled={protect.isPending}
-          onClick={() => protect.mutate({ projectId, protection: null })}
+          onClick={() => setConfirming(true)}
         >
           <LockOpenIcon data-icon="inline-start" />
           Bỏ bảo vệ
         </Button>
-        {error}
+        {!confirming && error}
+        <Dialog open={confirming} onOpenChange={setConfirming}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Bỏ bảo vệ dự án?</DialogTitle>
+              <DialogDescription>
+                Sau khi bỏ bảo vệ, dự án «{projectName}» cùng mọi bản mã nguồn
+                và lượt quét của nó có thể bị chuyển vào Thùng rác và xóa vĩnh
+                viễn.
+              </DialogDescription>
+            </DialogHeader>
+            {lifecycle.protection_reason && (
+              <p className="text-sm">
+                Lý do bảo vệ hiện tại: {lifecycle.protection_reason}
+              </p>
+            )}
+            {confirming && error}
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Giữ bảo vệ</Button>
+              </DialogClose>
+              <Button
+                variant="destructive"
+                disabled={protect.isPending}
+                onClick={() =>
+                  protect.mutate({
+                    projectId,
+                    protection: null,
+                    confirm_removal: true,
+                  })
+                }
+              >
+                {protect.isPending ? "Đang bỏ bảo vệ…" : "Bỏ bảo vệ"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     );
 

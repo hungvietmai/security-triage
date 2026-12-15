@@ -36,6 +36,23 @@ export const projectsHandlers = [
 
   http.post(`${env.API_URL}/projects`, async ({ request }) => {
     const body = (await request.json()) as Schemas["ProjectCreate"];
+    // As the API: the name of an archived or trashed project is not taken again.
+    const same = (name: string) =>
+      name.normalize("NFC").trim().toLocaleLowerCase("vi");
+    const holder = db.projects.find(
+      (item) =>
+        (item.archived_at || item.trashed_at) &&
+        same(item.name) === same(body.name),
+    );
+    if (holder)
+      return HttpResponse.json(
+        {
+          detail: holder.trashed_at
+            ? `Đã có dự án «${holder.name}» (${holder.id}) đang ở Thùng rác. Khôi phục nó (trang Thùng rác; hoặc POST /api/v1/data/projects/${holder.id}/restore) thay vì tạo một dự án trùng tên, hoặc đặt tên khác.`
+            : `Đã có dự án «${holder.name}» (${holder.id}) đang được lưu trữ. Bỏ lưu trữ nó (trang Dự án, bộ lọc Lưu trữ; hoặc POST /api/v1/data/projects/${holder.id}/unarchive) thay vì tạo một dự án trùng tên, hoặc đặt tên khác.`,
+        },
+        { status: 409 },
+      );
     const project = makeProject({
       name: body.name.trim(),
       description: body.description ?? null,

@@ -502,7 +502,7 @@ unit_assessment; scan → unit_review; `scans.retry_of` thành NULL khi lượt 
   không ghi trạng thái riêng, và mục được khôi phục cùng dòng chứa nó được xét sau khi dòng chứa đã trở lại.
 - **Bảo vệ**: `research` (migration 0014 đặt cho mọi dự án có trước, trừ dự án tên chứa `E2E` của bộ kiểm thử
   đầu cuối; sau đó chỉ người vận hành đặt bằng `scripts/protect_project.py`; API không đổi được) và `user`
-  (người dùng bật, tắt). Dự án được bảo vệ cùng mọi thứ trong nó không
+  (người dùng bật, tắt; tắt phải xác nhận). Dự án được bảo vệ cùng mọi thứ trong nó không
   vào được Thùng rác, không bị xóa vĩnh viễn; lưu trữ vẫn được. Ràng buộc
   `ck_project_protected_not_trashed` giữ điều này ở mức CSDL.
 - **Xóa vĩnh viễn** chỉ từ Thùng rác, với câu xác nhận của bản xem trước: tên của mục khi yêu cầu nêu một mục;
@@ -526,7 +526,7 @@ unit_assessment; scan → unit_review; `scans.retry_of` thành NULL khi lượt 
 | Phương thức | Đường dẫn (tiền tố `/api/v1`) | Ghi chú |
 |---|---|---|
 | GET | `/health/live`, `/health/ready` | Readiness kiểm PostgreSQL/schema, Redis, S3 và worker quét (`checks.worker`, bản ghi báo sống của từng worker trong Redis, hết hạn sau 30 giây). `workers` liệt kê từng worker đang sống với phiên bản từng công cụ nó có (công cụ thiếu, như Joern trên worker mặc định, là `null`) và các profile cần Joern. Trả 503 chỉ khi PostgreSQL, Redis hay S3 hỏng; thiếu worker thì 200 với `status: degraded` |
-| POST, GET | `/projects` | Tạo; liệt kê có phân trang, sắp xếp, tìm kiếm |
+| POST, GET | `/projects` | Tạo (409 khi tên trùng một dự án đang lưu trữ hay ở Thùng rác, kèm cách khôi phục); liệt kê có phân trang, sắp xếp, tìm kiếm |
 | GET | `/projects/{id}` | Chi tiết dự án |
 | POST | `/projects/{id}/scans` | Tạo lượt quét npm hoặc GitHub, hoặc (từ 14/12/2026) quét một bản mã nguồn dự án đã có: `source: {"kind": "snapshot", "snapshot_id"}`; bản tải lên hoặc nguồn đã quét trước đó, 404 nếu không thuộc dự án, 409 nếu chưa sẵn sàng. Không gửi được vào hàng đợi (Redis hỏng): lượt quét được ghi `failed` kèm lý do, trả 503 `{"detail": …}` sau vài giây |
 | GET | `/scans`, `/projects/{id}/scans` | (Từ 14/12/2026.) Mọi lượt quét, mới nhất trước, lọc theo `project_id`, `status`, `profile`, `q` (tên dự án, tọa độ nguồn, tên bản tải lên, profile), `sort`. Mỗi dòng có dự án, bản mã nguồn, profile, trạng thái và, chỉ với lượt quét có kết quả (`completed`, `partial`), số đơn vị theo danh sách (rà chính, tham khảo, đã lọc, ngoài phạm vi) đếm đúng như `/scans/{id}` (`aggregate.py` dùng lại `result_filters` và cách xếp nhóm), cùng số kết luận thẩm định; lượt quét không có kết quả có `counts: null`. `GET /scan-profiles` liệt kê profile đã dùng |
@@ -542,7 +542,7 @@ unit_assessment; scan → unit_review; `scans.retry_of` thành NULL khi lượt 
 | GET, POST | `/data/{projects\|snapshots\|scans}/{id}/impact`, `/data/impact` | (Từ 15/12/2026.) **Phạm vi ảnh hưởng** của `archive`, `unarchive`, `trash`, `restore` hay `purge` cho một mục hoặc một lựa chọn (≤ 200 mục): số bản mã nguồn, lượt quét theo trạng thái, đơn vị, đánh giá, hồ sơ bằng chứng, cảnh báo thô, lượt chạy công cụ, kết luận thẩm định, tệp SARIF và tệp khác (kèm dung lượng), archive (và archive còn dùng chung, được giữ), lý do bị chặn (`protected`, `active_scans` kèm id, `not_in_trash`, `parent_in_trash`, `in_trash`); với `purge`, `confirmation_text` phải gõ lại. Không ghi gì |
 | POST | `/data/{projects\|snapshots\|scans}/{id}/{archive\|unarchive\|trash\|restore\|purge}`, `/data/actions` | (Từ 15/12/2026.) Thao tác trên một mục (409 kèm lý do tiếng Việt khi bị chặn, 404 khi không có) hoặc một lựa chọn (200, kết quả từng mục: `done`, `unchanged`, `refused` kèm lý do, `not_found`). `purge` cần `confirmation` (lựa chọn: câu có mã băm của tập, 409 nếu tập đã đổi); sau khi xóa trả `pending_storage_deletions` (mục chờ xóa còn lại của chính thao tác) và `scheduled_storage_deletions` |
 | GET | `/data/trash` | (Từ 15/12/2026.) Mục trong Thùng rác, mới nhất trước; `inside_trash` khi dự án hay bản chứa nó cũng ở Thùng rác |
-| PUT | `/projects/{id}/protection` | (Từ 15/12/2026.) Bật (`user`, kèm lý do) hay tắt bảo vệ của người dùng; 409 với dữ liệu nghiên cứu hay dự án ở Thùng rác; `research` không đặt được (422) |
+| PUT | `/projects/{id}/protection` | (Từ 15/12/2026.) Bật (`user`, kèm lý do) hay tắt bảo vệ của người dùng (tắt cần `confirm_removal: true`, không thì 409); 409 với dữ liệu nghiên cứu hay dự án ở Thùng rác; `research` không đặt được (422): người vận hành đặt bằng `python -m scripts.protect_project` |
 
 Danh sách và số liệu (`/projects`, `/scans`, `/projects/{id}/scans`, `/projects/{id}/snapshots`, `/scan-profiles`,
 `/overview`, `/units`) bỏ mục lưu trữ và mục ở Thùng rác; `include_archived=true` thêm mục lưu trữ; `/projects`

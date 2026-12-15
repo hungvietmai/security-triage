@@ -17,7 +17,12 @@ from app.features.projects.dependencies import ProjectDep
 from app.features.projects.models import Project
 from app.features.projects.schemas import ProjectRead
 from app.workflows.data_lifecycle import actions, service
-from app.workflows.data_lifecycle.exceptions import ActionRefused, ItemNotFound, ProtectionLocked
+from app.workflows.data_lifecycle.exceptions import (
+    ActionRefused,
+    ItemNotFound,
+    ProtectionLocked,
+    ProtectionRemovalNotConfirmed,
+)
 from app.workflows.data_lifecycle.schemas import (
     Action,
     ActionRequest,
@@ -139,13 +144,18 @@ def list_trash(session: SessionDep, page: PageParamsDep) -> TrashPage:
     response_model=ProjectRead,
     responses={
         404: {"model": ErrorResponse, "description": "Project not found"},
-        409: {"model": ErrorResponse, "description": "Research protection, or in the trash"},
+        409: {
+            "model": ErrorResponse,
+            "description": "Research protection, in the trash, or a removal without "
+            "`confirm_removal`",
+        },
     },
 )
 def set_protection(project: ProjectDep, payload: ProtectionUpdate, session: SessionDep) -> Project:
-    """Protect a project (`user`) or remove a user protection (null). A protected project and
-    everything in it cannot be trashed or deleted; it can still be archived. The research
-    protection of the thesis data is set by migration 0014 and is not changed here."""
+    """Protect a project (`user`) or remove a user protection (null, with
+    `confirm_removal: true`). A protected project and everything in it cannot be trashed or
+    deleted; it can still be archived. The research protection (migration 0014, or an operator's
+    `python -m scripts.protect_project`) is not changed here."""
     # The dependency loaded the project before the lock: read it again under the lock, or a
     # protection set meanwhile (by the operator command) would be overwritten unseen.
     locked = session.get_one(Project, project.id, with_for_update=True, populate_existing=True)
@@ -153,6 +163,11 @@ def set_protection(project: ProjectDep, payload: ProtectionUpdate, session: Sess
         raise ProtectionLocked()
     if locked.trashed_at is not None:
         raise ActionRefused("Dự án đang ở Thùng rác; khôi phục trước khi bảo vệ.")
+    if payload.protection is None and locked.protection == "user" and not payload.confirm_removal:
+        raise ProtectionRemovalNotConfirmed(
+            f"Bỏ bảo vệ dự án «{locked.name}» cần xác nhận: sau đó dự án và mọi thứ trong nó có "
+            "thể bị chuyển vào Thùng rác và xóa vĩnh viễn. Gửi lại với confirm_removal = true."
+        )
     service.set_protection(locked, payload.protection, payload.reason)
     session.commit()
     session.refresh(locked)

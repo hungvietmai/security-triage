@@ -208,6 +208,12 @@ class TrashPage(Page[TrashItem]):
 class ProtectionUpdate(InputSchema):
     protection: Literal["user"] | None = Field(
         description="`user` to protect the project, null to remove a user protection; the "
-        "research protection cannot be set or removed through the API"
+        "research protection cannot be set or removed through the API (an operator sets it "
+        "with `python -m scripts.protect_project`)"
     )
     reason: Annotated[str | None, Field(max_length=500), BlankToNone] = None
+    confirm_removal: bool = Field(
+        default=False,
+        description="Must be true to remove a user protection (409 otherwise): afterwards the "
+        "project and everything in it can be trashed and deleted",
+    )

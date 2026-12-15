@@ -34,3 +34,9 @@ class PurgeScopeChanged(ConflictError):
     """A permanent deletion of a selection whose confirmation names another set of records."""
 
     detail = "Phạm vi xóa đã thay đổi; xem lại bản xem trước"
+
+
+class ProtectionRemovalNotConfirmed(ConflictError):
+    """A user protection is removed only with an explicit confirmation."""
+
+    detail = "Bỏ bảo vệ cần xác nhận"

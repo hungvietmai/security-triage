@@ -15,8 +15,23 @@ from app.features.projects.schemas import ProjectCreate, ProjectPage, ProjectRea
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 
-@router.post("", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=ProjectRead,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        409: {
+            "model": ErrorResponse,
+            "description": "An archived or trashed project has this name: restore it, or choose "
+            "another name",
+        }
+    },
+)
 def create_project(payload: ProjectCreate, session: SessionDep) -> Project:
+    """A new project. The name of a project in use may repeat; the name of an archived or
+    trashed project may not (case and outer spaces ignored): the answer names that project and
+    how to bring it back, so a script that looks its project up by name never silently starts a
+    second one."""
     return service.create_project(session, payload)
 
 

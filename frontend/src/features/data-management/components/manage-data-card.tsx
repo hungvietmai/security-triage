@@ -46,7 +46,11 @@ export function ManageDataCard({
           />
         )}
         {item.kind === "project" && (
-          <ProtectionControl projectId={item.id} lifecycle={lifecycle} />
+          <ProtectionControl
+            projectId={item.id}
+            projectName={item.label}
+            lifecycle={lifecycle}
+          />
         )}
       </CardContent>
     </Card>

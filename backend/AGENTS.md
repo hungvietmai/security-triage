@@ -161,8 +161,8 @@ write path.
     through `core.lifecycle.shown`).
   - Protection (`projects.protection`: `research` set by migration 0014 and afterwards only by the
     operator command `scripts/protect_project.py --research <id> --reason …`, never by a route;
-    `user` through `PUT /projects/{id}/protection`) refuses trash and purge for the project and
-    everything in it;
+    `user` through `PUT /projects/{id}/protection`, whose removal needs `confirm_removal: true`)
+    refuses trash and purge for the project and everything in it;
     archive stays allowed. Queued or running scans refuse trash and purge. `guard.py` refuses new
     scans, uploads, retries and verdicts for records put away, under a shared row lock against the
     trash's exclusive one, reading every row again under that lock (`populate_existing`); a record
@@ -182,6 +182,10 @@ write path.
     (`tests/workflows/data_lifecycle/test_late_uploads.py`, `test_lifecycle.py`).
   - `scripts/check_integrity.py` (`integrity.py`) checks rows, objects, queue messages and pending
     removals; `--repair` fixes what it can.
+  - `features/projects/service.create_project` refuses (409, `ProjectNameHeld`) the name of an
+    archived or trashed project (case-folded, NFC, compared in Python since SQLite's `lower()` is
+    ASCII-only): research scripts find their project with `GET /projects?q=` and would otherwise
+    silently create an unprotected duplicate (`tests/features/projects/test_name_held.py`).
   - Tests: `tests/workflows/data_lifecycle/` (fakes for S3 and Redis in `support.py`),
     `tests/test_migration_0014.py`.
 - **Policy 404s:** `ScanWithoutPolicy` (the profile names no safety policy) and `DossierNotFound` (a unit

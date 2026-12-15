@@ -369,7 +369,8 @@ single alert or unit: a verdict on an alert stays in the review sheet.
   `LifecycleActions` (the actions a record's `LifecycleRead` allows; trash and purge disabled with
   the reason for protected data), `StateBadge`, `ProtectionBadge`, `LifecycleBanner` (page of a
   record put away), `ManageDataCard` (actions and `ProtectionControl`), `BulkActionsBar`,
-  `StateFilter`, `IncludeArchivedToggle`, `TrashList`. Hooks: `useImpactDialog` (one dialog per page:
+  `StateFilter`, `IncludeArchivedToggle`, `TrashList`. `ProtectionControl` removes a user protection
+  only through its confirmation dialog, which sends `confirm_removal: true`. Hooks: `useImpactDialog` (one dialog per page:
   a button may vanish once its action is done, the dialog stays to show the result; detail pages go
   to `/trash` after a permanent deletion) and `useItemSelection` (selected records by id, across
   pages and refreshes). `utils/lifecycle.ts` decides the offered actions; the API decides again.

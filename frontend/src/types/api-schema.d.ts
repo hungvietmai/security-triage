@@ -59,7 +59,13 @@ export interface paths {
      */
     get: operations["list_projects_api_v1_projects_get"];
     put?: never;
-    /** Create Project */
+    /**
+     * Create Project
+     * @description A new project. The name of a project in use may repeat; the name of an archived or
+     *     trashed project may not (case and outer spaces ignored): the answer names that project and
+     *     how to bring it back, so a script that looks its project up by name never silently starts a
+     *     second one.
+     */
     post: operations["create_project_api_v1_projects_post"];
     delete?: never;
     options?: never;
@@ -653,9 +659,10 @@ export interface paths {
     get?: never;
     /**
      * Set Protection
-     * @description Protect a project (`user`) or remove a user protection (null). A protected project and
-     *     everything in it cannot be trashed or deleted; it can still be archived. The research
-     *     protection of the thesis data is set by migration 0014 and is not changed here.
+     * @description Protect a project (`user`) or remove a user protection (null, with
+     *     `confirm_removal: true`). A protected project and everything in it cannot be trashed or
+     *     deleted; it can still be archived. The research protection (migration 0014, or an operator's
+     *     `python -m scripts.protect_project`) is not changed here.
      */
     put: operations["set_protection_api_v1_projects__project_id__protection_put"];
     post?: never;
@@ -1771,11 +1778,17 @@ export interface components {
     ProtectionUpdate: {
       /**
        * Protection
-       * @description `user` to protect the project, null to remove a user protection; the research protection cannot be set or removed through the API
+       * @description `user` to protect the project, null to remove a user protection; the research protection cannot be set or removed through the API (an operator sets it with `python -m scripts.protect_project`)
        */
       protection: "user" | null;
       /** Reason */
       reason?: string | null;
+      /**
+       * Confirm Removal
+       * @description Must be true to remove a user protection (409 otherwise): afterwards the project and everything in it can be trashed and deleted
+       * @default false
+       */
+      confirm_removal: boolean;
     };
     /** Readiness */
     Readiness: {
@@ -3742,6 +3755,15 @@ export interface operations {
           "application/json": components["schemas"]["ProjectRead"];
         };
       };
+      /** @description An archived or trashed project has this name: restore it, or choose another name */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Validation Error */
       422: {
         headers: {
@@ -5145,7 +5167,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Research protection, or in the trash */
+      /** @description Research protection, in the trash, or a removal without `confirm_removal` */
       409: {
         headers: {
           [name: string]: unknown;

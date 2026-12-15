@@ -65,6 +65,7 @@
           "projects"
         ],
         "summary": "Create Project",
+        "description": "A new project. The name of a project in use may repeat; the name of an archived or\ntrashed project may not (case and outer spaces ignored): the answer names that project and\nhow to bring it back, so a script that looks its project up by name never silently starts a\nsecond one.",
         "operationId": "create_project_api_v1_projects_post",
         "requestBody": {
           "required": true,
@@ -83,6 +84,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProjectRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An archived or trashed project has this name: restore it, or choose another name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2769,7 +2780,7 @@
           "data"
         ],
         "summary": "Set Protection",
-        "description": "Protect a project (`user`) or remove a user protection (null). A protected project and\neverything in it cannot be trashed or deleted; it can still be archived. The research\nprotection of the thesis data is set by migration 0014 and is not changed here.",
+        "description": "Protect a project (`user`) or remove a user protection (null, with\n`confirm_removal: true`). A protected project and everything in it cannot be trashed or\ndeleted; it can still be archived. The research protection (migration 0014, or an operator's\n`python -m scripts.protect_project`) is not changed here.",
         "operationId": "set_protection_api_v1_projects__project_id__protection_put",
         "parameters": [
           {
@@ -2815,7 +2826,7 @@
             }
           },
           "409": {
-            "description": "Research protection, or in the trash",
+            "description": "Research protection, in the trash, or a removal without `confirm_removal`",
             "content": {
               "application/json": {
                 "schema": {
@@ -5340,7 +5351,7 @@
               }
             ],
             "title": "Protection",
-            "description": "`user` to protect the project, null to remove a user protection; the research protection cannot be set or removed through the API"
+            "description": "`user` to protect the project, null to remove a user protection; the research protection cannot be set or removed through the API (an operator sets it with `python -m scripts.protect_project`)"
           },
           "reason": {
             "anyOf": [
@@ -5353,6 +5364,12 @@
               }
             ],
             "title": "Reason"
+          },
+          "confirm_removal": {
+            "type": "boolean",
+            "title": "Confirm Removal",
+            "description": "Must be true to remove a user protection (409 otherwise): afterwards the project and everything in it can be trashed and deleted",
+            "default": false
           }
         },
         "additionalProperties": false,

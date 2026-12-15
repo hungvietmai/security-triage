@@ -96,7 +96,24 @@ describe("Protected data", () => {
       }),
     ).toBeDisabled();
 
+    // Removing it asks first; keeping it changes nothing.
     await user.click(main().getByRole("button", { name: "Bỏ bảo vệ" }));
+    let dialog = await screen.findByRole("dialog", {
+      name: "Bỏ bảo vệ dự án?",
+    });
+    expect(
+      within(dialog).getByText(
+        "Sau khi bỏ bảo vệ, dự án «Khách hàng A» cùng mọi bản mã nguồn và lượt quét của nó có thể bị chuyển vào Thùng rác và xóa vĩnh viễn.",
+      ),
+    ).toBeInTheDocument();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Giữ bảo vệ" }),
+    );
+    expect(db.projects[0].protection).toBe("user");
+
+    await user.click(main().getByRole("button", { name: "Bỏ bảo vệ" }));
+    dialog = await screen.findByRole("dialog", { name: "Bỏ bảo vệ dự án?" });
+    await user.click(within(dialog).getByRole("button", { name: "Bỏ bảo vệ" }));
     expect(
       await main().findByRole("button", { name: "Bảo vệ dự án" }),
     ).toBeInTheDocument();

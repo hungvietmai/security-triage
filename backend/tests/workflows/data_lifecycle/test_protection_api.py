@@ -87,10 +87,24 @@ def test_a_user_protects_a_project_and_removes_the_protection(
     scan = client.get(f"{API}/scans/{tree.scan_ids[0]}").json()
     assert scan["lifecycle"]["protection"] == "user"
 
-    cleared = client.put(url, json={"protection": None, "reason": "ignored"})
+    # Removing it is a decision: without an explicit confirmation nothing changes.
+    for body in ({"protection": None}, {"protection": None, "confirm_removal": False}):
+        unconfirmed = client.put(url, json=body)
+        assert unconfirmed.status_code == 409, unconfirmed.text
+        assert unconfirmed.json()["detail"] == (
+            "Bỏ bảo vệ dự án «Dự án thử» cần xác nhận: sau đó dự án và mọi thứ trong nó có thể bị "
+            "chuyển vào Thùng rác và xóa vĩnh viễn. Gửi lại với confirm_removal = true."
+        )
+    assert get_project(session, tree.project_id).protection == "user"  # type: ignore[union-attr]
+
+    cleared = client.put(
+        url, json={"protection": None, "reason": "ignored", "confirm_removal": True}
+    )
     assert cleared.status_code == 200
     assert (cleared.json()["protection"], cleared.json()["protection_reason"]) == (None, None)
     assert act(client, "scans", tree.scan_ids[0], "trash").status_code == 200
+    # Nothing to remove: no confirmation needed.
+    assert client.put(url, json={"protection": None}).status_code == 200
 
 
 def test_a_project_in_the_trash_cannot_be_protected(

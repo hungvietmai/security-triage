@@ -40,7 +40,7 @@ test.afterAll(async ({ playwright }) => {
       const found = await request.get(api(`/projects/${id}`));
       if (found.status() === 404) continue;
       await request.put(api(`/projects/${id}/protection`), {
-        data: { protection: null },
+        data: { protection: null, confirm_removal: true },
       });
       await request.post(api(`/data/projects/${id}/trash`));
       const impact = await request.get(api(`/data/projects/${id}/impact`), {
@@ -134,4 +134,22 @@ test("trash a selection, see the protected one refused, then delete from the tra
 
   expect((await request.get(api(`/projects/${free}`))).status()).toBe(404);
   expect((await request.get(api(`/projects/${kept}`))).status()).toBe(200);
+
+  // Removing a user protection asks first; the API refuses it without the confirmation.
+  const unconfirmed = await request.put(api(`/projects/${kept}/protection`), {
+    data: { protection: null },
+  });
+  expect(unconfirmed.status()).toBe(409);
+  await page.goto(`/projects/${kept}`);
+  await page.getByRole("button", { name: "Bỏ bảo vệ" }).click();
+  const unprotect = page.getByRole("dialog", { name: "Bỏ bảo vệ dự án?" });
+  await expect(unprotect.getByText(`dự án «${keptName}»`)).toBeVisible();
+  await unprotect.getByRole("button", { name: "Bỏ bảo vệ" }).click();
+  await expect(
+    page.getByRole("button", { name: "Bảo vệ dự án" }),
+  ).toBeVisible();
+  const after = (await (
+    await request.get(api(`/projects/${kept}`))
+  ).json()) as { protection: string | null };
+  expect(after.protection).toBeNull();
 });

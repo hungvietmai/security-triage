@@ -648,6 +648,17 @@ export const dataHandlers = [
           { detail: "Dự án đang ở Thùng rác; khôi phục trước khi bảo vệ." },
           { status: 409 },
         );
+      if (
+        !body.protection &&
+        project.protection === "user" &&
+        !body.confirm_removal
+      )
+        return HttpResponse.json(
+          {
+            detail: `Bỏ bảo vệ dự án «${project.name}» cần xác nhận: sau đó dự án và mọi thứ trong nó có thể bị chuyển vào Thùng rác và xóa vĩnh viễn. Gửi lại với confirm_removal = true.`,
+          },
+          { status: 409 },
+        );
       project.protection = body.protection ?? null;
       project.protection_reason = body.protection
         ? (body.reason ?? null)
