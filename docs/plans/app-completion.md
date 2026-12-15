@@ -352,6 +352,96 @@ sửa mã băm gốc, không nới điều kiện kiểm thử.
     - sửa mã để cờ không làm mất thông tin đối số mà bước xếp bậc dùng, rồi kiểm chứng lại.
   - Bằng chứng: `artifacts/reconcile-deviation-2026-12-15/` (`SHA256SUMS.txt` tự có mã băm `8bddee84…`).
 
+### 3.13 Số liệu theo cấu hình phân tích (15/12, theo yêu cầu của chủ đề án)
+
+- **Lỗi được sửa: đếm trùng giữa các cấu hình.**
+  - Trước khi sửa, trang Tổng quan và Cảnh báo lấy lượt quét mới nhất có kết quả cho mỗi cặp (bản mã nguồn, cấu
+    hình), rồi cộng mọi cấu hình lại.
+  - Kiểm kê chỉ đọc trên CSDL demo: 1 519 kết quả được tính trên 1 224 bản mã nguồn khác nhau. 186 bản mã nguồn bị
+    tính dưới hơn một cấu hình.
+  - Vì vậy tổng số đơn vị không phải số vị trí duy nhất.
+- **Cách tính mới** (`app/workflows/scans/aggregate.py`, `listing_service.overview`):
+  - Cấu hình của một lượt quét là `coalesce(config->>'profile_id', config->>'profile')`.
+  - Trong mỗi cấu hình, mỗi bản mã nguồn chỉ tính lượt quét mới nhất có kết quả (`completed` hay `partial`).
+    Lượt quét thất bại, đang chạy hay đã hủy chỉ được đếm là lượt quét.
+  - `/overview` và `/units` nhận tham số `profile` lặp lại.
+  - `/overview` trả thêm `profile`, `profiles`, `snapshots_with_result`, `spans_profiles` và `by_profile`.
+    `by_profile` đủ mọi cấu hình, kể cả một hàng cho lượt quét không ghi cấu hình.
+  - Cấu hình không có: 404. Tên quá 80 ký tự hay quá 20 tên: 422.
+- **Giao diện.**
+  - Bộ lọc chung **Cấu hình phân tích** (URL `profile`, `research`), mặc định `minimal-v0.3`.
+  - **Tất cả cấu hình chuẩn** (`minimal-v0.3` và `minimal-v0.2`) trình bày từng cấu hình một hàng, không có tổng
+    số đơn vị, kèm lời giải thích vì sao.
+  - Cấu hình nghiên cứu và thử nghiệm chỉ hiện khi đánh dấu ô nghiên cứu. Biểu mẫu quét cũng vậy.
+  - Bấm một số ở Tổng quan mở trang Cảnh báo với đúng bộ lọc đó.
+  - Dự án, bản mã nguồn, lượt quét và đơn vị cảnh báo là bốn đại lượng tách riêng.
+  - Không hợp nhất cảnh báo giữa các cấu hình, vì chưa có phép ánh xạ đáng tin cậy.
+- **Không đổi phân tích.** Không chạm mã quét, xếp bậc, lọc, cấu hình thực nghiệm hay dữ liệu đã lưu; chỉ đổi
+  cách đếm và trình bày.
+- **Rà độc lập.**
+  - Một lỗi lớn: liên kết trong bảng theo cấu hình làm mất phạm vi, và spec E2E "mọi cấu hình" mâu thuẫn với việc
+    ẩn cấu hình nghiên cứu.
+  - Cùng vài lỗi nhỏ. Đã sửa hết.
+- **Kiểm thử.**
+  - Phép thử API `backend/tests/workflows/scans/test_profile_statistics_api.py` gồm: quét lặp lại, nhiều cấu hình,
+    lượt quét chưa xong, thất bại và không ghi cấu hình.
+  - PostgreSQL trên `st-app` ở `38b9191`: 3 643 đạt, 62 xfail, coverage 93,89 %.
+  - `consistency_check_v2.py` (ngoài kho) so SQL với `/overview` (không lọc, theo từng cấu hình, `by_profile`), với
+    `/units` và với các trả lời 404. Trên bản sao dữ liệu demo: 603 phép so, 0 sai lệch, 42 cấu hình.
+
+### 3.14 Quản lý dữ liệu (15/12, theo yêu cầu của chủ đề án)
+
+Cách dùng và quy tắc: [../van-hanh.md](../van-hanh.md) mục 8.
+
+- **Chức năng.**
+  - Dự án, bản mã nguồn và lượt quét có các thao tác:
+    - lưu trữ;
+    - chuyển vào Thùng rác và khôi phục;
+    - xóa vĩnh viễn;
+    - chọn nhiều mục một lần.
+  - Mỗi thao tác có bản xem trước phạm vi ảnh hưởng.
+  - Không có thao tác xóa từng cảnh báo. Đúng hay sai chỉ ghi qua phiếu thẩm định.
+  - Migration `0014` thêm `archived_at` và `trashed_at`, nhãn bảo vệ `projects.protection` và bảng
+    `storage_deletions`.
+  - Migration `0015` thêm hạn `not_before` cho lần quét dọn lại.
+  - Dữ liệu thực nghiệm (`research`) chỉ lưu trữ được; backend từ chối Thùng rác và xóa.
+  - Migration `0014` đặt `research` cho mọi dự án đã có, trừ tên chứa "E2E" (phân biệt hoa thường).
+  - Dự án nghiên cứu mới được đánh dấu bằng lệnh vận hành `scripts.protect_project`; lệnh này không có API.
+  - Số liệu Tổng quan, Cảnh báo và Lượt quét bỏ qua mục đã lưu trữ hay ở Thùng rác.
+- **Rà độc lập.** Không có lỗi chặn. Có 11 điểm, đã sửa cả 11 (18 commit `1f1b17a..5eee344`):
+  - dự án nghiên cứu tạo sau `0014` không được bảo vệ, và script có thể tạo dự án trùng tên với dự án đã lưu trữ;
+  - nút hủy lượt quét hiện với dữ liệu được bảo vệ và không hỏi xác nhận;
+  - câu xác nhận xóa nhiều mục không gắn với tập đã chọn;
+  - tranh chấp với worker đang chạy;
+  - đọc dữ liệu cũ sau khi khóa;
+  - khôi phục cha và con cùng lúc;
+  - báo cáo xóa trên 500 mục, và giới hạn 30 giây của nginx;
+  - `--repair` xóa mọi đối tượng không được tham chiếu;
+  - bộ lọc cấu hình ở trang của dự án đã lưu trữ;
+  - nâng cấp lại `0014`;
+  - cách spec E2E nhận diện stack.
+- **Thay đổi người gọi API sẽ thấy.** Các trường hợp sau đều trả 409:
+  - bỏ bảo vệ mà thiếu `confirm_removal: true`;
+  - tạo dự án trùng tên với một dự án đang lưu trữ hay ở Thùng rác;
+  - xóa nhiều mục khi câu xác nhận không khớp tập hiện tại.
+
+  Ngoài ra, `check_integrity --repair` bị từ chối và được thay bằng `--retry-pending` và `--delete-orphans`.
+- **Không đổi phân tích.**
+  - Không chạm `app/scanners`, `app/triage`, `experiments/`, `profiles/` hay `rules/`.
+  - Các hàm quét chỉ được bọc thêm một phép kiểm trước khi chạy: worker đã mất lượt quét thì không chạy bước kế
+    tiếp.
+- **Kiểm thử ở `5eee344`** (lượt sửa chạy trên stack thử `st-datafix`):
+  - SQLite: 3 720 đạt, 2 bỏ qua, 62 xfail, coverage 94,02 %. ruff, format và mypy sạch.
+  - PostgreSQL: 3 722 đạt, 62 xfail, coverage 94,05 %.
+  - Migration `0013 → 0014 → 0015`, sau đó `alembic check` sạch.
+  - Frontend:
+    - lint, format, typecheck và build;
+    - Vitest 39 tệp, 302 test;
+    - Playwright với API giả: 4 đạt.
+  - Spec toàn stack: `data-management-full-stack` 1, `app-completion-full-stack` 7, `demo-smoke` 2.
+  - `check_integrity` sạch.
+  - Khi stack có dữ liệu nghiên cứu, spec ghi dữ liệu dừng ở `beforeAll` mà không tạo gì.
+
 ## 4. Triển khai lên bản demo (15/12/2026)
 
 **Phiên bản triển khai.**

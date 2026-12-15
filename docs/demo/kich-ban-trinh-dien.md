@@ -1,6 +1,6 @@
 # Kịch bản trình diễn ứng dụng
 
-Kịch bản cho buổi bảo vệ, khoảng 12–15 phút. Mỗi bước ghi **điều cần nói**, **thao tác** và **điều
+Kịch bản cho buổi bảo vệ, khoảng 15 phút. Mỗi bước ghi **điều cần nói**, **thao tác** và **điều
 người xem thấy**. Mọi con số trên màn hình đều do API trả về từ dữ liệu thật; không có màn hình mẫu.
 Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
@@ -10,9 +10,26 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
    - `docker compose up -d`;
    - <http://127.0.0.1:8000/api/v1/health/ready> phải trả `"status":"ok"`, mục `workers` có
      `codeql`, `semgrep`, `bandit`, `eslint`.
-2. Chạy sẵn một lượt quét để không phải chờ trước hội đồng. Lượt quét `curling@0.2.0` mất khoảng 3 phút:
-   tạo dự án "Trình diễn", tab **Lượt quét** → **Tạo scan** → nguồn npm `curling`, phiên bản `0.2.0`,
-   chế độ mặc định `minimal-v0.3`.
+2. Dữ liệu trình diễn đã có sẵn trong CSDL của stack trình diễn (chuẩn bị ngày 15/12/2026, xem
+   [../plans/app-completion.md](../plans/app-completion.md) mục 4.3). Ba dự án là mã nguồn thật, mỗi dự án đã
+   được quét thật bằng `minimal-v0.3` và `minimal-v0.2` qua chính API của ứng dụng. Cả ba mang nhãn **Được bảo
+   vệ** để không bị xóa nhầm khi trình diễn chức năng xóa.
+
+   | Dự án | Nguồn | Kết quả, như nhau ở hai cấu hình | Dùng ở bước |
+   |---|---|---|---|
+   | curling 0.2.0 — chèn lệnh hệ điều hành (npm) | gói npm `curling@0.2.0` (bộ SecBench.js) | 1 đơn vị P1 CWE-78 `lib/curl-transport.js:56`, gộp từ CodeQL và ESLint; danh sách rà chính | 4, 5 |
+   | send — duyệt đường dẫn (GitHub, trước bản vá) | `visionmedia/send@463d1c9`, commit trước bản vá của một advisory GHSA | 5 đơn vị bậc U: 4 CWE-22 ở `lib/send.js`, 1 CWE-79 ở `test/send.js`; danh sách rà chính | 6 |
+   | PyGoat — ứng dụng web cố ý có lỗi (Python, JavaScript) | `adeyosemanputra/pygoat@2aa4cc1` | 16 đơn vị: P1 4, U 9, P3 3; năm nhóm CWE-22, 78, 79, 89, 918; rà chính 10, tham khảo 6 | 4 |
+
+   - Trang Tổng quan với `minimal-v0.3` lúc chuẩn bị xong: 3 dự án, 3 bản mã nguồn, 3 lượt quét, 22 đơn vị cảnh
+     báo (rà chính 16, tham khảo 6, đã lọc 0). `minimal-v0.2` cho đúng các số đó.
+   - Đây là dữ liệu phát triển của dự án, không phải tập kiểm thử của đề án. Không dùng các số này làm kết quả
+     nghiên cứu.
+   - Mọi dự án nghiên cứu và thực nghiệm (297 dự án, gồm lượt nghiệm thu bản bảo vệ 02/12) đã được **lưu trữ**:
+     không mất gì, vẫn xem được ở trang **Dự án**, bộ lọc **Lưu trữ**. Các dự án do kiểm thử E2E tạo (45) đã bị
+     xóa vĩnh viễn bằng chức năng quản lý dữ liệu, sau khi sao lưu CSDL.
+   - Dựng lại trên một stack khác: chạy `demo_projects.py` (ngoài kho, `D:\st-audit\demo-prep\`) với địa chỉ
+     API của stack đó. Script dùng lại dự án đã có và không quét lại cấu hình đã có kết quả.
 3. Chuẩn bị thư mục mẫu [mau-tai-len/](mau-tai-len/README.md) để tải lên trực tiếp.
 4. Mở trình duyệt ở <http://127.0.0.1:5173>, cửa sổ rộng ≥ 1280 px, giao diện sáng.
 
@@ -46,7 +63,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
 ## 2. Danh sách lượt quét (1 phút)
 
-- **Thao tác:** menu **Lượt quét**. Lọc trạng thái "Thất bại", rồi bỏ lọc. Gõ `curling` vào ô tìm.
+- **Thao tác:** menu **Lượt quét**. Gõ `curling` vào ô tìm: hai lượt quét, mỗi cấu hình một lượt. Bỏ tìm, lọc
+  cấu hình `minimal-v0.2`.
 - **Thấy:**
   - mọi lượt quét (mặc định mọi cấu hình; lọc được theo cấu hình) với dự án, nguồn, cấu hình, trạng thái và
     số đơn vị của chính lượt quét đó theo từng danh sách: rà chính, tham khảo, đã lọc, ngoài phạm vi;
@@ -60,8 +78,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   - kích thước và số tệp;
   - đường dẫn tuyệt đối và `..`;
   - symlink, bị bỏ qua.
-- **Thao tác:** mở dự án → tab **Mã nguồn** → **Tải mã nguồn lên** → tab **Thư mục** → chọn
-  `docs/demo/mau-tai-len`.
+- **Thao tác:** trang **Dự án** → tạo dự án "Trình diễn tải lên" → tab **Mã nguồn** → **Tải mã nguồn lên** →
+  tab **Thư mục** → chọn `docs/demo/mau-tai-len`.
   - Muốn cho thấy bộ lọc, chọn thư mục `frontend` của kho: hộp thoại đếm `node_modules/` và `dist/` rồi
     để chúng lại.
   - Bấm **Tải lên**.
@@ -70,31 +88,48 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   - tải lại đúng thư mục đó sẽ báo "đã có trong dự án".
 - **Thao tác:** **Quét bản này** → giữ cấu hình mặc định `minimal-v0.3` → **Tạo scan**. Biểu mẫu chỉ liệt
   kê `minimal-v0.3` và `minimal-v0.2`; các cấu hình nghiên cứu hiện sau khi đánh dấu ô bên dưới.
-- **Thấy:** trang lượt quét chuyển từ "Đang chờ" sang "Đang chạy", có nút **Hủy lượt quét**. Mẫu nhỏ quét
-  xong trong khoảng 1–2 phút. Trong lúc chờ, chuyển sang lượt quét `curling` đã chạy sẵn (bước 4).
+- **Thấy:**
+  - trang lượt quét chuyển từ "Đang chờ" sang "Đang chạy", có nút **Hủy lượt quét**;
+  - mẫu nhỏ quét xong trong khoảng 1–2 phút (diễn tập 15/12: 100 giây cho hai cấu hình chạy song song).
+    Trong lúc chờ, chuyển sang bước 4;
+  - kết quả (diễn tập 15/12, như nhau ở `minimal-v0.3` và `minimal-v0.2`): 3 tệp; 2 đơn vị P1 CWE-78 ở danh sách
+    rà chính, `server.js:9` và `app.py:15`, mỗi đơn vị gộp cảnh báo của ba công cụ; 1 đơn vị P3 `app.py:22` chỉ
+    Bandit báo, ở danh sách tham khảo. `app.py:22` là lời gọi chỉ dùng hằng (`uptime`): Bandit vẫn báo nó, nhưng chỉ
+    một công cụ báo và không truy vấn luồng dữ liệu nào xác nhận, nên nó xuống danh sách tham khảo thay vì bị lọc.
+    Lời gọi hằng của `server.js` (dòng 16) không công cụ nào báo.
 
 ## 4. Kết quả một lượt quét (3 phút)
 
-- **Thao tác:** mở lượt quét `curling@0.2.0`.
+- **Thao tác:** dự án **curling 0.2.0** → tab **Lượt quét** → lượt quét `minimal-v0.3`.
 - **Thấy:**
   - bảng nhóm phân tích theo CWE;
   - thẻ **Chính sách lọc theo bằng chứng** của `minimal-v0.3`: số đề xuất lọc, các trạng thái bằng chứng; số "lọc
     theo bằng chứng" đứng riêng, không cộng với số có điều kiện;
-  - danh sách rà chính trước, danh sách tham khảo sau, mỗi danh sách theo mức P1–P4.
+  - danh sách rà chính trước, danh sách tham khảo sau, mỗi danh sách theo mức P1–P4. Ở đây chỉ có một đơn vị: P1
+    CWE-78 `lib/curl-transport.js:56`.
 - **Thao tác:** bấm vào mục P1.
 - **Thấy trong bảng chi tiết:**
-  - các cảnh báo gốc của từng công cụ, nút mở kết quả trong `report.sarif`;
+  - các cảnh báo gốc của từng công cụ, ở đây CodeQL và ESLint báo cùng một lời gọi và được gộp thành một đơn vị;
+    nút mở kết quả trong `report.sarif`;
   - trạng thái bằng chứng;
   - **hồ sơ bằng chứng** tám phần: nguồn, vị trí, bằng chứng mã, điều kiện, giả định, độ phủ, ưu tiên,
     quyết định;
   - câu "Trạng thái này mô tả bằng chứng của quy tắc, không phải kết luận rằng mã an toàn."
 - **Thao tác:** tab báo cáo trước–sau → **Tải JSON** và **Tải SARIF**.
+- **Thao tác:** dự án **PyGoat** → lượt quét `minimal-v0.3`.
+- **Thấy:**
+  - 16 đơn vị ở năm nhóm; danh sách rà chính 10, danh sách tham khảo 6;
+  - mục P1 CWE-78 `dockerized_labs/command_injection_lab/app.py:29` gộp cảnh báo của Bandit, CodeQL và Semgrep;
+  - danh sách tham khảo ghi lý do của từng mục: ba mục CWE-78 ở `uninstaller.py` chỉ Bandit báo và không truy vấn
+    luồng dữ liệu nào xác nhận; ba mục CWE-89 chỉ Semgrep báo. Mục ở danh sách tham khảo không bị lọc, vẫn ở
+    trong báo cáo và SARIF.
 
 ## 5. Phiếu thẩm định (2 phút)
 
 - **Nói:** kết luận của người rà được lưu riêng, có lịch sử. Nó không bao giờ làm thay đổi danh sách, mức
   ưu tiên, SARIF hay báo cáo.
-- **Thao tác:** trong chi tiết mục P1, chọn **Lỗ hổng thật**, ghi chú, tên người rà → **Lưu kết luận**.
+- **Thao tác:** trong chi tiết mục P1 của lượt quét `curling`, chọn **Lỗ hổng thật**, ghi chú, tên người rà →
+  **Lưu kết luận**.
   Chọn tiếp **Cần xem thêm** để thấy lịch sử.
 - **Thấy:**
   - cột **Kết luận người rà** của bảng đơn vị, tách khỏi cột phân tích;
@@ -104,7 +139,8 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 ## 6. Cảnh báo toàn hệ thống (1 phút)
 
 - **Thao tác:** ở trang **Tổng quan**, bấm **Mở danh sách rà chính ở trang Cảnh báo** trong ô **Đơn vị cảnh
-  báo cần rà**. Sau đó lọc **Kết luận người rà = Lỗ hổng thật**, rồi bỏ lọc và chọn **Danh sách = Đã lọc**.
+  báo cần rà**. Sau đó lọc **Kết luận người rà = Lỗ hổng thật**, rồi bỏ lọc và chọn **Danh sách = Tham khảo**.
+  Gõ `lib/send.js` vào ô **Đường dẫn tệp chứa** để thấy bốn vị trí CWE-22 của dự án **send**.
 - **Thấy:**
   - trang Cảnh báo mở với đúng cấu hình và danh sách của con số vừa bấm. Số "Danh sách rà chính" ở phần số
     liệu tổng bằng số trên trang Tổng quan;
@@ -116,7 +152,26 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
     rằng một vị trí có thể xuất hiện một lần cho mỗi cấu hình, và bấm một số trong bảng theo cấu hình mở
     trang Cảnh báo có tổng bằng đúng số đó.
 
-## 7. Câu hỏi thường gặp
+## 7. Quản lý dữ liệu (2 phút)
+
+- **Nói:** người dùng dọn dữ liệu ngay trên giao diện, theo ba bước có thể quay lại trước bước cuối: lưu trữ,
+  Thùng rác, xóa vĩnh viễn. Dữ liệu thực nghiệm của đề án không xóa được.
+- **Thao tác:** mở dự án "Trình diễn tải lên" của bước 3 → tab **Tổng quan** → thẻ **Quản lý dữ liệu** →
+  **Lưu trữ**. Ở trang **Dự án**, đổi bộ lọc **Đang dùng / Lưu trữ / Thùng rác** sang **Lưu trữ**, mở dự án →
+  **Bỏ lưu trữ**.
+- **Thao tác:** **Chuyển vào Thùng rác**.
+- **Thấy:** hộp thoại phạm vi ảnh hưởng trước khi làm: số bản mã nguồn, lượt quét theo trạng thái, đơn vị cảnh
+  báo, hồ sơ, kết luận thẩm định, tệp SARIF và dung lượng. Diễn tập 15/12 với hai lượt quét: 1 bản mã nguồn, 2
+  lượt quét, 6 đơn vị, 6 hồ sơ, 16 cảnh báo thô, 36 tệp SARIF.
+- **Thao tác:** menu **Thùng rác** → **Khôi phục**, rồi chuyển lại vào Thùng rác → **Xóa vĩnh viễn**, gõ đúng
+  tên dự án.
+- **Thấy:**
+  - sau khi xóa, trang Tổng quan trở lại đúng các số trước bước 3;
+  - mở dự án **curling**: nhãn **Được bảo vệ**, nút Thùng rác bị khóa kèm lý do;
+  - bộ lọc **Lưu trữ** của trang Dự án: các dự án nghiên cứu mang nhãn **Dữ liệu nghiên cứu**, chỉ lưu trữ hay bỏ
+    lưu trữ được.
+
+## 8. Câu hỏi thường gặp
 
 - **"Không có cảnh báo nghĩa là mã an toàn?"** Không. Giao diện ghi rõ điều này. Một lượt quét hoàn tất
   một phần còn nêu công cụ nào và tệp nào chưa được phân tích.
@@ -124,18 +179,24 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
   SARIF với trạng thái suppression.
 - **"Số liệu trên giao diện có khớp cơ sở dữ liệu?"** Mọi số đều do API tính. Kiểm thử tự động so số của
   danh sách với trang chi tiết từng lượt quét, và số của trang Tổng quan với API theo từng cấu hình, xem
-  mục 8.
+  mục 9.
 - **"Có xóa được dữ liệu không? Có xóa nhầm dữ liệu nghiên cứu không?"** Dự án, bản mã nguồn và lượt quét
   được lưu trữ, chuyển vào Thùng rác, khôi phục, rồi mới xóa vĩnh viễn (gõ đúng tên), luôn sau khi xem phạm vi
   ảnh hưởng. Dữ liệu thực nghiệm của đề án mang nhãn **Dữ liệu nghiên cứu**: chỉ lưu trữ được, backend từ chối
   chuyển vào Thùng rác hay xóa. Không có thao tác xóa từng cảnh báo; đúng hay sai do phiếu thẩm định ghi.
 - **"Quét lại nhiều lần có làm số tăng không?"** Không. Trong một cấu hình, mỗi bản mã nguồn chỉ tính lượt
   quét mới nhất có kết quả. Số lượt quét thì tăng, vì đó là số lần chạy.
+- **"`minimal-v0.3` khác `minimal-v0.2` ở đâu, sao ba dự án cho cùng kết quả?"** `minimal-v0.3` giống `minimal-v0.2`
+  trừ thành viên CWE-78 JavaScript/TypeScript, dùng bộ đọc lời gọi mới để sửa lỗi xác định vị trí CF-10 (chú
+  thích, biểu thức chính quy hay template literal trong lời gọi làm bộ đọc cũ đọc sai đối số). Ba dự án trình diễn
+  không có dạng mã đó nên kết quả như nhau. Khác biệt được đo riêng trên dữ liệu đã lưu, xem
+  [../plans/app-completion-v03.md](../plans/app-completion-v03.md).
+  `minimal-v0.2` là cấu hình đã đánh giá trong đề án, được giữ để tái lập.
 - **"Tổng các cấu hình có phải số lỗi duy nhất không?"** Không. Cùng một mã quét bằng hai cấu hình được tính
   một lần cho mỗi cấu hình. Hệ thống chưa hợp nhất cảnh báo giữa các cấu hình vì chưa có phương pháp ánh xạ
   đáng tin cậy, nên trang chỉ trình bày số theo từng cấu hình.
 
-## 8. Kiểm tra tự động trước buổi bảo vệ
+## 9. Kiểm tra tự động trước buổi bảo vệ
 
 Trên stack trình diễn chỉ chạy spec **chỉ đọc**; nó không ghi gì (mọi yêu cầu khác GET/HEAD bị chặn và làm
 spec thất bại):
@@ -147,7 +208,9 @@ DEMO_SMOKE_URL=http://127.0.0.1:5173 npx playwright test demo-smoke
 
 Spec có ghi dữ liệu chạy trên một stack thử riêng (ví dụ project `st-data`, cổng 55173; xem
 [../van-hanh.md](../van-hanh.md) mục 8.7). Nó từ chối địa chỉ của stack trình diễn (cổng 5173 hay 8000) trừ khi
-đặt `FULL_STACK_ALLOW_DEMO=1`, và sau lần chạy tự hủy, chuyển vào Thùng rác rồi xóa vĩnh viễn mọi dự án nó tạo:
+đặt `FULL_STACK_ALLOW_DEMO=1`, và từ chối mọi stack có dự án mang nhãn **Dữ liệu nghiên cứu** (kể cả đang lưu
+trữ) trừ khi đặt `FULL_STACK_ALLOW_RESEARCH_DATA=1`. Sau lần chạy, nó chuyển vào Thùng rác rồi xóa vĩnh viễn mọi
+dự án nó tạo:
 
 ```bash
 cd frontend
