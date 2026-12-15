@@ -53,7 +53,9 @@ export interface paths {
     };
     /**
      * List Projects
-     * @description Newest first by default; `q` matches name or description.
+     * @description Newest first by default; `q` matches name or description. Archived projects are listed
+     *     only with `include_archived=true` or `state=archived`, trashed ones only with
+     *     `state=trashed`.
      */
     get: operations["list_projects_api_v1_projects_get"];
     put?: never;
@@ -527,10 +529,177 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/data/{collection}/{item_id}/impact": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Impact
+     * @description What archiving, trashing, restoring or deleting one project, snapshot or scan affects:
+     *     snapshots, scans by state, units, assessments, evidence dossiers, raw alerts, tool runs,
+     *     reviewer verdicts, stored SARIF and other files, source archives (and whether another
+     *     snapshot still uses one), and what blocks the action. Changes nothing.
+     */
+    get: operations["get_impact_api_v1_data__collection___item_id__impact_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/data/impact": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Preview Selection
+     * @description The impact preview of a selection (up to 200 records); a record reached twice is counted
+     *     once in `totals`. For `purge` it returns `confirmation_text`.
+     */
+    post: operations["preview_selection_api_v1_data_impact_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/data/{collection}/{item_id}/{action}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Act On One
+     * @description Archive, unarchive, trash, restore or permanently delete (`purge`) one record.
+     *
+     *     Trash and purge refuse protected data and anything with a queued or running scan (409, with
+     *     the reasons); purge needs a record in the trash and `confirmation` equal to the preview's
+     *     `confirmation_text`. Archive is allowed for protected data.
+     */
+    post: operations["act_on_one_api_v1_data__collection___item_id___action__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/data/actions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Act On Selection
+     * @description One action over a selection (up to 200 records). Allowed records are changed together;
+     *     each refused one is reported with its reasons and left unchanged.
+     */
+    post: operations["act_on_selection_api_v1_data_actions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/data/trash": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Trash
+     * @description Projects, snapshots and scans in the trash, most recently trashed first. A record inside
+     *     another record in the trash (`inside_trash`) is restored with it, or after it.
+     */
+    get: operations["list_trash_api_v1_data_trash_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/projects/{project_id}/protection": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set Protection
+     * @description Protect a project (`user`) or remove a user protection (null). A protected project and
+     *     everything in it cannot be trashed or deleted; it can still be archived. The research
+     *     protection of the thesis data is set by migration 0014 and is not changed here.
+     */
+    put: operations["set_protection_api_v1_projects__project_id__protection_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** ActionRequest */
+    ActionRequest: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: "archive" | "unarchive" | "trash" | "restore" | "purge";
+      /** Items */
+      items: components["schemas"]["ItemRef"][];
+      /**
+       * Confirmation
+       * @description For `purge`: the impact preview's `confirmation_text`, typed by the user
+       */
+      confirmation?: string | null;
+    };
+    /** ActionResult */
+    ActionResult: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: "archive" | "unarchive" | "trash" | "restore" | "purge";
+      /** Results */
+      results: components["schemas"]["ItemResult"][];
+      /** Done */
+      done: number;
+      /** Refused */
+      refused: number;
+      /**
+       * Pending Storage Deletions
+       * @description After `purge`: stored objects whose removal failed and will be retried
+       * @default 0
+       */
+      pending_storage_deletions: number;
+    };
     /**
      * AggregateUnit
      * @description A unit of one scan's result, listed across scans.
@@ -677,6 +846,27 @@ export interface components {
        * @description The stored field it was read from
        */
       derived_from: string;
+    };
+    /** Blocker */
+    Blocker: {
+      /**
+       * Code
+       * @enum {string}
+       */
+      code:
+        | "protected"
+        | "active_scans"
+        | "not_in_trash"
+        | "in_trash"
+        | "parent_in_trash"
+        | "confirmation";
+      /** Message */
+      message: string;
+      /**
+       * Scan Ids
+       * @description For `active_scans`: the queued or running scans
+       */
+      scan_ids: string[];
     };
     /** Body_upload_snapshot_api_v1_projects__project_id__snapshots_post */
     Body_upload_snapshot_api_v1_projects__project_id__snapshots_post: {
@@ -1112,6 +1302,204 @@ export interface components {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
     };
+    /**
+     * Impact
+     * @description What an action would do before it is done.
+     */
+    Impact: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: "archive" | "unarchive" | "trash" | "restore" | "purge";
+      /** Items */
+      items: components["schemas"]["ItemImpact"][];
+      /** @description Over the allowed items only */
+      totals: components["schemas"]["ImpactCounts"];
+      /** Allowed */
+      allowed: number;
+      /** Refused */
+      refused: number;
+      /**
+       * Confirmation Text
+       * @description For `purge`: the exact text the request must repeat in `confirmation` (the project name, the snapshot source, the scan label, or a phrase naming the number of items)
+       */
+      confirmation_text: string | null;
+    };
+    /**
+     * ImpactCounts
+     * @description Everything an action affects; a record reached twice (a project and one of its scans) is
+     *     counted once.
+     */
+    ImpactCounts: {
+      /**
+       * Projects
+       * @default 0
+       */
+      projects: number;
+      /**
+       * Snapshots
+       * @default 0
+       */
+      snapshots: number;
+      /**
+       * Scans
+       * @default 0
+       */
+      scans: number;
+      scans_by_status: components["schemas"]["ScansByStatus"];
+      /**
+       * Units
+       * @description Location units (alerts merged per location)
+       * @default 0
+       */
+      units: number;
+      /**
+       * Assessments
+       * @description Priority assessments of those units
+       * @default 0
+       */
+      assessments: number;
+      /**
+       * Dossiers
+       * @description Assessments that hold an evidence dossier
+       * @default 0
+       */
+      dossiers: number;
+      /**
+       * Findings
+       * @description Raw alerts of the tools
+       * @default 0
+       */
+      findings: number;
+      /**
+       * Tool Runs
+       * @default 0
+       */
+      tool_runs: number;
+      /**
+       * Reviews
+       * @description Reviewer verdicts of the review sheet
+       * @default 0
+       */
+      reviews: number;
+      /**
+       * Sarif Files
+       * @description Stored SARIF files of the tool runs
+       * @default 0
+       */
+      sarif_files: number;
+      /**
+       * Sarif Bytes
+       * @default 0
+       */
+      sarif_bytes: number;
+      /**
+       * Artifact Files
+       * @description Every stored file of the scans (SARIF, logs, JSON)
+       * @default 0
+       */
+      artifact_files: number;
+      /**
+       * Artifact Bytes
+       * @default 0
+       */
+      artifact_bytes: number;
+      /**
+       * Archives
+       * @description Stored source archives of the snapshots
+       * @default 0
+       */
+      archives: number;
+      /**
+       * Archive Bytes
+       * @default 0
+       */
+      archive_bytes: number;
+      /**
+       * Shared Archives
+       * @description Archives another remaining snapshot also uses: they are kept
+       * @default 0
+       */
+      shared_archives: number;
+    };
+    /** ImpactRequest */
+    ImpactRequest: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action: "archive" | "unarchive" | "trash" | "restore" | "purge";
+      /** Items */
+      items: components["schemas"]["ItemRef"][];
+    };
+    /** ItemImpact */
+    ItemImpact: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "project" | "snapshot" | "scan";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Found */
+      found: boolean;
+      /**
+       * Label
+       * @description Project name, snapshot source or scan label
+       */
+      label: string | null;
+      /** Project Id */
+      project_id: string | null;
+      /** Project Name */
+      project_name: string | null;
+      lifecycle: components["schemas"]["LifecycleRead"] | null;
+      /** Allowed */
+      allowed: boolean;
+      /** Blockers */
+      blockers: components["schemas"]["Blocker"][];
+      counts: components["schemas"]["ImpactCounts"];
+    };
+    /** ItemRef */
+    ItemRef: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "project" | "snapshot" | "scan";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
+    /** ItemResult */
+    ItemResult: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "project" | "snapshot" | "scan";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Label */
+      label: string | null;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "done" | "unchanged" | "refused" | "not_found";
+      /** Detail */
+      detail: string | null;
+      /** Blockers */
+      blockers: components["schemas"]["Blocker"][];
+    };
     /** LatestScanRead */
     LatestScanRead: {
       /**
@@ -1138,6 +1526,40 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+    };
+    /**
+     * LifecycleRead
+     * @description Where a record stands: its own state timestamps, its effective state and its protection.
+     */
+    LifecycleRead: {
+      /**
+       * State
+       * @description Effective state: `trashed` when it or a record it belongs to is in the trash, else `archived` when it or one of them is archived, else `active`
+       * @enum {string}
+       */
+      state: "active" | "archived" | "trashed";
+      /**
+       * Archived At
+       * @description When this record itself was archived
+       */
+      archived_at: string | null;
+      /**
+       * Trashed At
+       * @description When this record itself went to the trash
+       */
+      trashed_at: string | null;
+      /**
+       * Held By
+       * @description The record that makes this one archived or trashed, when not itself
+       */
+      held_by: ("project" | "snapshot") | null;
+      /**
+       * Protection
+       * @description The project's protection, which every snapshot and scan of it inherits
+       */
+      protection: ("research" | "user") | null;
+      /** Protection Reason */
+      protection_reason: string | null;
     };
     /** Liveness */
     Liveness: {
@@ -1310,6 +1732,33 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+      /**
+       * Archived At
+       * @description Archived: hidden from default lists and statistics, restorable
+       */
+      archived_at: string | null;
+      /**
+       * Trashed At
+       * @description In the trash: hidden everywhere except the trash, restorable
+       */
+      trashed_at: string | null;
+      /**
+       * Protection
+       * @description research: the thesis's experiment data (set by migration, fixed); user: set by the user. A protected project and its contents cannot be trashed or deleted
+       */
+      protection: ("research" | "user") | null;
+      /** Protection Reason */
+      protection_reason: string | null;
+    };
+    /** ProtectionUpdate */
+    ProtectionUpdate: {
+      /**
+       * Protection
+       * @description `user` to protect the project, null to remove a user protection; the research protection cannot be set or removed through the API
+       */
+      protection: "user" | null;
+      /** Reason */
+      reason?: string | null;
     };
     /** Readiness */
     Readiness: {
@@ -2034,6 +2483,7 @@ export interface components {
       counts: components["schemas"]["UnitCounts"] | null;
       /** @description None for a scan without a result */
       verdicts: components["schemas"]["VerdictCounts"] | null;
+      lifecycle: components["schemas"]["LifecycleRead"];
     };
     /**
      * ScanListPage
@@ -2195,6 +2645,8 @@ export interface components {
        * @enum {string}
        */
       review_order: "queue" | "evidence" | "placement";
+      /** @description Archived or in the trash (with its snapshot and project), and the project's protection */
+      lifecycle?: components["schemas"]["LifecycleRead"] | null;
     };
     /**
      * ScanReport
@@ -2329,6 +2781,52 @@ export interface components {
       /** Cancelled */
       cancelled: number;
     };
+    /** ScansByStatus */
+    ScansByStatus: {
+      /**
+       * Queued
+       * @default 0
+       */
+      queued: number;
+      /**
+       * Running
+       * @default 0
+       */
+      running: number;
+      /**
+       * Completed
+       * @default 0
+       */
+      completed: number;
+      /**
+       * Partial
+       * @default 0
+       */
+      partial: number;
+      /**
+       * Failed
+       * @default 0
+       */
+      failed: number;
+      /**
+       * Interrupted
+       * @default 0
+       */
+      interrupted: number;
+      /**
+       * Cancelled
+       * @default 0
+       */
+      cancelled: number;
+    };
+    /** SingleActionRequest */
+    SingleActionRequest: {
+      /**
+       * Confirmation
+       * @description For `purge`: the impact preview's `confirmation_text`, typed by the user
+       */
+      confirmation?: string | null;
+    };
     /**
      * SnapshotListItem
      * @description A source snapshot of a project: what was scanned, and how often.
@@ -2373,6 +2871,7 @@ export interface components {
       /** Scan Count */
       scan_count: number;
       latest_scan: components["schemas"]["LatestScanRead"] | null;
+      lifecycle: components["schemas"]["LifecycleRead"];
     };
     /**
      * SnapshotPage
@@ -2492,6 +2991,62 @@ export interface components {
        * @description For a partial run: the files its stored SARIF says it did not analyse (tool execution notifications); None when the run completed or its log names none
        */
       unanalysed_files?: string[] | null;
+    };
+    /** TrashItem */
+    TrashItem: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "project" | "snapshot" | "scan";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Project Name */
+      project_name: string;
+      /**
+       * Trashed At
+       * Format: date-time
+       */
+      trashed_at: string;
+      /**
+       * Inside Trash
+       * @description Its project (or snapshot) is in the trash too: restore that first
+       */
+      inside_trash: boolean;
+      /**
+       * Snapshots
+       * @description Snapshots it holds (a project), else 0
+       */
+      snapshots: number;
+      /**
+       * Scans
+       * @description Scans it holds (a project or snapshot), else 1
+       */
+      scans: number;
+    };
+    /**
+     * TrashPage
+     * @description Records in the trash, most recently trashed first.
+     */
+    TrashPage: {
+      /** Items */
+      items: components["schemas"]["TrashItem"][];
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
     };
     /**
      * UnitAssumptions
@@ -3111,6 +3666,10 @@ export interface operations {
       query?: {
         /** @description Case-insensitive substring match */
         q?: string | null;
+        /** @description `active` (default): projects in use; `archived`: archived ones; `trashed`: those in the trash */
+        state?: "active" | "archived" | "trashed";
+        /** @description Also list and count archived records (hidden by default); records in the trash are never included */
+        include_archived?: boolean;
         /** @description Maximum number of items to return */
         limit?: number;
         /** @description Number of items to skip */
@@ -3237,6 +3796,8 @@ export interface operations {
         q?: string | null;
         /** @description `-created_at` (default): newest first; `created_at`: oldest first */
         sort?: "-created_at" | "created_at";
+        /** @description Also list and count archived records (hidden by default); records in the trash are never included */
+        include_archived?: boolean;
         /** @description Maximum number of items to return */
         limit?: number;
         /** @description Number of items to skip */
@@ -3866,6 +4427,8 @@ export interface operations {
         q?: string | null;
         /** @description `-created_at` (default): newest first; `created_at`: oldest first */
         sort?: "-created_at" | "created_at";
+        /** @description Also list and count archived records (hidden by default); records in the trash are never included */
+        include_archived?: boolean;
         /** @description Maximum number of items to return */
         limit?: number;
         /** @description Number of items to skip */
@@ -3910,6 +4473,8 @@ export interface operations {
     parameters: {
       query?: {
         project_id?: string | null;
+        /** @description Also list and count archived records (hidden by default); records in the trash are never included */
+        include_archived?: boolean;
       };
       header?: never;
       path?: never;
@@ -3949,6 +4514,8 @@ export interface operations {
   list_project_snapshots_api_v1_projects__project_id__snapshots_get: {
     parameters: {
       query?: {
+        /** @description Also list and count archived records (hidden by default); records in the trash are never included */
+        include_archived?: boolean;
         /** @description Maximum number of items to return */
         limit?: number;
         /** @description Number of items to skip */
@@ -4068,6 +4635,8 @@ export interface operations {
         project_id?: string | null;
         /** @description Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404 */
         profile?: string[] | null;
+        /** @description Also list and count archived records (hidden by default); records in the trash are never included */
+        include_archived?: boolean;
       };
       header?: never;
       path?: never;
@@ -4132,6 +4701,8 @@ export interface operations {
           ("confirmed" | "false_positive" | "uncertain" | "unreviewed") | null;
         /** @description Case-insensitive substring match */
         q?: string | null;
+        /** @description Also list and count archived records (hidden by default); records in the trash are never included */
+        include_archived?: boolean;
         /** @description Maximum number of items to return */
         limit?: number;
         /** @description Number of items to skip */
@@ -4289,6 +4860,267 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_impact_api_v1_data__collection___item_id__impact_get: {
+    parameters: {
+      query?: {
+        /** @description The action to preview */
+        action?: "archive" | "unarchive" | "trash" | "restore" | "purge";
+      };
+      header?: never;
+      path: {
+        collection: "projects" | "snapshots" | "scans";
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Impact"];
+        };
+      };
+      /** @description No such record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Refused: protected, in use or in the wrong state */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_selection_api_v1_data_impact_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImpactRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Impact"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  act_on_one_api_v1_data__collection___item_id___action__post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        collection: "projects" | "snapshots" | "scans";
+        item_id: string;
+        action: "archive" | "unarchive" | "trash" | "restore" | "purge";
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["SingleActionRequest"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActionResult"];
+        };
+      };
+      /** @description No such record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Refused: protected, in use or in the wrong state */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  act_on_selection_api_v1_data_actions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ActionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActionResult"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_trash_api_v1_data_trash_get: {
+    parameters: {
+      query?: {
+        /** @description Maximum number of items to return */
+        limit?: number;
+        /** @description Number of items to skip */
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrashPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_protection_api_v1_projects__project_id__protection_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProtectionUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectRead"];
+        };
+      };
+      /** @description Project not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Research protection, or in the trash */
+      409: {
         headers: {
           [name: string]: unknown;
         };

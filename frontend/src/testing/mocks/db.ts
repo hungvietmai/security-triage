@@ -168,6 +168,10 @@ export function makeProject(overrides: Partial<Project> = {}): Project {
     name: `Dự án ${sequence}`,
     description: null,
     created_at: new Date(Date.now() - sequence * 60_000).toISOString(),
+    archived_at: null,
+    trashed_at: null,
+    protection: null,
+    protection_reason: null,
     ...overrides,
   };
 }

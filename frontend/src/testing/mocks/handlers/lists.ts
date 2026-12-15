@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { env } from "@/config/env";
 import { db } from "@/testing/mocks/db";
+import { ACTIVE_LIFECYCLE } from "@/testing/mocks/lifecycle-data";
 import { listsDb, NO_VERDICTS } from "@/testing/mocks/lists-data";
 import {
   countedScans,
@@ -62,6 +63,7 @@ function toItem(scan: Scan): ScanListItem {
     finished_at: scan.finished_at,
     error_message: scan.error_message,
     retry_of: listsDb.retryOf[scan.id] ?? null,
+    lifecycle: scan.lifecycle ?? ACTIVE_LIFECYCLE,
     snapshot: {
       id: scan.snapshot.id,
       status: scan.snapshot.status,

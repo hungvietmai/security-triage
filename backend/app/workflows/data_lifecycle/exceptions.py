@@ -1,0 +1,24 @@
+from app.core.exceptions import ConflictError, NotFoundError
+
+
+class ItemNotFound(NotFoundError):
+    detail = "Không tìm thấy mục này"
+
+
+class ActionRefused(ConflictError):
+    """An archive, trash, restore or permanent deletion the record's state does not allow."""
+
+    detail = "Không thực hiện được thao tác này với mục đã chọn"
+
+
+class RecordClosed(ConflictError):
+    """New data for a record that is archived or in the trash."""
+
+    detail = "Mục này đang được lưu trữ hoặc ở Thùng rác"
+
+
+class ProtectionLocked(ConflictError):
+    detail = (
+        "Bảo vệ «nghiên cứu» do migration đặt cho dữ liệu thực nghiệm của đề án; "
+        "không thể đổi hay bỏ qua API"
+    )

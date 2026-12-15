@@ -104,7 +104,7 @@
           "projects"
         ],
         "summary": "List Projects",
-        "description": "Newest first by default; `q` matches name or description.",
+        "description": "Newest first by default; `q` matches name or description. Archived projects are listed\nonly with `include_archived=true` or `state=archived`, trashed ones only with\n`state=trashed`.",
         "operationId": "list_projects_api_v1_projects_get",
         "parameters": [
           {
@@ -126,6 +126,35 @@
               "title": "Q"
             },
             "description": "Case-insensitive substring match"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "archived",
+                "trashed"
+              ],
+              "type": "string",
+              "description": "`active` (default): projects in use; `archived`: archived ones; `trashed`: those in the trash",
+              "default": "active",
+              "title": "State"
+            },
+            "description": "`active` (default): projects in use; `archived`: archived ones; `trashed`: those in the trash"
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list and count archived records (hidden by default); records in the trash are never included",
+              "default": false,
+              "title": "Include Archived"
+            },
+            "description": "Also list and count archived records (hidden by default); records in the trash are never included"
           },
           {
             "name": "limit",
@@ -425,6 +454,18 @@
               "title": "Sort"
             },
             "description": "`-created_at` (default): newest first; `created_at`: oldest first"
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list and count archived records (hidden by default); records in the trash are never included",
+              "default": false,
+              "title": "Include Archived"
+            },
+            "description": "Also list and count archived records (hidden by default); records in the trash are never included"
           },
           {
             "name": "limit",
@@ -1443,6 +1484,18 @@
             "description": "`-created_at` (default): newest first; `created_at`: oldest first"
           },
           {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list and count archived records (hidden by default); records in the trash are never included",
+              "default": false,
+              "title": "Include Archived"
+            },
+            "description": "Also list and count archived records (hidden by default); records in the trash are never included"
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -1529,6 +1582,18 @@
               ],
               "title": "Project Id"
             }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list and count archived records (hidden by default); records in the trash are never included",
+              "default": false,
+              "title": "Include Archived"
+            },
+            "description": "Also list and count archived records (hidden by default); records in the trash are never included"
           }
         ],
         "responses": {
@@ -1587,6 +1652,18 @@
               "format": "uuid",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list and count archived records (hidden by default); records in the trash are never included",
+              "default": false,
+              "title": "Include Archived"
+            },
+            "description": "Also list and count archived records (hidden by default); records in the trash are never included"
           },
           {
             "name": "limit",
@@ -1799,6 +1876,18 @@
               "title": "Profile"
             },
             "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404"
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list and count archived records (hidden by default); records in the trash are never included",
+              "default": false,
+              "title": "Include Archived"
+            },
+            "description": "Also list and count archived records (hidden by default); records in the trash are never included"
           }
         ],
         "responses": {
@@ -2036,6 +2125,18 @@
               "title": "Q"
             },
             "description": "Case-insensitive substring match"
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list and count archived records (hidden by default); records in the trash are never included",
+              "default": false,
+              "title": "Include Archived"
+            },
+            "description": "Also list and count archived records (hidden by default); records in the trash are never included"
           },
           {
             "name": "limit",
@@ -2298,10 +2399,526 @@
           }
         }
       }
+    },
+    "/api/v1/data/{collection}/{item_id}/impact": {
+      "get": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Get Impact",
+        "description": "What archiving, trashing, restoring or deleting one project, snapshot or scan affects:\nsnapshots, scans by state, units, assessments, evidence dossiers, raw alerts, tool runs,\nreviewer verdicts, stored SARIF and other files, source archives (and whether another\nsnapshot still uses one), and what blocks the action. Changes nothing.",
+        "operationId": "get_impact_api_v1_data__collection___item_id__impact_get",
+        "parameters": [
+          {
+            "name": "collection",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "projects",
+                "snapshots",
+                "scans"
+              ],
+              "type": "string",
+              "title": "Collection"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "archive",
+                "unarchive",
+                "trash",
+                "restore",
+                "purge"
+              ],
+              "type": "string",
+              "description": "The action to preview",
+              "default": "trash",
+              "title": "Action"
+            },
+            "description": "The action to preview"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Impact"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Refused: protected, in use or in the wrong state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/impact": {
+      "post": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Preview Selection",
+        "description": "The impact preview of a selection (up to 200 records); a record reached twice is counted\nonce in `totals`. For `purge` it returns `confirmation_text`.",
+        "operationId": "preview_selection_api_v1_data_impact_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpactRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Impact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/{collection}/{item_id}/{action}": {
+      "post": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Act On One",
+        "description": "Archive, unarchive, trash, restore or permanently delete (`purge`) one record.\n\nTrash and purge refuse protected data and anything with a queued or running scan (409, with\nthe reasons); purge needs a record in the trash and `confirmation` equal to the preview's\n`confirmation_text`. Archive is allowed for protected data.",
+        "operationId": "act_on_one_api_v1_data__collection___item_id___action__post",
+        "parameters": [
+          {
+            "name": "collection",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "projects",
+                "snapshots",
+                "scans"
+              ],
+              "type": "string",
+              "title": "Collection"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "archive",
+                "unarchive",
+                "trash",
+                "restore",
+                "purge"
+              ],
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SingleActionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Refused: protected, in use or in the wrong state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/actions": {
+      "post": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Act On Selection",
+        "description": "One action over a selection (up to 200 records). Allowed records are changed together;\neach refused one is reported with its reasons and left unchanged.",
+        "operationId": "act_on_selection_api_v1_data_actions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/trash": {
+      "get": {
+        "tags": [
+          "data"
+        ],
+        "summary": "List Trash",
+        "description": "Projects, snapshots and scans in the trash, most recently trashed first. A record inside\nanother record in the trash (`inside_trash`) is restored with it, or after it.",
+        "operationId": "list_trash_api_v1_data_trash_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Maximum number of items to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of items to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of items to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of items to skip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrashPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/protection": {
+      "put": {
+        "tags": [
+          "data"
+        ],
+        "summary": "Set Protection",
+        "description": "Protect a project (`user`) or remove a user protection (null). A protected project and\neverything in it cannot be trashed or deleted; it can still be archived. The research\nprotection of the thesis data is set by migration 0014 and is not changed here.",
+        "operationId": "set_protection_api_v1_projects__project_id__protection_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Research protection, or in the trash",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActionRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "unarchive",
+              "trash",
+              "restore",
+              "purge"
+            ],
+            "title": "Action"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemRef"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Items"
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation",
+            "description": "For `purge`: the impact preview's `confirmation_text`, typed by the user"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "items"
+        ],
+        "title": "ActionRequest"
+      },
+      "ActionResult": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "unarchive",
+              "trash",
+              "restore",
+              "purge"
+            ],
+            "title": "Action"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ItemResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "refused": {
+            "type": "integer",
+            "title": "Refused"
+          },
+          "pending_storage_deletions": {
+            "type": "integer",
+            "title": "Pending Storage Deletions",
+            "description": "After `purge`: stored objects whose removal failed and will be retried",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "results",
+          "done",
+          "refused",
+          "pending_storage_deletions"
+        ],
+        "title": "ActionResult"
+      },
       "AggregateUnit": {
         "properties": {
           "id": {
@@ -2638,6 +3255,42 @@
         ],
         "title": "AssumptionItem",
         "description": "One typed assumption or gap, and the stored field or command word it comes from."
+      },
+      "Blocker": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "protected",
+              "active_scans",
+              "not_in_trash",
+              "in_trash",
+              "parent_in_trash",
+              "confirmation"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "scan_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Scan Ids",
+            "description": "For `active_scans`: the queued or running scans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "scan_ids"
+        ],
+        "title": "Blocker"
       },
       "Body_upload_snapshot_api_v1_projects__project_id__snapshots_post": {
         "properties": {
@@ -3673,6 +4326,399 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "Impact": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "unarchive",
+              "trash",
+              "restore",
+              "purge"
+            ],
+            "title": "Action"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemImpact"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/ImpactCounts",
+            "description": "Over the allowed items only"
+          },
+          "allowed": {
+            "type": "integer",
+            "title": "Allowed"
+          },
+          "refused": {
+            "type": "integer",
+            "title": "Refused"
+          },
+          "confirmation_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation Text",
+            "description": "For `purge`: the exact text the request must repeat in `confirmation` (the project name, the snapshot source, the scan label, or a phrase naming the number of items)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "items",
+          "totals",
+          "allowed",
+          "refused",
+          "confirmation_text"
+        ],
+        "title": "Impact",
+        "description": "What an action would do before it is done."
+      },
+      "ImpactCounts": {
+        "properties": {
+          "projects": {
+            "type": "integer",
+            "title": "Projects",
+            "default": 0
+          },
+          "snapshots": {
+            "type": "integer",
+            "title": "Snapshots",
+            "default": 0
+          },
+          "scans": {
+            "type": "integer",
+            "title": "Scans",
+            "default": 0
+          },
+          "scans_by_status": {
+            "$ref": "#/components/schemas/ScansByStatus"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units",
+            "description": "Location units (alerts merged per location)",
+            "default": 0
+          },
+          "assessments": {
+            "type": "integer",
+            "title": "Assessments",
+            "description": "Priority assessments of those units",
+            "default": 0
+          },
+          "dossiers": {
+            "type": "integer",
+            "title": "Dossiers",
+            "description": "Assessments that hold an evidence dossier",
+            "default": 0
+          },
+          "findings": {
+            "type": "integer",
+            "title": "Findings",
+            "description": "Raw alerts of the tools",
+            "default": 0
+          },
+          "tool_runs": {
+            "type": "integer",
+            "title": "Tool Runs",
+            "default": 0
+          },
+          "reviews": {
+            "type": "integer",
+            "title": "Reviews",
+            "description": "Reviewer verdicts of the review sheet",
+            "default": 0
+          },
+          "sarif_files": {
+            "type": "integer",
+            "title": "Sarif Files",
+            "description": "Stored SARIF files of the tool runs",
+            "default": 0
+          },
+          "sarif_bytes": {
+            "type": "integer",
+            "title": "Sarif Bytes",
+            "default": 0
+          },
+          "artifact_files": {
+            "type": "integer",
+            "title": "Artifact Files",
+            "description": "Every stored file of the scans (SARIF, logs, JSON)",
+            "default": 0
+          },
+          "artifact_bytes": {
+            "type": "integer",
+            "title": "Artifact Bytes",
+            "default": 0
+          },
+          "archives": {
+            "type": "integer",
+            "title": "Archives",
+            "description": "Stored source archives of the snapshots",
+            "default": 0
+          },
+          "archive_bytes": {
+            "type": "integer",
+            "title": "Archive Bytes",
+            "default": 0
+          },
+          "shared_archives": {
+            "type": "integer",
+            "title": "Shared Archives",
+            "description": "Archives another remaining snapshot also uses: they are kept",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "projects",
+          "snapshots",
+          "scans",
+          "scans_by_status",
+          "units",
+          "assessments",
+          "dossiers",
+          "findings",
+          "tool_runs",
+          "reviews",
+          "sarif_files",
+          "sarif_bytes",
+          "artifact_files",
+          "artifact_bytes",
+          "archives",
+          "archive_bytes",
+          "shared_archives"
+        ],
+        "title": "ImpactCounts",
+        "description": "Everything an action affects; a record reached twice (a project and one of its scans) is\ncounted once."
+      },
+      "ImpactRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "unarchive",
+              "trash",
+              "restore",
+              "purge"
+            ],
+            "title": "Action"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemRef"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "items"
+        ],
+        "title": "ImpactRequest"
+      },
+      "ItemImpact": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "project",
+              "snapshot",
+              "scan"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "found": {
+            "type": "boolean",
+            "title": "Found"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Project name, snapshot source or scan label"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name"
+          },
+          "lifecycle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "blockers": {
+            "items": {
+              "$ref": "#/components/schemas/Blocker"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ImpactCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "found",
+          "label",
+          "project_id",
+          "project_name",
+          "lifecycle",
+          "allowed",
+          "blockers",
+          "counts"
+        ],
+        "title": "ItemImpact"
+      },
+      "ItemRef": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "project",
+              "snapshot",
+              "scan"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "ItemRef"
+      },
+      "ItemResult": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "project",
+              "snapshot",
+              "scan"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "done",
+              "unchanged",
+              "refused",
+              "not_found"
+            ],
+            "title": "Outcome"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "blockers": {
+            "items": {
+              "$ref": "#/components/schemas/Blocker"
+            },
+            "type": "array",
+            "title": "Blockers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "label",
+          "outcome",
+          "detail",
+          "blockers"
+        ],
+        "title": "ItemResult"
+      },
       "LatestScanRead": {
         "properties": {
           "id": {
@@ -3718,6 +4764,100 @@
           "created_at"
         ],
         "title": "LatestScanRead"
+      },
+      "LifecycleRead": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived",
+              "trashed"
+            ],
+            "title": "State",
+            "description": "Effective state: `trashed` when it or a record it belongs to is in the trash, else `archived` when it or one of them is archived, else `active`"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At",
+            "description": "When this record itself was archived"
+          },
+          "trashed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trashed At",
+            "description": "When this record itself went to the trash"
+          },
+          "held_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "project",
+                  "snapshot"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held By",
+            "description": "The record that makes this one archived or trashed, when not itself"
+          },
+          "protection": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "research",
+                  "user"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protection",
+            "description": "The project's protection, which every snapshot and scan of it inherits"
+          },
+          "protection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protection Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "archived_at",
+          "trashed_at",
+          "held_by",
+          "protection",
+          "protection_reason"
+        ],
+        "title": "LifecycleRead",
+        "description": "Where a record stands: its own state timestamps, its effective state and its protection."
       },
       "Liveness": {
         "properties": {
@@ -4077,6 +5217,59 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At",
+            "description": "Archived: hidden from default lists and statistics, restorable"
+          },
+          "trashed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trashed At",
+            "description": "In the trash: hidden everywhere except the trash, restorable"
+          },
+          "protection": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "research",
+                  "user"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protection",
+            "description": "research: the thesis's experiment data (set by migration, fixed); user: set by the user. A protected project and its contents cannot be trashed or deleted"
+          },
+          "protection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protection Reason"
           }
         },
         "type": "object",
@@ -4084,9 +5277,48 @@
           "id",
           "name",
           "description",
-          "created_at"
+          "created_at",
+          "archived_at",
+          "trashed_at",
+          "protection",
+          "protection_reason"
         ],
         "title": "ProjectRead"
+      },
+      "ProtectionUpdate": {
+        "properties": {
+          "protection": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "user"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protection",
+            "description": "`user` to protect the project, null to remove a user protection; the research protection cannot be set or removed through the API"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "protection"
+        ],
+        "title": "ProtectionUpdate"
       },
       "Readiness": {
         "properties": {
@@ -5476,6 +6708,9 @@
               }
             ],
             "description": "None for a scan without a result"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/LifecycleRead"
           }
         },
         "type": "object",
@@ -5492,7 +6727,8 @@
           "retry_of",
           "snapshot",
           "counts",
-          "verdicts"
+          "verdicts",
+          "lifecycle"
         ],
         "title": "ScanListItem",
         "description": "One scan in a list. Counts are present only for a scan that holds a result."
@@ -5826,6 +7062,17 @@
             ],
             "title": "Review Order",
             "description": "Default order of the unit list: 'evidence' for a profile that names one (multi-cwe-v0.14), else 'queue'"
+          },
+          "lifecycle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Archived or in the trash (with its snapshot and project), and the project's protection"
           }
         },
         "type": "object",
@@ -6155,6 +7402,76 @@
         ],
         "title": "ScanStatusCounts"
       },
+      "ScansByStatus": {
+        "properties": {
+          "queued": {
+            "type": "integer",
+            "title": "Queued",
+            "default": 0
+          },
+          "running": {
+            "type": "integer",
+            "title": "Running",
+            "default": 0
+          },
+          "completed": {
+            "type": "integer",
+            "title": "Completed",
+            "default": 0
+          },
+          "partial": {
+            "type": "integer",
+            "title": "Partial",
+            "default": 0
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "default": 0
+          },
+          "interrupted": {
+            "type": "integer",
+            "title": "Interrupted",
+            "default": 0
+          },
+          "cancelled": {
+            "type": "integer",
+            "title": "Cancelled",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "queued",
+          "running",
+          "completed",
+          "partial",
+          "failed",
+          "interrupted",
+          "cancelled"
+        ],
+        "title": "ScansByStatus"
+      },
+      "SingleActionRequest": {
+        "properties": {
+          "confirmation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation",
+            "description": "For `purge`: the impact preview's `confirmation_text`, typed by the user"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SingleActionRequest"
+      },
       "SnapshotListItem": {
         "properties": {
           "id": {
@@ -6278,6 +7595,9 @@
                 "type": "null"
               }
             ]
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/LifecycleRead"
           }
         },
         "type": "object",
@@ -6295,7 +7615,8 @@
           "error_message",
           "created_at",
           "scan_count",
-          "latest_scan"
+          "latest_scan",
+          "lifecycle"
         ],
         "title": "SnapshotListItem",
         "description": "A source snapshot of a project: what was scanned, and how often."
@@ -6622,6 +7943,102 @@
           "error_message"
         ],
         "title": "ToolRunRead"
+      },
+      "TrashItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "project",
+              "snapshot",
+              "scan"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "trashed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Trashed At"
+          },
+          "inside_trash": {
+            "type": "boolean",
+            "title": "Inside Trash",
+            "description": "Its project (or snapshot) is in the trash too: restore that first"
+          },
+          "snapshots": {
+            "type": "integer",
+            "title": "Snapshots",
+            "description": "Snapshots it holds (a project), else 0"
+          },
+          "scans": {
+            "type": "integer",
+            "title": "Scans",
+            "description": "Scans it holds (a project or snapshot), else 1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "label",
+          "project_id",
+          "project_name",
+          "trashed_at",
+          "inside_trash",
+          "snapshots",
+          "scans"
+        ],
+        "title": "TrashItem"
+      },
+      "TrashPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrashItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "TrashPage",
+        "description": "Records in the trash, most recently trashed first."
       },
       "UnitAssumptions": {
         "properties": {

@@ -8,16 +8,18 @@ import uuid
 from collections.abc import Collection, Iterable, Sequence
 from typing import Any
 
-from sqlalchemy import and_, case, exists, func, or_, select
+from sqlalchemy import and_, case, exists, func, or_, select, true
 from sqlalchemy.orm import Session
 
 from app.core.filtering import escape_like
+from app.core.lifecycle import shown
 from app.core.pagination import PageParams, PageResult
 from app.features.findings.models import Finding
 from app.features.projects.models import Project
 from app.features.scans.models import SCAN_STATUSES, Scan, ToolRun
 from app.features.sources.models import SourceSnapshot
 from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
+from app.workflows.data_lifecycle import visibility
 from app.workflows.scans import aggregate, service
 from app.workflows.scans.aggregate import RESULT_STATES, ScanRow, Scope
 from app.workflows.scans.families import FAMILY_OF_PROFILE
@@ -61,6 +63,7 @@ def _scan_items(session: Session, rows: Sequence[ScanRow]) -> list[dict[str, Any
     snapshots = _snapshot_summaries(session, [row.snapshot_id for row in rows])
     counts = aggregate.unit_counts(session, rows)
     verdicts = aggregate.verdict_counts(session, rows)
+    lifecycles = visibility.scan_lifecycles(session, [row.id for row in rows])
     return [
         {
             "id": row.id,
@@ -76,6 +79,7 @@ def _scan_items(session: Session, rows: Sequence[ScanRow]) -> list[dict[str, Any
             "snapshot": snapshots[row.snapshot_id],
             "counts": counts.get(row.id),
             "verdicts": verdicts.get(row.id),
+            "lifecycle": lifecycles[row.id],
         }
         for row in rows
     ]
@@ -90,9 +94,12 @@ def list_scans(
     profile: str | None = None,
     search: str | None = None,
     descending: bool = True,
+    include_archived: bool = False,
 ) -> PageResult[dict[str, Any]]:
     """Scans, newest first (`descending=False`: oldest first), with their result counts."""
-    statement = aggregate.scan_rows_statement()
+    statement = aggregate.scan_rows_statement(
+        include_archived=include_archived, project_scoped=project_id is not None
+    )
     if project_id is not None:
         statement = statement.where(SourceSnapshot.project_id == project_id)
     if status is not None:
@@ -123,11 +130,19 @@ def list_scans(
     )
 
 
-def scan_profiles(session: Session, *, project_id: uuid.UUID | None = None) -> list[str]:
+def scan_profiles(
+    session: Session, *, project_id: uuid.UUID | None = None, include_archived: bool = False
+) -> list[str]:
     """The profiles that scans used, for a filter control."""
     statement = (
         select(aggregate.PROFILE)
         .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
+        .join(Project, Project.id == SourceSnapshot.project_id)
+        .where(
+            visibility.scans_shown(
+                include_archived=include_archived, project_scoped=project_id is not None
+            )
+        )
         .distinct()
     )
     if project_id is not None:
@@ -137,7 +152,11 @@ def scan_profiles(session: Session, *, project_id: uuid.UUID | None = None) -> l
 
 
 def snapshot_item(
-    snapshot: SourceSnapshot, *, scan_count: int, latest: dict[str, Any] | None
+    snapshot: SourceSnapshot,
+    *,
+    scan_count: int,
+    latest: dict[str, Any] | None,
+    lifecycle: Any = None,
 ) -> dict[str, Any]:
     return {
         "id": snapshot.id,
@@ -154,17 +173,21 @@ def snapshot_item(
         "created_at": snapshot.created_at,
         "scan_count": scan_count,
         "latest_scan": latest,
+        "lifecycle": lifecycle,
     }
 
 
-def snapshot_items(session: Session, snapshots: Sequence[SourceSnapshot]) -> list[dict[str, Any]]:
+def snapshot_items(
+    session: Session, snapshots: Sequence[SourceSnapshot], *, include_archived: bool = False
+) -> list[dict[str, Any]]:
     ids = [snapshot.id for snapshot in snapshots]
     scans: dict[uuid.UUID, list[dict[str, Any]]] = {}
+    lifecycles = visibility.snapshot_lifecycles(session, ids)
     if ids:
         for row in session.execute(
             select(Scan.id, Scan.snapshot_id, Scan.status, aggregate.PROFILE.label("profile"))
             .add_columns(Scan.created_at)
-            .where(Scan.snapshot_id.in_(ids))
+            .where(Scan.snapshot_id.in_(ids), shown(Scan, include_archived=include_archived))
             .order_by(Scan.created_at.desc(), Scan.id.desc())
         ):
             scans.setdefault(row.snapshot_id, []).append(
@@ -180,15 +203,19 @@ def snapshot_items(session: Session, snapshots: Sequence[SourceSnapshot]) -> lis
             snapshot,
             scan_count=len(scans.get(snapshot.id, [])),
             latest=next(iter(scans.get(snapshot.id, [])), None),
+            lifecycle=lifecycles.get(snapshot.id),
         )
         for snapshot in snapshots
     ]
 
 
 def list_snapshots(
-    session: Session, project_id: uuid.UUID, *, page: PageParams
+    session: Session, project_id: uuid.UUID, *, page: PageParams, include_archived: bool = False
 ) -> PageResult[dict[str, Any]]:
-    statement = select(SourceSnapshot).where(SourceSnapshot.project_id == project_id)
+    statement = select(SourceSnapshot).where(
+        SourceSnapshot.project_id == project_id,
+        visibility.snapshots_shown(include_archived=include_archived, project_scoped=True),
+    )
     total = session.scalar(select(func.count()).select_from(statement.subquery()))
     snapshots = session.scalars(
         statement.order_by(SourceSnapshot.created_at.desc(), SourceSnapshot.id.desc())
@@ -196,28 +223,46 @@ def list_snapshots(
         .offset(page.offset)
     ).all()
     return PageResult(
-        items=snapshot_items(session, snapshots),
+        items=snapshot_items(session, snapshots, include_archived=include_archived),
         total=total or 0,
         limit=page.limit,
         offset=page.offset,
     )
 
 
-def is_known_profile(session: Session, profile: str, *, registered: Iterable[str]) -> bool:
-    """A profile the application registers, or one that a stored scan ran."""
+def is_known_profile(
+    session: Session, profile: str, *, registered: Iterable[str], include_archived: bool = False
+) -> bool:
+    """A profile the application registers, or one that a shown stored scan ran (a scan in the
+    trash, or an archived one without `include_archived`, does not make it known)."""
     if profile in registered:
         return True
-    return bool(session.scalar(select(exists().where(aggregate.PROFILE == profile))))
+    shown = (
+        select(Scan.id)
+        .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
+        .join(Project, Project.id == SourceSnapshot.project_id)
+        .where(
+            aggregate.PROFILE == profile, visibility.scans_shown(include_archived=include_archived)
+        )
+    )
+    return bool(session.scalar(select(exists(shown))))
 
 
 def _scan_states(
-    session: Session, project_id: uuid.UUID | None
+    session: Session, project_id: uuid.UUID | None, *, include_archived: bool = False
 ) -> dict[str | None, dict[str, int]]:
-    """Scans by profile and state. Grouped over a subquery, not on the JSON `PROFILE` expression:
-    PostgreSQL may refuse a `GROUP BY` on an expression whose key is a bound parameter (avoided
-    here, not verified on PostgreSQL)."""
-    scans = select(aggregate.PROFILE.label("profile"), Scan.status.label("status")).join(
-        SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id
+    """Scans shown (data_lifecycle.visibility) by profile and state. Grouped over a subquery, not
+    on the JSON `PROFILE` expression: PostgreSQL may refuse a `GROUP BY` on an expression whose
+    key is a bound parameter (avoided here, not verified on PostgreSQL)."""
+    scans = (
+        select(aggregate.PROFILE.label("profile"), Scan.status.label("status"))
+        .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
+        .join(Project, Project.id == SourceSnapshot.project_id)
+        .where(
+            visibility.scans_shown(
+                include_archived=include_archived, project_scoped=project_id is not None
+            )
+        )
     )
     if project_id is not None:
         scans = scans.where(SourceSnapshot.project_id == project_id)
@@ -253,6 +298,7 @@ def overview(
     scope: Scope = "latest",
     project_id: uuid.UUID | None = None,
     profiles: Collection[str] | None = None,
+    include_archived: bool = False,
 ) -> dict[str, Any]:
     """Counts of projects, snapshots and scans, and of the units of the counted results, for a
     set of profiles or every profile (None), with the same counts for each profile apart
@@ -261,15 +307,28 @@ def overview(
     Results of different profiles are never merged: `by_profile` is computed per profile from the
     same scans, so each entry equals the overview filtered to that profile, and the counts of a
     set are the sums of its entries (except `snapshots_with_result`, which counts each snapshot
-    once).
+    once). Archived records (unless `include_archived`) and records in the trash are left out of
+    every count.
     """
-    projects = select(func.count()).select_from(Project)
-    snapshots = select(func.count()).select_from(SourceSnapshot)
+    scoped = project_id is not None
+    projects = (
+        select(func.count())
+        .select_from(Project)
+        .where(true() if scoped else visibility.projects_shown(include_archived=include_archived))
+    )
+    snapshots = (
+        select(func.count())
+        .select_from(SourceSnapshot)
+        .join(Project, Project.id == SourceSnapshot.project_id)
+        .where(visibility.snapshots_shown(include_archived=include_archived, project_scoped=scoped))
+    )
     if project_id is not None:
         projects = projects.where(Project.id == project_id)
         snapshots = snapshots.where(SourceSnapshot.project_id == project_id)
-    states = _scan_states(session, project_id)
-    results = aggregate.result_scans(session, scope=scope, project_id=project_id)
+    states = _scan_states(session, project_id, include_archived=include_archived)
+    results = aggregate.result_scans(
+        session, scope=scope, project_id=project_id, include_archived=include_archived
+    )
     counts = aggregate.unit_counts(session, results)
     verdicts = aggregate.verdict_counts(session, results)
     by_profile = [
@@ -317,12 +376,19 @@ def list_units(
     tool: Tool | None = None,
     verdict: str | None = None,
     search: str | None = None,
+    include_archived: bool = False,
 ) -> PageResult[dict[str, Any]]:
     """Units of the counted results: review list first, then reference, then the others; each
     by tier, then newest scan, then unit key. Every unit is one unit of one scan's own page; a
     location scanned under two of the profiles (`profiles`, None: every one) is listed once per
-    profile."""
-    scans = aggregate.result_scans(session, scope=scope, project_id=project_id, profiles=profiles)
+    profile. Records hidden by their state are left out."""
+    scans = aggregate.result_scans(
+        session,
+        scope=scope,
+        project_id=project_id,
+        profiles=profiles,
+        include_archived=include_archived,
+    )
     by_id = {scan.id: scan for scan in scans}
     current = aggregate.latest_reviews([scan.id for scan in scans] if scans else [])
     statement = (

@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.core.pagination import Page
+from app.workflows.data_lifecycle.schemas import LifecycleRead
 from app.workflows.scans.schemas import ScanStatus, UnitSummary
 
 Verdict = Literal["confirmed", "false_positive", "uncertain"]
@@ -82,6 +83,7 @@ class ScanListItem(BaseModel):
         "cancelled)"
     )
     verdicts: VerdictCounts | None = Field(description="None for a scan without a result")
+    lifecycle: LifecycleRead
 
 
 class ScanListPage(Page[ScanListItem]):
@@ -114,6 +116,7 @@ class SnapshotListItem(BaseModel):
     created_at: datetime
     scan_count: int
     latest_scan: LatestScanRead | None
+    lifecycle: LifecycleRead
 
 
 class SnapshotPage(Page[SnapshotListItem]):

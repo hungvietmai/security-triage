@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.database import SessionDep, get_or_raise
 from app.core.exceptions import ErrorResponse
 from app.core.filtering import SearchQuery
+from app.core.lifecycle import IncludeArchived
 from app.core.pagination import PageParamsDep, PageResult
 from app.features.projects.dependencies import ProjectDep
 from app.features.projects.exceptions import ProjectNotFound
@@ -56,15 +57,21 @@ def _project(session: SessionDep, project_id: uuid.UUID | None) -> uuid.UUID | N
     return project_id
 
 
-def _profiles(session: SessionDep, profiles: list[str] | None) -> list[str] | None:
+def _profiles(
+    session: SessionDep, profiles: list[str] | None, *, include_archived: bool = False
+) -> list[str] | None:
     """The profiles statistics are limited to, sorted and each named once; every one must be
-    registered or used by a stored scan (404 otherwise). None: every profile."""
+    registered or used by a stored scan that is shown (not in the trash; archived only with
+    `include_archived`), 404 otherwise. None: every profile."""
     if profiles is None:
         return None
     names = sorted(set(profiles))
     registered = get_settings().scan_profiles
     if not all(
-        listing_service.is_known_profile(session, name, registered=registered) for name in names
+        listing_service.is_known_profile(
+            session, name, registered=registered, include_archived=include_archived
+        )
+        for name in names
     ):
         raise ScanProfileNotFound()
     return names
@@ -79,6 +86,7 @@ def list_scans(
     profile: ProfileFilter = None,
     q: SearchQuery = None,
     sort: ScanSort = "-created_at",
+    include_archived: IncludeArchived = False,
 ) -> ScanListPage:
     """Every scan, newest first, with its project, snapshot and, for a scan with a result, its
     units by list and its reviewer verdicts (counted as on the scan page).
@@ -94,14 +102,21 @@ def list_scans(
             profile=profile,
             search=q,
             descending=sort == "-created_at",
+            include_archived=include_archived,
         )
     )
 
 
 @router.get("/scan-profiles", response_model=list[str], responses=NOT_FOUND)
-def list_scan_profiles(session: SessionDep, project_id: uuid.UUID | None = None) -> list[str]:
+def list_scan_profiles(
+    session: SessionDep,
+    project_id: uuid.UUID | None = None,
+    include_archived: IncludeArchived = False,
+) -> list[str]:
     """The profiles stored scans used, sorted; for a filter control."""
-    return listing_service.scan_profiles(session, project_id=_project(session, project_id))
+    return listing_service.scan_profiles(
+        session, project_id=_project(session, project_id), include_archived=include_archived
+    )
 
 
 @router.get("/projects/{project_id}/scans", response_model=ScanListPage, responses=NOT_FOUND)
@@ -113,6 +128,7 @@ def list_project_scans(
     profile: ProfileFilter = None,
     q: SearchQuery = None,
     sort: ScanSort = "-created_at",
+    include_archived: IncludeArchived = False,
 ) -> ScanListPage:
     """The project's scans, newest first; as `GET /scans?project_id=`."""
     return ScanListPage.from_result(
@@ -124,17 +140,25 @@ def list_project_scans(
             profile=profile,
             search=q,
             descending=sort == "-created_at",
+            include_archived=include_archived,
         )
     )
 
 
 @router.get("/projects/{project_id}/snapshots", response_model=SnapshotPage, responses=NOT_FOUND)
 def list_project_snapshots(
-    project: ProjectDep, session: SessionDep, page: PageParamsDep
+    project: ProjectDep,
+    session: SessionDep,
+    page: PageParamsDep,
+    include_archived: IncludeArchived = False,
 ) -> SnapshotPage:
     """The project's source snapshots (npm package versions, GitHub commits and uploads), newest
     first, each with its number of scans and its latest scan."""
-    return SnapshotPage.from_result(listing_service.list_snapshots(session, project.id, page=page))
+    return SnapshotPage.from_result(
+        listing_service.list_snapshots(
+            session, project.id, page=page, include_archived=include_archived
+        )
+    )
 
 
 @router.get("/overview", response_model=Overview, responses=NOT_FOUND)
@@ -143,6 +167,7 @@ def get_overview(
     scope: ScopeQuery = "latest",
     project_id: uuid.UUID | None = None,
     profile: CountedProfiles = None,
+    include_archived: IncludeArchived = False,
 ) -> Overview:
     """Counts of projects, snapshots and scans by state, and the units of the counted results by
     list with the reviewer verdicts on them. `project_id` limits every count to one project,
@@ -153,7 +178,8 @@ def get_overview(
             session,
             scope=scope,
             project_id=_project(session, project_id),
-            profiles=_profiles(session, profile),
+            profiles=_profiles(session, profile, include_archived=include_archived),
+            include_archived=include_archived,
         )
     )
 
@@ -174,6 +200,7 @@ def list_units(
     tool: Tool | None = None,
     verdict: VerdictFilter | None = None,
     q: SearchQuery = None,
+    include_archived: IncludeArchived = False,
 ) -> AggregateUnitPage:
     """Location units of many scans' results with their scan and current verdict: the review list
     first, then the reference list, then filtered and out-of-scope units; each by tier, newest
@@ -186,13 +213,14 @@ def list_units(
         page=page,
         scope=scope,
         project_id=_project(session, project_id),
-        profiles=_profiles(session, profile),
+        profiles=_profiles(session, profile, include_archived=include_archived),
         bucket=list_name,
         family=family,
         tier=tier,
         tool=tool,
         verdict=verdict,
         search=q,
+        include_archived=include_archived,
     )
     return AggregateUnitPage.from_result(
         PageResult(

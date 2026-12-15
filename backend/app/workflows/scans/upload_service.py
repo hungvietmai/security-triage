@@ -6,6 +6,7 @@ its SHA-256 and the provenance kind `user_upload`. Uploading the same bytes to t
 again returns the existing snapshot. A scan of it is requested with the source kind `snapshot`.
 """
 
+import logging
 import shutil
 import tempfile
 import uuid
@@ -19,12 +20,15 @@ from sqlalchemy.orm import Session
 from app.features.projects.models import Project
 from app.features.sources.models import SourceSnapshot
 from app.scanners.acquisition import MAX_ARCHIVE
+from app.workflows.data_lifecycle import guard
 from app.workflows.scans import listing_service
 from app.workflows.scans.exceptions import StorageUnavailable, UploadRejected, UploadTooLarge
 from app.workflows.scans.upload_archive import ArchiveRejected, snapshot_archive
 
 if TYPE_CHECKING:
     from types_boto3_s3.client import S3Client
+
+logger = logging.getLogger(__name__)
 
 UPLOAD_KIND = "upload"
 UPLOAD_PROVENANCE = "user_upload"
@@ -44,6 +48,13 @@ def _save(stream: BinaryIO, target: Path) -> None:
             out.write(chunk)
 
 
+def _remove_quietly(storage: "S3Client", bucket: str, key: str) -> None:
+    try:
+        storage.delete_object(Bucket=bucket, Key=key)
+    except (BotoCoreError, ClientError):  # the integrity check reports what is left
+        logger.warning("Could not remove the refused upload %s", key, exc_info=True)
+
+
 def display_name(name: str | None, filename: str | None) -> str | None:
     """The name shown for an upload: the folder name sent with it, else the file name."""
     chosen = (name or filename or "").replace("\\", "/").rstrip("/").split("/")[-1].strip()
@@ -61,8 +72,10 @@ def upload_snapshot(
     storage: "S3Client",
 ) -> dict[str, Any]:
     """Check, convert and store the upload; return the snapshot and whether it is new."""
-    # The checks and the conversion take seconds: end the request's transaction first, so no
-    # database connection waits idle in it meanwhile.
+    # Refused at once while the project is archived or in the trash (and again before the row
+    # is written). The checks and the conversion take seconds: end the request's transaction
+    # first, so no database connection waits idle in it meanwhile.
+    guard.ensure_open_for_scans(session, project)
     session.commit()
     work = Path(tempfile.mkdtemp(prefix="upload-"))
     try:
@@ -78,6 +91,9 @@ def upload_snapshot(
                 SourceSnapshot.source_kind == UPLOAD_KIND,
                 SourceSnapshot.sha256 == archive.sha256,
                 SourceSnapshot.status == "ready",
+                # A snapshot put away (archived or in the trash) is not handed back for new use.
+                SourceSnapshot.archived_at.is_(None),
+                SourceSnapshot.trashed_at.is_(None),
             )
         )
         if existing is not None:
@@ -90,6 +106,13 @@ def upload_snapshot(
                     storage.put_object(Bucket=bucket, Key=key, Body=body)
             except (BotoCoreError, ClientError) as error:
                 raise StorageUnavailable() from error
+            try:
+                guard.ensure_open_for_scans(session, project)
+            except guard.RecordClosed:
+                # Put away while the upload was checked: its stored archive goes too.
+                session.rollback()
+                _remove_quietly(storage, bucket, key)
+                raise
             snapshot = SourceSnapshot(
                 id=snapshot_id,
                 project_id=project.id,

@@ -45,6 +45,12 @@ def test_openapi_export_is_deterministic_json_with_every_route():
         "/api/v1/projects/{project_id}/snapshots",
         "/api/v1/scans/{scan_id}/reviews",
         "/api/v1/scans/{scan_id}/units/{unit_id}/reviews",
+        "/api/v1/projects/{project_id}/protection",
+        "/api/v1/data/impact",
+        "/api/v1/data/actions",
+        "/api/v1/data/trash",
+        "/api/v1/data/{collection}/{item_id}/impact",
+        "/api/v1/data/{collection}/{item_id}/{action}",
     }
     assert "ErrorResponse" in spec["components"]["schemas"]
 

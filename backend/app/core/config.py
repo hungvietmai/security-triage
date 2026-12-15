@@ -109,6 +109,10 @@ class Settings(BaseSettings):
     # Processing time limit of one scan (the task's soft limit); None keeps the computed default
     # that covers the largest profile (app.workflows.scans.task.SOFT_TIME_LIMIT).
     scan_time_limit_seconds: int | None = Field(default=None, ge=60)
+    # Data management (app.workflows.data_lifecycle.outbox): the API retries the object-store
+    # removals of permanent deletions that could not be done at once, every this many seconds
+    # (0: only right after a deletion and through `scripts.check_integrity --repair`).
+    storage_drain_interval_seconds: int = Field(default=60, ge=0)
 
     @model_validator(mode="after")
     def check_scan_lease(self) -> "Settings":

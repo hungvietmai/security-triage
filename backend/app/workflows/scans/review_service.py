@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.features.reviews.models import UnitReview
 from app.features.scans.models import Scan
 from app.features.triage.models import LocationUnit, UnitAssessment
+from app.workflows.data_lifecycle import guard
 from app.workflows.scans import aggregate, service
 from app.workflows.scans.aggregate import RESULT_STATES
 from app.workflows.scans.exceptions import ReviewNotAllowed, UnitNotFound
@@ -50,6 +51,7 @@ def add_review(
     """Record a new current verdict on a unit of a scan that holds a result."""
     if scan.status not in RESULT_STATES:
         raise ReviewNotAllowed()
+    guard.ensure_not_trashed(session, scan)
     unit = _unit(session, scan, unit_id)
     # The time is taken here, to the microsecond: the newest verdict is the current one, and a
     # database clock may be coarser (SQLite) or fixed for a transaction (PostgreSQL's now()).

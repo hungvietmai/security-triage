@@ -1,3 +1,4 @@
+import { ACTIVE_LIFECYCLE } from "@/testing/mocks/lifecycle-data";
 import type { Schemas } from "@/types/api";
 
 type Snapshot = Schemas["SnapshotListItem"];
@@ -43,6 +44,7 @@ export function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     created_at: `2026-12-0${Math.min(sequence, 9)}T08:00:00Z`,
     scan_count: 0,
     latest_scan: null,
+    lifecycle: ACTIVE_LIFECYCLE,
     ...overrides,
   };
 }

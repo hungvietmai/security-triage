@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.core.pagination import Page
 from app.core.schemas import InputSchema, ReadSchema
 from app.scanners.sources import validate_github, validate_npm
+from app.workflows.data_lifecycle.schemas import LifecycleRead
 
 Tier = Literal["P1", "P2", "U", "P3", "P4"]
 TIERS: tuple[Tier, ...] = ("P1", "P2", "U", "P3", "P4")  # queue order, for display only
@@ -424,6 +425,11 @@ class ScanRead(BaseModel):
     review_order: ReviewOrder = Field(
         description="Default order of the unit list: 'evidence' for a profile that names one "
         "(multi-cwe-v0.14), else 'queue'"
+    )
+    lifecycle: LifecycleRead | None = Field(
+        default=None,
+        description="Archived or in the trash (with its snapshot and project), and the project's "
+        "protection",
     )
 
 

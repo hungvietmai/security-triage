@@ -25,6 +25,7 @@ from app.features.reviews.models import UnitReview
 from app.features.scans.models import Scan
 from app.features.sources.models import SourceSnapshot
 from app.features.triage.models import LocationUnit, UnitAssessment
+from app.workflows.data_lifecycle import visibility
 from app.workflows.scans.families import COMPOSITION_VERSION
 
 RESULT_STATES = ("completed", "partial")
@@ -63,8 +64,11 @@ class ScanRow:
         return self.status in RESULT_STATES
 
 
-def scan_rows_statement() -> Select[Any]:
-    """Every scan with its project and profile; callers add filters and an order."""
+def scan_rows_statement(
+    *, include_archived: bool = False, project_scoped: bool = False
+) -> Select[Any]:
+    """Every scan shown (`visibility.scans_shown`) with its project and profile; callers add
+    filters and an order."""
     return (
         select(
             Scan.id,
@@ -84,6 +88,9 @@ def scan_rows_statement() -> Select[Any]:
         )
         .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
         .join(Project, Project.id == SourceSnapshot.project_id)
+        .where(
+            visibility.scans_shown(include_archived=include_archived, project_scoped=project_scoped)
+        )
     )
 
 
@@ -115,11 +122,15 @@ def result_scans(
     scope: Scope = "latest",
     project_id: uuid.UUID | None = None,
     profiles: Collection[str] | None = None,
+    include_archived: bool = False,
 ) -> list[ScanRow]:
     """The scans whose results count: every scan with a result, or (`latest`) the newest scan
     with a result of each (snapshot, profile). `profiles` keeps those profiles' scans only (None:
-    every profile); results of different profiles are never merged, whatever the filter."""
-    statement = scan_rows_statement().where(Scan.status.in_(RESULT_STATES))
+    every profile); results of different profiles are never merged, whatever the filter. Scans
+    hidden by their state (data_lifecycle.visibility) never count."""
+    statement = scan_rows_statement(
+        include_archived=include_archived, project_scoped=project_id is not None
+    ).where(Scan.status.in_(RESULT_STATES))
     if project_id is not None:
         statement = statement.where(SourceSnapshot.project_id == project_id)
     if profiles is not None:

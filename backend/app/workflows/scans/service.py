@@ -19,6 +19,7 @@ from app.features.triage.models import LocationUnit, UnitAssessment, UnitFinding
 from app.scanners.sarif import unanalysed_files
 from app.scanners.sources import github_coordinate, npm_coordinate
 from app.triage.review_order import EVIDENCE_ORDER, Ranked, order_by_evidence
+from app.workflows.data_lifecycle import guard, visibility
 from app.workflows.scans.detection import NO_FILTER_CONDITION
 from app.workflows.scans.exceptions import (
     ScanNotCancellable,
@@ -125,6 +126,7 @@ def create_scan(session: Session, project: Project, data: ScanCreate, *, bucket:
     """
     if isinstance(data.source, SnapshotSource):
         held = _held_snapshot(session, project, data.source.snapshot_id)
+        guard.ensure_open_for_scans(session, project, held)
         scan = Scan(snapshot_id=held.id, config={"profile": data.profile})
         session.add(scan)
         session.commit()
@@ -154,6 +156,8 @@ def create_scan(session: Session, project: Project, data: ScanCreate, *, bucket:
             snapshot = session.scalar(lookup)
             if snapshot is None:
                 raise
+    # Refused while the project, or its snapshot of this source, is archived or in the trash.
+    guard.ensure_open_for_scans(session, project, snapshot)
     if snapshot.status == "failed":
         snapshot.status, snapshot.error_message = "validating", None  # try the download again
     scan = Scan(snapshot_id=snapshot.id, config={"profile": data.profile})
@@ -200,6 +204,8 @@ def retry_scan(session: Session, scan: Scan) -> tuple[Scan, bool]:
             f"this one is {scan.status}"
         )
     snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
+    guard.ensure_not_trashed(session, scan)
+    guard.ensure_open_for_scans(session, session.get_one(Project, snapshot.project_id), snapshot)
     if snapshot.status == "failed":
         snapshot.status, snapshot.error_message = "validating", None  # try the download again
     retry = Scan(
@@ -518,6 +524,7 @@ def describe_scan(
         "tool_runs": runs,
         "unit_counts": counts,
         "disposition_counts": {"review": 0, "filtered": 0, "reference": 0} | dispositions,
+        "lifecycle": visibility.scan_lifecycles(session, [scan.id]).get(scan.id),
         "families": _families(session, scan),
         "review_order": default_order(scan),
     }

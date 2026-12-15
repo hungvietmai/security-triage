@@ -10,6 +10,8 @@ from app.core.setup import lifespan, setup_middleware
 from app.features.health.router import router as health_router
 from app.features.projects.router import router as projects_router
 from app.workers.celery_app import celery_app  # noqa: F401  (scan requests are sent through it)
+from app.workflows.data_lifecycle.outbox import start_drainer
+from app.workflows.data_lifecycle.router import router as data_router
 from app.workflows.scans.assumption_router import router as assumptions_router
 from app.workflows.scans.lifecycle import start_api_reconciler
 from app.workflows.scans.listing_router import router as listing_router
@@ -26,12 +28,15 @@ async def app_lifespan(app: FastAPI) -> AsyncGenerator[None]:
     # The API ends scans that can no longer finish (lifecycle), so they are bounded in time even
     # when no worker ever comes back.
     reconciler = start_api_reconciler(get_settings())
+    # Object-store removals of permanent deletions that failed are retried in the background.
+    drainer = start_drainer(get_settings())
     try:
         async with lifespan(app):
             yield
     finally:
-        if reconciler is not None:
-            reconciler.stop()
+        for loop in (reconciler, drainer):
+            if loop is not None:
+                loop.stop()
 
 
 def create_app() -> FastAPI:
@@ -64,6 +69,7 @@ def create_app() -> FastAPI:
     api.include_router(listing_router)
     api.include_router(review_router)
     api.include_router(upload_router)
+    api.include_router(data_router)
     app.include_router(api)
     return app
 
