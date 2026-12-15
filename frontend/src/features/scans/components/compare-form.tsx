@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { GitCompareArrowsIcon } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,6 @@ export function CompareForm({
     <form
       noValidate
       aria-label="So sánh với lượt quét khác"
-      className="flex flex-wrap items-end gap-2"
       onSubmit={form.handleSubmit((values) =>
         onCompare(values.baselineId.trim()),
       )}
@@ -37,15 +37,23 @@ export function CompareForm({
         name="baselineId"
         control={form.control}
         render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid} className="w-96">
+          <Field data-invalid={fieldState.invalid} className="max-w-2xl">
             <FieldLabel htmlFor="compare-baseline">Mã lượt quét mốc</FieldLabel>
-            <Input
-              {...field}
-              id="compare-baseline"
-              autoComplete="off"
-              placeholder="UUID của lượt quét cùng snapshot"
-              aria-invalid={fieldState.invalid}
-            />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                {...field}
+                id="compare-baseline"
+                autoComplete="off"
+                spellCheck={false}
+                className="font-mono text-[13px] sm:flex-1"
+                placeholder="UUID của lượt quét cùng snapshot"
+                aria-invalid={fieldState.invalid}
+              />
+              <Button type="submit" className="self-start">
+                <GitCompareArrowsIcon data-icon="inline-start" />
+                So sánh
+              </Button>
+            </div>
             <FieldDescription>
               Hai lượt phải đọc cùng snapshot và đã kết thúc.
             </FieldDescription>
@@ -53,7 +61,6 @@ export function CompareForm({
           </Field>
         )}
       />
-      <Button type="submit">So sánh</Button>
     </form>
   );
 }

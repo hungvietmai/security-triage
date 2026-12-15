@@ -1,4 +1,5 @@
 import { useUnitAssumptions } from "@/features/scans/api/get-unit-assumptions";
+import { SheetBlock } from "@/features/scans/components/sheet-parts";
 import {
   FILTER_STATES,
   type AssumptionItem,
@@ -9,9 +10,9 @@ function Items({ label, items }: { label: string; items: AssumptionItem[] }) {
   if (items.length === 0) return null;
   return (
     <div className="space-y-1">
-      <dt className="font-medium">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd>
-        <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+        <ul className="list-disc space-y-1 pl-5 marker:text-muted-foreground">
           {items.map((item) => (
             <li key={`${item.id}:${item.rule}:${item.applies_to}`}>
               {item.statement}{" "}
@@ -35,23 +36,27 @@ function View({ view }: { view: UnitAssumptions }) {
   return (
     <dl className="space-y-3">
       <div className="space-y-1">
-        <dt className="font-medium">Trạng thái theo bằng chứng đã lưu</dt>
-        <dd className="text-muted-foreground">{FILTER_STATES[view.state]}</dd>
+        <dt className="text-xs font-medium text-muted-foreground">
+          Trạng thái theo bằng chứng đã lưu
+        </dt>
+        <dd className="font-medium">{FILTER_STATES[view.state]}</dd>
       </div>
       <Items label="Thiếu trong bằng chứng" items={view.gaps} />
       <Items label="Giả định" items={view.assumptions} />
       {scope && scope.not_recorded.length > 0 && (
         <div className="space-y-1">
-          <dt className="font-medium">Chứng minh không ghi</dt>
-          <dd className="text-muted-foreground">
-            {scope.not_recorded.join(", ")}
-          </dd>
+          <dt className="text-xs font-medium text-muted-foreground">
+            Chứng minh không ghi
+          </dt>
+          <dd className="text-sm">{scope.not_recorded.join(", ")}</dd>
         </div>
       )}
       {scope && scope.partial_run && (
         <div className="space-y-1">
-          <dt className="font-medium">Lượt chạy dở</dt>
-          <dd className="text-muted-foreground">
+          <dt className="text-xs font-medium text-muted-foreground">
+            Lượt chạy dở
+          </dt>
+          <dd className="text-sm">
             {scope.unanalysed_files.length > 0
               ? `Tệp chưa được phân tích: ${scope.unanalysed_files.join(", ")}`
               : "Bản ghi không nêu tệp nào chưa được phân tích; không tệp nào được coi là đã phân tích."}
@@ -72,8 +77,10 @@ export function FilterAssumptions({
 }) {
   const query = useUnitAssumptions({ scanId, unitId });
   return (
-    <section className="space-y-3" aria-label="Điều kiện của quyết định lọc">
-      <h3 className="font-semibold">Điều kiện của quyết định lọc</h3>
+    <SheetBlock
+      title="Điều kiện của quyết định lọc"
+      aria-label="Điều kiện của quyết định lọc"
+    >
       {query.isPending ? (
         <p role="status">Đang đọc điều kiện của quyết định lọc…</p>
       ) : query.isError ? (
@@ -83,6 +90,6 @@ export function FilterAssumptions({
       ) : (
         <View view={query.data} />
       )}
-    </section>
+    </SheetBlock>
   );
 }

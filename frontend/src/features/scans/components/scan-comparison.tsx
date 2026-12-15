@@ -1,6 +1,11 @@
+import { FileSearchIcon, TriangleAlertIcon } from "lucide-react";
+import { DescriptionList } from "@/components/common/description-list";
 import { QueryError } from "@/components/common/query-error";
-import { Badge } from "@/components/ui/badge";
+import { SectionCard } from "@/components/common/section-card";
+import { TableFrame } from "@/components/common/table-frame";
+import { StatusDot, ToneBadge } from "@/components/common/tone-badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -10,6 +15,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useComparison } from "@/features/scans/api/get-comparison";
+import { BreakableText } from "@/features/scans/components/breakable-text";
+import { StatusPanel } from "@/features/scans/components/status-panel";
 import {
   COMPARISON_GROUPS,
   FAMILIES,
@@ -19,6 +26,7 @@ import {
   type SarifPosition,
 } from "@/features/scans/types";
 import { isApiError } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 
 type Group = keyof typeof COMPARISON_GROUPS;
 
@@ -43,25 +51,31 @@ function AlertRow({
   const result = alert.sarif_result_index;
   return (
     <TableRow>
-      <TableCell>{alert.tool_pass}</TableCell>
+      <TableCell className="pl-3 font-mono text-xs">
+        {alert.tool_pass}
+      </TableCell>
       {/* Table cells do not wrap by default: without whitespace-normal a long rule ID ran over
           the next column (audit E, D12). */}
-      <TableCell className="max-w-64 break-all whitespace-normal">
+      <TableCell className="max-w-64 font-mono text-xs break-all whitespace-normal">
         {alert.rule_id}
       </TableCell>
-      <TableCell>{place(alert.path, alert.start_line)}</TableCell>
-      <TableCell>
-        {alert.in_baseline === false ? (
-          <Badge>Mới</Badge>
-        ) : (
-          <Badge variant="outline">Đã có ở lượt mốc</Badge>
-        )}
+      <TableCell className="max-w-64 font-mono text-xs break-all whitespace-normal">
+        {place(alert.path, alert.start_line)}
       </TableCell>
       <TableCell>
+        {alert.in_baseline === false ? (
+          <ToneBadge tone="brand">Mới</ToneBadge>
+        ) : (
+          <ToneBadge tone="neutral" dot={false}>
+            Đã có ở lượt mốc
+          </ToneBadge>
+        )}
+      </TableCell>
+      <TableCell className="pr-3">
         {run !== null && result !== null ? (
           <Button
             variant="link"
-            className="h-auto p-0"
+            className="h-auto p-0 font-mono text-xs"
             aria-label={`Xem kết quả SARIF gốc của ${alert.rule_id} tại ${place(alert.path, alert.start_line)}`}
             onClick={() =>
               onTrace({ scanId, run, result, rawId: alert.raw_id })
@@ -88,11 +102,11 @@ function UnitCard({
 }) {
   return (
     <article
-      className="space-y-2 rounded-md border p-3"
+      className="space-y-2.5 rounded-lg bg-card p-3.5 ring-1 ring-border"
       aria-label={`Mục ${place(unit.path, unit.start_line)}`}
     >
-      <h5 className="font-medium break-all">
-        {place(unit.path, unit.start_line)}
+      <h5 className="font-mono text-[13px] font-medium break-words">
+        <BreakableText text={place(unit.path, unit.start_line)} />
       </h5>
       <p className="font-mono text-xs break-all text-muted-foreground">
         unit_key {unit.unit_key}
@@ -101,27 +115,34 @@ function UnitCard({
           : ""} · {unit.tools.join(", ")}
         {unit.disposition === "out_of_scope" ? " · ngoài phạm vi rà" : ""}
       </p>
-      <Table aria-label={`Cảnh báo của ${place(unit.path, unit.start_line)}`}>
-        <TableHeader>
-          <TableRow>
-            {["Lượt", "Luật", "Vị trí", "So với lượt mốc", "Trong SARIF"].map(
-              (heading) => (
-                <TableHead key={heading}>{heading}</TableHead>
-              ),
-            )}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {unit.alerts.map((alert, index) => (
-            <AlertRow
-              key={`${alert.raw_id ?? index}`}
-              alert={alert}
-              scanId={scanId}
-              onTrace={onTrace}
-            />
-          ))}
-        </TableBody>
-      </Table>
+      <TableFrame className="shadow-none">
+        <Table aria-label={`Cảnh báo của ${place(unit.path, unit.start_line)}`}>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              {["Lượt", "Luật", "Vị trí", "So với lượt mốc", "Trong SARIF"].map(
+                (heading, index) => (
+                  <TableHead
+                    key={heading}
+                    className={cn(index === 0 && "pl-3", index === 4 && "pr-3")}
+                  >
+                    {heading}
+                  </TableHead>
+                ),
+              )}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {unit.alerts.map((alert, index) => (
+              <AlertRow
+                key={`${alert.raw_id ?? index}`}
+                alert={alert}
+                scanId={scanId}
+                onTrace={onTrace}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </TableFrame>
     </article>
   );
 }
@@ -142,19 +163,18 @@ function FamilyChanges({
   );
   if (groups.length === 0 && row.missing.length === 0) return null;
   return (
-    <section
-      className="space-y-4"
+    <SectionCard
       aria-label={`Thay đổi: ${familyLabel(row.family)} · ${row.language}`}
+      title={`${familyLabel(row.family)} · ${row.language}`}
+      bodyClassName="space-y-5"
     >
-      <h3 className="text-lg font-semibold">
-        {familyLabel(row.family)} · {row.language}
-      </h3>
       {row.missing.length > 0 && (
-        <div className="space-y-1 rounded-md border border-dashed p-3 text-sm">
-          <p className="font-medium">
+        <div className="space-y-1.5 rounded-lg bg-warning/10 p-3 text-sm ring-1 ring-warning/40">
+          <p className="flex items-center gap-2 font-medium">
+            <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
             Thiếu dữ liệu: số đếm chỉ là những gì đã lưu.
           </p>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc pl-11 marker:text-muted-foreground">
             {row.missing.map((step) => (
               <li key={`${step.scan}-${step.step}`}>
                 {step.scan === "scan" ? "Lượt này" : "Lượt mốc"}, bước{" "}
@@ -168,23 +188,27 @@ function FamilyChanges({
         </div>
       )}
       {groups.map((group) => (
-        <div key={group} className="space-y-2">
-          <h4 className="font-medium">
+        <div key={group} className="space-y-2.5">
+          <h4 className="text-sm font-semibold">
             {COMPARISON_GROUPS[group]} ({row[group].length})
           </h4>
-          {row[group].map((unit) => (
-            <UnitCard
-              key={unit.unit_key}
-              unit={unit}
-              scanId={group === "removed" ? baselineId : scanId}
-              onTrace={onTrace}
-            />
-          ))}
+          <div className="space-y-2.5">
+            {row[group].map((unit) => (
+              <UnitCard
+                key={unit.unit_key}
+                unit={unit}
+                scanId={group === "removed" ? baselineId : scanId}
+                onTrace={onTrace}
+              />
+            ))}
+          </div>
         </div>
       ))}
-    </section>
+    </SectionCard>
   );
 }
+
+const NUM = "text-right tabular-nums";
 
 /** What the scan reports beyond a baseline scan of the same snapshot, per family and language. */
 export function ScanComparison({
@@ -197,10 +221,25 @@ export function ScanComparison({
   onTrace: (position: SarifPosition) => void;
 }) {
   const query = useComparison({ scanId, baselineId });
-  if (query.isPending) return <p role="status">Đang so sánh hai lượt quét…</p>;
+  if (query.isPending)
+    return (
+      <div className="space-y-4">
+        <p role="status" className="text-sm text-muted-foreground">
+          Đang so sánh hai lượt quét…
+        </p>
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-56 w-full rounded-xl" />
+      </div>
+    );
   if (query.isError)
     return isApiError(query.error, 409) ? (
-      <p role="alert">Không so sánh được: {query.error.message}</p>
+      <StatusPanel
+        tone="warning"
+        icon={FileSearchIcon}
+        title="Hai lượt quét này không so sánh được"
+      >
+        <p role="alert">Không so sánh được: {query.error.message}</p>
+      </StatusPanel>
     ) : (
       <QueryError
         error={query.error}
@@ -209,72 +248,95 @@ export function ScanComparison({
       />
     );
   const data = query.data;
+  const counts = [
+    "Mục lượt mốc",
+    "Mục lượt này",
+    "Không đổi",
+    "Đã gộp",
+    "Mới",
+    "Chia lại",
+    "Bị bỏ",
+    "Cảnh báo mới",
+  ];
   return (
     <div className="space-y-6">
-      <dl className="grid gap-2 text-sm sm:grid-cols-3">
-        <div>
-          <dt className="font-medium">Lượt này</dt>
-          <dd className="text-muted-foreground">{data.scan_profile ?? "—"}</dd>
-        </div>
-        <div>
-          <dt className="font-medium">Lượt mốc</dt>
-          <dd className="text-muted-foreground">
-            {data.baseline_profile ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-medium">Snapshot SHA-256</dt>
-          <dd className="font-mono text-xs break-all text-muted-foreground">
-            {data.snapshot_sha256}
-          </dd>
-        </div>
-      </dl>
-      <Table aria-label="So sánh theo nhóm">
-        <TableHeader>
-          <TableRow>
-            {[
-              "Nhóm",
-              "Ngôn ngữ",
-              "Mục lượt mốc",
-              "Mục lượt này",
-              "Không đổi",
-              "Đã gộp",
-              "Mới",
-              "Chia lại",
-              "Bị bỏ",
-              "Cảnh báo mới",
-              "Dữ liệu",
-            ].map((heading) => (
-              <TableHead key={heading}>{heading}</TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.families.map((row) => (
-            <TableRow key={`${row.family}-${row.language}`}>
-              <TableCell>{familyLabel(row.family)}</TableCell>
-              <TableCell>{row.language}</TableCell>
-              <TableCell>{row.baseline_units}</TableCell>
-              <TableCell>{row.scan_units}</TableCell>
-              <TableCell>{row.unchanged}</TableCell>
-              <TableCell>{row.merged.length}</TableCell>
-              <TableCell>
-                {row.new.length}
-                {row.new_out_of_scope
-                  ? ` (${row.new_out_of_scope} ngoài phạm vi rà)`
-                  : ""}
-                {row.new_reference ? ` (${row.new_reference} tham khảo)` : ""}
-              </TableCell>
-              <TableCell>{row.regrouped.length}</TableCell>
-              <TableCell>{row.removed.length}</TableCell>
-              <TableCell>{row.new_alerts}</TableCell>
-              <TableCell>
-                {row.complete ? "Đủ" : `Thiếu ở ${row.missing.length} bước`}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <div className="rounded-xl bg-card p-4 shadow-xs ring-1 ring-border sm:p-5">
+        <DescriptionList
+          columns={3}
+          items={[
+            { label: "Lượt này", value: data.scan_profile ?? "—", mono: true },
+            {
+              label: "Lượt mốc",
+              value: data.baseline_profile ?? "—",
+              mono: true,
+            },
+            {
+              label: "Snapshot SHA-256",
+              value: data.snapshot_sha256,
+              mono: true,
+            },
+          ]}
+        />
+      </div>
+      <SectionCard
+        title="Theo nhóm và ngôn ngữ"
+        description="Số mục của mỗi lượt và các thay đổi; “Dữ liệu” cho biết hai lượt có đủ mọi bước để so sánh hay không."
+        flush
+      >
+        <TableFrame className="rounded-none shadow-none ring-0">
+          <Table aria-label="So sánh theo nhóm">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4 sm:pl-5">Nhóm</TableHead>
+                <TableHead>Ngôn ngữ</TableHead>
+                {counts.map((heading) => (
+                  <TableHead
+                    key={heading}
+                    className="text-right whitespace-normal"
+                  >
+                    {heading}
+                  </TableHead>
+                ))}
+                <TableHead className="pr-4 sm:pr-5">Dữ liệu</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.families.map((row) => (
+                <TableRow key={`${row.family}-${row.language}`}>
+                  <TableCell className="min-w-40 pl-4 font-medium whitespace-normal sm:pl-5">
+                    {familyLabel(row.family)}
+                  </TableCell>
+                  <TableCell>{row.language}</TableCell>
+                  <TableCell className={NUM}>{row.baseline_units}</TableCell>
+                  <TableCell className={NUM}>{row.scan_units}</TableCell>
+                  <TableCell className={NUM}>{row.unchanged}</TableCell>
+                  <TableCell className={NUM}>{row.merged.length}</TableCell>
+                  <TableCell className={cn(NUM, "font-semibold")}>
+                    {row.new.length}
+                    {row.new_out_of_scope
+                      ? ` (${row.new_out_of_scope} ngoài phạm vi rà)`
+                      : ""}
+                    {row.new_reference
+                      ? ` (${row.new_reference} tham khảo)`
+                      : ""}
+                  </TableCell>
+                  <TableCell className={NUM}>{row.regrouped.length}</TableCell>
+                  <TableCell className={NUM}>{row.removed.length}</TableCell>
+                  <TableCell className={NUM}>{row.new_alerts}</TableCell>
+                  <TableCell className="pr-4 sm:pr-5">
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      <StatusDot tone={row.complete ? "success" : "warning"} />
+                      {row.complete
+                        ? "Đủ"
+                        : `Thiếu ở ${row.missing.length} bước`}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      </SectionCard>
       {data.families.map((row) => (
         <FamilyChanges
           key={`${row.family}-${row.language}`}

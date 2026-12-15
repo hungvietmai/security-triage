@@ -1,7 +1,8 @@
 import { PaginationBar } from "@/components/common/pagination-bar";
 import { QueryError } from "@/components/common/query-error";
-import { Badge } from "@/components/ui/badge";
+import { TableFrame } from "@/components/common/table-frame";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -12,6 +13,8 @@ import {
 } from "@/components/ui/table";
 import { useReviewSheet } from "@/features/scans/api/get-review-sheet";
 import { useUnits } from "@/features/scans/api/get-units";
+import { BreakableText } from "@/features/scans/components/breakable-text";
+import { TierBadge } from "@/features/scans/components/tier-badge";
 import { VerdictBadge } from "@/features/scans/components/verdict-badge";
 import {
   DISPOSITIONS,
@@ -30,6 +33,7 @@ import {
   type Tool,
   type Unit,
 } from "@/features/scans/types";
+import { cn } from "@/lib/utils";
 
 /** Display names of the screening-step tools that reported this unit, or "". */
 function screeningTools(unit: Unit) {
@@ -38,6 +42,31 @@ function screeningTools(unit: Unit) {
     .map(([, label]) => label)
     .join(", ");
 }
+
+// The reviewer's verdict stays in view at the right edge (from md up) while the analysis columns
+// scroll beneath it: a separate fact, drawn apart. Sticky cells need an opaque background, mixed
+// to match the tinted header and the row hover.
+const STICKY =
+  "md:sticky md:right-0 md:z-[1] md:shadow-[inset_1px_0_0_var(--border)]";
+const STICKY_HEAD = "md:bg-[color-mix(in_oklch,var(--muted)_60%,var(--card))]";
+const STICKY_CELL =
+  "md:bg-card md:group-hover:bg-[color-mix(in_oklch,var(--muted)_50%,var(--card))]";
+
+// Column widths: the location and the reasons get room and wrap; short codes stay on one line.
+const HEADINGS: { label: string; className?: string }[] = [
+  { label: "Mức", className: "w-14" },
+  { label: "Nhóm" },
+  { label: "file:dòng", className: "min-w-56" },
+  { label: "Hàm sink", className: "min-w-32" },
+  { label: "Vai trò đối số", className: "min-w-28 whitespace-normal" },
+  { label: "Sàng lọc" },
+  { label: "CodeQL", className: "text-center" },
+  { label: "Thẩm định", className: "min-w-32" },
+  { label: "Bằng chứng", className: "min-w-28" },
+  { label: "decision_id" },
+  { label: "Lý do", className: "min-w-52" },
+  { label: VERDICT_COLUMN, className: cn("min-w-32", STICKY, STICKY_HEAD) },
+];
 
 export function UnitsTable({
   scanId,
@@ -82,7 +111,19 @@ export function UnitsTable({
   const verdicts = sheet.data
     ? new Map(sheet.data.items.map((item) => [item.unit_id, item.verdict]))
     : null;
-  if (query.isPending) return <p role="status">Đang tải đơn vị…</p>;
+  if (query.isPending)
+    return (
+      <TableFrame>
+        <div className="space-y-3 p-4">
+          <p role="status" className="text-sm text-muted-foreground">
+            Đang tải đơn vị…
+          </p>
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-2/3" />
+        </div>
+      </TableFrame>
+    );
   if (query.isError)
     return (
       <QueryError
@@ -95,152 +136,191 @@ export function UnitsTable({
   // The server ranks the list by evidence (experimental) and says why for each unit.
   const ranked = data.items.some((unit) => unit.review_order);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {order === "placement" && data.items.length > 0 && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Thứ tự mặc định: danh sách rà chính trước, rồi danh sách tham khảo,
           rồi các mục còn lại; trong mỗi danh sách xếp theo mức ưu tiên. Đây chỉ
           là thứ tự hiển thị.
         </p>
       )}
-      {data.items.length === 0 ? (
-        <p className="rounded-md border border-dashed p-6 text-muted-foreground">
-          Không có đơn vị phù hợp bộ lọc. Kết quả này không chứng minh mã nguồn
-          an toàn.
-        </p>
-      ) : (
-        <Table aria-label="Đơn vị">
-          <TableHeader>
-            <TableRow>
-              {[
-                ...(ranked ? ["Lý do ưu tiên"] : []),
-                "Mức",
-                "Nhóm",
-                "file:dòng",
-                "Hàm sink",
-                "Vai trò đối số",
-                "Sàng lọc",
-                "CodeQL",
-                "Thẩm định",
-                "Bằng chứng",
-                "decision_id",
-                "Lý do",
-                VERDICT_COLUMN,
-              ].map((heading) => (
-                <TableHead key={heading}>{heading}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((unit) => (
-              <TableRow
-                key={unit.id}
-                className="cursor-pointer"
-                onClick={() => onSelect(unit.id)}
-              >
+      <TableFrame
+        footer={
+          <PaginationBar
+            page={page}
+            pageSize={data.limit}
+            total={data.total}
+            disabled={query.isFetching}
+            onPageChange={onPageChange}
+          />
+        }
+      >
+        {data.items.length === 0 ? (
+          <p className="m-4 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            Không có đơn vị phù hợp bộ lọc. Kết quả này không chứng minh mã
+            nguồn an toàn.
+          </p>
+        ) : (
+          <Table aria-label="Đơn vị">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
                 {ranked && (
-                  <TableCell className="max-w-72 whitespace-normal">
-                    {unit.review_order ? (
-                      <span
-                        title={`Vị trí theo bằng chứng ${unit.review_order.position}, theo hàng đợi ${unit.review_order.queue_position}`}
-                      >
-                        <Badge variant="secondary" className="mr-1">
-                          #{unit.review_order.position}
-                        </Badge>
-                        {unit.review_order.reason}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </TableCell>
+                  <TableHead className="min-w-56 pl-4">Lý do ưu tiên</TableHead>
                 )}
-                <TableCell>
-                  <Badge variant="outline">{unit.priority}</Badge>
-                </TableCell>
-                <TableCell>
-                  <span
-                    title={
-                      unit.analysis_family
-                        ? FAMILIES[unit.analysis_family]
-                        : "Chưa ghi nhận nhóm"
-                    }
+                {HEADINGS.map(({ label, className }, index) => (
+                  <TableHead
+                    key={label}
+                    className={cn(
+                      className,
+                      index === 0 && !ranked && "pl-4",
+                      index === HEADINGS.length - 1 && "pr-4",
+                    )}
                   >
-                    {unit.cwe ??
-                      (unit.analysis_family
-                        ? FAMILIES[unit.analysis_family]
-                        : "—")}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <Button
-                    variant="link"
-                    className="h-auto max-w-80 justify-start p-0 text-left whitespace-normal"
-                    aria-label={`Xem đơn vị ${unit.path ?? unit.unit_key}:${unit.start_line ?? "—"}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onSelect(unit.id);
-                    }}
-                  >
-                    {unit.path ?? "Không rõ file"}:{unit.start_line ?? "—"}
-                  </Button>
-                </TableCell>
-                <TableCell>{unit.sink_kind ?? "Chưa xác định"}</TableCell>
-                <TableCell>{unit.argument_role ?? "Chưa xác định"}</TableCell>
-                <TableCell>
-                  <span
-                    aria-label={
-                      screeningTools(unit)
-                        ? `Có cảnh báo sàng lọc: ${screeningTools(unit)}`
-                        : "Không có cảnh báo sàng lọc"
-                    }
-                  >
-                    {screeningTools(unit) || "✗"}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <span
-                    aria-label={
-                      unit.tools.includes("codeql")
-                        ? "Có cảnh báo CodeQL"
-                        : "Không có cảnh báo CodeQL"
-                    }
-                  >
-                    {unit.tools.includes("codeql") ? "✓" : "✗"}
-                  </span>
-                </TableCell>
-                <TableCell className="max-w-56 whitespace-normal">
-                  {unit.disposition === "filtered"
-                    ? `${DISPOSITIONS.filtered}: ${FILTER_RULES[unit.filter_rule ?? ""] ?? unit.filter_rule ?? "có bằng chứng"}`
-                    : unit.review_list?.list === "reference"
-                      ? REVIEW_LISTS.reference
-                      : DISPOSITIONS[unit.disposition]}
-                </TableCell>
-                <TableCell className="max-w-56 whitespace-normal">
-                  {EVIDENCE_STATES[unit.evidence_state]}
-                </TableCell>
-                <TableCell>{unit.decision_id}</TableCell>
-                <TableCell className="max-w-80 truncate" title={unit.reason}>
-                  {unit.reason}
-                </TableCell>
-                <TableCell>
-                  {verdicts ? (
-                    <VerdictBadge verdict={verdicts.get(unit.id)} />
-                  ) : (
-                    <span title="Phiếu thẩm định chưa tải được">—</span>
-                  )}
-                </TableCell>
+                    {label}
+                  </TableHead>
+                ))}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-      <PaginationBar
-        page={page}
-        pageSize={data.limit}
-        total={data.total}
-        disabled={query.isFetching}
-        onPageChange={onPageChange}
-      />
+            </TableHeader>
+            <TableBody>
+              {data.items.map((unit) => {
+                const tools = screeningTools(unit);
+                const codeql = unit.tools.includes("codeql");
+                return (
+                  <TableRow
+                    key={unit.id}
+                    className="group cursor-pointer"
+                    onClick={() => onSelect(unit.id)}
+                  >
+                    {ranked && (
+                      <TableCell className="max-w-72 pl-4 text-xs whitespace-normal">
+                        {unit.review_order ? (
+                          <span
+                            title={`Vị trí theo bằng chứng ${unit.review_order.position}, theo hàng đợi ${unit.review_order.queue_position}`}
+                          >
+                            <span className="mr-1.5 inline-flex h-5 items-center rounded bg-muted px-1.5 font-mono font-medium tabular-nums">
+                              #{unit.review_order.position}
+                            </span>
+                            {unit.review_order.reason}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </TableCell>
+                    )}
+                    <TableCell className={cn(!ranked && "pl-4")}>
+                      <TierBadge tier={unit.priority} />
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      <span
+                        title={
+                          unit.analysis_family
+                            ? FAMILIES[unit.analysis_family]
+                            : "Chưa ghi nhận nhóm"
+                        }
+                      >
+                        {unit.cwe ??
+                          (unit.analysis_family
+                            ? FAMILIES[unit.analysis_family]
+                            : "—")}
+                      </span>
+                    </TableCell>
+                    <TableCell className="max-w-72 whitespace-normal">
+                      <Button
+                        variant="link"
+                        className="h-auto justify-start p-0 text-left font-mono text-[13px] leading-snug font-normal break-words whitespace-normal"
+                        aria-label={`Xem đơn vị ${unit.path ?? unit.unit_key}:${unit.start_line ?? "—"}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onSelect(unit.id);
+                        }}
+                      >
+                        <BreakableText
+                          text={`${unit.path ?? "Không rõ file"}:${unit.start_line ?? "—"}`}
+                        />
+                      </Button>
+                    </TableCell>
+                    <TableCell className="max-w-44 text-xs break-words whitespace-normal">
+                      {unit.sink_kind ? (
+                        <code>
+                          <BreakableText text={unit.sink_kind} />
+                        </code>
+                      ) : (
+                        <span className="text-muted-foreground">
+                          Chưa xác định
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="max-w-36 text-xs break-words whitespace-normal">
+                      {unit.argument_role ? (
+                        <code>
+                          <BreakableText text={unit.argument_role} />
+                        </code>
+                      ) : (
+                        <span className="text-muted-foreground">
+                          Chưa xác định
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs whitespace-normal">
+                      <span
+                        aria-label={
+                          tools
+                            ? `Có cảnh báo sàng lọc: ${tools}`
+                            : "Không có cảnh báo sàng lọc"
+                        }
+                        className={cn(!tools && "text-muted-foreground")}
+                      >
+                        {tools || "✗"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <span
+                        aria-label={
+                          codeql
+                            ? "Có cảnh báo CodeQL"
+                            : "Không có cảnh báo CodeQL"
+                        }
+                        className={cn(
+                          "font-medium",
+                          !codeql && "text-muted-foreground",
+                        )}
+                      >
+                        {codeql ? "✓" : "✗"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="max-w-40 text-xs whitespace-normal">
+                      {unit.disposition === "filtered"
+                        ? `${DISPOSITIONS.filtered}: ${FILTER_RULES[unit.filter_rule ?? ""] ?? unit.filter_rule ?? "có bằng chứng"}`
+                        : unit.review_list?.list === "reference"
+                          ? REVIEW_LISTS.reference
+                          : DISPOSITIONS[unit.disposition]}
+                    </TableCell>
+                    <TableCell className="max-w-40 text-xs whitespace-normal text-muted-foreground">
+                      {EVIDENCE_STATES[unit.evidence_state]}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {unit.decision_id}
+                    </TableCell>
+                    <TableCell
+                      className="max-w-64 text-xs whitespace-normal text-muted-foreground"
+                      title={unit.reason}
+                    >
+                      <span className="line-clamp-2">{unit.reason}</span>
+                    </TableCell>
+                    <TableCell className={cn("pr-4", STICKY, STICKY_CELL)}>
+                      {verdicts ? (
+                        <VerdictBadge verdict={verdicts.get(unit.id)} />
+                      ) : (
+                        <span title="Phiếu thẩm định chưa tải được">—</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        )}
+      </TableFrame>
     </div>
   );
 }
