@@ -1,5 +1,5 @@
 import { FileCodeIcon, FileSearchIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QueryError } from "@/components/common/query-error";
 import { TableFrame } from "@/components/common/table-frame";
 import { Button } from "@/components/ui/button";
@@ -596,6 +596,12 @@ export function UnitDetailSheet({
   unitId: string | null;
   onClose: () => void;
 }) {
+  // The sheet opens from a row's button, not a Radix trigger: on close, give focus back to the
+  // button of the unit that was open, so a keyboard reviewer continues from that row.
+  const lastUnit = useRef<string | null>(null);
+  useEffect(() => {
+    if (unitId !== null) lastUnit.current = unitId;
+  }, [unitId]);
   return (
     <Sheet
       open={unitId !== null}
@@ -605,6 +611,19 @@ export function UnitDetailSheet({
     >
       <SheetContent
         showCloseButton={false}
+        onCloseAutoFocus={(event) => {
+          const id = lastUnit.current;
+          const row =
+            id === null
+              ? null
+              : document.querySelector<HTMLElement>(
+                  `[data-unit-id="${CSS.escape(id)}"]`,
+                );
+          if (row) {
+            event.preventDefault();
+            row.focus();
+          }
+        }}
         // The sheet's own data-[side=right]:sm:max-w-sm outranks a plain sm:max-w-2xl, which left
         // the sheet 384 px wide and the ledger table scrolling sideways; match its variant.
         className="w-full gap-4 overflow-y-auto bg-background data-[side=right]:w-full data-[side=right]:sm:max-w-2xl data-[side=right]:lg:max-w-3xl"

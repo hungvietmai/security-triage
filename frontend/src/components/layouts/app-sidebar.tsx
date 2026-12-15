@@ -82,64 +82,69 @@ export function AppSidebar({ footer }: { footer?: ReactNode }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link to={paths.dashboard.path} onClick={closeOnMobile}>
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
-                  <ShieldCheckIcon className="size-4" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold text-sidebar-accent-foreground">
-                    Security Triage
-                  </span>
-                  <span className="truncate text-xs text-sidebar-foreground/70">
-                    Sàng lọc cảnh báo SAST
-                  </span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        {NAV_GROUPS.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {group.items.map(({ route, icon: Icon, pending }) => (
-                  <SidebarMenuItem key={route.path}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive(pathname, route.path)}
-                      tooltip={route.label}
-                    >
-                      <Link to={route.path} onClick={closeOnMobile}>
-                        <Icon />
-                        <span>{route.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                    {pending && (
-                      <SidebarMenuBadge className="text-[10px] font-normal text-muted-foreground">
-                        Sắp có
-                      </SidebarMenuBadge>
-                    )}
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
-      {footer && (
-        <SidebarFooter>
+      <nav
+        aria-label="Điều hướng chính"
+        className="flex h-full min-h-0 flex-col"
+      >
+        <SidebarHeader>
           <SidebarMenu>
-            <SidebarMenuItem>{footer}</SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg" asChild>
+                <Link to={paths.dashboard.path} onClick={closeOnMobile}>
+                  <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
+                    <ShieldCheckIcon className="size-4" />
+                  </div>
+                  <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-semibold text-sidebar-accent-foreground">
+                      Security Triage
+                    </span>
+                    <span className="truncate text-xs text-sidebar-foreground/70">
+                      Sàng lọc cảnh báo SAST
+                    </span>
+                  </div>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
-        </SidebarFooter>
-      )}
+        </SidebarHeader>
+        <SidebarContent>
+          {NAV_GROUPS.map((group) => (
+            <SidebarGroup key={group.label}>
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {group.items.map(({ route, icon: Icon, pending }) => (
+                    <SidebarMenuItem key={route.path}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActive(pathname, route.path)}
+                        tooltip={route.label}
+                      >
+                        <Link to={route.path} onClick={closeOnMobile}>
+                          <Icon />
+                          <span>{route.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                      {pending && (
+                        <SidebarMenuBadge className="text-[10px] font-normal text-muted-foreground">
+                          Sắp có
+                        </SidebarMenuBadge>
+                      )}
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+        {footer && (
+          <SidebarFooter>
+            <SidebarMenu>
+              <SidebarMenuItem>{footer}</SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        )}
+      </nav>
       <SidebarRail />
     </Sidebar>
   );

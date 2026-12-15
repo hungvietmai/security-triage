@@ -25,13 +25,7 @@ export interface ProjectSelection {
   onToggle: (project: Project, checked: boolean) => void;
 }
 
-function SkeletonRow({
-  selectable,
-  withSource,
-}: {
-  selectable: boolean;
-  withSource: boolean;
-}) {
+function SkeletonRow({ selectable }: { selectable: boolean }) {
   return (
     <TableRow>
       {selectable && <TableCell />}
@@ -39,11 +33,6 @@ function SkeletonRow({
         <Skeleton className="h-4 w-48 max-w-full" />
         <Skeleton className="mt-2 h-3 w-72 max-w-full" />
       </TableCell>
-      {withSource && (
-        <TableCell className="hidden lg:table-cell">
-          <Skeleton className="h-4 w-40 max-w-full" />
-        </TableCell>
-      )}
       <TableCell className="hidden xl:table-cell">
         <Skeleton className="h-4 w-16" />
       </TableCell>
@@ -58,14 +47,10 @@ function ProjectRow({
   project,
   selection,
   badges,
-  source,
-  withSource,
 }: {
   project: Project;
   selection?: ProjectSelection;
   badges?: ReactNode;
-  source?: ReactNode;
-  withSource: boolean;
 }) {
   const selected = selection?.selected.has(project.id) ?? false;
   return (
@@ -105,11 +90,6 @@ function ProjectRow({
           </div>
         )}
       </TableCell>
-      {withSource && (
-        <TableCell className="hidden max-w-0 align-top whitespace-normal lg:table-cell">
-          {source}
-        </TableCell>
-      )}
       <TableCell className="hidden align-top font-mono text-xs leading-5 text-muted-foreground xl:table-cell">
         {shortId(project.id)}
       </TableCell>
@@ -135,7 +115,6 @@ export function ProjectsTable({
   loading = false,
   selection,
   renderBadges,
-  renderSource,
 }: {
   projects: Project[];
   loading?: boolean;
@@ -143,10 +122,7 @@ export function ProjectsTable({
   selection?: ProjectSelection;
   /** State and protection badges under the name (a slot the page fills). */
   renderBadges?: (project: Project) => ReactNode;
-  /** What the project holds (its newest source snapshot): a column the page fills. */
-  renderSource?: (project: Project) => ReactNode;
 }) {
-  const withSource = Boolean(renderSource);
   const allSelected =
     projects.length > 0 &&
     projects.every((project) => selection?.selected.has(project.id));
@@ -169,15 +145,8 @@ export function ProjectsTable({
           )}
           <TableHead>
             Tên dự án{" "}
-            <span className="font-normal text-muted-foreground/80">
-              · Mô tả
-            </span>
+            <span className="font-normal text-muted-foreground">· Mô tả</span>
           </TableHead>
-          {withSource && (
-            <TableHead className="hidden w-[32%] lg:table-cell">
-              Mã nguồn mới nhất
-            </TableHead>
-          )}
           <TableHead className="hidden w-24 xl:table-cell">Mã</TableHead>
           <TableHead className="w-28 text-right sm:w-32">Ngày tạo</TableHead>
         </TableRow>
@@ -185,11 +154,7 @@ export function ProjectsTable({
       <TableBody>
         {loading
           ? Array.from({ length: 5 }, (_, index) => (
-              <SkeletonRow
-                key={index}
-                selectable={Boolean(selection)}
-                withSource={withSource}
-              />
+              <SkeletonRow key={index} selectable={Boolean(selection)} />
             ))
           : projects.map((project) => (
               <ProjectRow
@@ -197,8 +162,6 @@ export function ProjectsTable({
                 project={project}
                 selection={selection}
                 badges={renderBadges?.(project)}
-                source={renderSource?.(project)}
-                withSource={withSource}
               />
             ))}
       </TableBody>

@@ -47,7 +47,8 @@ function Count({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col justify-between gap-2 rounded-lg p-3",
+        // One line per count (label, then the number at the end), so the list below starts higher.
+        "flex min-w-0 items-baseline justify-between gap-3 rounded-lg px-3 py-2",
         verdict
           ? "outline-1 -outline-offset-1 outline-muted-foreground/35 outline-dashed"
           : emphasis
@@ -58,7 +59,7 @@ function Count({
       <dt className="text-xs leading-snug text-muted-foreground">{label}:</dt>
       <dd
         className={cn(
-          "text-2xl leading-none font-semibold tracking-tight tabular-nums",
+          "shrink-0 text-lg leading-none font-semibold tracking-tight tabular-nums",
           value === undefined && "text-muted-foreground",
         )}
       >
@@ -126,7 +127,7 @@ export function AggregateUnitsSummary({
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="h-[4.5rem] rounded-lg" />
+            <Skeleton key={index} className="h-10 rounded-lg" />
           ))}
         </div>
       </div>

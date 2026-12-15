@@ -65,7 +65,6 @@ export function ProjectsList({
   state,
   selection,
   renderBadges,
-  renderSource,
 }: {
   page: number;
   onPageChange: (page: number) => void;
@@ -73,8 +72,6 @@ export function ProjectsList({
   state?: Exclude<ProjectState, "active">;
   selection?: ProjectSelection;
   renderBadges?: (project: Project) => ReactNode;
-  /** A column naming what each project holds (a slot the page fills). */
-  renderSource?: (project: Project) => ReactNode;
 }) {
   const projects = useProjects({ page, state });
   const data = projects.data;
@@ -185,7 +182,6 @@ export function ProjectsList({
           loading={projects.isPending}
           selection={selection}
           renderBadges={renderBadges}
-          renderSource={renderSource}
         />
       </div>
     </TableFrame>

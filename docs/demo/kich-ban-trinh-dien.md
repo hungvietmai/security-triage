@@ -4,6 +4,18 @@ Kịch bản cho buổi bảo vệ, khoảng 15 phút. Mỗi bước ghi **đi�
 người xem thấy**. Mọi con số trên màn hình đều do API trả về từ dữ liệu thật; không có màn hình mẫu.
 Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
+**Giao diện thiết kế lại (16/12/2026, đang chờ chủ đề án nghiệm thu).**
+- Bản mới chạy trên `st-rehearsal`: `rehearsal.ps1 -Action start -Ui redesign`, địa chỉ <http://127.0.0.1:25173>. Bản
+  trình diễn `st-defence` vẫn là giao diện đóng băng cho tới khi chủ đề án nghiệm thu và cho cập nhật.
+- Mọi tên nút, tab, ô và đường dẫn trong kịch bản này vẫn đúng với bản mới: lượt duyệt 24 điểm đạt 24/24 trên đó.
+- Khác ở cách bố trí:
+  - nút **Tạo scan** nằm ở đầu trang dự án, trên mọi tab;
+  - trang lượt quét có dải số liệu, rồi một mục lục dính. Bấm vào mục lục để tới **Đơn vị cảnh báo** (đặt lên
+    đầu), **Nhóm CWE**, **Báo cáo**, **Chính sách lọc**, **Phiếu thẩm định**, **So sánh**, **Quản lý dữ liệu**,
+    **Chi tiết kỹ thuật**;
+  - bộ lọc danh sách, mức ưu tiên, công cụ và nhóm CWE gom vào một thanh;
+  - ngăn chi tiết đơn vị tách rõ khối kết luận của người rà khỏi kết quả phân tích.
+
 ## 0. Chuẩn bị (trước buổi bảo vệ, khoảng 15 phút)
 
 1. Khởi động stack và chờ worker sẵn sàng:

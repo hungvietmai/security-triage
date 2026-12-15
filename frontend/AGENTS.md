@@ -36,7 +36,7 @@ src/
 │   ├── ui/              # shadcn/ui (generated; see "UI components")
 │   ├── layouts/         # App shell: sidebar, header, breadcrumbs, theme toggle
 │   ├── errors/          # Error boundary and route error fallbacks
-│   └── common/          # Page header, query error, pagination, "not implemented", …
+│   └── common/          # Design-system blocks: page header, stat tile, section card, tone badge, …
 ├── config/              # env.ts (validated VITE_APP_* vars), paths.ts (route paths/labels)
 ├── features/            # Feature modules — see below
 ├── hooks/               # Shared hooks
@@ -375,10 +375,14 @@ single alert or unit: a verdict on an alert stays in the review sheet.
   a button may vanish once its action is done, the dialog stays to show the result; detail pages go
   to `/trash` after a permanent deletion) and `useItemSelection` (selected records by id, across
   pages and refreshes). `utils/lifecycle.ts` decides the offered actions; the API decides again.
-- **Slots, not imports.** `ProjectsTable`/`ProjectsList` take `selection` and `renderBadges`;
-  `ScansTable`/`ScansList`/`ProjectScans` take `selection`, `renderBadges`, `toolbar`,
-  `includeArchived`, `closedReason`; `SnapshotsTable`/`ProjectSources` take `renderBadges`,
-  `renderActions`, `toolbar`, `includeArchived`, `closedReason`. Routes fill them.
+- **Slots, not imports.**
+  - `ProjectsTable`/`ProjectsList` take `selection` and `renderBadges`.
+  - `ScansTable`/`ScansList` take `selection`, `renderBadges`, `toolbar`, `includeArchived`, `closedReason`.
+  - `ProjectScans` takes the same plus `bulkActions`. It renders no "Tạo scan" button: since the redesign
+    (2026-12-16) that is the project header's action, on every tab.
+  - `SnapshotsTable`/`ProjectSources` take `renderBadges`, `renderActions`, `toolbar`, `includeArchived`,
+    `closedReason`.
+  - Routes fill them.
 - **URL state.** `/projects?state=archived|trashed` (absent: in use), `/scans?include_archived=true`,
   `/trash?page=`. The project tabs' "Hiện bản/lượt quét đã lưu trữ" toggles are local state. Hooks
   send `state`/`include_archived` only when set, so the default query keys are unchanged.
@@ -509,6 +513,49 @@ These are enforced by `tests/architecture.test.ts`; `npm test` fails on a violat
 - Render errors: `RouteErrorFallback` per route (router `defaultErrorComponent`);
   `MainErrorFallback` via `react-error-boundary` around the whole app.
 
+## Design system (redesign of 2026-12-16)
+
+The plan and its contract are in `../docs/plans/frontend-redesign.md`.
+
+- **Tokens.** Tokens live in `src/index.css`:
+  - cool neutrals, an indigo `primary`, and a sidebar that is dark in both modes;
+  - Geist Variable for text and Geist Mono Variable for code, paths, hashes and IDs;
+  - the four status tones `success`, `warning`, `serious` and `critical` (the dataviz status palette), used
+    as `bg-success/10` and so on.
+  - A tone never carries meaning alone: it always comes with a dot or icon and a text label, and text keeps
+    the text colours.
+- **Building blocks** (`components/common/`):
+  - `PageHeader` (eyebrow, title, description, `meta` row, actions);
+  - `StatTile` (headline number, tone, optional emphasis);
+  - `SectionCard` (titled block, `id` for `SectionNav`, `flush` for edge-to-edge tables);
+  - `ToneBadge` and `StatusDot`;
+  - `TableFrame` (bordered table with a footer for paging; wide tables scroll inside it);
+  - `FilterBar`, `DescriptionList`;
+  - `SectionNav` (sticky table of contents of a long page; it never hides a section).
+  - `StatTile` and `SectionCard` keep the `data-slot` names `card`, `card-title` and `card-description`. Tests
+    and the full-stack specs find blocks by them.
+- **Domain badges:**
+  - `ScanStatusBadge` (the seven scan states, running pulses, label marked `data-status`);
+  - `TierBadge` (P1 critical, P2 serious, P3 warning, P4 neutral, U dashed: no judgement);
+  - `VerdictBadge` (the reviewer's verdict, dashed: a human record, not an analysis result).
+- **Scan page.** Header, summary tiles, then a `SectionNav` over the sections:
+  - units first, with one filter bar (`filter-controls.tsx`);
+  - then CWE families, report, policy, review sheet, compare, data management and "Chi tiết kỹ thuật" (scan info
+    and tool runs).
+  - Status panels (`status-panel.tsx`) keep `role="alert"`.
+  - The unit and SARIF sheets share `sheet-parts.tsx`; long paths break at `/ . _` (`breakable-text.tsx`).
+- **Other shared parts:**
+  - `components/errors/status-screen.tsx` (the 404 and route errors);
+  - `features/health/components/service-icon.tsx`;
+  - `features/data-management/components/purge-button.tsx`, the only solid red button: permanent deletion.
+- **Layout.**
+  - The content column (`SidebarInset`) has `min-w-0`, so wide tables scroll in their frame instead of
+    widening the page.
+  - On phones the sidebar is a sheet that closes once a link is chosen.
+  - Content is at most 1440 px wide.
+- **Contract.** A redesign or restyle keeps every visible text, `aria-label`, role, field label, route and
+  search parameter. You may add wrappers, headings and text.
+
 ## UI components
 
 - shadcn/ui (`radix-nova` style, Radix primitives, lucide icons) lives in
@@ -520,7 +567,7 @@ These are enforced by `tests/architecture.test.ts`; `npm test` fails on a violat
   Merge classes with `cn()` from `@/lib/utils`.
 - Composition over props: prefer `children`/slots to boolean or render props.
   Split a component when it has more than one job or a JSX block needs a name.
-- Page files use `PageHeader` + content; page-level empty states use
+- Page files use `PageHeader` + content (see "Design system"); page-level empty states use
   `<Empty className="flex-none …">` so they do not stretch to full height.
 - Accessibility: every control has an accessible name; icon-only buttons get
   `aria-label`. `SidebarInset` already renders `<main>` — do not add another.
@@ -528,8 +575,8 @@ These are enforced by `tests/architecture.test.ts`; `npm test` fails on a violat
 ## Product honesty
 
 Render projects, health and scan data from the implemented backend endpoints.
-For a capability the backend does not support, show `NotImplemented` or "—" with an
-explanation (since 2026-12-14 no page needs it: lists, uploads, overview and the review sheet exist).
+For a capability the backend does not support, show "—" with an explanation. The
+`NotImplemented` placeholder was removed in the redesign: since 2026-12-14 no page needed it.
 **Never render sample, placeholder or fake scan data**, and never
 imply a missing CodeQL result proves code safe. MSW mock data exists only in
 tests and the opt-in dev mock mode.

@@ -185,6 +185,8 @@ function ScanRow({
               params={{ scanId: scan.id }}
               className="font-medium underline-offset-4 hover:text-primary hover:underline"
             >
+              {/* The visible text is the time only: name the link for screen readers. */}
+              <span className="sr-only">Mở lượt quét tạo </span>
               <time dateTime={scan.created_at}>
                 {formatRelative(scan.created_at)}
               </time>

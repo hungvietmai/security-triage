@@ -52,19 +52,21 @@ const STICKY_HEAD = "md:bg-[color-mix(in_oklch,var(--muted)_60%,var(--card))]";
 const STICKY_CELL =
   "md:bg-card md:group-hover:bg-[color-mix(in_oklch,var(--muted)_50%,var(--card))]";
 
-// Column widths: headings and code-like values wrap at name boundaries, so the twelve columns fit
-// a 1440 px screen beside the sidebar; the location and the reasons keep a minimum width.
+// Column widths: headings and code-like values wrap at name boundaries; the location and the reasons
+// keep a minimum width. Below 1536 px the sink, the argument role and decision_id (all three also in
+// the unit sheet) are hidden, so a row stays short; they stay in the DOM.
+const WIDE_ONLY = "hidden 2xl:table-cell";
 const HEADINGS: { label: string; className?: string }[] = [
   { label: "Mức", className: "w-14" },
   { label: "Nhóm" },
   { label: "file:dòng", className: "min-w-40" },
-  { label: "Hàm sink", className: "min-w-24" },
-  { label: "Vai trò đối số", className: "min-w-20" },
+  { label: "Hàm sink", className: cn("min-w-24", WIDE_ONLY) },
+  { label: "Vai trò đối số", className: cn("min-w-20", WIDE_ONLY) },
   { label: "Sàng lọc" },
   { label: "CodeQL", className: "text-center" },
   { label: "Thẩm định", className: "min-w-22" },
   { label: "Bằng chứng", className: "min-w-22" },
-  { label: "decision_id" },
+  { label: "decision_id", className: WIDE_ONLY },
   { label: "Lý do", className: "min-w-32" },
   { label: VERDICT_COLUMN, className: cn("min-w-28", STICKY, STICKY_HEAD) },
 ];
@@ -230,6 +232,7 @@ export function UnitsTable({
                       <Button
                         variant="link"
                         className="h-auto justify-start p-0 text-left font-mono text-[13px] leading-snug font-normal break-words whitespace-normal"
+                        data-unit-id={unit.id}
                         aria-label={`Xem đơn vị ${unit.path ?? unit.unit_key}:${unit.start_line ?? "—"}`}
                         onClick={(event) => {
                           event.stopPropagation();
@@ -241,7 +244,12 @@ export function UnitsTable({
                         />
                       </Button>
                     </TableCell>
-                    <TableCell className="max-w-44 text-xs break-words whitespace-normal">
+                    <TableCell
+                      className={cn(
+                        "max-w-44 text-xs break-words whitespace-normal",
+                        WIDE_ONLY,
+                      )}
+                    >
                       {unit.sink_kind ? (
                         <code>
                           <BreakableText text={unit.sink_kind} />
@@ -252,7 +260,12 @@ export function UnitsTable({
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="max-w-36 text-xs break-words whitespace-normal">
+                    <TableCell
+                      className={cn(
+                        "max-w-36 text-xs break-words whitespace-normal",
+                        WIDE_ONLY,
+                      )}
+                    >
                       {unit.argument_role ? (
                         <code>
                           <BreakableText text={unit.argument_role} />
@@ -300,7 +313,12 @@ export function UnitsTable({
                     <TableCell className="max-w-40 text-xs whitespace-normal text-muted-foreground">
                       {EVIDENCE_STATES[unit.evidence_state]}
                     </TableCell>
-                    <TableCell className="font-mono text-xs break-words whitespace-normal">
+                    <TableCell
+                      className={cn(
+                        "font-mono text-xs break-words whitespace-normal",
+                        WIDE_ONLY,
+                      )}
+                    >
                       <BreakableText text={unit.decision_id} />
                     </TableCell>
                     <TableCell
