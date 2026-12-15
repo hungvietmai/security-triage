@@ -28,7 +28,7 @@ export function DashboardLayout({
       <AppSidebar footer={sidebarFooter} />
       {/* SidebarInset renders the page's <main> landmark. */}
       <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 md:px-6">
           <SidebarTrigger className="-ml-1" />
           <Separator
             orientation="vertical"
@@ -45,7 +45,7 @@ export function DashboardLayout({
           </Button>
           <ThemeToggle />
         </header>
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 p-4 md:p-6 lg:px-8 lg:py-7">
           {children}
         </div>
       </SidebarInset>

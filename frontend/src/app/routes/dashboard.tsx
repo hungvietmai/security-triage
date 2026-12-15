@@ -12,16 +12,11 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { QueryError } from "@/components/common/query-error";
+import { SectionCard } from "@/components/common/section-card";
+import { StatTile } from "@/components/common/stat-tile";
+import type { Tone } from "@/components/common/tone-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ReactNode } from "react";
 import { paths } from "@/config/paths";
@@ -139,11 +134,14 @@ function NoResultNotice({
 
 function StatCard({
   title,
-  icon: Icon,
+  icon,
   value,
   hint,
   footer,
   loading = false,
+  tone,
+  emphasis,
+  progress,
 }: {
   title: string;
   icon: LucideIcon;
@@ -152,48 +150,67 @@ function StatCard({
   /** A link to the list the number counts, with the same filter. */
   footer?: ReactNode;
   loading?: boolean;
+  tone?: Tone;
+  emphasis?: boolean;
+  /** Share done (0–1) shown as a meter under the number; its value is in the text too. */
+  progress?: number;
 }) {
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardDescription>{title}</CardDescription>
-        <CardAction>
-          <Icon className="size-4 text-muted-foreground" />
-        </CardAction>
-        <CardTitle className="text-2xl tabular-nums">
-          {loading ? (
-            <Skeleton className="h-8 w-12" />
-          ) : typeof value === "number" ? (
-            num(value)
-          ) : (
-            value
+    <StatTile
+      label={title}
+      icon={icon}
+      tone={tone}
+      emphasis={emphasis}
+      value={
+        loading ? (
+          <Skeleton className="h-8 w-14" />
+        ) : typeof value === "number" ? (
+          num(value)
+        ) : (
+          value
+        )
+      }
+      hint={
+        <>
+          {progress !== undefined && (
+            <span
+              aria-hidden
+              className="mb-2 block h-1.5 overflow-hidden rounded-full bg-muted"
+            >
+              <span
+                className="block h-full rounded-full bg-primary"
+                style={{ width: `${Math.round(progress * 100)}%` }}
+              />
+            </span>
           )}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2 text-xs text-muted-foreground">
-        <div>{hint}</div>
-        {footer}
-      </CardContent>
-    </Card>
+          <span className="block">{hint}</span>
+        </>
+      }
+      footer={footer}
+    />
   );
 }
 
 function PipelineProgress() {
   return (
-    <ol className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
+    <ol className="relative space-y-4">
       {PIPELINE.map((step, index) => (
-        <li key={step.title} className="flex gap-3 md:flex-col md:gap-2">
-          <div className="flex items-center gap-2">
-            {step.done ? (
-              <CheckCircle2Icon className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <CircleDashedIcon className="size-5 shrink-0 text-muted-foreground" />
-            )}
-            <span className="text-xs text-muted-foreground tabular-nums">
+        <li key={step.title} className="relative flex gap-3">
+          {index < PIPELINE.length - 1 && (
+            <span
+              aria-hidden
+              className="absolute top-6 bottom-[-1rem] left-[9px] w-px bg-border"
+            />
+          )}
+          {step.done ? (
+            <CheckCircle2Icon className="relative size-5 shrink-0 rounded-full bg-card text-success" />
+          ) : (
+            <CircleDashedIcon className="relative size-5 shrink-0 bg-card text-muted-foreground" />
+          )}
+          <div className="min-w-0 space-y-0.5">
+            <div className="text-xs text-muted-foreground tabular-nums">
               Bước {index + 1}
-            </span>
-          </div>
-          <div className="space-y-1">
+            </div>
             <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {step.title}
               {!step.done && (
@@ -202,7 +219,9 @@ function PipelineProgress() {
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">{step.detail}</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {step.detail}
+            </p>
           </div>
         </li>
       ))}
@@ -241,6 +260,7 @@ export function DashboardRoute() {
   return (
     <>
       <PageHeader
+        eyebrow="Không gian làm việc"
         title="Tổng quan"
         description="Sàng lọc và xếp ưu tiên cảnh báo lỗ hổng từ Semgrep, CodeQL, Bandit và ESLint cho JavaScript và Python."
         actions={<CreateProjectDialog />}
@@ -289,12 +309,13 @@ export function DashboardRoute() {
           className={
             all
               ? "grid gap-4 sm:grid-cols-3"
-              : "grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
+              : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
           }
         >
           <StatCard
             title="Dự án"
             icon={FolderKanbanIcon}
+            tone="neutral"
             value={value((o) => o.projects)}
             hint={unavailable ?? "Tổng số dự án, không phụ thuộc cấu hình"}
             loading={loading}
@@ -302,6 +323,7 @@ export function DashboardRoute() {
           <StatCard
             title="Bản mã nguồn"
             icon={FileArchiveIcon}
+            tone="neutral"
             value={value((o) => o.snapshots)}
             hint={
               unavailable ??
@@ -326,6 +348,7 @@ export function DashboardRoute() {
           <StatCard
             title="Lượt quét"
             icon={ScanSearchIcon}
+            tone="neutral"
             value={value((o) => o.scans.total)}
             hint={
               unavailable ??
@@ -357,7 +380,7 @@ export function DashboardRoute() {
                       <Link
                         to={paths.scans.path}
                         search={{ profile }}
-                        className="underline underline-offset-2"
+                        className="font-medium text-primary underline-offset-2 hover:underline"
                       >
                         {profile}
                       </Link>
@@ -372,7 +395,7 @@ export function DashboardRoute() {
                       ? { research: true }
                       : { profile: choice, research: research || undefined }
                   }
-                  className="underline underline-offset-2"
+                  className="font-medium text-primary underline-offset-2 hover:underline"
                 >
                   {all ? "Xem mọi lượt quét" : "Xem lượt quét của cấu hình này"}
                 </Link>
@@ -384,6 +407,8 @@ export function DashboardRoute() {
             <StatCard
               title="Đơn vị cảnh báo cần rà"
               icon={ShieldAlertIcon}
+              tone="brand"
+              emphasis
               value={counted ? data.units.review : "—"}
               hint={
                 unavailable ??
@@ -398,7 +423,7 @@ export function DashboardRoute() {
                           <Link
                             to={paths.findings.path}
                             search={findings(bucket)}
-                            className="underline underline-offset-2"
+                            className="font-medium text-primary underline-offset-2 hover:underline"
                           >
                             {UNIT_BUCKETS[bucket]} {num(data.units[bucket])}
                           </Link>
@@ -415,7 +440,7 @@ export function DashboardRoute() {
                   <Link
                     to={paths.findings.path}
                     search={findings("review")}
-                    className="underline underline-offset-2"
+                    className="font-medium text-primary underline-offset-2 hover:underline"
                   >
                     Mở danh sách rà chính ở trang Cảnh báo
                   </Link>
@@ -428,6 +453,12 @@ export function DashboardRoute() {
             <StatCard
               title="Đã có kết luận người rà"
               icon={ClipboardCheckIcon}
+              tone="success"
+              progress={
+                counted && data.units.review > 0
+                  ? data.verdicts.reviewed_on_review_list / data.units.review
+                  : undefined
+              }
               value={
                 counted
                   ? `${num(data.verdicts.reviewed_on_review_list)} / ${num(data.units.review)}`
@@ -461,94 +492,76 @@ export function DashboardRoute() {
       )}
 
       {all && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Số liệu theo cấu hình</CardTitle>
-            <CardDescription>
+        <SectionCard
+          title="Số liệu theo cấu hình"
+          description={
+            <>
               {OVERVIEW_SCOPE_NOTE.latest} {NOT_COUNTED_NOTE}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {data ? (
-              <ProfileBreakdown
-                profiles={data.by_profile}
-                research={research}
-              />
-            ) : loading ? (
-              <Skeleton className="h-24 w-full" />
-            ) : (
-              <p className="text-sm text-muted-foreground">—</p>
-            )}
-          </CardContent>
-        </Card>
+            </>
+          }
+        >
+          {data ? (
+            <ProfileBreakdown profiles={data.by_profile} research={research} />
+          ) : loading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : (
+            <p className="text-sm text-muted-foreground">—</p>
+          )}
+        </SectionCard>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Dự án gần đây</CardTitle>
-            <CardDescription>5 dự án được tạo gần nhất</CardDescription>
-            <CardAction>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to={paths.projects.path}>
-                  Xem tất cả
-                  <ArrowRightIcon data-icon="inline-end" />
-                </Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <RecentProjects />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Dịch vụ</CardTitle>
-            <CardDescription>Tự kiểm tra lại mỗi 15 giây</CardDescription>
-            <CardAction>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to={paths.system.path}>Chi tiết</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <ServiceStatusList />
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Lượt quét gần đây</CardTitle>
-          <CardDescription>
-            5 lượt quét được tạo gần nhất, mọi cấu hình
-          </CardDescription>
-          <CardAction>
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <SectionCard
+          className="xl:col-span-2"
+          title="Lượt quét gần đây"
+          description="5 lượt quét được tạo gần nhất, mọi cấu hình"
+          action={
             <Button variant="ghost" size="sm" asChild>
               <Link to={paths.scans.path}>
                 Xem tất cả
                 <ArrowRightIcon data-icon="inline-end" />
               </Link>
             </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
+          }
+        >
           <RecentScans />
-        </CardContent>
-      </Card>
+        </SectionCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Tiến độ quy trình</CardTitle>
-          <CardDescription>
-            Các bước của pipeline và trạng thái triển khai hiện tại
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+        <SectionCard
+          title="Dịch vụ"
+          description="Tự kiểm tra lại mỗi 15 giây"
+          action={
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={paths.system.path}>Chi tiết</Link>
+            </Button>
+          }
+        >
+          <ServiceStatusList />
+        </SectionCard>
+
+        <SectionCard
+          className="xl:col-span-2"
+          title="Dự án gần đây"
+          description="5 dự án được tạo gần nhất"
+          action={
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={paths.projects.path}>
+                Xem tất cả
+                <ArrowRightIcon data-icon="inline-end" />
+              </Link>
+            </Button>
+          }
+        >
+          <RecentProjects />
+        </SectionCard>
+
+        <SectionCard
+          title="Tiến độ quy trình"
+          description="Các bước của pipeline và trạng thái triển khai hiện tại"
+        >
           <PipelineProgress />
-        </CardContent>
-      </Card>
+        </SectionCard>
+      </div>
     </>
   );
 }

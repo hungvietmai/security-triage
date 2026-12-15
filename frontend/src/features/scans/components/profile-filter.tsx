@@ -96,7 +96,7 @@ export function ProfileFilter({
   ];
   return (
     <div
-      className="flex flex-wrap items-start gap-x-6 gap-y-2"
+      className="flex flex-wrap items-start gap-x-6 gap-y-3 rounded-xl bg-card p-4 shadow-xs ring-1 ring-border"
       role="group"
       aria-label="Bộ lọc cấu hình phân tích"
     >

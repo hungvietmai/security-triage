@@ -81,14 +81,14 @@ export function AppSidebar({ footer }: { footer?: ReactNode }) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link to={paths.dashboard.path}>
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
                   <ShieldCheckIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">
+                  <span className="truncate font-semibold text-sidebar-accent-foreground">
                     Security Triage
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-xs text-sidebar-foreground/70">
                     Sàng lọc cảnh báo SAST
                   </span>
                 </div>
