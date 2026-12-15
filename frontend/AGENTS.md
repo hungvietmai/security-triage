@@ -562,7 +562,8 @@ The plan and its contract are in `../docs/plans/frontend-redesign.md`.
   `components/ui/`. Add components with `npx shadcn@latest add <name>` rather
   than writing them by hand. Treat these files as vendored: adjust via
   `className` at the call site; edit the file only for a deliberate app-wide change.
-- Tailwind CSS v4 only; no CSS modules or inline style objects. Use theme tokens
+- Tailwind CSS v4 only; no CSS modules or inline style objects, except a computed width (a meter's fill).
+  Use theme tokens
   (`text-muted-foreground`, `bg-card`, …) so light and dark mode both work.
   Merge classes with `cn()` from `@/lib/utils`.
 - Composition over props: prefer `children`/slots to boolean or render props.

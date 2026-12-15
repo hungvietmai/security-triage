@@ -134,7 +134,7 @@ function SkeletonRow({
       <TableCell>
         <Skeleton className="h-4 w-40" />
       </TableCell>
-      <TableCell className="hidden xl:table-cell">
+      <TableCell className="hidden lg:table-cell">
         <Skeleton className="h-4 w-24" />
       </TableCell>
       <TableCell>
@@ -143,7 +143,7 @@ function SkeletonRow({
       <TableCell className="hidden md:table-cell">
         <Skeleton className="h-6 w-44" />
       </TableCell>
-      <TableCell className="hidden xl:table-cell">
+      <TableCell className="hidden lg:table-cell">
         <Skeleton className="h-4 w-24" />
       </TableCell>
     </TableRow>
@@ -257,7 +257,7 @@ function ScanRow({
       <TableCell className="hidden md:table-cell">
         <CountsCell counts={scan.counts} />
       </TableCell>
-      <TableCell className="hidden xl:table-cell">
+      <TableCell className="hidden lg:table-cell">
         <VerdictsCell scan={scan} />
       </TableCell>
     </TableRow>
@@ -311,7 +311,7 @@ export function ScansTable({
           <TableHead className="hidden lg:table-cell">Chế độ</TableHead>
           <TableHead>Trạng thái</TableHead>
           <TableHead className="hidden md:table-cell">Kết quả</TableHead>
-          <TableHead className="hidden xl:table-cell">
+          <TableHead className="hidden lg:table-cell">
             {VERDICT_COLUMN}
           </TableHead>
         </TableRow>

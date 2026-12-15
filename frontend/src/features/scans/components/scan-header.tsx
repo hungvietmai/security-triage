@@ -26,34 +26,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  SCAN_STATUSES,
-  type Scan,
-  type ScanStatus,
-} from "@/features/scans/types";
+import type { Scan } from "@/features/scans/types";
+import { ScanStatusBadge } from "@/features/scans/components/scan-status-badge";
 import { profileName } from "@/features/scans/utils/profiles";
 import { formatDateTime } from "@/utils/format";
-
-// The tones of ScanStatusBadge. The badge is composed here because the element that holds the
-// status text must carry `data-status` (tests and the polling check read it there), and
-// ScanStatusBadge/ToneBadge put the text in an inner span a caller cannot mark.
-const STATUS_TONES: Record<ScanStatus, Tone> = {
-  queued: "neutral",
-  running: "brand",
-  completed: "success",
-  partial: "warning",
-  failed: "critical",
-  interrupted: "serious",
-  cancelled: "neutral",
-};
-
-function StatusBadge({ status }: { status: ScanStatus }) {
-  return (
-    <ToneBadge tone={STATUS_TONES[status]} pulse={status === "running"}>
-      <span data-status={status}>{SCAN_STATUSES[status]}</span>
-    </ToneBadge>
-  );
-}
 
 const RUN_TONES: Record<string, Tone> = {
   completed: "success",
@@ -121,7 +97,7 @@ export function ScanPageHeader({
       }
       meta={
         <>
-          <StatusBadge status={scan.status} />
+          <ScanStatusBadge status={scan.status} />
           <Meta icon={SlidersHorizontalIcon}>
             <span className="text-foreground">{profileName(scan.profile)}</span>
           </Meta>

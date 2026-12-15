@@ -1,11 +1,12 @@
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftIcon, DownloadIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, DownloadIcon, SearchXIcon, XIcon } from "lucide-react";
+import { StatusScreen } from "@/components/errors/status-screen";
 import { useMemo } from "react";
 import { FilterBar } from "@/components/common/filter-bar";
 import { QueryError } from "@/components/common/query-error";
 import { SectionCard } from "@/components/common/section-card";
+import { TIER_TONES } from "@/features/scans/utils/tier-tones";
 import { SectionNav, type SectionLink } from "@/components/common/section-nav";
-import type { Tone } from "@/components/common/tone-badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -58,20 +59,10 @@ import {
   TIERS,
   TOOLS,
   type ReviewOrder,
-  type Tier,
 } from "@/features/scans/types";
 import { isApiError } from "@/lib/api-client";
 
 const route = getRouteApi("/scans/$scanId");
-
-// Tier chips use the tier's status tone; U is drawn dashed, as it is not a judgement.
-const TIER_TONES: Record<Tier, Tone> = {
-  P1: "critical",
-  P2: "serious",
-  U: "neutral",
-  P3: "warning",
-  P4: "neutral",
-};
 
 // The page's sections, in page order; the nav lists those the scan has.
 const SECTIONS = {
@@ -154,7 +145,20 @@ export function ScanRoute() {
   if (query.isPending) return <ScanPageSkeleton />;
   if (query.isError || !scan)
     return isApiError(query.error, 404) ? (
-      <p>Không tìm thấy scan.</p>
+      <StatusScreen
+        icon={SearchXIcon}
+        code="404"
+        title="Không tìm thấy scan."
+        description="Lượt quét này không tồn tại hoặc đường dẫn không đúng."
+        actions={
+          <Button variant="outline" asChild>
+            <Link to={paths.scans.path}>
+              <ArrowLeftIcon data-icon="inline-start" />
+              Danh sách lượt quét
+            </Link>
+          </Button>
+        }
+      />
     ) : (
       <QueryError
         error={query.error}
@@ -192,9 +196,8 @@ export function ScanRoute() {
     });
 
   return (
-    // Inline-size containment keeps the wide tables from widening the page: the layout's <main>
-    // is a flex item without min-w-0, so their min-content width would otherwise push it past
-    // the viewport. Each table scrolls inside its own frame instead.
+    // Inline-size containment: the wide tables never size the page; each scrolls inside its own
+    // frame (the layout's <main> also has min-w-0).
     <div className="flex flex-col gap-6 [contain:inline-size]">
       <ScanPageHeader
         scan={scan}

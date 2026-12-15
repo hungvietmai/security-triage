@@ -65,7 +65,7 @@ export function BulkActionsBar({
   return (
     <section
       aria-label="Thao tác với các mục đã chọn"
-      className="sticky top-16 z-[5] flex flex-wrap items-center gap-2 rounded-xl bg-accent px-3 py-2 shadow-sm ring-1 ring-primary/25 sm:px-4"
+      className="flex flex-wrap items-center gap-2 rounded-xl bg-accent px-3 py-2 shadow-sm ring-1 ring-primary/25 sm:px-4"
     >
       <span
         className="inline-flex h-7 items-center rounded-md bg-card px-2.5 text-sm font-medium tabular-nums shadow-xs ring-1 ring-border"

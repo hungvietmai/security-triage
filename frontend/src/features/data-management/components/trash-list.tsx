@@ -234,9 +234,7 @@ function TrashContent({
               <TableHead>Tên</TableHead>
               <TableHead className="hidden md:table-cell">Dự án</TableHead>
               <TableHead className="hidden md:table-cell">Chứa</TableHead>
-              <TableHead className="hidden sm:table-cell">
-                Vào Thùng rác
-              </TableHead>
+              <TableHead>Vào Thùng rác</TableHead>
               <TableHead className="pr-4">
                 <span className="sr-only">Thao tác</span>
               </TableHead>
@@ -280,7 +278,7 @@ function TrashContent({
                   <TableCell className="hidden text-sm text-muted-foreground tabular-nums md:table-cell">
                     {holds(item)}
                   </TableCell>
-                  <TableCell className="hidden whitespace-nowrap sm:table-cell">
+                  <TableCell className="whitespace-nowrap">
                     <time
                       dateTime={item.trashed_at}
                       className="text-sm tabular-nums"

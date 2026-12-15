@@ -278,6 +278,7 @@ export function UnitsTable({
                     </TableCell>
                     <TableCell className="text-xs whitespace-normal">
                       <span
+                        role="img"
                         aria-label={
                           tools
                             ? `Có cảnh báo sàng lọc: ${tools}`
@@ -290,6 +291,7 @@ export function UnitsTable({
                     </TableCell>
                     <TableCell className="text-center">
                       <span
+                        role="img"
                         aria-label={
                           codeql
                             ? "Có cảnh báo CodeQL"

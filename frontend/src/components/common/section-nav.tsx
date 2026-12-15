@@ -24,12 +24,17 @@ export function SectionNav({
     const targets = sections
       .map((section) => document.getElementById(section.id))
       .filter((el): el is HTMLElement => el !== null);
+    // The callback only receives sections whose state changed: keep the set of sections inside the
+    // band across calls and mark the topmost one, in page order.
+    const inside = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setCurrent(visible[0].target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) inside.add(entry.target.id);
+          else inside.delete(entry.target.id);
+        }
+        const top = sections.find((section) => inside.has(section.id));
+        if (top) setCurrent(top.id);
       },
       { rootMargin: "-96px 0px -60% 0px" },
     );

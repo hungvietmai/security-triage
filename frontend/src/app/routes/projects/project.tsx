@@ -80,7 +80,7 @@ const TAB_ICONS: Record<ProjectTab, LucideIcon> = {
 // The workflow of a project, step by step, each with the tab that holds it.
 const NEXT_STEPS: { text: string; tab: ProjectTab; link: string }[] = [
   {
-    text: "Chọn nguồn và tạo scan bằng nút “Tạo scan” ở đầu trang.",
+    text: "Chọn nguồn và tạo scan.",
     tab: "sources",
     link: "Bản mã nguồn của dự án",
   },
@@ -124,7 +124,9 @@ function ProjectNotFound() {
         <EmptyMedia variant="icon">
           <FolderXIcon />
         </EmptyMedia>
-        <EmptyTitle>Không tìm thấy dự án</EmptyTitle>
+        <EmptyTitle role="heading" aria-level={1}>
+          Không tìm thấy dự án
+        </EmptyTitle>
         <EmptyDescription>
           Dự án này không tồn tại hoặc đường dẫn không đúng.
         </EmptyDescription>

@@ -98,11 +98,9 @@ export function SnapshotsTable({
         <TableRow>
           <TableHead>Nguồn</TableHead>
           <TableHead>Trạng thái</TableHead>
-          <TableHead className="hidden text-right xl:table-cell">Tệp</TableHead>
-          <TableHead className="hidden text-right xl:table-cell">
-            Kích thước
-          </TableHead>
-          <TableHead className="hidden xl:table-cell">Tạo lúc</TableHead>
+          <TableHead className="text-right">Tệp</TableHead>
+          <TableHead className="text-right">Kích thước</TableHead>
+          <TableHead>Tạo lúc</TableHead>
           <TableHead>Lượt quét</TableHead>
           <TableHead>
             <span className="sr-only">Hành động</span>
@@ -124,6 +122,11 @@ export function SnapshotsTable({
                   </Badge>
                   {renderBadges?.(snapshot)}
                 </div>
+                {!snapshot.sha256 && (
+                  <div className="mt-1.5 text-xs text-muted-foreground">
+                    SHA-256 —
+                  </div>
+                )}
                 {snapshot.sha256 && (
                   <div className="mt-1.5 flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground">
                     SHA-256
@@ -153,13 +156,13 @@ export function SnapshotsTable({
                   </p>
                 )}
               </TableCell>
-              <TableCell className="hidden text-right tabular-nums xl:table-cell">
+              <TableCell className="text-right tabular-nums">
                 {snapshot.file_count ?? "—"}
               </TableCell>
-              <TableCell className="hidden text-right whitespace-nowrap tabular-nums xl:table-cell">
+              <TableCell className="text-right whitespace-nowrap tabular-nums">
                 {formatBytes(snapshot.size_bytes)}
               </TableCell>
-              <TableCell className="hidden text-muted-foreground xl:table-cell">
+              <TableCell className="text-muted-foreground">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <time

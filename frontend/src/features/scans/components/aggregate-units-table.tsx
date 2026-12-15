@@ -225,19 +225,13 @@ export function AggregateUnitsTable({
             >
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  {showProject && (
-                    <TableHead className="hidden md:table-cell">
-                      Dự án
-                    </TableHead>
-                  )}
-                  <TableHead className="hidden md:table-cell">Nguồn</TableHead>
+                  {showProject && <TableHead>Dự án</TableHead>}
+                  <TableHead>Nguồn</TableHead>
                   <TableHead>Vị trí</TableHead>
                   <TableHead>Nhóm/CWE</TableHead>
                   <TableHead>Mức</TableHead>
                   <TableHead>Danh sách</TableHead>
-                  <TableHead className="hidden xl:table-cell">
-                    Công cụ
-                  </TableHead>
+                  <TableHead>Công cụ</TableHead>
                   <TableHead>{VERDICT_COLUMN}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -245,7 +239,7 @@ export function AggregateUnitsTable({
                 {data.items.map((unit) => (
                   <TableRow key={`${unit.scan.id}/${unit.id}`}>
                     {showProject && (
-                      <TableCell className="hidden max-w-36 md:table-cell">
+                      <TableCell className="max-w-36">
                         <Link
                           to={paths.project.path}
                           params={{ projectId: unit.scan.project_id }}
@@ -261,7 +255,7 @@ export function AggregateUnitsTable({
                         </Link>
                       </TableCell>
                     )}
-                    <TableCell className="hidden md:table-cell">
+                    <TableCell>
                       <SourceCell unit={unit} />
                     </TableCell>
                     <TableCell className="min-w-44 whitespace-normal">
@@ -296,7 +290,7 @@ export function AggregateUnitsTable({
                     <TableCell className="whitespace-nowrap">
                       {bucketLabel(bucketOf(unit))}
                     </TableCell>
-                    <TableCell className="hidden max-w-32 min-w-20 text-xs whitespace-normal text-muted-foreground xl:table-cell">
+                    <TableCell className="max-w-32 min-w-20 text-xs whitespace-normal text-muted-foreground">
                       {toolNames(unit.tools) || "—"}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
