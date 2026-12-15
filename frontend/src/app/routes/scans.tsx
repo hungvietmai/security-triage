@@ -1,6 +1,13 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowDownUpIcon } from "lucide-react";
+import {
+  ArrowDownUpIcon,
+  ArrowRightIcon,
+  InfoIcon,
+  SearchIcon,
+  XIcon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FilterBar } from "@/components/common/filter-bar";
 import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -84,33 +91,107 @@ export function ScansRoute() {
   return (
     <>
       <PageHeader
+        eyebrow="Phân tích"
         title="Lượt quét"
         description="Mọi lượt chạy công cụ phân tích trên các bản mã nguồn của các dự án."
+        meta={
+          <p className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <InfoIcon aria-hidden className="size-3.5 shrink-0" />
+            Lượt quét mới được tạo từ trang của một dự án.{" "}
+            <Link
+              to={paths.projects.path}
+              search={{ page: 1 }}
+              className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Dự án
+              <ArrowRightIcon aria-hidden className="size-3.5" />
+            </Link>
+          </p>
+        }
       />
-      <p className="text-sm text-muted-foreground">
-        Lượt quét mới được tạo từ trang của một dự án.{" "}
-        <Link
-          to={paths.projects.path}
-          search={{ page: 1 }}
-          className="underline"
-        >
-          Dự án
-        </Link>
-      </p>
-      <div className="flex flex-wrap items-end gap-4">
-        <Field className="w-56">
+      {/* The configuration is the same card as on the overview and the alerts page; the list's
+          own filters sit in the bar below it. */}
+      <ProfileFilter
+        value={search.profile ?? ALL_PROFILES}
+        allLabel="Mọi cấu hình"
+        fallback={ALL_PROFILES}
+        showResearch={search.research ?? false}
+        onChange={(next) =>
+          updateSearch({
+            ...(next.profile !== undefined && {
+              profile: profileParam(next.profile),
+            }),
+            ...(next.research !== undefined && {
+              research: next.research || undefined,
+            }),
+            page: 1,
+          })
+        }
+      />
+      <FilterBar
+        // One row only where the search, the status and the toggles all fit.
+        className="lg:flex-col lg:items-stretch xl:flex-row xl:items-end"
+        end={
+          <>
+            <IncludeArchivedToggle
+              id="scans-include-archived"
+              label="Hiện lượt quét đã lưu trữ"
+              checked={search.include_archived ?? false}
+              onChange={(checked) =>
+                updateSearch({
+                  include_archived: checked || undefined,
+                  page: 1,
+                })
+              }
+            />
+            <Button
+              variant="outline"
+              onClick={() =>
+                updateSearch({
+                  sort: sort === "-created_at" ? "created_at" : "-created_at",
+                  page: 1,
+                })
+              }
+            >
+              <ArrowDownUpIcon data-icon="inline-start" />
+              {SCAN_SORTS[sort]}
+            </Button>
+            {filtered && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  clearTimeout(timer.current);
+                  setText("");
+                  void navigate({ search: { page: 1, sort: search.sort } });
+                }}
+              >
+                <XIcon data-icon="inline-start" />
+                Bỏ bộ lọc
+              </Button>
+            )}
+          </>
+        }
+      >
+        <Field className="w-full sm:w-72">
           <FieldLabel htmlFor="scan-search">Tìm kiếm</FieldLabel>
-          <Input
-            id="scan-search"
-            type="search"
-            autoComplete="off"
-            placeholder="Dự án, nguồn hoặc chế độ"
-            maxLength={SCAN_SEARCH_MAX}
-            value={text}
-            onChange={(event) => onTextChange(event.target.value)}
-          />
+          <div className="relative">
+            <SearchIcon
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="scan-search"
+              type="search"
+              autoComplete="off"
+              placeholder="Dự án, nguồn hoặc chế độ"
+              maxLength={SCAN_SEARCH_MAX}
+              value={text}
+              className="pl-8"
+              onChange={(event) => onTextChange(event.target.value)}
+            />
+          </div>
         </Field>
-        <Field className="w-48">
+        <Field className="w-full sm:w-48">
           <FieldLabel htmlFor="scan-status-filter">Trạng thái</FieldLabel>
           <Select
             value={search.status ?? ALL}
@@ -123,7 +204,7 @@ export function ScansRoute() {
               })
             }
           >
-            <SelectTrigger id="scan-status-filter">
+            <SelectTrigger id="scan-status-filter" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -136,56 +217,7 @@ export function ScansRoute() {
             </SelectContent>
           </Select>
         </Field>
-        <ProfileFilter
-          value={search.profile ?? ALL_PROFILES}
-          allLabel="Mọi cấu hình"
-          fallback={ALL_PROFILES}
-          showResearch={search.research ?? false}
-          onChange={(next) =>
-            updateSearch({
-              ...(next.profile !== undefined && {
-                profile: profileParam(next.profile),
-              }),
-              ...(next.research !== undefined && {
-                research: next.research || undefined,
-              }),
-              page: 1,
-            })
-          }
-        />
-        <Button
-          variant="outline"
-          onClick={() =>
-            updateSearch({
-              sort: sort === "-created_at" ? "created_at" : "-created_at",
-              page: 1,
-            })
-          }
-        >
-          <ArrowDownUpIcon data-icon="inline-start" />
-          {SCAN_SORTS[sort]}
-        </Button>
-        {filtered && (
-          <Button
-            variant="ghost"
-            onClick={() => {
-              clearTimeout(timer.current);
-              setText("");
-              void navigate({ search: { page: 1, sort: search.sort } });
-            }}
-          >
-            Bỏ bộ lọc
-          </Button>
-        )}
-      </div>
-      <IncludeArchivedToggle
-        id="scans-include-archived"
-        label="Hiện lượt quét đã lưu trữ"
-        checked={search.include_archived ?? false}
-        onChange={(checked) =>
-          updateSearch({ include_archived: checked || undefined, page: 1 })
-        }
-      />
+      </FilterBar>
       <BulkActionsBar
         items={selection.items}
         actions={["archive", "unarchive", "trash"]}

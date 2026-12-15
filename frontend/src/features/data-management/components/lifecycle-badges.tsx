@@ -1,5 +1,5 @@
 import { ArchiveIcon, LockIcon, Trash2Icon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ToneBadge } from "@/components/common/tone-badge";
 import {
   Tooltip,
   TooltipContent,
@@ -12,6 +12,10 @@ import {
 } from "@/features/data-management/types";
 import { heldByText } from "@/features/data-management/utils/lifecycle";
 
+// The icon carries the state beside its label (in place of the tone's dot); it sits in the
+// badge's text run, so the label stays the element's own text.
+const ICON = "mr-1 inline size-3 -translate-y-px align-middle";
+
 /** "Lưu trữ" or "Thùng rác"; nothing for a record in use. */
 export function StateBadge({
   lifecycle,
@@ -20,20 +24,22 @@ export function StateBadge({
 }) {
   if (lifecycle.state === "active") return null;
   const held = heldByText(lifecycle as LifecycleRead);
+  const trashed = lifecycle.state === "trashed";
   return (
-    <Badge
-      variant={lifecycle.state === "trashed" ? "destructive" : "secondary"}
+    <ToneBadge
+      tone={trashed ? "critical" : "neutral"}
+      dot={false}
       data-state={lifecycle.state}
       title={held ?? undefined}
     >
-      {lifecycle.state === "trashed" ? (
-        <Trash2Icon data-icon="inline-start" />
+      {trashed ? (
+        <Trash2Icon aria-hidden className={`${ICON} text-critical`} />
       ) : (
-        <ArchiveIcon data-icon="inline-start" />
+        <ArchiveIcon aria-hidden className={`${ICON} text-muted-foreground`} />
       )}
       {STATE_LABELS[lifecycle.state]}
       {held && <span className="sr-only"> ({held})</span>}
-    </Badge>
+    </ToneBadge>
   );
 }
 
@@ -49,15 +55,16 @@ export function ProtectionBadge({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge
-          variant="outline"
+        <ToneBadge
+          tone="brand"
+          dot={false}
           data-protection={lifecycle.protection}
           className="cursor-default"
         >
-          <LockIcon data-icon="inline-start" />
+          <LockIcon aria-hidden className={`${ICON} text-primary`} />
           {label}
           {reason && <span className="sr-only">: {reason}</span>}
-        </Badge>
+        </ToneBadge>
       </TooltipTrigger>
       <TooltipContent className="max-w-sm">
         {reason ?? label}. Không thể chuyển vào Thùng rác hay xóa vĩnh viễn.
