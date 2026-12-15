@@ -67,6 +67,7 @@ def preview(session: Session, action: Action, refs: Sequence[ItemRef]) -> Impact
     interrupted before recording them): they go with the folders."""
     bucket = get_settings().s3_bucket
     targets = service.load_targets(session, _unique(refs), lock=False)
+    _assess_all(session, targets, action)
     unrecorded = (
         service.UnrecordedFiles(session, storage_client, bucket=bucket, limit=UNRECORDED_SCAN_LIMIT)
         if action == "purge"
@@ -74,7 +75,6 @@ def preview(session: Session, action: Action, refs: Sequence[ItemRef]) -> Impact
     )
     items = []
     for target in targets:
-        service.assess(session, target, action)
         items.append(
             ItemImpact(
                 kind=target.ref.kind,
@@ -104,6 +104,32 @@ def preview(session: Session, action: Action, refs: Sequence[ItemRef]) -> Impact
     )
 
 
+def _assess_all(session: Session, targets: Sequence[service.Target], action: Action) -> None:
+    """Assess every target, holders first. A restore counts what the same request restores
+    before: a scan restored with its project is not refused for the project being in the trash.
+    A record put in the trash with its holder is noted as going with it."""
+    restored: set[uuid.UUID] = set()
+    for index in service.holders_first(targets):
+        target = targets[index]
+        service.assess(session, target, action, restored=restored)
+        if action == "restore" and target.found and not target.blockers:
+            if target.unchanged:
+                holder = target.holder_among({(t.ref.kind, t.ref.id) for t in targets})
+                if holder is not None and target.parent_trashed() == holder:
+                    target.note = service.with_holder_note(action, holder)
+            restored.add(target.ref.id)
+    if action == "trash":
+        going = {
+            (t.ref.kind, t.ref.id)
+            for t in targets
+            if t.found and not t.blockers and not t.unchanged
+        }
+        for target in targets:
+            holder = target.holder_among(going)
+            if holder is not None and (target.ref.kind, target.ref.id) in going:
+                target.note = service.with_holder_note(action, holder)
+
+
 def _results(targets: Sequence[service.Target], outcomes: dict[int, str]) -> list[ItemResult]:
     results = []
     for index, target in enumerate(targets):
@@ -115,6 +141,8 @@ def _results(targets: Sequence[service.Target], outcomes: dict[int, str]) -> lis
             detail = " ".join(blocker.message for blocker in target.blockers)
         elif outcome == "unchanged":
             detail = "Mục đã ở trạng thái này."
+        elif target.note is not None:
+            detail = target.note
         results.append(
             ItemResult(
                 kind=target.ref.kind,
@@ -146,8 +174,7 @@ def run(
     confirmation: str | None = None,
 ) -> ActionResult:
     targets = service.load_targets(session, _unique(refs), lock=True)
-    for target in targets:
-        service.assess(session, target, action)
+    _assess_all(session, targets, action)
     outcomes: dict[int, str] = {}
     if action == "purge":
         expected = service.confirmation_text(targets)
@@ -182,8 +209,13 @@ def run(
         pending, scheduled = _after_purge(session, purged)
     else:
         when = service.now()
-        for index, target in enumerate(targets):
-            outcomes[index] = service.apply_state(target, action, when)
+        for index in service.holders_first(targets):
+            target = targets[index]
+            if target.note is not None:
+                # It goes to the trash, or comes back, with its holder: no state of its own.
+                outcomes[index] = "done"
+            else:
+                outcomes[index] = service.apply_state(target, action, when)
         session.commit()
         pending = scheduled = 0
     results = _results(targets, outcomes)

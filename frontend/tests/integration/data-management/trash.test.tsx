@@ -186,6 +186,45 @@ describe("Trash page", () => {
     expect(again).toHaveValue("");
   });
 
+  it("restores a project and a scan trashed inside it in one action", async () => {
+    const project = makeProject({ name: "Chứa", trashed_at: TRASHED });
+    db.projects = [project];
+    const scan = makeScan({
+      project_id: project.id,
+      lifecycle: {
+        state: "trashed",
+        archived_at: null,
+        trashed_at: "2026-12-15T07:00:00Z",
+        held_by: null,
+        protection: null,
+        protection_reason: null,
+      },
+    });
+    db.scans = [scan];
+    const { user } = await renderApp("/trash");
+
+    await user.click(
+      await main().findByRole("checkbox", { name: "Chọn mọi mục trên trang" }),
+    );
+    await user.click(
+      within(
+        main().getByRole("region", { name: "Thao tác với các mục đã chọn" }),
+      ).getByRole("button", { name: "Khôi phục" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Khôi phục" });
+    const restore = await within(dialog).findByRole("button", {
+      name: "Khôi phục",
+    });
+    // Nothing is refused for "the project is in the trash": it comes back first.
+    expect(within(dialog).queryByText("Không thực hiện được")).toBeNull();
+    await user.click(restore);
+    expect(
+      await within(dialog).findByText(/Đã thực hiện 2 mục/),
+    ).toBeInTheDocument();
+    expect(db.projects[0].trashed_at).toBeNull();
+    expect(db.scans[0].lifecycle?.trashed_at).toBeNull();
+  });
+
   it("restores a scan only after the project that holds it", async () => {
     const project = makeProject({ name: "Chứa", trashed_at: TRASHED });
     db.projects = [project];

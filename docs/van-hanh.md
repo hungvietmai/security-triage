@@ -221,7 +221,11 @@ theo ba bước có thể quay lại trước bước cuối.
 - Trạng thái chỉ ghi lên đúng mục người dùng chọn. Chuyển dự án vào Thùng rác thì mọi bản mã nguồn và lượt
   quét của nó cùng bị ẩn; khôi phục dự án thì đúng những gì đi cùng nó trở lại. Một lượt quét đã bị đưa vào
   Thùng rác riêng từ trước vẫn nằm trong Thùng rác.
-- Mục nằm trong một dự án (hay bản mã nguồn) đang ở Thùng rác chỉ khôi phục được sau khi khôi phục dự án đó.
+- Chọn cùng lúc một dự án và mục bên trong nó (hay một bản mã nguồn và lượt quét của nó) rồi chuyển vào Thùng
+  rác là chuyển dự án: mục bên trong không ghi trạng thái riêng ("chuyển vào Thùng rác cùng dự án chứa nó"),
+  nên khôi phục riêng dự án là nó trở lại.
+- Mục nằm trong một dự án (hay bản mã nguồn) đang ở Thùng rác chỉ khôi phục được sau khi khôi phục dự án đó,
+  hoặc cùng lúc: một yêu cầu khôi phục xử lý dự án trước, bản mã nguồn sau, lượt quét cuối.
 - Trang của một dự án vẫn hiện nội dung của nó dù dự án đang lưu trữ hay ở Thùng rác, kèm dải thông báo.
 - Không có thao tác xóa hay ẩn từng cảnh báo, đơn vị hay kết quả công cụ. Kết luận cảnh báo đúng hay sai
   chỉ ghi qua **phiếu thẩm định**.

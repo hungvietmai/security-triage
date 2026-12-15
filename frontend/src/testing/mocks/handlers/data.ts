@@ -32,10 +32,30 @@ interface Target {
   id: string;
   label: string | null;
   projectId: string | null;
+  /** The snapshot holding a scan. */
+  snapshotId?: string;
   lifecycle: Lifecycle | null;
   snapshotIds: string[];
   scanIds: string[];
 }
+
+const DEPTH: Record<Kind, number> = { project: 0, snapshot: 1, scan: 2 };
+
+/** The records holding the target, as `kind:id` (its project, and a scan's snapshot). */
+function holdersOf(target: Target): ["project" | "snapshot", string][] {
+  const holders: ["project" | "snapshot", string][] = [];
+  if (target.kind !== "project" && target.projectId)
+    holders.push(["project", target.projectId]);
+  if (target.kind === "scan" && target.snapshotId)
+    holders.push(["snapshot", target.snapshotId]);
+  return holders;
+}
+
+const WITH_HOLDER = {
+  trash: (holder: string) =>
+    `Chuyển vào Thùng rác cùng ${holder} chứa nó; khôi phục ${holder} là nó trở lại.`,
+  restore: (holder: string) => `Trở lại cùng ${holder} chứa nó.`,
+};
 
 function snapshotLabel(snapshot: Schemas["SnapshotListItem"]) {
   return (
@@ -91,6 +111,7 @@ function find(kind: Kind, id: string): Target {
     ...empty,
     label: `lượt quét ${id.slice(0, 8)}`,
     projectId: scan.project_id,
+    snapshotId: scan.snapshot.id,
     lifecycle: scanLifecycleOf(scan),
     scanIds: [id],
   };
@@ -276,13 +297,75 @@ function confirmationText(allowed: Target[], requested: number): string | null {
 /** A selection's deletion whose confirmation names another set: nothing is deleted (409). */
 class ScopeChanged extends Error {}
 
+/**
+ * Each target's assessment, holders first: a record restored with its holder is not refused for
+ * the holder being in the trash (the API restores the holder first).
+ */
+function assessAll(
+  targets: Target[],
+  action: Action,
+): { blockers: Blocker[]; unchanged: boolean; note: string | null }[] {
+  const ids = new Set(targets.map((t) => `${t.kind}:${t.id}`));
+  const results = targets.map(() => ({
+    blockers: [] as Blocker[],
+    unchanged: false,
+    note: null as string | null,
+  }));
+  const order = targets
+    .map((_, index) => index)
+    .sort((a, b) => DEPTH[targets[a].kind] - DEPTH[targets[b].kind]);
+  for (const index of order) {
+    const target = targets[index];
+    const assessed = { ...assess(target, action), note: null as string | null };
+    const holder = holdersOf(target).find(([kind, id]) =>
+      ids.has(`${kind}:${id}`),
+    );
+    if (
+      action === "restore" &&
+      holder &&
+      assessed.blockers.every((b) => b.code === "parent_in_trash")
+    ) {
+      // The holder comes back first in the same request.
+      const ownTrashed = Boolean(target.lifecycle?.trashed_at);
+      assessed.blockers = [];
+      assessed.unchanged = false;
+      if (!ownTrashed)
+        assessed.note = WITH_HOLDER.restore(HOLDERS[holder[0]].toLowerCase());
+    }
+    results[index] = assessed;
+  }
+  if (action === "trash") {
+    const going = new Set(
+      targets
+        .filter(
+          (t, index) =>
+            t.lifecycle &&
+            !results[index].blockers.length &&
+            !results[index].unchanged,
+        )
+        .map((t) => `${t.kind}:${t.id}`),
+    );
+    targets.forEach((target, index) => {
+      const holder = holdersOf(target).find(([kind, id]) =>
+        going.has(`${kind}:${id}`),
+      );
+      if (holder && going.has(`${target.kind}:${target.id}`))
+        results[index].note = WITH_HOLDER.trash(
+          HOLDERS[holder[0]].toLowerCase(),
+        );
+    });
+  }
+  return results;
+}
+
 function preview(
   action: Action,
   refs: Schemas["ItemRef"][],
 ): Schemas["Impact"] {
   const targets = unique(refs).map(({ kind, id }) => find(kind, id));
-  const items = targets.map((target) => {
-    const { blockers } = assess(target, action);
+  const assessments = assessAll(targets, action);
+  const items = targets.map((target, index) => {
+    const { blockers } = assessments[index];
     return {
       kind: target.kind,
       id: target.id,
@@ -357,7 +440,7 @@ function run(
   confirmation: string | null | undefined,
 ): Schemas["ActionResult"] {
   const targets = unique(refs).map(({ kind, id }) => find(kind, id));
-  const assessed = targets.map((target) => assess(target, action));
+  const assessed = assessAll(targets, action);
   if (action === "purge") {
     const allowed = targets.filter(
       (target, index) => target.lifecycle && !assessed[index].blockers.length,
@@ -379,7 +462,7 @@ function run(
       });
   }
   const results = targets.map((target, index) => {
-    const { blockers, unchanged } = assessed[index];
+    const { blockers, unchanged, note } = assessed[index];
     const outcome = !target.lifecycle
       ? "not_found"
       : blockers.length
@@ -399,14 +482,16 @@ function run(
             ? "Mục đã ở trạng thái này."
             : outcome === "not_found"
               ? "Không tìm thấy mục này (có thể đã bị xóa)."
-              : null,
+              : note,
       blockers,
     } satisfies Schemas["ItemResult"];
   });
   const done = targets.filter((_, index) => results[index].outcome === "done");
   if (action === "purge") purge(done);
   else
-    for (const target of done)
+    targets.forEach((target, index) => {
+      // A record that went (or came back) with its holder keeps no state of its own.
+      if (results[index].outcome !== "done" || assessed[index].note) return;
       setOwn(
         target,
         action === "archive"
@@ -417,6 +502,7 @@ function run(
               ? { trashed_at: "x" }
               : { trashed_at: null },
       );
+    });
   return {
     action,
     results,

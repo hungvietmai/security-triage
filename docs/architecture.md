@@ -497,7 +497,9 @@ unit_assessment; scan → unit_review; `scans.retry_of` thành NULL khi lượt 
 - **Trạng thái** ghi trên đúng dòng người dùng thao tác (`archived_at`, `trashed_at`); dòng con không bị ghi.
   Một dòng được hiện khi chính nó và mọi dòng chứa nó (bản mã nguồn, dự án) đều không lưu trữ, không ở Thùng
   rác (`app/core/lifecycle.py`, `app/workflows/data_lifecycle/visibility.py`). Vì vậy khôi phục một dự án đưa
-  về đúng những gì đi cùng nó; mục đã bị đưa vào Thùng rác riêng thì vẫn ở đó.
+  về đúng những gì đi cùng nó; mục đã bị đưa vào Thùng rác riêng thì vẫn ở đó. Một yêu cầu xử lý dòng chứa
+  trước (dự án, bản mã nguồn, lượt quét): mục được chuyển vào Thùng rác cùng dòng chứa nó trong cùng yêu cầu
+  không ghi trạng thái riêng, và mục được khôi phục cùng dòng chứa nó được xét sau khi dòng chứa đã trở lại.
 - **Bảo vệ**: `research` (migration 0014 đặt cho mọi dự án có trước, trừ dự án tên chứa `E2E` của bộ kiểm thử
   đầu cuối; API không đổi được) và `user` (người dùng bật, tắt). Dự án được bảo vệ cùng mọi thứ trong nó không
   vào được Thùng rác, không bị xóa vĩnh viễn; lưu trữ vẫn được. Ràng buộc

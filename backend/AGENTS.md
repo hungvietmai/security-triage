@@ -150,7 +150,10 @@ write path.
     record is shown when it and everything holding it is active. **Every list or count across scans
     must filter through `data_lifecycle/visibility.py`** (`scans_shown`, `snapshots_shown`,
     `projects_shown`; `include_archived` adds archived records; a list scoped to one project ignores
-    that project's own state). Today: `aggregate.scan_rows_statement` (so `result_scans`,
+    that project's own state). One request acts on holders first (`service.holders_first`):
+    a record trashed together with its holder gets no `trashed_at` of its own (it comes back with
+    the holder), and a record restored together with its holder is assessed after the holder came
+    back (`actions._assess_all`, also for the preview). Today: `aggregate.scan_rows_statement` (so `result_scans`,
     `list_scans`, every unit and verdict count), `listing_service.overview` (project and snapshot
     counts, `_scan_states` for `scans` and `by_profile`), `is_known_profile` (scoped to `project_id`
     as `scan_profiles` is), `list_snapshots`,

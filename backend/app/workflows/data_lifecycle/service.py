@@ -5,6 +5,11 @@ user acted on; what it holds follows it on read. So moving a project to the tras
 snapshots and scans, and restoring it brings back exactly those, while a scan the user had put in
 the trash on its own stays there.
 
+One request acts on holders first (project, then snapshot, then scan). A record trashed in the
+same request as a record holding it gets no state of its own: it went with its holder and comes
+back with it. A record restored in the same request as its holder is restored after it, so it is
+not refused because its holder was still in the trash.
+
 Rules, checked under row locks in the transaction that writes:
 
 - archive / unarchive: any record not in the trash, protected or not;
@@ -26,7 +31,7 @@ off the queue (`queue.remove_scan_messages`). No endpoint removes a single alert
 import hashlib
 import logging
 import uuid
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -79,6 +84,12 @@ SELECTION_MISMATCH = (
     "đúng câu xác nhận của bản xem trước."
 )
 HOLDERS = {"project": "Dự án", "snapshot": "Bản mã nguồn"}
+WITH_HOLDER = {
+    "trash": "Chuyển vào Thùng rác cùng {holder} chứa nó; khôi phục {holder} là nó trở lại.",
+    "restore": "Trở lại cùng {holder} chứa nó.",
+}
+# Holders first: a project before its snapshots, a snapshot before its scans.
+DEPTH = {"project": 0, "snapshot": 1, "scan": 2}
 
 
 def now() -> datetime:
@@ -110,6 +121,8 @@ class Target:
     snapshot_ids: list[uuid.UUID] = field(default_factory=list)
     blockers: list[Blocker] = field(default_factory=list)
     unchanged: bool = False
+    # For a record that goes to the trash, or comes back, with a holder in the same request.
+    note: str | None = None
 
     @property
     def found(self) -> bool:
@@ -156,10 +169,18 @@ class Target:
             return None
         return visibility.lifecycle_of(self.chain, self.project)
 
-    def parent_trashed(self) -> str | None:
-        """The kind of the record holding this one that is in the trash, if any."""
+    def parent_trashed(self, restored: Collection[uuid.UUID] = ()) -> str | None:
+        """The kind of the record holding this one that is in the trash, if any; a record in
+        `restored` (restored by the same request) is not."""
         for kind, record in self.chain[:-1]:
-            if record.trashed_at is not None:
+            if record.trashed_at is not None and record.id not in restored:
+                return kind
+        return None
+
+    def holder_among(self, refs: Collection[tuple[str, uuid.UUID]]) -> str | None:
+        """The kind of a record holding this one that is in `refs`, if any."""
+        for kind, record in self.chain[:-1]:
+            if (kind, record.id) in refs:
                 return kind
         return None
 
@@ -290,14 +311,30 @@ def _parent_blocker(kind: str) -> Blocker:
     )
 
 
-def assess(session: Session, target: Target, action: Action) -> None:
-    """Fill the target's blockers (and whether the action would change nothing) for `action`."""
-    target.blockers, target.unchanged = [], False
+def holders_first(targets: Sequence[Target]) -> list[int]:
+    """The targets' indexes, projects first, then snapshots, then scans (stable)."""
+    return sorted(range(len(targets)), key=lambda index: DEPTH[targets[index].ref.kind])
+
+
+def with_holder_note(action: str, kind: str) -> str:
+    return WITH_HOLDER[action].format(holder=HOLDERS[kind].lower())
+
+
+def assess(
+    session: Session,
+    target: Target,
+    action: Action,
+    *,
+    restored: Collection[uuid.UUID] = (),
+) -> None:
+    """Fill the target's blockers (and whether the action would change nothing) for `action`.
+    `restored`: records the same request restores before this one."""
+    target.blockers, target.unchanged, target.note = [], False, None
     if not target.found:
         return
     assert target.project is not None
     record = target.record
-    parent = target.parent_trashed()
+    parent = target.parent_trashed(restored)
     if action in ("archive", "unarchive"):
         if record.trashed_at is not None:
             target.blockers.append(Blocker(code="in_trash", message=IN_TRASH))

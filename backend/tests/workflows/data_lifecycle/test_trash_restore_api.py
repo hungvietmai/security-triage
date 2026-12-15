@@ -275,3 +275,74 @@ def test_unknown_records_answer_404(client: TestClient, store: MemoryStore) -> N
         impact = client.get(f"{API}/data/{collection}/{ident}/impact", params={"action": "purge"})
         assert impact.status_code == 404
     assert act(client, "units", ident, "trash").status_code == 422
+
+
+def bulk(client: TestClient, action: str, *pairs: tuple[str, object]) -> Any:
+    response = client.post(
+        f"{API}/data/actions",
+        json={"action": action, "items": [{"kind": k, "id": str(i)} for k, i in pairs]},
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def trashed_at(session: Session, model: type[Any], ident: object) -> Any:
+    session.expire_all()
+    return session.get_one(model, ident).trashed_at
+
+
+def test_what_goes_to_the_trash_with_its_project_comes_back_with_the_project(
+    client: TestClient, session: Session, store: MemoryStore
+) -> None:
+    """Trashing a project and a scan inside it in one action is trashing the project: the scan
+    gets no state of its own, so restoring the project alone brings it back."""
+    from app.features.sources.models import SourceSnapshot
+
+    tree = seed_tree(session, store, statuses=("completed", "failed"))
+    inner = tree.scan_ids[1]
+    result = bulk(
+        client,
+        "trash",
+        ("scan", inner),
+        ("snapshot", tree.snapshot_ids[0]),
+        ("project", tree.project_id),
+    )
+    assert result["done"] == 3
+    details = {item["kind"]: item["detail"] for item in result["results"]}
+    assert details["project"] is None
+    assert "cùng dự án chứa nó" in details["scan"] and "cùng dự án chứa nó" in details["snapshot"]
+    assert trashed_at(session, Scan, inner) is None
+    assert trashed_at(session, SourceSnapshot, tree.snapshot_ids[0]) is None
+    trash = client.get(f"{API}/data/trash").json()
+    assert [(item["kind"], item["label"]) for item in trash["items"]] == [("project", "Dự án thử")]
+
+    assert act(client, "projects", tree.project_id, "restore").status_code == 200
+    assert {str(inner), str(tree.scan_ids[0])} <= scan_ids(client)
+    assert client.get(f"{API}/data/trash").json()["total"] == 0
+
+
+def test_a_project_and_what_was_trashed_inside_it_are_restored_in_one_action(
+    client: TestClient, session: Session, store: MemoryStore
+) -> None:
+    """The scan went to the trash on its own, then its project. Restoring both in one action
+    restores the project first, then the scan: nothing is refused for "its project is in the
+    trash", in the preview or in the action."""
+    tree = seed_tree(session, store, statuses=("completed", "failed"))
+    inner = tree.scan_ids[1]
+    assert act(client, "scans", inner, "trash").status_code == 200
+    assert act(client, "projects", tree.project_id, "trash").status_code == 200
+    selection = [("scan", inner), ("project", tree.project_id)]  # the scan first
+
+    preview = client.post(
+        f"{API}/data/impact",
+        json={"action": "restore", "items": [{"kind": k, "id": str(i)} for k, i in selection]},
+    ).json()
+    assert (preview["allowed"], preview["refused"]) == (2, 0), preview
+    result = bulk(client, "restore", *selection)
+
+    assert [(item["kind"], item["outcome"]) for item in result["results"]] == [
+        ("scan", "done"),
+        ("project", "done"),
+    ]
+    assert trashed_at(session, Scan, inner) is None
+    assert {str(inner), str(tree.scan_ids[0])} <= scan_ids(client)

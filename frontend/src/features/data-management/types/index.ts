@@ -36,7 +36,8 @@ export const ACTION_DESCRIPTIONS: Record<DataAction, string> = {
   unarchive: "Mục trở lại danh sách và số liệu mặc định.",
   trash:
     "Mục trong Thùng rác bị ẩn khỏi mọi danh sách và số liệu, nhưng chưa bị xóa: khôi phục được từ trang Thùng rác.",
-  restore: "Mục và những gì đã chuyển vào Thùng rác cùng nó trở lại như trước.",
+  restore:
+    "Mục trở lại như trước, cùng những gì đã chuyển vào Thùng rác cùng lúc với nó; mục bên trong đã bị chuyển vào Thùng rác riêng từ trước thì chọn khôi phục cùng lúc.",
   purge: "Xóa vĩnh viễn khỏi cơ sở dữ liệu và kho lưu trữ. Không thể hoàn tác.",
 };
 
