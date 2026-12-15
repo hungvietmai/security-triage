@@ -1,12 +1,14 @@
 import {
   ArchiveIcon,
   ArchiveRestoreIcon,
+  InfoIcon,
   RotateCcwIcon,
   Trash2Icon,
   XCircleIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { PurgeButton } from "@/features/data-management/components/purge-button";
 import {
   ACTION_LABELS,
   type DataAction,
@@ -30,6 +32,7 @@ const ICONS: Record<DataAction, ReactNode> = {
  * The archive, trash, restore and permanent-deletion actions one record offers in its state.
  * Choosing one opens the page's impact dialog (`useImpactDialog`), which shows what it reaches
  * before anything changes; actions protected data refuses are disabled with the reason shown.
+ * Reversible actions are plain buttons, the trash is marked red, permanent deletion is solid red.
  */
 export function LifecycleActions({
   item,
@@ -52,35 +55,43 @@ export function LifecycleActions({
   ];
   const held = heldByText(lifecycle);
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {choices.map(({ action, disabledReason }) => (
-          <Button
-            key={action}
-            size={size}
-            variant={
-              action === "purge"
-                ? "destructive"
-                : action === "trash"
-                  ? "outline"
-                  : "secondary"
-            }
+        {choices.map(({ action, disabledReason }) => {
+          const props = {
+            size,
             // Rows repeat these buttons: the name says which record each one acts on.
-            aria-label={`${ACTION_LABELS[action]}: ${item.label}`}
-            disabled={disabledReason !== null}
-            title={disabledReason ?? undefined}
-            onClick={() => onChoose(action, [item])}
-          >
-            {ICONS[action]}
-            {ACTION_LABELS[action]}
-          </Button>
-        ))}
+            "aria-label": `${ACTION_LABELS[action]}: ${item.label}`,
+            disabled: disabledReason !== null,
+            title: disabledReason ?? undefined,
+            onClick: () => onChoose(action, [item]),
+            children: (
+              <>
+                {ICONS[action]}
+                {ACTION_LABELS[action]}
+              </>
+            ),
+          };
+          return action === "purge" ? (
+            <PurgeButton key={action} {...props} />
+          ) : (
+            <Button
+              key={action}
+              variant={action === "trash" ? "destructive" : "outline"}
+              {...props}
+            />
+          );
+        })}
       </div>
       {held && !reasons.length && (
         <p className="text-xs text-muted-foreground">{held}</p>
       )}
       {reasons.map((reason) => (
-        <p key={reason} className="max-w-md text-xs text-muted-foreground">
+        <p
+          key={reason}
+          className="flex max-w-md gap-1.5 text-xs leading-relaxed text-muted-foreground"
+        >
+          <InfoIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
           {reason}
         </p>
       ))}

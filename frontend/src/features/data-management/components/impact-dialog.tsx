@@ -1,7 +1,13 @@
+import {
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { QueryError } from "@/components/common/query-error";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { StatusDot, type Tone } from "@/components/common/tone-badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useImpact } from "@/features/data-management/api/preview-impact";
 import { useRunAction } from "@/features/data-management/api/run-action";
 import { CancelScansButton } from "@/features/data-management/components/cancel-scans-button";
@@ -22,6 +29,7 @@ import {
   ProtectionBadge,
   StateBadge,
 } from "@/features/data-management/components/lifecycle-badges";
+import { PurgeButton } from "@/features/data-management/components/purge-button";
 import {
   ACTION_DESCRIPTIONS,
   ACTION_LABELS,
@@ -33,6 +41,18 @@ import {
   type Impact,
 } from "@/features/data-management/types";
 import { isApiError } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
+
+const OUTCOME_TONES: Record<ActionResult["results"][number]["outcome"], Tone> =
+  {
+    done: "success",
+    unchanged: "neutral",
+    refused: "critical",
+    not_found: "warning",
+  };
+
+// The dialog scrolls when the preview is long: its buttons stay in view at the bottom.
+const STICKY_FOOTER = "sticky -bottom-4 z-10 bg-muted";
 
 function summary(items: DataItem[]): string {
   if (items.length === 1)
@@ -51,47 +71,63 @@ function mayCancelScans(item: Impact["items"][number]): boolean {
   );
 }
 
+/** The records the action reaches, each with its state and, when it is refused, the reasons. */
 function ItemsList({ impact }: { impact: Impact }) {
   return (
     <ul aria-label="Các mục" className="space-y-2">
-      {impact.items.map((item) => (
-        <li
-          key={`${item.kind}:${item.id}`}
-          className="rounded-md border p-2 text-sm"
-          data-allowed={item.allowed}
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted-foreground">
-              {KIND_LABELS[item.kind]}
-            </span>
-            <span className="font-medium break-all">
-              {item.label ?? item.id}
-            </span>
-            {item.lifecycle && <StateBadge lifecycle={item.lifecycle} />}
-            {item.lifecycle && <ProtectionBadge lifecycle={item.lifecycle} />}
-          </div>
-          {!item.found ? (
-            <p className="text-destructive">
-              Không tìm thấy (có thể đã bị xóa).
-            </p>
-          ) : !item.allowed ? (
-            <div className="text-destructive">
-              <p className="font-medium">{OUTCOME_LABELS.refused}</p>
-              <ul className="list-disc pl-5">
-                {item.blockers.map((blocker) => (
-                  <li key={blocker.code}>
-                    {blocker.message}
-                    {blocker.code === "active_scans" &&
-                      mayCancelScans(item) && (
-                        <CancelScansButton scanIds={blocker.scan_ids} />
-                      )}
-                  </li>
-                ))}
-              </ul>
+      {impact.items.map((item) => {
+        const refused = !item.found || !item.allowed;
+        return (
+          <li
+            key={`${item.kind}:${item.id}`}
+            className={cn(
+              "rounded-lg p-3 text-sm ring-1 ring-inset",
+              refused ? "bg-critical/5 ring-critical/25" : "ring-border",
+            )}
+            data-allowed={item.allowed}
+          >
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {refused ? (
+                <CircleXIcon
+                  aria-hidden
+                  className="size-4 shrink-0 text-critical"
+                />
+              ) : (
+                <CircleCheckIcon
+                  aria-hidden
+                  className="size-4 shrink-0 text-success"
+                />
+              )}
+              <span className="text-xs text-muted-foreground">
+                {KIND_LABELS[item.kind]}
+              </span>
+              <span className="font-medium break-all">
+                {item.label ?? item.id}
+              </span>
+              {item.lifecycle && <StateBadge lifecycle={item.lifecycle} />}
+              {item.lifecycle && <ProtectionBadge lifecycle={item.lifecycle} />}
             </div>
-          ) : null}
-        </li>
-      ))}
+            {!item.found ? (
+              <p className="mt-1.5 pl-6">Không tìm thấy (có thể đã bị xóa).</p>
+            ) : !item.allowed ? (
+              <div className="mt-1.5 space-y-1 pl-6">
+                <p className="font-medium">{OUTCOME_LABELS.refused}</p>
+                <ul className="list-disc space-y-1 pl-4 text-muted-foreground marker:text-critical/70">
+                  {item.blockers.map((blocker) => (
+                    <li key={blocker.code}>
+                      {blocker.message}
+                      {blocker.code === "active_scans" &&
+                        mayCancelScans(item) && (
+                          <CancelScansButton scanIds={blocker.scan_ids} />
+                        )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -99,15 +135,33 @@ function ItemsList({ impact }: { impact: Impact }) {
 function Results({ result }: { result: ActionResult }) {
   return (
     <div className="space-y-3" role="status">
-      <p className="text-sm">
+      <p className="flex items-center gap-2 text-sm font-medium">
+        {result.refused > 0 ? (
+          <CircleAlertIcon aria-hidden className="size-4 text-warning" />
+        ) : (
+          <CircleCheckIcon aria-hidden className="size-4 text-success" />
+        )}
         Đã thực hiện {result.done} mục
         {result.refused > 0 && `, ${result.refused} mục không thực hiện được`}.
       </p>
-      <ul aria-label="Kết quả từng mục" className="space-y-1 text-sm">
+      <ul
+        aria-label="Kết quả từng mục"
+        className="divide-y rounded-lg text-sm ring-1 ring-border"
+      >
         {result.results.map((item) => (
-          <li key={`${item.kind}:${item.id}`} data-outcome={item.outcome}>
-            <span className="font-medium">{item.label ?? item.id}</span>:{" "}
-            <span>{OUTCOME_LABELS[item.outcome]}</span>
+          <li
+            key={`${item.kind}:${item.id}`}
+            data-outcome={item.outcome}
+            className="px-3 py-2 leading-relaxed"
+          >
+            <StatusDot
+              tone={OUTCOME_TONES[item.outcome]}
+              className="mr-2 -translate-y-px align-middle"
+            />
+            <span className="font-medium break-all">
+              {item.label ?? item.id}
+            </span>
+            : <span>{OUTCOME_LABELS[item.outcome]}</span>
             {/* A done record has a detail only when it went, or came back, with its holder. */}
             {item.detail && (
               <span className="text-muted-foreground"> — {item.detail}</span>
@@ -170,7 +224,7 @@ function ImpactBody({
     return (
       <>
         <Results result={result} />
-        <DialogFooter>
+        <DialogFooter className={STICKY_FOOTER}>
           <DialogClose asChild>
             <Button>Đóng</Button>
           </DialogClose>
@@ -179,7 +233,19 @@ function ImpactBody({
     );
   }
   if (impact.isPending)
-    return <p role="status">Đang tính phạm vi ảnh hưởng…</p>;
+    return (
+      <div className="space-y-3">
+        <p role="status" className="text-sm text-muted-foreground">
+          Đang tính phạm vi ảnh hưởng…
+        </p>
+        <Skeleton className="h-12 w-full" />
+        <div className="grid grid-cols-3 gap-2">
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} className="h-12" />
+          ))}
+        </div>
+      </div>
+    );
   if (impact.isError)
     return (
       <QueryError
@@ -195,15 +261,29 @@ function ImpactBody({
   const purge = action === "purge";
   const confirmed = !purge || (expected !== null && typed.trim() === expected);
   const blocked = preview.allowed === 0;
+  const label =
+    preview.refused > 0 && preview.allowed > 0
+      ? `${ACTION_LABELS[action]} ${preview.allowed} mục`
+      : ACTION_LABELS[action];
+  const confirm = {
+    disabled: blocked || !confirmed || run.isPending,
+    onClick: () =>
+      run.mutate({
+        action,
+        items,
+        confirmation: purge ? typed : undefined,
+      }),
+    children: run.isPending ? "Đang thực hiện…" : label,
+  };
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         {ACTION_DESCRIPTIONS[action]}
       </p>
       <ItemsList impact={preview} />
       {!blocked && (
-        <section aria-label="Phạm vi" className="space-y-1">
+        <section aria-label="Phạm vi" className="space-y-2">
           <h3 className="text-sm font-medium">
             Phạm vi ảnh hưởng
             {preview.refused > 0 && " (chỉ các mục thực hiện được)"}
@@ -212,13 +292,19 @@ function ImpactBody({
         </section>
       )}
       {purge && !blocked && expected !== null && (
-        <>
-          <Alert variant="destructive">
-            <AlertTitle>Không thể hoàn tác</AlertTitle>
-            <AlertDescription>
-              Mọi dữ liệu ở trên bị xóa khỏi cơ sở dữ liệu và kho lưu trữ.
-            </AlertDescription>
-          </Alert>
+        <div className="space-y-3 rounded-lg bg-critical/5 p-3 ring-1 ring-critical/25 ring-inset">
+          <div className="flex gap-2.5">
+            <TriangleAlertIcon
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-critical"
+            />
+            <div className="space-y-0.5 text-sm">
+              <div className="font-medium">Không thể hoàn tác</div>
+              <p className="text-muted-foreground">
+                Mọi dữ liệu ở trên bị xóa khỏi cơ sở dữ liệu và kho lưu trữ.
+              </p>
+            </div>
+          </div>
           <Field>
             <FieldLabel htmlFor="purge-confirmation">
               Gõ «{expected}» để xác nhận
@@ -226,44 +312,42 @@ function ImpactBody({
             <Input
               id="purge-confirmation"
               autoComplete="off"
+              spellCheck={false}
+              className="bg-card font-mono text-[13px]"
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
             />
             <FieldDescription>Phải khớp chính xác.</FieldDescription>
           </Field>
-        </>
+        </div>
       )}
       {blocked && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="flex items-center gap-2 text-sm font-medium">
+          <CircleXIcon aria-hidden className="size-4 text-critical" />
           Không mục nào thực hiện được.
         </p>
       )}
       {run.isError && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="flex gap-2 text-sm">
+          <CircleAlertIcon
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-critical"
+          />
           {run.error.message}
         </p>
       )}
-      <DialogFooter>
+      <DialogFooter className={STICKY_FOOTER}>
         <DialogClose asChild>
           <Button variant="outline">Hủy</Button>
         </DialogClose>
-        <Button
-          variant={purge || action === "trash" ? "destructive" : "default"}
-          disabled={blocked || !confirmed || run.isPending}
-          onClick={() =>
-            run.mutate({
-              action,
-              items,
-              confirmation: purge ? typed : undefined,
-            })
-          }
-        >
-          {run.isPending
-            ? "Đang thực hiện…"
-            : preview.refused > 0 && preview.allowed > 0
-              ? `${ACTION_LABELS[action]} ${preview.allowed} mục`
-              : ACTION_LABELS[action]}
-        </Button>
+        {purge ? (
+          <PurgeButton {...confirm} />
+        ) : (
+          <Button
+            variant={action === "trash" ? "destructive" : "default"}
+            {...confirm}
+          />
+        )}
       </DialogFooter>
     </>
   );
