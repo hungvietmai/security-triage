@@ -132,7 +132,9 @@ def set_protection(project: ProjectDep, payload: ProtectionUpdate, session: Sess
     """Protect a project (`user`) or remove a user protection (null). A protected project and
     everything in it cannot be trashed or deleted; it can still be archived. The research
     protection of the thesis data is set by migration 0014 and is not changed here."""
-    locked = session.get_one(Project, project.id, with_for_update=True)
+    # The dependency loaded the project before the lock: read it again under the lock, or a
+    # protection set meanwhile (by the operator command) would be overwritten unseen.
+    locked = session.get_one(Project, project.id, with_for_update=True, populate_existing=True)
     if locked.protection == "research":
         raise ProtectionLocked()
     if locked.trashed_at is not None:

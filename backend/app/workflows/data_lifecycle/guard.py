@@ -45,6 +45,15 @@ def _lock_snapshot(session: Session, snapshot_id: object) -> SourceSnapshot:
     ).one()
 
 
+def _lock_scan(session: Session, scan_id: object) -> Scan:
+    return session.scalars(
+        select(Scan)
+        .where(Scan.id == scan_id)
+        .with_for_update(read=True)
+        .execution_options(populate_existing=True)
+    ).one()
+
+
 def ensure_open_for_scans(
     session: Session, project: Project, snapshot: SourceSnapshot | None = None
 ) -> None:
@@ -70,7 +79,8 @@ def ensure_not_trashed(session: Session, scan: Scan) -> None:
         raise RecordClosed(PROJECT_TRASHED)
     if _lock_snapshot(session, snapshot.id).trashed_at is not None:
         raise RecordClosed(SNAPSHOT_TRASHED)
-    if scan.trashed_at is not None:
+    # The scan as stored now, not as the request loaded it before the lock.
+    if _lock_scan(session, scan.id).trashed_at is not None:
         raise RecordClosed(SCAN_TRASHED)
 
 
@@ -79,5 +89,5 @@ def ensure_open_for_retry(session: Session, scan: Scan) -> None:
     ensure_not_trashed(session, scan)
     snapshot = session.get_one(SourceSnapshot, scan.snapshot_id)
     ensure_open_for_scans(session, session.get_one(Project, snapshot.project_id), snapshot)
-    if scan.archived_at is not None:
+    if _lock_scan(session, scan.id).archived_at is not None:
         raise RecordClosed(SCAN_ARCHIVED)

@@ -198,7 +198,11 @@ def load_targets(session: Session, refs: Sequence[ItemRef], *, lock: bool) -> li
         elif target.ref.kind == "scan":
             target.scan = _lock(session, Scan, target.ref.id, lock)
             if target.scan is not None:
-                target.snapshot = session.get(SourceSnapshot, target.scan.snapshot_id)
+                # Read again too, not from the session's cache: whether the snapshot is in the
+                # trash decides the action. No row lock: every action locks the project first.
+                target.snapshot = session.get(
+                    SourceSnapshot, target.scan.snapshot_id, populate_existing=lock
+                )
             gone = target.scan is None
         else:
             gone = False
