@@ -36,7 +36,7 @@ import {
   bucketOf,
   toolNames,
 } from "@/features/scans/utils/reviews";
-import { ALL_PROFILES, profileParam } from "@/features/scans/utils/profiles";
+import { ALL_PROFILES, profilesParam } from "@/features/scans/utils/profiles";
 import { describeSource, profileLabel } from "@/features/scans/utils/scan-list";
 import { formatDateTime } from "@/utils/format";
 
@@ -104,7 +104,7 @@ export function AggregateUnitsTable({
     params: {
       ...filters,
       project_id: projectId,
-      profile: profileParam(profile),
+      profile: profilesParam(profile),
       limit: AGGREGATE_UNITS_PAGE_SIZE,
       offset: (page - 1) * AGGREGATE_UNITS_PAGE_SIZE,
     },

@@ -102,15 +102,23 @@ write path.
     result per (snapshot, profile); `profile` is `coalesce(config.profile_id, config.profile)`.
   - Never sum several scans of one snapshot and profile.
   - Never merge units of different profiles: no mapping between them is reliable yet. `/overview` and
-    `/units` take `profile` (`aggregate.result_scans(profile=)`); omitted, every profile is counted, each
-    on its own. `/overview` always returns `by_profile` (each profile's scans by state, `result_scans`,
-    `snapshots_with_result`, units, verdicts; independent of the filter) and `spans_profiles`, so a client
-    never has to present a sum over profiles as distinct locations. `listing_service._totals` builds both
-    from the same scans, so each entry equals `/overview?profile=`; group by profile in Python or over a
-    subquery (`_scan_states`), never `GROUP BY` the JSON `PROFILE` expression itself: its key is a bound
-    parameter, which PostgreSQL may refuse (avoided, not verified there).
-  - A `profile` that is neither in `settings.scan_profiles` nor used by a stored scan answers 404
-    (`ScanProfileNotFound`), not zeros. `/scans?profile=` stays a plain filter (unknown: empty page).
+    `/units` take `profile`, repeatable (`listing_router.CountedProfiles`, at most `PROFILES_MAX` names of
+    80 characters; `aggregate.result_scans(profiles=)` filters `PROFILE IN (…)`). One name is the
+    single-profile form; several name a set (the frontend sends the standard profiles for "all standard
+    configurations"), each counted on its own and then added up, a name given twice once; omitted, every
+    profile, scans without a profile included (a set never includes them). `/overview` echoes the set in
+    `profiles` (sorted; null = every profile) and `profile` (the one name, else null), and always returns
+    `by_profile` (each profile's scans by state, `result_scans`, `snapshots_with_result`, units, verdicts;
+    complete whatever the filter, so a client can count the profiles it hides) and `spans_profiles`
+    (the selected results come from more than one profile), so a client never has to present a sum over
+    profiles as distinct locations. `listing_service._totals` builds both from the same scans, so each
+    entry equals `/overview?profile=` and a set's counts are the sums of its entries, except
+    `snapshots_with_result` (distinct snapshots); group by profile in Python or over a subquery
+    (`_scan_states`), never `GROUP BY` the JSON `PROFILE` expression itself: its key is a bound parameter,
+    which PostgreSQL may refuse (avoided, not verified there).
+  - A `profile` (any name of a set) that is neither in `settings.scan_profiles` nor used by a stored scan
+    answers 404 (`ScanProfileNotFound`, detail `Scan profile not found`), not zeros. `/scans?profile=`
+    stays a plain single-profile filter (unknown: empty page).
   - Tests: `tests/workflows/scans/test_listing_api.py`, `test_profile_statistics_api.py` (fixtures in
     `seed.py`).
 - **Review sheet** (`review_*`, `features/reviews`, migration `0012`): verdicts are appended to

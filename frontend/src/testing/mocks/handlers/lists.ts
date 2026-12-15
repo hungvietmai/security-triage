@@ -6,6 +6,7 @@ import {
   countedScans,
   HAS_RESULT,
   isKnownProfile,
+  profilesOf,
   verdictCounts,
 } from "@/testing/mocks/scan-results";
 import type { Schemas } from "@/types/api";
@@ -151,13 +152,13 @@ function totals(scans: Scan[], result: Scan[]) {
 
 function overview(url: URL): Schemas["Overview"] {
   const projectId = url.searchParams.get("project_id");
-  const profile = url.searchParams.get("profile");
+  const profiles = profilesOf(url.searchParams);
   const scope = url.searchParams.get("scope") === "all" ? "all" : "latest";
   const scans = db.scans.filter(
     (scan) => !projectId || scan.project_id === projectId,
   );
   const result = countedScans(scope, projectId);
-  const profiles = [...new Set(scans.map((scan) => scan.profile))].sort(
+  const every = [...new Set(scans.map((scan) => scan.profile))].sort(
     (a, b) =>
       Number(a === null) - Number(b === null) ||
       (a ?? "").localeCompare(b ?? ""),
@@ -166,16 +167,24 @@ function overview(url: URL): Schemas["Overview"] {
     scans: scans.filter((scan) => scan.profile === name),
     result: result.filter((scan) => scan.profile === name),
   });
-  const selected = profile ? of(profile) : { scans, result };
+  // A scan without a profile is only in "every profile" (backend `PROFILE IN (…)`).
+  const chosen = (scan: (typeof scans)[number]) =>
+    profiles === null ||
+    (scan.profile !== null && profiles.includes(scan.profile));
+  const selected = {
+    scans: scans.filter(chosen),
+    result: result.filter(chosen),
+  };
   return {
     projects: projectId ? 1 : db.projects.length,
     snapshots: new Set(scans.map((scan) => scan.snapshot.id)).size,
-    profile,
+    profile: profiles?.length === 1 ? profiles[0]! : null,
+    profiles,
     scope,
     spans_profiles:
-      !profile && new Set(result.map((scan) => scan.profile)).size > 1,
+      new Set(selected.result.map((scan) => scan.profile)).size > 1,
     ...totals(selected.scans, selected.result),
-    by_profile: profiles.map((name) => {
+    by_profile: every.map((name) => {
       const own = of(name);
       return { profile: name, ...totals(own.scans, own.result) };
     }),
@@ -214,8 +223,7 @@ export const listsHandlers = [
   http.get(`${env.API_URL}/overview`, ({ request }) => {
     const url = new URL(request.url);
     listsDb.overviewRequests.push(`${url.pathname}${url.search}`);
-    const profile = url.searchParams.get("profile");
-    if (profile && !isKnownProfile(profile))
+    if (!(profilesOf(url.searchParams) ?? []).every(isKnownProfile))
       return HttpResponse.json(
         { detail: "Scan profile not found" },
         { status: 404 },

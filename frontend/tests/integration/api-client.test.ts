@@ -51,6 +51,25 @@ describe("apiRequest", () => {
     expect(search).toBe("?limit=12&offset=0&q=a+b");
   });
 
+  it("repeats a list parameter once per value, as FastAPI reads list queries", async () => {
+    let search = "";
+    server.use(
+      http.get("/api/v1/probe", ({ request }) => {
+        search = new URL(request.url).search;
+        return HttpResponse.json({});
+      }),
+    );
+    await api.get("/probe", {
+      params: { profile: ["minimal-v0.3", "minimal-v0.2"], scope: "latest" },
+    });
+    expect(search).toBe(
+      "?profile=minimal-v0.3&profile=minimal-v0.2&scope=latest",
+    );
+    // An empty list sends nothing, like an absent value.
+    await api.get("/probe", { params: { profile: [], limit: 1 } });
+    expect(search).toBe("?limit=1");
+  });
+
   it("uses a string FastAPI detail as the message", async () => {
     respondWith(() =>
       HttpResponse.json({ detail: "Project not found" }, { status: 404 }),

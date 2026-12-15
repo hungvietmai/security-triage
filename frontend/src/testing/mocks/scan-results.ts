@@ -44,21 +44,32 @@ export function isKnownProfile(profile: string) {
 }
 
 /**
+ * The repeatable `profile` query parameter as the backend reads it: null when absent (every
+ * profile), else the names sorted and each named once.
+ */
+export function profilesOf(search: URLSearchParams): string[] | null {
+  const names = search.getAll("profile");
+  return names.length === 0 ? null : [...new Set(names)].sort();
+}
+
+/**
  * The newest scan with a result of each (snapshot, profile), ties on `created_at` broken by the
  * higher id as the backend's `ORDER BY created_at DESC, id DESC`; `all` keeps every such scan.
  * Repeated scans of one snapshot under one profile are never added up in the default scope;
- * `profile` keeps that profile's scans (null: every profile, each counted on its own).
+ * `profiles` keeps those profiles' scans (null: every profile, each counted on its own; a scan
+ * without a profile is only in "every profile", as the backend's `PROFILE IN (…)`).
  */
 export function countedScans(
   scope: string,
   projectId: string | null,
-  profile: string | null = null,
+  profiles: readonly string[] | null = null,
 ): Scan[] {
   const withResult = db.scans.filter(
     (scan) =>
       HAS_RESULT.has(scan.status) &&
       (!projectId || scan.project_id === projectId) &&
-      (!profile || scan.profile === profile),
+      (profiles === null ||
+        (scan.profile !== null && profiles.includes(scan.profile))),
   );
   if (scope === "all") return withResult;
   const newest = new Map<string, Scan>();

@@ -56,7 +56,11 @@ async function responseError(response: Response): Promise<ApiError> {
   return new ApiError(fallback, response.status);
 }
 
-type QueryParams = Record<string, string | number | boolean | undefined>;
+// A list is sent as the parameter repeated (`profile=a&profile=b`), as FastAPI reads list queries.
+type QueryParams = Record<
+  string,
+  string | number | boolean | readonly string[] | undefined
+>;
 
 export interface RequestOptions extends Omit<RequestInit, "body"> {
   params?: QueryParams;
@@ -68,7 +72,9 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
 function buildUrl(path: string, params?: QueryParams): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params ?? {})) {
-    if (value !== undefined) search.set(key, String(value));
+    if (Array.isArray(value))
+      for (const item of value) search.append(key, item);
+    else if (value !== undefined) search.set(key, String(value));
   }
   const query = search.toString();
   return `${env.API_URL}${path}${query ? `?${query}` : ""}`;

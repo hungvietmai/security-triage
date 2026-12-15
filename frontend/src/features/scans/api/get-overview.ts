@@ -10,16 +10,19 @@ import type { QueryConfig } from "@/lib/react-query";
 export interface GetOverviewParams {
   scope?: OverviewScope;
   projectId?: string;
-  /** One configuration; omitted: every configuration, each counted on its own (`by_profile`). */
-  profile?: string;
+  /**
+   * The configurations counted (the API's repeated `profile`), each on its own and then added up;
+   * omitted: every configuration. `by_profile` always lists every configuration apart.
+   */
+  profiles?: readonly string[];
 }
 
 export function getOverview(
-  { scope, projectId, profile }: GetOverviewParams = {},
+  { scope, projectId, profiles }: GetOverviewParams = {},
   signal?: AbortSignal,
 ) {
   return api.get<Overview>("/overview", {
-    params: { scope, project_id: projectId, profile },
+    params: { scope, project_id: projectId, profile: profiles },
     signal,
   });
 }

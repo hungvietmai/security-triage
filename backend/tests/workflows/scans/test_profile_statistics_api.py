@@ -301,3 +301,111 @@ def test_scans_without_a_profile_have_their_own_entry(client: TestClient, engine
     assert everything["by_profile"][0]["units"]["units"] == 1
     assert everything["units"]["units"] == 1
     assert everything["spans_profiles"] is False
+    # Only "every profile" includes them; a set of named profiles never does.
+    named = _get(client, "/overview", profile=[IMPROVED, THESIS])
+    assert named["scans"]["total"] == 0 and named["units"]["units"] == 0
+    assert _get(client, "/units", profile=[IMPROVED, THESIS])["total"] == 0
+    assert _get(client, "/units")["total"] == 1
+
+
+def _sum(entries: list[dict[str, Any]], key: str) -> Any:
+    """The counts of several `by_profile` entries added up, key by key."""
+    if key == "result_scans":
+        return sum(entry[key] for entry in entries)
+    summed: dict[str, int] = {}
+    for entry in entries:
+        for name, value in entry[key].items():
+            summed[name] = summed.get(name, 0) + value
+    return summed
+
+
+def test_a_set_of_profiles_counts_the_sum_of_its_entries(
+    client: TestClient, engine: Engine
+) -> None:
+    """`profile` repeated: the counts of exactly those profiles, each counted on its own and then
+    added up; `by_profile` stays complete so a page can still name the others."""
+    _world(engine)
+    everything = _get(client, "/overview")
+    entries = {entry["profile"]: entry for entry in everything["by_profile"]}
+    pair = _get(client, "/overview", profile=[IMPROVED, THESIS])
+    assert pair["profiles"] == [THESIS, IMPROVED] and pair["profile"] is None
+    # Two profiles' results: the same location "a" of S1 is a unit of each.
+    assert pair["spans_profiles"] is True
+    chosen = [entries[IMPROVED], entries[THESIS]]
+    for key in ("scans", "result_scans", "units", "verdicts"):
+        assert pair[key] == _sum(chosen, key), key
+    assert pair["scans"]["total"] == 9 and pair["units"]["units"] == 4 + 2
+    # S1 has a counted result under both profiles: one snapshot, not two.
+    assert pair["snapshots_with_result"] == 2
+    assert (
+        entries[IMPROVED]["snapshots_with_result"] + entries[THESIS]["snapshots_with_result"] == 3
+    )
+    assert pair["by_profile"] == everything["by_profile"]
+    assert pair["projects"] == everything["projects"]
+    assert pair["snapshots"] == everything["snapshots"]
+    # The cumulative scope works per profile in a set as well.
+    cumulative = _get(client, "/overview", profile=[IMPROVED, THESIS], scope="all")
+    assert cumulative["result_scans"] == 3 + 1
+    assert cumulative["units"]["units"] == 6 + 2
+
+
+def test_the_units_of_a_set_of_profiles_add_up_to_its_overview(
+    client: TestClient, engine: Engine
+) -> None:
+    world = _world(engine)
+    for scope in ("latest", "all"):
+        pair = {"profile": [IMPROVED, THESIS], "scope": scope}
+        overview = _get(client, "/overview", **pair)
+        assert _get(client, "/units", limit=100, **pair)["total"] == overview["units"]["units"]
+        for bucket in BUCKETS:
+            listed = _get(client, "/units", list=bucket, **pair)["total"]
+            assert listed == overview["units"][bucket], (scope, bucket)
+    items = _get(client, "/units", profile=[IMPROVED, THESIS], limit=100)["items"]
+    assert {item["scan"]["profile"] for item in items} == {IMPROVED, THESIS}
+    # The other profile's units are not listed, and location "a" appears once per profile.
+    assert str(world["other"].scan_id) not in {item["scan"]["id"] for item in items}
+    a_rows = [item for item in items if item["unit_key"] == "a"]
+    assert sorted(item["scan"]["profile"] for item in a_rows) == [THESIS, IMPROVED]
+
+
+def test_a_set_of_one_profile_reads_as_that_profile(client: TestClient, engine: Engine) -> None:
+    """One name (the form every client used before sets existed) and one name given twice give
+    the same answer: counted once, `profile` names it."""
+    _world(engine)
+    once = _get(client, "/overview", profile=IMPROVED)
+    twice = _get(client, "/overview", profile=[IMPROVED, IMPROVED])
+    assert once == twice
+    assert once["profile"] == IMPROVED and once["profiles"] == [IMPROVED]
+    assert once["scans"]["total"] == 8
+    assert _get(client, "/units", profile=[IMPROVED, IMPROVED])["total"] == 4
+    # Without a filter: every profile, and the echo says so.
+    everything = _get(client, "/overview")
+    assert everything["profile"] is None and everything["profiles"] is None
+
+
+def test_a_set_with_profiles_without_results_or_without_scans(
+    client: TestClient, engine: Engine
+) -> None:
+    """A registered profile without scans adds zeros; a set whose results come from one profile
+    does not span profiles."""
+    _world(engine)
+    pair = _get(client, "/overview", profile=[THESIS, "minimal-v0.1"])
+    assert pair["profiles"] == ["minimal-v0.1", THESIS]
+    assert pair["spans_profiles"] is False
+    thesis = _get(client, "/overview", profile=THESIS)
+    for key in ("scans", "result_scans", "snapshots_with_result", "units", "verdicts"):
+        assert pair[key] == thesis[key], key
+
+
+@pytest.mark.parametrize("path", ["/overview", "/units"])
+def test_a_set_with_an_unknown_profile_answers_404(
+    client: TestClient, engine: Engine, path: str
+) -> None:
+    _world(engine)
+    response = client.get(f"/api/v1{path}", params={"profile": [IMPROVED, "no-such-profile"]})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Scan profile not found"}
+    too_long = client.get(f"/api/v1{path}", params={"profile": [IMPROVED, "x" * 81]})
+    assert too_long.status_code == 422
+    too_many = client.get(f"/api/v1{path}", params={"profile": [IMPROVED] * 21})
+    assert too_many.status_code == 422

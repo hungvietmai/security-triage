@@ -1741,7 +1741,7 @@
           "lists"
         ],
         "summary": "Get Overview",
-        "description": "Counts of projects, snapshots and scans by state, and the units of the counted results by\nlist with the reviewer verdicts on them. `project_id` limits every count to one project,\n`profile` the scans and units to one profile; `by_profile` always gives each profile apart.",
+        "description": "Counts of projects, snapshots and scans by state, and the units of the counted results by\nlist with the reviewer verdicts on them. `project_id` limits every count to one project,\n`profile` (repeatable) the scans and units to one profile or a set of profiles;\n`by_profile` always gives every profile apart.",
         "operationId": "get_overview_api_v1_overview_get",
         "parameters": [
           {
@@ -1784,17 +1784,21 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 80
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "maxItems": 20
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404",
+              "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404",
               "title": "Profile"
             },
-            "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404"
+            "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404"
           }
         ],
         "responses": {
@@ -1837,7 +1841,7 @@
           "lists"
         ],
         "summary": "List Units",
-        "description": "Location units of many scans' results with their scan and current verdict: the review list\nfirst, then the reference list, then filtered and out-of-scope units; each by tier, newest\nscan first. `q` matches the file path; `profile` keeps one profile's units (without it, a\nlocation scanned under two profiles is listed once per profile). A unit's verdict is a\nreviewer's conclusion, never part of the analysis.",
+        "description": "Location units of many scans' results with their scan and current verdict: the review list\nfirst, then the reference list, then filtered and out-of-scope units; each by tier, newest\nscan first. `q` matches the file path; `profile` (repeatable) keeps the units of one profile\nor of a set of profiles, as `/overview` counts them (a location scanned under two of the\nprofiles is listed once per profile). A unit's verdict is a reviewer's conclusion, never part\nof the analysis.",
         "operationId": "list_units_api_v1_units_get",
         "parameters": [
           {
@@ -1880,17 +1884,21 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 80
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "maxItems": 20
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404",
+              "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404",
               "title": "Profile"
             },
-            "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404"
+            "description": "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404"
           },
           {
             "name": "list",
@@ -3857,11 +3865,26 @@
               }
             ],
             "title": "Profile",
-            "description": "The profile the counts below are limited to; null: every profile"
+            "description": "The one profile the counts below are limited to; null when they are not limited to exactly one (read `profiles`)"
+          },
+          "profiles": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profiles",
+            "description": "The profiles the counts below are limited to, sorted, each named once; null: every profile, scans that recorded none included"
           },
           "scans": {
             "$ref": "#/components/schemas/ScanStatusCounts",
-            "description": "Scans of the selected profile (or of every one)"
+            "description": "Scans of the selected profiles (or of every one), by state"
           },
           "scope": {
             "type": "string",
@@ -3899,7 +3922,7 @@
             },
             "type": "array",
             "title": "By Profile",
-            "description": "The same counts for each profile that has a scan (in the project), whatever `profile` is; sorted by profile name, scans without a profile last"
+            "description": "The same counts for each profile that has a scan (in the project), whatever `profile` selects; sorted by profile name, scans without a profile last"
           }
         },
         "type": "object",
@@ -3907,6 +3930,7 @@
           "projects",
           "snapshots",
           "profile",
+          "profiles",
           "scans",
           "scope",
           "result_scans",

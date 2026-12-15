@@ -444,7 +444,8 @@ export interface paths {
      * Get Overview
      * @description Counts of projects, snapshots and scans by state, and the units of the counted results by
      *     list with the reviewer verdicts on them. `project_id` limits every count to one project,
-     *     `profile` the scans and units to one profile; `by_profile` always gives each profile apart.
+     *     `profile` (repeatable) the scans and units to one profile or a set of profiles;
+     *     `by_profile` always gives every profile apart.
      */
     get: operations["get_overview_api_v1_overview_get"];
     put?: never;
@@ -466,9 +467,10 @@ export interface paths {
      * List Units
      * @description Location units of many scans' results with their scan and current verdict: the review list
      *     first, then the reference list, then filtered and out-of-scope units; each by tier, newest
-     *     scan first. `q` matches the file path; `profile` keeps one profile's units (without it, a
-     *     location scanned under two profiles is listed once per profile). A unit's verdict is a
-     *     reviewer's conclusion, never part of the analysis.
+     *     scan first. `q` matches the file path; `profile` (repeatable) keeps the units of one profile
+     *     or of a set of profiles, as `/overview` counts them (a location scanned under two of the
+     *     profiles is listed once per profile). A unit's verdict is a reviewer's conclusion, never part
+     *     of the analysis.
      */
     get: operations["list_units_api_v1_units_get"];
     put?: never;
@@ -1206,10 +1208,15 @@ export interface components {
       snapshots: number;
       /**
        * Profile
-       * @description The profile the counts below are limited to; null: every profile
+       * @description The one profile the counts below are limited to; null when they are not limited to exactly one (read `profiles`)
        */
       profile: string | null;
-      /** @description Scans of the selected profile (or of every one) */
+      /**
+       * Profiles
+       * @description The profiles the counts below are limited to, sorted, each named once; null: every profile, scans that recorded none included
+       */
+      profiles: string[] | null;
+      /** @description Scans of the selected profiles (or of every one), by state */
       scans: components["schemas"]["ScanStatusCounts"];
       /**
        * Scope
@@ -1236,7 +1243,7 @@ export interface components {
       verdicts: components["schemas"]["VerdictCounts"];
       /**
        * By Profile
-       * @description The same counts for each profile that has a scan (in the project), whatever `profile` is; sorted by profile name, scans without a profile last
+       * @description The same counts for each profile that has a scan (in the project), whatever `profile` selects; sorted by profile name, scans without a profile last
        */
       by_profile: components["schemas"]["ProfileTotals"][];
     };
@@ -4059,8 +4066,8 @@ export interface operations {
         /** @description `latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so repeated scans of the same snapshot under one profile are never added up; `all`: every scan with a result, repeated scans included (cumulative) */
         scope?: "latest" | "all";
         project_id?: string | null;
-        /** @description Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404 */
-        profile?: string | null;
+        /** @description Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404 */
+        profile?: string[] | null;
       };
       header?: never;
       path?: never;
@@ -4103,8 +4110,8 @@ export interface operations {
         /** @description `latest` (default): only the newest scan with a result (completed or partial) of each (source snapshot, profile), so repeated scans of the same snapshot under one profile are never added up; `all`: every scan with a result, repeated scans included (cumulative) */
         scope?: "latest" | "all";
         project_id?: string | null;
-        /** @description Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Omitted: every profile, each counted on its own; units of different profiles are never merged, so a location scanned under two profiles is counted once per profile. A profile that is neither registered nor used by any stored scan answers 404 */
-        profile?: string | null;
+        /** @description Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a repeated name counts once. Omitted: every profile, scans that recorded none included. Profiles are always counted on their own and never merged: a location scanned under two profiles is counted once per profile. Any profile that is neither registered nor used by a stored scan answers 404 */
+        profile?: string[] | null;
         /** @description review, reference, filtered or out_of_scope */
         list?: ("review" | "reference" | "filtered" | "out_of_scope") | null;
         family?:

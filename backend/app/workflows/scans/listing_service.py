@@ -5,7 +5,7 @@ page does, so every number here equals the sum of the corresponding scan pages.
 """
 
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from typing import Any
 
 from sqlalchemy import and_, case, exists, func, or_, select
@@ -252,13 +252,16 @@ def overview(
     *,
     scope: Scope = "latest",
     project_id: uuid.UUID | None = None,
-    profile: str | None = None,
+    profiles: Collection[str] | None = None,
 ) -> dict[str, Any]:
-    """Counts of projects, snapshots and scans, and of the units of the counted results, for one
-    profile or every profile, with the same counts for each profile apart (`by_profile`).
+    """Counts of projects, snapshots and scans, and of the units of the counted results, for a
+    set of profiles or every profile (None), with the same counts for each profile apart
+    (`by_profile`, always complete).
 
     Results of different profiles are never merged: `by_profile` is computed per profile from the
-    same scans, so each entry equals the overview filtered to that profile.
+    same scans, so each entry equals the overview filtered to that profile, and the counts of a
+    set are the sums of its entries (except `snapshots_with_result`, which counts each snapshot
+    once).
     """
     projects = select(func.count()).select_from(Project)
     snapshots = select(func.count()).select_from(SourceSnapshot)
@@ -282,21 +285,20 @@ def overview(
             key=lambda name: (name is None, name or ""),
         )
     ]
-    if profile is None:
-        selected = _totals(states.values(), results, counts, verdicts)
+    # A name given twice still counts once; None (never an empty set) means every profile.
+    names = None if profiles is None else sorted(set(profiles))
+    if names is None:
+        rows, selected = results, _totals(states.values(), results, counts, verdicts)
     else:
-        selected = _totals(
-            [states.get(profile, {})],
-            [row for row in results if row.profile == profile],
-            counts,
-            verdicts,
-        )
+        rows = [row for row in results if row.profile in names]
+        selected = _totals([states.get(name, {}) for name in names], rows, counts, verdicts)
     return {
         "projects": session.scalar(projects) or 0,
         "snapshots": session.scalar(snapshots) or 0,
-        "profile": profile,
+        "profile": names[0] if names is not None and len(names) == 1 else None,
+        "profiles": names,
         "scope": scope,
-        "spans_profiles": profile is None and len({row.profile for row in results}) > 1,
+        "spans_profiles": len({row.profile for row in rows}) > 1,
         **selected,
         "by_profile": by_profile,
     }
@@ -308,7 +310,7 @@ def list_units(
     page: PageParams,
     scope: Scope = "latest",
     project_id: uuid.UUID | None = None,
-    profile: str | None = None,
+    profiles: Collection[str] | None = None,
     bucket: str | None = None,
     family: FamilyName | None = None,
     tier: Tier | None = None,
@@ -317,9 +319,10 @@ def list_units(
     search: str | None = None,
 ) -> PageResult[dict[str, Any]]:
     """Units of the counted results: review list first, then reference, then the others; each
-    by tier, then newest scan, then unit key. Every unit is one unit of one scan's own page; with
-    no `profile`, a location scanned under two profiles is listed once per profile."""
-    scans = aggregate.result_scans(session, scope=scope, project_id=project_id, profile=profile)
+    by tier, then newest scan, then unit key. Every unit is one unit of one scan's own page; a
+    location scanned under two of the profiles (`profiles`, None: every one) is listed once per
+    profile."""
+    scans = aggregate.result_scans(session, scope=scope, project_id=project_id, profiles=profiles)
     by_id = {scan.id: scan for scan in scans}
     current = aggregate.latest_reviews([scan.id for scan in scans] if scans else [])
     statement = (

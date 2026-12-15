@@ -22,10 +22,14 @@ SCOPE_DESCRIPTION = (
 )
 PROFILE_DESCRIPTION = (
     "Count only the scans of this profile (analysis configuration), e.g. `minimal-v0.3`. "
-    "Omitted: every profile, each counted on its own; units of different profiles are never "
-    "merged, so a location scanned under two profiles is counted once per profile. A profile "
-    "that is neither registered nor used by any stored scan answers 404"
+    "Repeat it to count a set of profiles (`profile=minimal-v0.3&profile=minimal-v0.2`); a "
+    "repeated name counts once. Omitted: every profile, scans that recorded none included. "
+    "Profiles are always counted on their own and never merged: a location scanned under two "
+    "profiles is counted once per profile. Any profile that is neither registered nor used by "
+    "a stored scan answers 404"
 )
+# More names than this are not a set of configurations a page would ask for.
+PROFILES_MAX = 20
 
 
 class UnitCounts(BaseModel):
@@ -170,9 +174,16 @@ class Overview(BaseModel):
         description="Every stored source snapshot (of the project), whatever profile scanned it"
     )
     profile: str | None = Field(
-        description="The profile the counts below are limited to; null: every profile"
+        description="The one profile the counts below are limited to; null when they are not "
+        "limited to exactly one (read `profiles`)"
     )
-    scans: ScanStatusCounts = Field(description="Scans of the selected profile (or of every one)")
+    profiles: list[str] | None = Field(
+        description="The profiles the counts below are limited to, sorted, each named once; "
+        "null: every profile, scans that recorded none included"
+    )
+    scans: ScanStatusCounts = Field(
+        description="Scans of the selected profiles (or of every one), by state"
+    )
     scope: Scope = Field(description=SCOPE_DESCRIPTION)
     result_scans: int = Field(description="Scans whose results the unit counts below include")
     snapshots_with_result: int = Field(
@@ -188,7 +199,7 @@ class Overview(BaseModel):
     verdicts: VerdictCounts
     by_profile: list[ProfileTotals] = Field(
         description="The same counts for each profile that has a scan (in the project), whatever "
-        "`profile` is; sorted by profile name, scans without a profile last"
+        "`profile` selects; sorted by profile name, scans without a profile last"
     )
 
 

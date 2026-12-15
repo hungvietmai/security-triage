@@ -5,6 +5,7 @@ import uuid
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
+from pydantic import StringConstraints
 
 from app.core.config import get_settings
 from app.core.database import SessionDep, get_or_raise
@@ -18,6 +19,7 @@ from app.workflows.scans import listing_service
 from app.workflows.scans.exceptions import ScanProfileNotFound
 from app.workflows.scans.listing_schemas import (
     PROFILE_DESCRIPTION,
+    PROFILES_MAX,
     SCOPE_DESCRIPTION,
     AggregateUnitPage,
     Overview,
@@ -40,7 +42,11 @@ ScanSort = Annotated[
 ]
 ProfileFilter = Annotated[str | None, Query(max_length=80, description="Scans of this profile")]
 ScopeQuery = Annotated[Scope, Query(description=SCOPE_DESCRIPTION)]
-CountedProfile = Annotated[str | None, Query(max_length=80, description=PROFILE_DESCRIPTION)]
+# Repeatable: one name keeps the single-profile form of the API, several name a set.
+CountedProfiles = Annotated[
+    list[Annotated[str, StringConstraints(max_length=80)]] | None,
+    Query(max_length=PROFILES_MAX, description=PROFILE_DESCRIPTION),
+]
 
 
 def _project(session: SessionDep, project_id: uuid.UUID | None) -> uuid.UUID | None:
@@ -50,13 +56,18 @@ def _project(session: SessionDep, project_id: uuid.UUID | None) -> uuid.UUID | N
     return project_id
 
 
-def _profile(session: SessionDep, profile: str | None) -> str | None:
-    """A profile that statistics are limited to must be registered or used by a stored scan."""
-    if profile is not None and not listing_service.is_known_profile(
-        session, profile, registered=get_settings().scan_profiles
+def _profiles(session: SessionDep, profiles: list[str] | None) -> list[str] | None:
+    """The profiles statistics are limited to, sorted and each named once; every one must be
+    registered or used by a stored scan (404 otherwise). None: every profile."""
+    if profiles is None:
+        return None
+    names = sorted(set(profiles))
+    registered = get_settings().scan_profiles
+    if not all(
+        listing_service.is_known_profile(session, name, registered=registered) for name in names
     ):
         raise ScanProfileNotFound()
-    return profile
+    return names
 
 
 @router.get("/scans", response_model=ScanListPage, responses=NOT_FOUND)
@@ -131,17 +142,18 @@ def get_overview(
     session: SessionDep,
     scope: ScopeQuery = "latest",
     project_id: uuid.UUID | None = None,
-    profile: CountedProfile = None,
+    profile: CountedProfiles = None,
 ) -> Overview:
     """Counts of projects, snapshots and scans by state, and the units of the counted results by
     list with the reviewer verdicts on them. `project_id` limits every count to one project,
-    `profile` the scans and units to one profile; `by_profile` always gives each profile apart."""
+    `profile` (repeatable) the scans and units to one profile or a set of profiles;
+    `by_profile` always gives every profile apart."""
     return Overview.model_validate(
         listing_service.overview(
             session,
             scope=scope,
             project_id=_project(session, project_id),
-            profile=_profile(session, profile),
+            profiles=_profiles(session, profile),
         )
     )
 
@@ -152,7 +164,7 @@ def list_units(
     page: PageParamsDep,
     scope: ScopeQuery = "latest",
     project_id: uuid.UUID | None = None,
-    profile: CountedProfile = None,
+    profile: CountedProfiles = None,
     list_name: Annotated[
         UnitBucket | None,
         Query(alias="list", description="review, reference, filtered or out_of_scope"),
@@ -165,15 +177,16 @@ def list_units(
 ) -> AggregateUnitPage:
     """Location units of many scans' results with their scan and current verdict: the review list
     first, then the reference list, then filtered and out-of-scope units; each by tier, newest
-    scan first. `q` matches the file path; `profile` keeps one profile's units (without it, a
-    location scanned under two profiles is listed once per profile). A unit's verdict is a
-    reviewer's conclusion, never part of the analysis."""
+    scan first. `q` matches the file path; `profile` (repeatable) keeps the units of one profile
+    or of a set of profiles, as `/overview` counts them (a location scanned under two of the
+    profiles is listed once per profile). A unit's verdict is a reviewer's conclusion, never part
+    of the analysis."""
     units = listing_service.list_units(
         session,
         page=page,
         scope=scope,
         project_id=_project(session, project_id),
-        profile=_profile(session, profile),
+        profiles=_profiles(session, profile),
         bucket=list_name,
         family=family,
         tier=tier,

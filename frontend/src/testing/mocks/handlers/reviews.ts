@@ -12,6 +12,7 @@ import {
   countedScans,
   isKnownProfile,
   HAS_RESULT,
+  profilesOf,
   resultUnits,
   reviewedUnits,
   verdictCounts,
@@ -155,7 +156,7 @@ function listUnits(url: URL): Schemas["AggregateUnitPage"] {
   const rows = countedScans(
     search.get("scope") ?? "latest",
     search.get("project_id"),
-    search.get("profile"),
+    profilesOf(search),
   )
     .flatMap((scan) => resultUnits(scan).map((unit) => ({ scan, unit })))
     .filter(
@@ -213,8 +214,7 @@ export const reviewsHandlers = [
     const projectId = url.searchParams.get("project_id");
     if (projectId && !db.projects.some((project) => project.id === projectId))
       return notFound("Project not found");
-    const profile = url.searchParams.get("profile");
-    if (profile && !isKnownProfile(profile))
+    if (!(profilesOf(url.searchParams) ?? []).every(isKnownProfile))
       return notFound("Scan profile not found");
     return HttpResponse.json(listUnits(url));
   }),

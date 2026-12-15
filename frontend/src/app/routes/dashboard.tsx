@@ -44,7 +44,7 @@ import {
   hiddenProfilesNote,
   profileChoice,
   profileName,
-  profileParam,
+  profilesParam,
   visibleProfiles,
 } from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
@@ -211,7 +211,7 @@ export function DashboardRoute() {
   const choice = profileChoice(search.profile);
   const all = choice === ALL_PROFILES;
   const research = search.research ?? false;
-  const overview = useOverview({ profile: profileParam(choice) });
+  const overview = useOverview({ profiles: profilesParam(choice) });
   const data = overview.data;
   const loading = overview.isPending;
   // The cause and the retry are in the alert above the cards; each card only says it has no number.

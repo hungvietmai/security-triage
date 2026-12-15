@@ -15,7 +15,7 @@ import {
   ALL_PROFILES,
   hiddenProfilesNote,
   profileName,
-  profileParam,
+  profilesParam,
   visibleProfiles,
 } from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
@@ -51,7 +51,7 @@ export function AggregateUnitsSummary({
   const query = useOverview({
     scope,
     projectId,
-    profile: profileParam(profile),
+    profiles: profilesParam(profile),
   });
   if (query.isPending)
     return (

@@ -12,7 +12,7 @@ summing all of them would count the same code more than once.
 """
 
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
@@ -114,16 +114,16 @@ def result_scans(
     *,
     scope: Scope = "latest",
     project_id: uuid.UUID | None = None,
-    profile: str | None = None,
+    profiles: Collection[str] | None = None,
 ) -> list[ScanRow]:
     """The scans whose results count: every scan with a result, or (`latest`) the newest scan
-    with a result of each (snapshot, profile). `profile` keeps one profile's scans only; results
-    of different profiles are never merged, whatever the filter."""
+    with a result of each (snapshot, profile). `profiles` keeps those profiles' scans only (None:
+    every profile); results of different profiles are never merged, whatever the filter."""
     statement = scan_rows_statement().where(Scan.status.in_(RESULT_STATES))
     if project_id is not None:
         statement = statement.where(SourceSnapshot.project_id == project_id)
-    if profile is not None:
-        statement = statement.where(PROFILE == profile)
+    if profiles is not None:
+        statement = statement.where(PROFILE.in_(profiles))
     if scope == "latest":
         rank = (
             func.row_number()

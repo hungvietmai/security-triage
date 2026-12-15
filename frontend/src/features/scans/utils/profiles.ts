@@ -48,9 +48,17 @@ export function profileChoice(profile: string | undefined): string {
   return profile ?? DEFAULT_PROFILE;
 }
 
-/** The API's `profile` parameter for a filter choice: none for every configuration. */
+/** The `/scans` list's `profile` parameter for a filter choice: none for every configuration. */
 export function profileParam(choice: string): string | undefined {
   return choice === ALL_PROFILES ? undefined : choice;
+}
+
+/**
+ * The configurations statistics (`/overview`, `/units`) count for a filter choice: the chosen
+ * one, or none (every configuration) for ALL_PROFILES.
+ */
+export function profilesParam(choice: string): string[] | undefined {
+  return choice === ALL_PROFILES ? undefined : [choice];
 }
 
 /**
