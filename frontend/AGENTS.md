@@ -232,18 +232,33 @@ Everything stays in `features/scans` (no cross-feature imports); routes compose 
   `tests/integration/dashboard/overview.test.tsx`.
 - **Configurations (profiles) in statistics.** The overview, `/findings` and the project's "Cảnh báo" tab
   count one configuration at a time with `ProfileFilter` (`profile-filter.tsx`), kept in the URL
-  (`app/routes/profile-search.ts`: `profile` absent = `DEFAULT_PROFILE`, `all` = every configuration,
-  `research` = research profiles among the choices); `/scans` reuses it with absent (or `all`) = every
-  configuration.
+  (`app/routes/profile-search.ts`: `profile` absent = `DEFAULT_PROFILE`, `all` = all configurations,
+  `research` = the research view); `/scans` reuses it with absent (or `all`) = every configuration
+  ("Mọi cấu hình", a list of runs, single-profile API filter).
+  - `statisticsFilter` (`utils/profiles.ts`) is the ONE place that turns `(profile, research, scope)` into
+    what `/overview` and `/units` are asked for; the summary, the table and the dashboard all call it.
+    `all` without `research` is "Tất cả cấu hình chuẩn": the API gets the standard profiles as repeated
+    `profile` (`api-client` repeats list parameters), so the cards, totals and the unit list never include
+    a hidden configuration; with `research` it is "Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)": no
+    `profile`, every configuration and scans that recorded none (`allProfilesLabel`).
+  - The scope (`scope=all`, cumulative over repeated scans, not statistics) exists only in the research
+    view: `AggregateUnitsFilterBar` shows it with `showScope`, else the `latest` note; `findingsSearchSchema`
+    turns `scope=all` without `research` into `latest`, and the project tab ignores its local `all` then.
   - `utils/profiles.ts` holds `STANDARD_PROFILES` (minimal-v0.3, minimal-v0.2): the ONE list the scan form
     and every filter offer; anything else is listed only after `ResearchProfilesToggle` ("Hiện cấu hình
     nghiên cứu và thử nghiệm") and stays named wherever a scan of it is shown (`profileName`). Never delete
     or rename a profile. Test: `tests/integration/scans/standard-profiles.test.tsx`.
-  - "Every configuration" shows `ProfileBreakdown` (one row per `by_profile` entry, `ALL_PROFILES_NOTE`)
-    and never one total of units; the dashboard drops its unit and verdict cards then. Without `research`
-    only the standard rows are listed and the others are counted in one line (`visibleProfiles`,
-    `hiddenProfilesNote`), as in the "configurations with results" hints; the unit list itself still holds
-    every configuration's units, each row naming its own.
+  - "All configurations" shows `ProfileBreakdown` (one row per shown `by_profile` entry, `ALL_PROFILES_NOTE`)
+    and never one total of units; the dashboard drops its unit and verdict cards then, and its project,
+    snapshot and scan cards count the requested set. Without `research` only the standard rows are listed;
+    the others are counted in one line (`visibleProfiles`, `hiddenProfilesNote`): research configurations
+    by number, and scans without a configuration (`by_profile` entry `null`) named apart, never counted as
+    a research configuration. The `null` entry is a row of its own only in the research view
+    (`profileGroupName`: "Lượt quét không ghi cấu hình"), without links, since no filter names it; a single
+    scan without a profile reads "Không ghi cấu hình" (`profileName`). The unit list holds the units of
+    the same set as the totals, each row naming its own configuration. The scan card's footer links each
+    standard configuration's scans (the scan list filters one configuration), or every scan in the
+    research view.
   - A number links to `/findings` with the same `profile`, `list` (and `project`); the linked total equals
     the number. Cards name what they count: projects, snapshots, scans, alert units; the reviewer's card is
     "Đã có kết luận người rà" ("thẩm định" names the analysis step).

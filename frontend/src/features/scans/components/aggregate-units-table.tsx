@@ -36,7 +36,11 @@ import {
   bucketOf,
   toolNames,
 } from "@/features/scans/utils/reviews";
-import { ALL_PROFILES, profilesParam } from "@/features/scans/utils/profiles";
+import {
+  ALL_PROFILES,
+  STANDARD_PROFILES,
+  statisticsFilter,
+} from "@/features/scans/utils/profiles";
 import { describeSource, profileLabel } from "@/features/scans/utils/scan-list";
 import { formatDateTime } from "@/utils/format";
 
@@ -100,11 +104,17 @@ export function AggregateUnitsTable({
   onPageChange: (page: number) => void;
   showProject?: boolean;
 }) {
+  const { profiles, scope } = statisticsFilter({
+    profile,
+    research,
+    scope: filters.scope,
+  });
   const query = useAggregateUnits({
     params: {
       ...filters,
+      scope,
       project_id: projectId,
-      profile: profilesParam(profile),
+      profile: profiles,
       limit: AGGREGATE_UNITS_PAGE_SIZE,
       offset: (page - 1) * AGGREGATE_UNITS_PAGE_SIZE,
     },
@@ -125,9 +135,11 @@ export function AggregateUnitsTable({
     <div className="space-y-4">
       {profile === ALL_PROFILES && (
         <p className="text-sm text-muted-foreground">
-          Danh sách gồm đơn vị cảnh báo của mọi cấu hình: một vị trí mã được
-          nhiều cấu hình quét xuất hiện một lần cho mỗi cấu hình, nên tổng số
-          mục không phải số vị trí lỗi duy nhất.
+          {research
+            ? "Danh sách gồm đơn vị cảnh báo của mọi cấu hình, kể cả cấu hình nghiên cứu, thử nghiệm và lượt quét không ghi cấu hình"
+            : `Danh sách gồm đơn vị cảnh báo của các cấu hình chuẩn (${Object.keys(STANDARD_PROFILES).join(", ")})`}
+          : một vị trí mã được nhiều cấu hình quét xuất hiện một lần cho mỗi cấu
+          hình, nên tổng số mục không phải số vị trí lỗi duy nhất.
         </p>
       )}
       {pastEnd ? (

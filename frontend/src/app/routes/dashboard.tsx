@@ -40,11 +40,13 @@ import {
 } from "@/features/scans/types";
 import {
   ALL_PROFILES,
-  ALL_PROFILES_LABEL,
+  allProfilesLabel,
   hiddenProfilesNote,
   profileChoice,
+  profileGroupName,
   profileName,
-  profilesParam,
+  STANDARD_PROFILES,
+  statisticsFilter,
   visibleProfiles,
 } from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
@@ -102,7 +104,8 @@ function NoResultNotice({
   research: boolean;
   onShowAll: () => void;
 }) {
-  const { shown: others, hidden } = visibleProfiles(withResults, research);
+  const { shown: others, ...left } = visibleProfiles(withResults, research);
+  const hiddenNote = hiddenProfilesNote(left);
   return (
     <div
       role="status"
@@ -115,17 +118,17 @@ function NoResultNotice({
           ? `Cấu hình có kết quả: ${others
               .map(
                 (entry) =>
-                  `${profileName(entry.profile)} (${num(entry.result_scans)} lượt quét)`,
+                  `${profileGroupName(entry.profile)} (${num(entry.result_scans)} lượt quét)`,
               )
               .join("; ")}.`
-          : hidden === 0
+          : !hiddenNote
             ? "Chưa cấu hình nào có kết quả."
             : ""}
-        {hidden > 0 && ` Có kết quả ở ${hiddenProfilesNote(hidden)}`}
+        {hiddenNote && ` Có kết quả ở ${hiddenNote}`}
       </p>
-      {withResults.length > 0 && (
+      {others.length > 0 && (
         <Button variant="outline" size="sm" onClick={onShowAll}>
-          Xem {ALL_PROFILES_LABEL.toLowerCase()}
+          Xem {allProfilesLabel(research).toLowerCase()}
         </Button>
       )}
     </div>
@@ -211,7 +214,10 @@ export function DashboardRoute() {
   const choice = profileChoice(search.profile);
   const all = choice === ALL_PROFILES;
   const research = search.research ?? false;
-  const overview = useOverview({ profiles: profilesParam(choice) });
+  // The dashboard counts the newest result of each snapshot only (no scope choice here).
+  const overview = useOverview({
+    profiles: statisticsFilter({ profile: choice, research }).profiles,
+  });
   const data = overview.data;
   const loading = overview.isPending;
   // The cause and the retry are in the alert above the cards; each card only says it has no number.
@@ -250,7 +256,7 @@ export function DashboardRoute() {
         }
         description={
           all
-            ? "Mỗi cấu hình được tính riêng trong bảng “Số liệu theo cấu hình”."
+            ? `Mỗi cấu hình được tính riêng trong bảng “Số liệu theo cấu hình”; ${research ? "các ô dưới đây tính mọi cấu hình, kể cả cấu hình nghiên cứu, thử nghiệm và lượt quét không ghi cấu hình." : `các ô dưới đây chỉ tính các cấu hình chuẩn (${Object.keys(STANDARD_PROFILES).join(", ")}).`}`
             : OVERVIEW_SCOPE_NOTE.latest
         }
       />
@@ -289,7 +295,11 @@ export function DashboardRoute() {
                 <span>Đã lưu, mọi cấu hình</span> ·{" "}
                 <span>
                   {num(data.snapshots_with_result)} bản có kết quả được tính
-                  {all ? " ở ít nhất một cấu hình" : " ở cấu hình này"}
+                  {all
+                    ? research
+                      ? " ở ít nhất một cấu hình"
+                      : " ở ít nhất một cấu hình chuẩn"
+                    : " ở cấu hình này"}
                 </span>
               </>
             ) : (
@@ -313,20 +323,45 @@ export function DashboardRoute() {
                 <span>
                   {num(data.result_scans)} lượt quét có kết quả được tính
                 </span>
-                {all && " · mọi cấu hình"}
+                {all &&
+                  (research ? " · mọi cấu hình" : " · các cấu hình chuẩn")}
               </>
             ) : (
               ""
             ))
           }
           footer={
-            <Link
-              to={paths.scans.path}
-              search={all ? {} : { profile: choice }}
-              className="underline underline-offset-2"
-            >
-              {all ? "Xem mọi lượt quét" : "Xem lượt quét của cấu hình này"}
-            </Link>
+            // Each link lists exactly the scans the number counts: the scan list filters one
+            // configuration at a time, so "all standard configurations" links each of them.
+            all && !research ? (
+              <span className="flex flex-wrap gap-x-1">
+                Xem lượt quét:
+                {Object.keys(STANDARD_PROFILES).map((profile, index) => (
+                  <span key={profile}>
+                    {index > 0 && "· "}
+                    <Link
+                      to={paths.scans.path}
+                      search={{ profile }}
+                      className="underline underline-offset-2"
+                    >
+                      {profile}
+                    </Link>
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <Link
+                to={paths.scans.path}
+                search={
+                  all
+                    ? { research: true }
+                    : { profile: choice, research: research || undefined }
+                }
+                className="underline underline-offset-2"
+              >
+                {all ? "Xem mọi lượt quét" : "Xem lượt quét của cấu hình này"}
+              </Link>
+            )
           }
           loading={loading}
         />

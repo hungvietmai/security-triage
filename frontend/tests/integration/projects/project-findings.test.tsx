@@ -179,4 +179,45 @@ describe("The alerts tab of a project", () => {
     );
     await waitFor(() => expect(paths()).toEqual(["src/thesis.js:12"]));
   });
+
+  it("offers the cumulative scope only in the research view, and drops it when leaving that view", async () => {
+    const { shop, mine } = seed();
+    const older = makeScan({
+      project_id: shop.id,
+      profile: IMPROVED,
+      snapshot: mine.snapshot,
+      created_at: "2026-09-01T00:00:00Z",
+      unit_counts: { P1: 1, P2: 0, U: 0, P3: 0, P4: 0 },
+      disposition_counts: { review: 1 },
+    });
+    db.scans.push(older);
+    db.units[older.id] = [makeUnit({ path: "src/old.js" })];
+    const { user } = await renderApp(`/projects/${shop.id}?tab=findings`);
+    await waitFor(() => expect(paths()).toHaveLength(2));
+    expect(
+      main().queryByRole("combobox", { name: "Phạm vi" }),
+    ).not.toBeInTheDocument();
+
+    const toggle = () =>
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      });
+    await user.click(toggle());
+    await user.click(await main().findByRole("combobox", { name: "Phạm vi" }));
+    await user.click(
+      screen.getByRole("option", { name: "Mọi lượt quét có kết quả" }),
+    );
+    await waitFor(() => expect(paths()).toContain("src/old.js:12"));
+
+    // Leaving the research view counts the newest result of each snapshot again.
+    await user.click(toggle());
+    await waitFor(() =>
+      expect(paths()).toEqual(["src/run.js:12", "src/safe.js:12"]),
+    );
+    const request = new URL(reviewDb.unitRequests.at(-1)!, "http://x");
+    expect(request.searchParams.get("scope")).toBe("latest");
+    expect(
+      main().queryByRole("combobox", { name: "Phạm vi" }),
+    ).not.toBeInTheDocument();
+  });
 });

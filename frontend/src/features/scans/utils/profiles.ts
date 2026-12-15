@@ -3,6 +3,7 @@ import {
   SCAN_PROFILES,
   type FormProfile,
 } from "@/features/scans/api/create-scan";
+import type { OverviewScope } from "@/features/scans/types";
 
 /**
  * The configurations (scan profiles) of normal use: the ONLY list of what the scan form and the
@@ -23,9 +24,22 @@ export const RESEARCH_PROFILES_LABEL = "Hiện cấu hình nghiên cứu và th�
 export const RESEARCH_PROFILES_NOTE =
   "Các cấu hình nghiên cứu, thử nghiệm, lỗi thời hoặc trung gian vẫn được giữ để tái lập nghiên cứu, nhưng không dùng trong sử dụng thông thường.";
 
-/** The statistics filter's value for "every configuration" (each still counted on its own). */
+/**
+ * The statistics filter's value for "all configurations", each still counted on its own: in normal
+ * use the standard configurations only, in the research view every configuration (research ones and
+ * scans that recorded none included). The URL keeps "all"; `research` says which of the two it is.
+ */
 export const ALL_PROFILES = "all";
-export const ALL_PROFILES_LABEL = "Tất cả cấu hình";
+export const ALL_STANDARD_PROFILES_LABEL = "Tất cả cấu hình chuẩn";
+export const EVERY_PROFILE_LABEL =
+  "Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)";
+/** The name of the `by_profile` entry of scans whose configuration was never recorded (`null`). */
+export const UNRECORDED_PROFILE_LABEL = "Lượt quét không ghi cấu hình";
+
+/** What "all configurations" counts in this view. */
+export function allProfilesLabel(research: boolean) {
+  return research ? EVERY_PROFILE_LABEL : ALL_STANDARD_PROFILES_LABEL;
+}
 
 export function isStandardProfile(profile: string): profile is StandardProfile {
   return Object.hasOwn(STANDARD_PROFILES, profile);
@@ -54,36 +68,89 @@ export function profileParam(choice: string): string | undefined {
 }
 
 /**
- * The configurations statistics (`/overview`, `/units`) count for a filter choice: the chosen
- * one, or none (every configuration) for ALL_PROFILES.
+ * What a statistics page (`/overview`, `/units`) counts for the filter in its URL; the ONE place
+ * that reads the choice, the research view and the scope, so the totals, the list and every link of
+ * a page agree:
+ * - `profiles`: the chosen configuration; for ALL_PROFILES the standard configurations in normal use
+ *   and none (= every configuration) in the research view. Hidden configurations never leak into a
+ *   normal-use total.
+ * - `scope`: `all` (cumulative over repeated scans, not statistics) exists only in the research
+ *   view; normal use always counts the newest result of each snapshot.
  */
-export function profilesParam(choice: string): string[] | undefined {
-  return choice === ALL_PROFILES ? undefined : [choice];
+export function statisticsFilter({
+  profile,
+  research,
+  scope = "latest",
+}: {
+  /** A profile, or ALL_PROFILES. */
+  profile: string;
+  research: boolean;
+  scope?: OverviewScope;
+}): { profiles: string[] | undefined; scope: OverviewScope } {
+  return {
+    profiles:
+      profile !== ALL_PROFILES
+        ? [profile]
+        : research
+          ? undefined
+          : (Object.keys(STANDARD_PROFILES) as StandardProfile[]),
+    scope: research ? scope : "latest",
+  };
+}
+
+/** The description of a unit list's configuration filter: what the choice lists. */
+export function profileFilterNote(choice: string, research: boolean) {
+  if (choice !== ALL_PROFILES)
+    return "Chỉ đơn vị cảnh báo của các lượt quét theo cấu hình này.";
+  return `${research ? "Mọi cấu hình, kể cả cấu hình nghiên cứu, thử nghiệm" : `Các cấu hình chuẩn (${Object.keys(STANDARD_PROFILES).join(", ")})`}, mỗi cấu hình được tính riêng; một vị trí có thể xuất hiện một lần cho mỗi cấu hình.`;
+}
+
+export interface HiddenProfiles {
+  /** Research and experimental configurations left out (named, not standard). */
+  hidden: number;
+  /** Whether scans that recorded no configuration were left out; never counted as research. */
+  unrecorded: boolean;
 }
 
 /**
  * The entries normal use shows: the standard configurations, or every one with `research`. The
- * others are only counted (`hidden`), so a page can say they exist without listing them.
+ * others are only counted, so a page can say they exist without listing them: research
+ * configurations in `hidden`, scans without a configuration apart in `unrecorded`.
  */
 export function visibleProfiles<T extends { profile: string | null }>(
   entries: T[],
   research: boolean,
-): { shown: T[]; hidden: number } {
-  const shown = research
-    ? entries
-    : entries.filter(
-        ({ profile }) => profile !== null && isStandardProfile(profile),
-      );
-  return { shown, hidden: entries.length - shown.length };
+): { shown: T[] } & HiddenProfiles {
+  if (research) return { shown: entries, hidden: 0, unrecorded: false };
+  return {
+    shown: entries.filter(
+      ({ profile }) => profile !== null && isStandardProfile(profile),
+    ),
+    hidden: entries.filter(
+      ({ profile }) => profile !== null && !isStandardProfile(profile),
+    ).length,
+    unrecorded: entries.some(({ profile }) => profile === null),
+  };
 }
 
-export function hiddenProfilesNote(hidden: number) {
-  return `${hidden} cấu hình nghiên cứu, thử nghiệm khác (đang ẩn); đánh dấu “${RESEARCH_PROFILES_LABEL}” để xem từng cấu hình.`;
+/** What normal use leaves out, in one sentence fragment; empty when nothing is hidden. */
+export function hiddenProfilesNote({ hidden, unrecorded }: HiddenProfiles) {
+  const parts = [
+    ...(hidden > 0 ? [`${hidden} cấu hình nghiên cứu, thử nghiệm khác`] : []),
+    ...(unrecorded ? [UNRECORDED_PROFILE_LABEL.toLowerCase()] : []),
+  ];
+  if (parts.length === 0) return "";
+  return `${parts.join(" và ")} (đang ẩn); đánh dấu “${RESEARCH_PROFILES_LABEL}” để xem từng cấu hình.`;
 }
 
-/** A configuration's name for a filter or a table: what it is, then its id. */
+/** The name of one `by_profile` entry: a configuration, or the scans that recorded none. */
+export function profileGroupName(profile: string | null): string {
+  return profile === null ? UNRECORDED_PROFILE_LABEL : profileName(profile);
+}
+
+/** A configuration's name for a filter, a table or one scan: what it is, then its id. */
 export function profileName(profile: string | null): string {
-  if (profile === null) return "Không rõ cấu hình";
+  if (profile === null) return "Không ghi cấu hình";
   if (isStandardProfile(profile))
     return `${STANDARD_PROFILES[profile]} · ${profile}`;
   if (Object.hasOwn(SCAN_PROFILES, profile)) {

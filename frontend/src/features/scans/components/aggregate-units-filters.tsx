@@ -110,25 +110,37 @@ function PathSearch({
   );
 }
 
-/** Filters of a cross-scan unit list. The caller keeps them (URL or local state) and the page. */
+/**
+ * Filters of a cross-scan unit list. The caller keeps them (URL or local state) and the page. The
+ * scope is offered only with `showScope` (the research view): cumulative counts over repeated
+ * scans are history, never statistics, so normal use always counts the newest result.
+ */
 export function AggregateUnitsFilterBar({
   value,
   onChange,
+  showScope = false,
 }: {
   value: AggregateUnitsFilters;
   onChange: (next: Partial<AggregateUnitsFilters>) => void;
+  showScope?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-start gap-4" aria-label="Bộ lọc">
-      <FilterSelect
-        label="Phạm vi"
-        value={value.scope}
-        options={SCOPES}
-        onChange={(scope) =>
-          onChange({ scope: scope === "all" ? "all" : "latest" })
-        }
-        description={OVERVIEW_SCOPE_NOTE[value.scope]}
-      />
+      {showScope ? (
+        <FilterSelect
+          label="Phạm vi"
+          value={value.scope}
+          options={SCOPES}
+          onChange={(scope) =>
+            onChange({ scope: scope === "all" ? "all" : "latest" })
+          }
+          description={OVERVIEW_SCOPE_NOTE[value.scope]}
+        />
+      ) : (
+        <p className="w-56 pt-1 text-sm text-muted-foreground">
+          {OVERVIEW_SCOPE_NOTE.latest}
+        </p>
+      )}
       <FilterSelect
         label="Danh sách"
         value={value.list}

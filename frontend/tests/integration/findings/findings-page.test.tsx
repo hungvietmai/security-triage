@@ -220,7 +220,8 @@ describe("The alerts page", () => {
 
   it("keeps every filter in the URL and sends it to /units", async () => {
     seed();
-    const { user, router } = await renderApp("/findings?page=2");
+    // The research view, the only one that offers the cumulative scope.
+    const { user, router } = await renderApp("/findings?page=2&research=true");
     // A page past the end says so; it never reads as an empty list.
     expect(
       await main().findByText(
@@ -426,7 +427,7 @@ describe("The alerts page", () => {
       table().getAllByRole("link", { name: "Mở mục src/run.js:12" }),
     ).toHaveLength(1);
 
-    await choose(user, "Cấu hình phân tích", "Tất cả cấu hình");
+    await choose(user, "Cấu hình phân tích", "Tất cả cấu hình chuẩn");
     await waitFor(() =>
       expect(router.state.location.search.profile).toBe("all"),
     );
@@ -435,7 +436,11 @@ describe("The alerts page", () => {
         table().getAllByRole("link", { name: "Mở mục src/run.js:12" }),
       ).toHaveLength(2),
     );
-    expect(lastRequest().searchParams.has("profile")).toBe(false);
+    // Normal use lists the standard configurations, asked of the API by name.
+    expect(lastRequest().searchParams.getAll("profile")).toEqual([
+      IMPROVED,
+      THESIS,
+    ]);
     expect(
       main().getByText(/tổng số mục không phải số vị trí lỗi duy nhất/),
     ).toBeInTheDocument();
@@ -482,6 +487,84 @@ describe("The alerts page", () => {
       profile: THESIS,
       list: "review",
     });
+  });
+
+  it("keeps research configurations out of all standard configurations, and lists them in the research view", async () => {
+    const { shop } = seed();
+    const research = makeScan({
+      project_id: shop.id,
+      profile: "multi-cwe-v0.26",
+      created_at: "2026-10-07T00:00:00Z",
+      disposition_counts: { review: 1 },
+    });
+    db.scans.push(research);
+    db.units[research.id] = [makeUnit({ path: "src/research.js" })];
+
+    const { user, router } = await renderApp("/findings?profile=all");
+    await main().findByRole("table", { name: "Mục cảnh báo" });
+    expect(
+      table().queryByRole("link", { name: /^Mở mục src\/research\.js/ }),
+    ).not.toBeInTheDocument();
+    expect(lastRequest().searchParams.getAll("profile")).toEqual([
+      IMPROVED,
+      THESIS,
+    ]);
+    expect(
+      main().getByText(/^Danh sách gồm đơn vị cảnh báo của các cấu hình chuẩn/),
+    ).toBeInTheDocument();
+    const summary = within(
+      main().getByRole("region", { name: "Số liệu tổng" }),
+    );
+    expect(
+      summary.getByText(/^1 cấu hình nghiên cứu, thử nghiệm khác \(đang ẩn\)/),
+    ).toBeInTheDocument();
+
+    await user.click(
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search.research).toBe(true),
+    );
+    expect(
+      await main().findByRole("link", { name: /^Mở mục src\/research\.js/ }),
+    ).toBeInTheDocument();
+    expect(lastRequest().searchParams.has("profile")).toBe(false);
+    expect(
+      main().getByText(/^Danh sách gồm đơn vị cảnh báo của mọi cấu hình/),
+    ).toBeInTheDocument();
+  });
+
+  it("offers the cumulative scope only in the research view and counts the newest result otherwise", async () => {
+    seed();
+    const { router } = await renderApp("/findings?scope=all");
+    await main().findByRole("table", { name: "Mục cảnh báo" });
+    // A link with scope=all but no research view: the newest result of each snapshot.
+    expect(router.state.location.search.scope).toBe("latest");
+    expect(lastRequest().searchParams.get("scope")).toBe("latest");
+    expect(
+      main().queryByRole("combobox", { name: "Phạm vi" }),
+    ).not.toBeInTheDocument();
+    expect(main().getAllByText(OVERVIEW_SCOPE_NOTE.latest)).not.toHaveLength(0);
+    expect(main().queryByText(OVERVIEW_SCOPE_NOTE.all)).not.toBeInTheDocument();
+    expect(
+      table().queryByRole("link", { name: "Mở mục old/legacy.js:12" }),
+    ).not.toBeInTheDocument();
+
+    // The research view keeps the cumulative scope the link asked for, and says what it is.
+    await router.navigate({
+      to: "/findings",
+      search: { page: 1, scope: "all", research: true },
+    });
+    expect(
+      await main().findByRole("link", { name: "Mở mục old/legacy.js:12" }),
+    ).toBeInTheDocument();
+    expect(main().getByRole("combobox", { name: "Phạm vi" })).toHaveTextContent(
+      "Mọi lượt quét có kết quả",
+    );
+    expect(lastRequest().searchParams.get("scope")).toBe("all");
+    expect(main().getAllByText(OVERVIEW_SCOPE_NOTE.all)).not.toHaveLength(0);
   });
 
   it("opens from an overview number with the same configuration and list, and the same count", async () => {

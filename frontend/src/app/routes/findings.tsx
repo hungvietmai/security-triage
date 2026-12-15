@@ -7,7 +7,10 @@ import { AggregateUnitsFilterBar } from "@/features/scans/components/aggregate-u
 import { AggregateUnitsSummary } from "@/features/scans/components/aggregate-units-summary";
 import { AggregateUnitsTable } from "@/features/scans/components/aggregate-units-table";
 import { ProfileFilter } from "@/features/scans/components/profile-filter";
-import { ALL_PROFILES, profileChoice } from "@/features/scans/utils/profiles";
+import {
+  profileChoice,
+  profileFilterNote,
+} from "@/features/scans/utils/profiles";
 import { isApiError } from "@/lib/api-client";
 
 const route = getRouteApi("/findings");
@@ -78,11 +81,7 @@ export function FindingsRoute() {
             research: (next.research ?? research) || undefined,
           })
         }
-        description={
-          choice === ALL_PROFILES
-            ? "Mỗi cấu hình được tính riêng; một vị trí có thể xuất hiện một lần cho mỗi cấu hình."
-            : "Chỉ đơn vị cảnh báo của các lượt quét theo cấu hình này."
-        }
+        description={profileFilterNote(choice, research ?? false)}
       />
       {project && (
         <ProjectFilter
@@ -96,7 +95,11 @@ export function FindingsRoute() {
         profile={choice}
         research={research}
       />
-      <AggregateUnitsFilterBar value={filters} onChange={update} />
+      <AggregateUnitsFilterBar
+        value={filters}
+        onChange={update}
+        showScope={research ?? false}
+      />
       <AggregateUnitsTable
         filters={filters}
         projectId={project}

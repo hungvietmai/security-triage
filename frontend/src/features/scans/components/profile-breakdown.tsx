@@ -15,10 +15,12 @@ import {
   type UnitBucket,
 } from "@/features/scans/types";
 import {
+  EVERY_PROFILE_LABEL,
   hiddenProfilesNote,
   isStandardProfile,
-  profileName,
+  profileGroupName,
   STANDARD_PROFILES,
+  UNRECORDED_PROFILE_LABEL,
   visibleProfiles,
 } from "@/features/scans/utils/profiles";
 import { UNIT_BUCKETS } from "@/features/scans/utils/reviews";
@@ -44,7 +46,9 @@ function ordered(profiles: ProfileTotals[]) {
 /**
  * The counted results of each configuration on a row of its own, never added up: the same code
  * scanned under two configurations is a unit of each. A unit count opens the alerts page with the
- * same configuration, list and project.
+ * same configuration, list and project. Normal use lists the standard configurations and only
+ * counts the others; scans that recorded no configuration are a row of their own in the research
+ * view only, never counted as a research configuration.
  */
 export function ProfileBreakdown({
   profiles,
@@ -56,16 +60,13 @@ export function ProfileBreakdown({
   /** Shows research configurations as rows (else only counted) and keeps them selectable in links. */
   research?: boolean;
 }) {
-  const { shown, hidden } = visibleProfiles(profiles, research);
+  const { shown, ...left } = visibleProfiles(profiles, research);
   const rows = ordered(shown);
+  const note = hiddenProfilesNote(left);
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">{ALL_PROFILES_NOTE}</p>
-      {hidden > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {hiddenProfilesNote(hidden)}
-        </p>
-      )}
+      {note && <p className="text-sm text-muted-foreground">{note}</p>}
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {profiles.length === 0
@@ -96,7 +97,7 @@ export function ProfileBreakdown({
           </TableHeader>
           <TableBody>
             {rows.map((row) => {
-              const name = profileName(row.profile);
+              const name = profileGroupName(row.profile);
               const counted = row.result_scans > 0;
               return (
                 <TableRow key={row.profile ?? "(none)"}>
@@ -117,6 +118,7 @@ export function ProfileBreakdown({
                       {!counted ? (
                         "—"
                       ) : row.profile === null ? (
+                        // No filter names them: their units are in the list of every configuration.
                         num(row.units[bucket])
                       ) : (
                         <Link
@@ -145,6 +147,11 @@ export function ProfileBreakdown({
             })}
           </TableBody>
         </Table>
+      )}
+      {rows.some(({ profile }) => profile === null) && (
+        <p className="text-xs text-muted-foreground">
+          {`${UNRECORDED_PROFILE_LABEL}: lượt quét không lưu tên cấu hình. Đơn vị của chúng chỉ nằm trong danh sách của “${EVERY_PROFILE_LABEL}”, không lọc riêng được.`}
+        </p>
       )}
     </div>
   );

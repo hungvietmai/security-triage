@@ -171,14 +171,17 @@ describe("Dashboard overview", () => {
     seed();
     const { user, router } = await renderApp("/");
     expect(await card("Đơn vị cảnh báo cần rà").findByText("7")).toBeVisible();
-    await choose(user, "Tất cả cấu hình");
+    await choose(user, "Tất cả cấu hình chuẩn");
     await waitFor(() =>
       expect(router.state.location.search.profile).toBe("all"),
     );
     const table = await main().findByRole("table", {
       name: "Số liệu theo cấu hình",
     });
-    await waitFor(() => expect(lastOverview().has("profile")).toBe(false));
+    // Normal use counts the standard configurations, asked of the API by name.
+    await waitFor(() =>
+      expect(lastOverview().getAll("profile")).toEqual([IMPROVED, THESIS]),
+    );
     // No headline that adds the two configurations' units (7 + 5) as if they were 12 locations.
     expect(
       main().queryByText("Đơn vị cảnh báo cần rà"),
@@ -231,7 +234,7 @@ describe("Dashboard overview", () => {
     ).toBeInTheDocument();
     expect(card("Đơn vị cảnh báo cần rà").getByText("—")).toBeInTheDocument();
     await user.click(
-      notice.getByRole("button", { name: "Xem tất cả cấu hình" }),
+      notice.getByRole("button", { name: "Xem tất cả cấu hình chuẩn" }),
     );
     await waitFor(() =>
       expect(router.state.location.search.profile).toBe("all"),
@@ -260,7 +263,7 @@ describe("Dashboard overview", () => {
     ).toEqual([
       `Cấu hình cải tiến đang dùng (mặc định) · ${IMPROVED}`,
       `Cấu hình thực nghiệm đề án · ${THESIS}`,
-      "Tất cả cấu hình",
+      "Tất cả cấu hình chuẩn",
     ]);
     await user.keyboard("{Escape}");
 
@@ -313,6 +316,12 @@ describe("Dashboard overview", () => {
     expect(
       main().getByText(/^1 cấu hình nghiên cứu, thử nghiệm khác \(đang ẩn\)/),
     ).toBeInTheDocument();
+    // The cards count what the table lists: the hidden configuration's scan is not among them.
+    expect(
+      main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+    ).toHaveTextContent("Tất cả cấu hình chuẩn");
+    expect(card("Lượt quét").getByText("6")).toBeInTheDocument();
+    expect(lastOverview().getAll("profile")).toEqual([IMPROVED, THESIS]);
 
     await user.click(
       main().getByRole("checkbox", {
@@ -325,7 +334,15 @@ describe("Dashboard overview", () => {
         research: true,
       }),
     );
-    const research = within(table)
+    // The research view counts every configuration.
+    expect(
+      main().getByRole("combobox", { name: "Cấu hình phân tích" }),
+    ).toHaveTextContent("Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)");
+    expect(await card("Lượt quét").findByText("7")).toBeInTheDocument();
+    expect(lastOverview().has("profile")).toBe(false);
+    const research = within(
+      main().getByRole("table", { name: "Số liệu theo cấu hình" }),
+    )
       .getByText("Quét thường · multi-cwe-v0.26")
       .closest("tr") as HTMLElement;
     expect(
@@ -336,6 +353,71 @@ describe("Dashboard overview", () => {
       "href",
       "/findings?profile=multi-cwe-v0.26&list=review&research=true",
     );
+  });
+
+  it("shows scans without a configuration only in the research view, never as a research configuration", async () => {
+    seed();
+    db.scans.push(
+      makeScan({
+        profile: "multi-cwe-v0.26",
+        disposition_counts: { review: 4 },
+        created_at: "2026-10-06T00:00:00Z",
+      }),
+      makeScan({
+        profile: null,
+        snapshot: {
+          ...makeScan().snapshot,
+          id: "20000000-0000-4000-8000-000000000009",
+        },
+        disposition_counts: { review: 3 },
+        created_at: "2026-10-07T00:00:00Z",
+      }),
+    );
+    const { user } = await renderApp("/?profile=all");
+    const table = await main().findByRole("table", {
+      name: "Số liệu theo cấu hình",
+    });
+    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    // One research configuration is hidden; the scans without one are named apart, not counted
+    // as a second research configuration.
+    expect(
+      main().getByText(
+        /^1 cấu hình nghiên cứu, thử nghiệm khác và lượt quét không ghi cấu hình \(đang ẩn\)/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(table).queryByText("Lượt quét không ghi cấu hình"),
+    ).not.toBeInTheDocument();
+    // Neither the hidden configuration nor the unrecorded scans are in the cards.
+    expect(card("Lượt quét").getByText("6")).toBeInTheDocument();
+
+    await user.click(
+      main().getByRole("checkbox", {
+        name: "Hiện cấu hình nghiên cứu và thử nghiệm",
+      }),
+    );
+    expect(await card("Lượt quét").findByText("8")).toBeInTheDocument();
+    const rows = within(
+      main().getByRole("table", { name: "Số liệu theo cấu hình" }),
+    )
+      .getAllByRole("row")
+      .slice(1);
+    expect(
+      rows.map((row) => (row as HTMLTableRowElement).cells[0]?.textContent),
+    ).toEqual([
+      `Cấu hình cải tiến đang dùng (mặc định) · ${IMPROVED}`,
+      `Cấu hình thực nghiệm đề án · ${THESIS}`,
+      "Quét thường · multi-cwe-v0.26",
+      "Lượt quét không ghi cấu hình",
+    ]);
+    // No filter names them, so their counts are not links; the page says where their units are.
+    const unrecorded = within(rows[3]!);
+    expect(unrecorded.getByText("3")).toBeInTheDocument();
+    expect(unrecorded.queryByRole("link")).not.toBeInTheDocument();
+    expect(
+      main().getByText(/^Lượt quét không ghi cấu hình: lượt quét không lưu/),
+    ).toBeInTheDocument();
+    expect(main().queryByText(/\(đang ẩn\)/)).not.toBeInTheDocument();
   });
 
   it("names a hidden configuration with results only by count", async () => {

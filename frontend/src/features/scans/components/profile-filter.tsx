@@ -11,7 +11,7 @@ import { DEFAULT_PROFILE } from "@/features/scans/api/create-scan";
 import { useScanProfiles } from "@/features/scans/api/get-scan-profiles";
 import {
   ALL_PROFILES,
-  ALL_PROFILES_LABEL,
+  allProfilesLabel,
   isStandardProfile,
   profileName,
   RESEARCH_PROFILES_LABEL,
@@ -46,8 +46,9 @@ export function ResearchProfilesToggle({
 
 /**
  * The analysis configuration that statistics are limited to. Normal use offers the standard
- * configurations and "every configuration"; the profiles stored scans used beyond those appear
- * only with `showResearch`. A value outside the offered ones (a shared link) stays selectable.
+ * configurations and "all standard configurations"; with `showResearch`, "every configuration"
+ * and the profiles stored scans used beyond the standard ones. A value outside the offered ones
+ * (a shared link) stays selectable.
  */
 export function ProfileFilter({
   value,
@@ -55,7 +56,7 @@ export function ProfileFilter({
   showResearch,
   projectId,
   label = "Cấu hình phân tích",
-  allLabel = ALL_PROFILES_LABEL,
+  allLabel,
   fallback = DEFAULT_PROFILE,
   description,
 }: {
@@ -67,6 +68,7 @@ export function ProfileFilter({
   /** Research profiles are those of this project's scans. */
   projectId?: string;
   label?: string;
+  /** The name of ALL_PROFILES; by default what statistics count for it in this view. */
   allLabel?: string;
   /** What hiding the research profiles selects in place of a research profile. */
   fallback?: string;
@@ -110,7 +112,9 @@ export function ProfileFilter({
                 {profileName(profile)}
               </SelectItem>
             ))}
-            <SelectItem value={ALL_PROFILES}>{allLabel}</SelectItem>
+            <SelectItem value={ALL_PROFILES}>
+              {allLabel ?? allProfilesLabel(showResearch)}
+            </SelectItem>
             {others.map((profile) => (
               <SelectItem key={profile} value={profile}>
                 {profileName(profile)} (nghiên cứu, thử nghiệm)

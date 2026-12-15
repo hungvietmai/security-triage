@@ -85,7 +85,7 @@ describe("The configurations of normal use", () => {
         (profile) =>
           `${STANDARD_PROFILES[profile as keyof typeof STANDARD_PROFILES]} · ${profile}`,
       ),
-      "Tất cả cấu hình",
+      "Tất cả cấu hình chuẩn",
     ]);
   });
 
