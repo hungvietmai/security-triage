@@ -484,6 +484,13 @@ Cách dùng và quy tắc: [../van-hanh.md](../van-hanh.md) mục 8.
     stack đầy đủ).
   - `experiments` thất bại như dự kiến: 201 test, đúng 4 thất bại ở `reconcile.py` (mục 3.12), giống tag bảo vệ.
   - Workflow `Research publication receipt` đạt với bước kiểm sai lệch có kiểm soát của Wave C.
+- **Lượt ba, run `49526613804` ở `fcb625f`, sau khi ghi sai lệch `reconcile.py` (mục 3.12): mọi job đạt.**
+  - `experiments` chạy 203 test, OK: 4 kiểm tra sổ đăng ký đi qua bản ghi sai lệch, chỉ cho đúng tệp, cặp mã băm
+    và hồ sơ đăng ký đó.
+  - `docker-integration`, `scan-parity`, `reconciliation-integration`, `frontend` đạt.
+  - Workflow `Research publication receipt` (run `49526599976`) đạt: 98 tệp của khóa Wave C, 97 khớp, 1 sai lệch đã
+    ghi (`.gitattributes`) được chấp nhận. Bộ kiểm gốc `verify_freeze.py` vẫn báo lệch, như thiết kế.
+  - Từ `7e38ce9` (bản đang chạy trên demo) đến `fcb625f` không đổi mã ứng dụng, nên không cần triển khai lại.
 
 ## 4. Triển khai lên bản demo (15/12/2026)
 
