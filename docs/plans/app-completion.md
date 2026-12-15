@@ -766,3 +766,53 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - Phiên bản ứng dụng của demo: `0e33319`.
   - Dữ liệu demo: bản sao lưu `deploy-2026-12-15f`.
   - Từ đây chỉ sửa tiếp khi có lỗi thật ảnh hưởng tới buổi bảo vệ.
+
+### 4.7 Cách ly các môi trường Docker Compose (15/12/2026, 21:10–22:00, theo yêu cầu của chủ đề án)
+
+- **Vấn đề.**
+  - Mọi bản checkout khai báo `name: security-triage`, đúng tên project của bản trình diễn. Một lệnh
+    `docker compose` gõ tay ở bất kỳ bản checkout nào cũng nhắm vào bản trình diễn.
+  - Kiểm kê cho thấy điều đó đã xảy ra: hai container `postgres` và `redis` của bản trình diễn được tạo từ thư mục
+    chính `D:\security-triage`.
+  - Không có `container_name`, volume hay network đặt tên cố định nào, trên 93 tệp compose.
+- **Chuyển đổi có kiểm soát:** đổi tên bản trình diễn thành `st-defence`, giữ nguyên trạng.
+  - Kiểm mã băm bản sao lưu đóng băng `deploy-2026-12-15f`.
+  - Dừng sáu container.
+  - Tạo `st-defence` từ `D:\security-triage-release`, image ghim theo ID.
+  - Chép ba volume: số tệp bằng nhau (postgres 1 747, redis 4, seaweed 91).
+  - Khởi động, rồi gỡ tám container cũ theo tên. Volume cũ `security-triage_*` được giữ làm bản chép trước khi đổi
+    tên.
+  - Sau chuyển đổi:
+    - số dòng, revision `0015` và 98 821 đối tượng như cũ;
+    - toàn vẹn sạch, đối chiếu 43/0, `demo-smoke` 2/2;
+    - cùng ID image và cùng mã băm hai bộ đọc.
+- **Bốn môi trường, mỗi môi trường một tên và một script** (bảng ở `docs/van-hanh.md` mục 5):
+  - bảo vệ: `st-defence`;
+  - tập dượt: `st-rehearsal`, dựng lại từ bản sao lưu mới; `st-app` đã gỡ;
+  - kiểm thử: `st-test`;
+  - phát triển: `security-triage`.
+
+  Mỗi thao tác xóa hay thay dữ liệu đòi gõ câu xác nhận. Script cũ `deploy-demo.ps1` bị chặn.
+- **Sao lưu và khôi phục.**
+  - Bản sao lưu mới `D:\st-audit\defence\backup-2026-12-15`: khôi phục thử đúng số dòng, có mã băm.
+  - Môi trường tập dượt được dựng lại từ chính bản đó; đi lại kịch bản 24/24; `reset` về trạng thái ban đầu.
+  - Image đóng băng có bản lưu `images-frozen-2026-12-15.tar` (SHA-256 `42ad5b9b…`).
+  - Worktree release bị khóa.
+- **Kiểm chứng độc lập** (tác tử riêng, chỉ đọc). Lệnh `config`, `ps -a`, `--dry-run up` và `--dry-run down -v` ở
+  38 thư mục có `compose.yaml` (trừ thư mục release) không nhắc tới `st-defence`. Tác tử chỉ ra ba lỗ hổng; cả ba
+  đã sửa và kiểm lại:
+  - `COMPOSE_PROJECT_NAME` trong `.env` của thư mục release bắt cả lệnh dành cho tập dượt hay kiểm thử nếu thiếu
+    `-p`. Nay `.env` chỉ đặt `COMPOSE_FILE`, còn tên nằm trong tệp ghim.
+  - Biến cổng do `dev.ps1` để lại trong phiên PowerShell làm bản trình diễn khởi động sai cổng. Nay các script
+    xóa biến nội suy, và `dev.ps1` trả lại biến khi kết thúc.
+  - Một số lỗi vận hành của script đã sửa:
+    - `backup` lỗi giữa chừng để bản trình diễn dừng;
+    - đường dẫn tương đối bị hiểu thành volume;
+    - không kiểm mã băm trước `restore`.
+- **Còn lại, không do tên project:** một số script nghiên cứu mặc định gọi cổng 8000 của bản trình diễn. Đã ghi ở
+  `docs/van-hanh.md` mục 5; việc có đổi cổng bản trình diễn hay không do chủ đề án quyết.
+- **Biên bản ngoài kho:**
+  - `D:\st-audit\defence\ROLLBACK.md`;
+  - `migrate-2026-12-15.log`;
+  - `isolation-proof.txt`;
+  - `isolation-review\`.

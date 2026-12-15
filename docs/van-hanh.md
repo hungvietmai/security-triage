@@ -34,6 +34,10 @@ curl http://127.0.0.1:8000/api/v1/health/ready
 Danh sách `workers[].tools` cho biết phiên bản từng công cụ; Joern là `null` khi worker được dựng không
 có nó. Giao diện: <http://127.0.0.1:5173>. Swagger: <http://127.0.0.1:8000/api/docs>.
 
+Các lệnh trên chạy trong một bản checkout và dựng **môi trường phát triển**: project `security-triage`, tên mà
+`compose.yaml` khai báo. Bản trình diễn bảo vệ là một project khác (`st-defence`, mục 5), nên các lệnh này không
+bao giờ chạm tới nó.
+
 Dừng và chạy lại: `docker compose stop` và `docker compose start`. `docker compose down` giữ dữ liệu
 (named volume). **Không** dùng `down -v`, `down --volumes` hay `docker volume prune`: các lệnh này xóa
 toàn bộ dự án, lượt quét và phiếu thẩm định.
@@ -95,35 +99,66 @@ dừng:
 
 ```bash
 docker compose stop seaweedfs
-docker run --rm -v security-triage_seaweed_data:/from:ro -v "$PWD/backup":/to alpine cp -a /from/. /to/
+docker run --rm -v <project>_seaweed_data:/from:ro -v "$PWD/backup":/to alpine cp -a /from/. /to/
 docker compose start seaweedfs
 ```
 
 Phục hồi vào một stack mới: chạy `postgres`, dùng `pg_restore -U triage -d triage --no-owner` với bản dump,
-chép lại volume S3, rồi `docker compose up -d` (migrate tự đưa lược đồ lên head).
+chép lại volume S3, rồi `docker compose up -d` (migrate tự đưa lược đồ lên head). Với bản trình diễn và môi
+trường tập dượt, dùng script của chúng (mục 5): `defence.ps1 -Action backup|restore`, `rehearsal.ps1 -Action reset`.
 
-## 5. Chạy một stack thứ hai để thử bản mới
+## 5. Các môi trường và tên Compose project
 
-Có thể chạy song song stack đang dùng với một stack thử, ví dụ project `st-app`, cổng API 28000 và giao
-diện 25173. Mỗi compose project có volume riêng nên hai stack không dùng chung dữ liệu. Tệp override chỉ
-cần đổi cổng:
+Docker Compose gom container, volume và network theo **tên project**. Mọi bản checkout của kho (thư mục chính và
+các worktree) khai báo `name: security-triage` trong `compose.yaml`. Vì vậy một lệnh không có `-p`, chạy ở bất kỳ
+bản checkout nào, đều thuộc project `security-triage`.
 
-```yaml
-services:
-  api:
-    ports: !override
-      - "127.0.0.1:28000:8000"
-  frontend:
-    ports: !override
-      - "127.0.0.1:25173:80"
-```
+Từ 15/12/2026, bản trình diễn bảo vệ **không** dùng tên đó nữa. Mỗi môi trường có tên, volume và network riêng.
+- **Tên được khai báo ngay trong tệp compose ghi đè** của từng môi trường (`name: st-defence`, `st-rehearsal`,
+  `st-test`). Dùng tệp ghi đè đó thì ra đúng tên, kể cả khi quên `-p`.
+- **Mỗi script luôn truyền `-p`**, và dựng tên container, volume từ một hằng.
+- **`defence.ps1` kiểm thêm** rằng một lệnh gõ trong `D:\security-triage-release` vẫn ra `st-defence`, và từ chối
+  nếu không.
+- **Mọi thao tác xóa hay thay dữ liệu** đều đòi gõ câu xác nhận. `restore` và `reset` còn kiểm mã băm của bản sao
+  lưu trước khi đổi gì.
+- **Script xóa các biến nội suy** (`API_PORT`, `POSTGRES_PASSWORD`, `S3_*`…) còn sót trong phiên PowerShell trước
+  khi gọi Compose.
 
-```bash
-docker compose -p st-app -f compose.yaml -f compose.st-app.yaml up --build -d
-```
+| Môi trường | Project | Dựng từ | Cổng (giao diện / API) | Script (trên máy chạy demo, ngoài kho) |
+|---|---|---|---|---|
+| Bảo vệ (bản trình diễn chính thức) | `st-defence` | `D:\security-triage-release`, image ghim theo ID | 5173 / 8000 | `D:\st-audit\defence\defence.ps1 -Action status\|start\|stop\|backup\|restore` |
+| Tập dượt | `st-rehearsal` | image của bản trình diễn, dữ liệu từ bản sao lưu của nó | 25173 / 28000 | `D:\st-audit\rehearsal\rehearsal.ps1 -Action status\|start\|stop\|reset` |
+| Kiểm thử | `st-test` | `D:\security-triage-app` | 35173 / 38000 | `D:\st-audit\test\test.ps1 -Action status\|start\|stop\|pgtest\|destroy` |
+| Phát triển | `security-triage` | bản checkout đang làm việc | 5273 / 8100 qua script, hoặc 5173 / 8000 nếu chạy tay | `D:\st-audit\dev\dev.ps1 -Action status\|start\|stop\|destroy` |
 
-**Mọi lệnh cho stack thử phải có `-p st-app`.** `compose.yaml` khai báo `name: security-triage`, nên một
-lệnh thiếu `-p` sẽ chạm vào stack chính và dữ liệu của nó.
+- **Bản trình diễn** chỉ bật, tắt, sao lưu hay phục hồi bằng `defence.ps1`, hoặc bằng `docker compose` chạy
+  trong `D:\security-triage-release`.
+  - Tệp `.env` của thư mục đó (không vào git) chỉ đặt `COMPOSE_FILE`, để thêm tệp ghim image
+    `D:\st-audit\defence\compose.defence.yaml`. Tên `st-defence` nằm trong tệp ghim.
+  - Worktree đó bị khóa (`git worktree lock`).
+  - Image còn có bản lưu `D:\st-audit\defence\images-frozen-2026-12-15.tar` (`docker load -i …`) và tag
+    `st-defence-*:frozen-2026-12-15`.
+  - `restore` thay CSDL và kho S3 bằng một bản sao lưu, sau khi gõ `RESTORE st-defence`.
+  - `backup` ghi vào một thư mục mới, khôi phục thử bản dump và kiểm số dòng.
+- **Tập dượt:** `reset` (gõ `RESET st-rehearsal`) đưa môi trường về đúng dữ liệu đóng băng.
+- **Kiểm thử và phát triển:** `destroy` (gõ `DESTROY <project>`) xóa container và volume của riêng project đó.
+- Một lệnh gõ tay, kể cả `docker compose down -v`, trong bất kỳ bản checkout nào **trừ** thư mục riêng của bản
+  trình diễn `D:\security-triage-release`, chỉ chạm tới project `security-triage`. Đã kiểm bằng
+  `docker compose --dry-run` trên 38 thư mục: không dòng nào nhắc tới `st-defence`.
+- Lệnh dùng tệp ghi đè của tập dượt hay kiểm thử, kể cả trên `compose.yaml` của thư mục release và thiếu `-p`, ra
+  đúng `st-rehearsal` hay `st-test`.
+- Script không ngăn được một lệnh `docker` gõ tay có ghi rõ `-p st-defence`, hay một lệnh `docker volume rm` theo
+  tên. Đừng chạy các lệnh đó.
+- **Cổng:** khi bản trình diễn đang chạy, một `docker compose up` gõ tay trong bản checkout không mở được cổng
+  5173 / 8000 và báo lỗi. Bản trình diễn không bị ảnh hưởng. `dev.ps1` dùng cổng khác nên chạy song song được.
+- **Rủi ro còn lại, không do tên project:**
+  - Một số script nghiên cứu trong `experiments/evaluation` và phần chạy tay của vài spec cũ mặc định gọi
+    `http://localhost:8000` hay `:5173`, tức bản trình diễn khi nó đang chạy. Trong thời gian đóng băng, đừng chạy
+    chúng mà không trỏ `--api` hay `FULL_STACK_URL` tới `st-test`.
+  - Các volume cũ `security-triage_*` (bản chép trước khi đổi tên) nay thuộc project phát triển. Một `down -v`, một
+    `volume prune` hay một lần `dev.ps1 start` sẽ đụng tới chúng.
+  - `docker system prune -a` khi bản trình diễn đang dừng sẽ xóa container và image của nó. Khi đó phục hồi bằng
+    `docker load -i D:\st-audit\defence\images-frozen-2026-12-15.tar`, rồi `defence.ps1 -Action start`.
 
 ## 6. Giới hạn và cấu hình
 
@@ -377,7 +412,7 @@ cứu về như cũ bằng `UPDATE projects SET protection = …, protection_rea
      (spec bị bỏ qua, kèm lý do);
   2. trước test đầu tiên, spec hỏi API (`GET /api/v1/projects?state=active` rồi `state=archived`, đọc hết mọi
      trang) và thấy một dự án có bảo vệ `research`, hoặc không hỏi được (API lỗi, không trả lời): spec thất
-     bại ngay, chưa ghi gì. Một stack thử dựng từ bản sao dữ liệu trình diễn (ví dụ `st-app`) có dữ liệu
+     bại ngay, chưa ghi gì. Một stack dựng từ bản sao dữ liệu trình diễn (ví dụ `st-rehearsal`) có dữ liệu
      nghiên cứu, nên chỉ chạy spec có ghi trên đó khi chủ ý đặt `FULL_STACK_ALLOW_RESEARCH_DATA=1`.
 - Ba spec full-stack còn lại (`path-traversal-ledger`, `review-scope`, `scan-compare`) chỉ đọc lượt quét đã có,
   không ghi. Các spec `multi-cwe*` không tự dọn dự án của chúng: sau khi chạy, xóa chúng ở trang Thùng rác.
@@ -400,7 +435,8 @@ cứu về như cũ bằng `UPDATE projects SET protection = …, protection_rea
   docker compose -p st-data exec api python -m scripts.check_integrity
   docker compose -p st-data down --volumes   # chỉ stack thử: xóa CSDL và kho của nó
   ```
-  Mọi lệnh cho stack thử phải có `-p st-data`; thiếu `-p` là chạm vào stack trình diễn (`name: security-triage`).
+  Mọi lệnh cho stack thử phải có `-p st-data`; thiếu `-p` là chạm vào project phát triển `security-triage` (bản
+  trình diễn là `st-defence`, xem mục 5).
   `app-completion-full-stack.spec.ts` hủy, chuyển vào Thùng rác rồi xóa vĩnh viễn mọi dự án nó tạo sau lần
   chạy (kể cả khi một bước thất bại), nên kiểm tra toàn vẹn sau đó phải sạch (có thể còn ghi chú
   `scheduled_deletions` cho lượt quét vừa hủy, mục 8.4).
@@ -430,7 +466,7 @@ cứu về như cũ bằng `UPDATE projects SET protection = …, protection_rea
 
 ```bash
 cd backend && uv run pytest -q                    # SQLite
-docker compose -p st-app --profile test run --build --rm test   # PostgreSQL, trong Docker; luôn có -p
+powershell -File D:\st-audit\test\test.ps1 -Action pgtest    # PostgreSQL trong Docker, project st-test
 cd frontend && npm run check && npm run test:e2e
 ```
 

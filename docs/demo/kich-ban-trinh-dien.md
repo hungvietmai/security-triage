@@ -7,7 +7,10 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 ## 0. Chuẩn bị (trước buổi bảo vệ, khoảng 15 phút)
 
 1. Khởi động stack và chờ worker sẵn sàng:
-   - `docker compose up -d`;
+   - `powershell -File D:\st-audit\defence\defence.ps1 -Action start`, rồi `-Action status`. Bản trình diễn là
+     project Compose `st-defence`, dựng từ `D:\security-triage-release`. Đừng dùng `docker compose up` trong một
+     bản checkout: lệnh đó dựng môi trường phát triển, không phải bản trình diễn (xem
+     [../van-hanh.md](../van-hanh.md) mục 5);
    - <http://127.0.0.1:8000/api/v1/health/ready> phải trả `"status":"ok"`, mục `workers` có
      `codeql`, `semgrep`, `bandit`, `eslint`.
 2. Dữ liệu trình diễn đã có sẵn trong CSDL của stack trình diễn (chuẩn bị ngày 15/12/2026, xem
@@ -40,21 +43,21 @@ Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 Bước 3, 5 và 7 ghi dữ liệu: tải lên, kết luận thẩm định có lịch sử, xóa. Ứng dụng không có thao tác xóa hay sửa
 kết luận. Vì vậy chỉ tập trên **môi trường tập dượt**, đừng tập trên bản trình diễn chính thức.
 
-- **Môi trường:** project Compose `st-app`, chạy đúng image của bản trình diễn trên bản sao dữ liệu của nó.
+- **Môi trường:** project Compose `st-rehearsal`, chạy đúng image của bản trình diễn trên bản sao dữ liệu của nó.
   PostgreSQL, Redis, SeaweedFS, worker và volume đều riêng.
   - Giao diện: <http://127.0.0.1:25173>.
   - API: <http://127.0.0.1:28000/api/v1>.
 - **Lệnh** (trên máy chạy demo; script nằm ngoài kho):
   ```powershell
   powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action start    # bật, giữ dữ liệu hiện có
-  powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action reset    # về đúng dữ liệu đã đóng băng (~1,5 phút)
+  powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action reset    # về dữ liệu đóng băng (~1,5 phút); gõ RESET st-rehearsal
   powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action status   # sẵn sàng và số dòng
   powershell -File D:\st-audit\rehearsal\rehearsal.ps1 -Action stop     # tắt, giữ volume
   ```
 - **Sau mỗi lần tập:** chạy `reset`. Lệnh này phục hồi CSDL và kho đối tượng từ bản sao lưu đóng băng của bản
   trình diễn, rồi xóa Redis.
-- Hai stack dùng chung máy. Tắt môi trường tập dượt trước buổi bảo vệ (`stop`) để worker của bản chính thức chạy
-  nhanh nhất.
+- Các stack dùng chung máy. Trước buổi bảo vệ, tắt môi trường tập dượt (`stop`) và các stack khác đang chạy
+  (ví dụ stack nghiên cứu `rtime`), để worker của bản chính thức chạy nhanh nhất.
 
 ## 1. Tổng quan hệ thống (1 phút)
 

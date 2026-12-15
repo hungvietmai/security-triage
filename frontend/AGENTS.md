@@ -396,7 +396,7 @@ single alert or unit: a verdict on an alert stays in the review sheet.
   at ports 5173/8000 unless `FULL_STACK_ALLOW_DEMO=1`; and in `test.beforeAll` it calls
   `refuseResearchData`, which pages through `GET /projects?state=active|archived` and fails the suite
   before anything is written when a project has the `research` protection or the API cannot be asked,
-  unless `FULL_STACK_ALLOW_RESEARCH_DATA=1` (a copy of the demo data, e.g. `st-app`). Specs that create
+  unless `FULL_STACK_ALLOW_RESEARCH_DATA=1` (a copy of the demo data, e.g. the rehearsal stack `st-rehearsal`). Specs that create
   projects delete them in `afterAll` through the data-management API. `tests/e2e/demo-smoke.spec.ts`
   (`DEMO_SMOKE_URL`) is the only spec meant for the demo: it aborts every request other than GET/HEAD
   and fails if one was attempted. The three read-only full-stack specs (`path-traversal-ledger`,
