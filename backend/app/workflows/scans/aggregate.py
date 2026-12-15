@@ -65,11 +65,12 @@ class ScanRow:
 
 
 def scan_rows_statement(
-    *, include_archived: bool = False, project_scoped: bool = False
+    *, include_archived: bool = False, project_scoped: bool = False, any_state: bool = False
 ) -> Select[Any]:
     """Every scan shown (`visibility.scans_shown`) with its project and profile; callers add
-    filters and an order."""
-    return (
+    filters and an order. `any_state`: no lifecycle filter, for a caller that already holds one
+    scan and counts that scan itself, whatever its archive or trash state."""
+    statement = (
         select(
             Scan.id,
             Scan.snapshot_id,
@@ -88,9 +89,11 @@ def scan_rows_statement(
         )
         .join(SourceSnapshot, SourceSnapshot.id == Scan.snapshot_id)
         .join(Project, Project.id == SourceSnapshot.project_id)
-        .where(
-            visibility.scans_shown(include_archived=include_archived, project_scoped=project_scoped)
-        )
+    )
+    if any_state:
+        return statement
+    return statement.where(
+        visibility.scans_shown(include_archived=include_archived, project_scoped=project_scoped)
     )
 
 

@@ -133,7 +133,9 @@ def scan_sheet(session: Session, scan: Scan) -> dict[str, Any]:
             }
         )
     scan_rows = aggregate.to_rows(
-        session.execute(aggregate.scan_rows_statement().where(Scan.id == scan.id)).all()
+        session.execute(
+            aggregate.scan_rows_statement(any_state=True).where(Scan.id == scan.id)
+        ).all()
     )
     units = aggregate.unit_counts(session, scan_rows).get(scan.id, aggregate.empty_counts())
     verdicts = aggregate.verdict_counts(session, scan_rows).get(scan.id, aggregate.empty_verdicts())

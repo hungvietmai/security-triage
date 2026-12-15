@@ -6,12 +6,14 @@ SARIF export changes because of a verdict.
 """
 
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, delete
 from sqlalchemy.orm import Session
 
+from app.features.projects.models import Project
 from app.features.reviews.models import UnitReview
 from app.features.triage.models import LocationUnit
 from tests.workflows.scans import seed
@@ -84,6 +86,25 @@ def test_the_sheet_lists_current_verdicts_and_counts_the_review_list(
     assert [item["unit_key"] for item in unreviewed["items"]] == ["c"]
     confirmed = client.get("/api/v1/units", params={"verdict": "confirmed"}).json()["items"]
     assert confirmed[0]["current_verdict"]["verdict"] == "confirmed"
+
+
+def test_the_sheet_of_a_scan_put_away_still_counts_its_units_and_verdicts(
+    client: TestClient, engine: Engine
+) -> None:
+    """Archiving or trashing hides a scan from lists and statistics, not from its own sheet."""
+    made = _make(engine)
+    _post(client, made, "a", verdict="false_positive")
+    _post(client, made, "b", verdict="confirmed")
+    before = client.get(f"/api/v1/scans/{made.scan_id}/reviews").json()["counts"]
+    assert before["units"] == 3 and before["review_list"] == 1 and before["reviewed"] == 2
+    for state in ("archived_at", "trashed_at"):
+        with Session(engine) as session:
+            project = session.get_one(Project, made.project_id)
+            setattr(project, state, datetime.now(UTC))
+            session.commit()
+        sheet = client.get(f"/api/v1/scans/{made.scan_id}/reviews")
+        assert sheet.status_code == 200, (state, sheet.text)
+        assert sheet.json()["counts"] == before, state
 
 
 def test_a_verdict_changes_nothing_the_analysis_wrote(client: TestClient, engine: Engine) -> None:
