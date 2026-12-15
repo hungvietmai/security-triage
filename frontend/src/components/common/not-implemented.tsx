@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
+import { ToneBadge } from "@/components/common/tone-badge";
 import {
   Empty,
   EmptyContent,
@@ -29,14 +29,16 @@ export function NotImplemented({
   children?: ReactNode;
 }) {
   return (
-    <Empty className="flex-none border border-dashed py-12">
+    <Empty className="flex-none border border-dashed bg-card/50 py-12">
       <EmptyHeader className="max-w-lg">
-        <EmptyMedia variant="icon">
+        <EmptyMedia variant="icon" className="size-10 rounded-xl">
           <Icon />
         </EmptyMedia>
-        <EmptyTitle className="flex items-center gap-2">
+        <EmptyTitle className="flex flex-wrap items-center justify-center gap-2">
           {title}
-          <Badge variant="outline">Chưa triển khai</Badge>
+          <ToneBadge tone="neutral" dashed>
+            Chưa triển khai
+          </ToneBadge>
         </EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
