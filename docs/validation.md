@@ -226,6 +226,18 @@ Mỗi kết quả chỉ đúng cho commit và môi trường đã ghi. Chưa ch�
 
 ## 3. Lỗi đã biết
 
+**Mức độ (15/12/2026).** Lượt rà độc lập toàn hệ thống, chạy lại sau bản sửa cuối, xếp tiêu chí "không còn lỗi
+nghiêm trọng" là đạt. Không mục nào dưới đây làm hỏng việc dùng thật hay buổi trình diễn, hay âm thầm cho kết quả
+sai trên hai cấu hình chuẩn:
+- Hai mục Windows (`PYTHONUTF8`, `npm ci`) chỉ là lưu ý môi trường.
+- Lỗi khai báo `child_process` và lỗi định dạng SARIF của Bandit chỉ còn ở các hồ sơ cũ hay hồ sơ ghép nghiên cứu,
+  được giữ nguyên để tái lập. Hai cấu hình chuẩn không bị ảnh hưởng.
+- Lượt quét `failed` có đơn vị là quy tắc vòng đời đã định.
+- Ba bản bộ đọc dưới tên `minimal-v0.3` là ghi chú truy xuất; mọi lượt quét trên bản trình diễn dùng `0b244270`.
+- Lỗi Bandit ở PraisonAI thuộc một nguồn có nhãn, không được quét lại, nên chưa xác minh được.
+- Lỗi đọc sai đối số của `minimal-v0.2` (CF-10) là đặc điểm của cấu hình tái lập. Biểu mẫu ghi rõ điều đó, và
+  `minimal-v0.3` mặc định đã sửa.
+
 - **Script bị khóa trên Windows:** code chưa khóa đọc/ghi bằng UTF-8. Các script bị khóa (v0.3,
   owasp-bp-pilot, wave-c, `known_locations.py`, `patch_hunks.py`…) vẫn dùng bảng mã mặc định và
   không được sửa; trên Windows phải chạy chúng với `PYTHONUTF8=1`. Trên Linux (CI) không bị

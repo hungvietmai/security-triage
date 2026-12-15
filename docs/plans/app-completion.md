@@ -659,7 +659,9 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - Toàn vẹn trước và sau đều "sạch". Số đối tượng trong kho giảm từ 102 473 xuống 98 404, tức bớt đúng 4 069 =
     4 024 tệp + 45 archive. Không còn lượt xóa nào chờ.
   - Dự án nghiệm thu không được để hiển thị: nó quét cùng mã với dự án trình diễn `send`
-    (`visionmedia/send@463d1c9`, cùng SHA-256). Để cả hai thì cùng một mã bị đếm hai lần.
+    (`visionmedia/send@463d1c9`, cùng SHA-256). Để cả hai thì cùng một mã bị đếm hai lần. Chủ đề án xác nhận
+    ngày 15/12: giữ dự án nghiệm thu ở trạng thái lưu trữ. Nó vẫn mở được qua bộ lọc **Lưu trữ**, và thẻ phiếu
+    thẩm định của nó đếm đúng từ bản sửa `61b2aba`.
 - **Dữ liệu trình diễn.**
   - Dùng `docs/demo/demo_projects.py`: ba dự án, quét thật bằng `minimal-v0.3` và `minimal-v0.2`, mang nhãn
     **Được bảo vệ**.
@@ -816,3 +818,9 @@ worker `e432f806…`, frontend `90106fca…`. Trong worker, `sinks_javascript_v2
   - `migrate-2026-12-15.log`;
   - `isolation-proof.txt`;
   - `isolation-review\`.
+
+**Sau khi đổi tên (22:10).** Chạy lại lượt duyệt chỉ đọc của tác tử rà soát trên bản trình diễn chính thức. Lượt
+duyệt chặn mọi yêu cầu khác GET/HEAD; lượt trước là trước khi đổi tên.
+- 35 trang, 80 liên kết; 0 yêu cầu ghi, 0 lỗi trang, 0 yêu cầu thất bại.
+- Phản hồi lỗi duy nhất là 404 có chủ đích của `/policy`.
+- So với lượt trước, chữ trên trang chỉ khác ở thời gian tương đối và tên máy của worker. Không con số nào đổi.
