@@ -11,6 +11,12 @@ class ActionRefused(ConflictError):
     detail = "Không thực hiện được thao tác này với mục đã chọn"
 
 
+class RecordGone(NotFoundError):
+    """The record a request writes into was deleted permanently while the request ran."""
+
+    detail = "Mục này không còn tồn tại: nó đã bị xóa vĩnh viễn"
+
+
 class RecordClosed(ConflictError):
     """New data for a record that is archived or in the trash."""
 

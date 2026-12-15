@@ -107,27 +107,29 @@ def upload_snapshot(
             except (BotoCoreError, ClientError) as error:
                 raise StorageUnavailable() from error
             try:
+                # Archived, put in the trash or deleted permanently while the upload was checked
+                # (409 or 404), or not recorded for any other reason: the archive stored for it
+                # would belong to no row, so it is removed before the error goes on.
                 guard.ensure_open_for_scans(session, project)
-            except guard.RecordClosed:
-                # Put away while the upload was checked: its stored archive goes too.
+                snapshot = SourceSnapshot(
+                    id=snapshot_id,
+                    project_id=project.id,
+                    bucket=bucket,
+                    object_key=key,
+                    sha256=archive.sha256,
+                    size_bytes=archive.size_bytes,
+                    file_count=archive.file_count,
+                    source_kind=UPLOAD_KIND,
+                    provenance_kind=UPLOAD_PROVENANCE,
+                    upload_name=display_name(name, filename) or archive.stripped_folder,
+                    status="ready",
+                )
+                session.add(snapshot)
+                session.commit()
+            except BaseException:
                 session.rollback()
                 _remove_quietly(storage, bucket, key)
                 raise
-            snapshot = SourceSnapshot(
-                id=snapshot_id,
-                project_id=project.id,
-                bucket=bucket,
-                object_key=key,
-                sha256=archive.sha256,
-                size_bytes=archive.size_bytes,
-                file_count=archive.file_count,
-                source_kind=UPLOAD_KIND,
-                provenance_kind=UPLOAD_PROVENANCE,
-                upload_name=display_name(name, filename) or archive.stripped_folder,
-                status="ready",
-            )
-            session.add(snapshot)
-            session.commit()
             session.refresh(snapshot)
             created = True
         item = listing_service.snapshot_items(session, [snapshot])[0]

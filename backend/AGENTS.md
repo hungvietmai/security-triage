@@ -159,7 +159,10 @@ write path.
     `PUT /projects/{id}/protection`) refuses trash and purge for the project and everything in it;
     archive stays allowed. Queued or running scans refuse trash and purge. `guard.py` refuses new
     scans, uploads, retries and verdicts for records put away, under a shared row lock against the
-    trash's exclusive one.
+    trash's exclusive one, reading every row again under that lock (`populate_existing`); a record
+    deleted permanently meanwhile answers 404 (`RecordGone`), and an upload removes the archive it
+    stored when anything fails before its snapshot row is committed
+    (`tests/workflows/data_lifecycle/test_deleted_during_request.py`, `test_locked_reads.py`).
   - Purge deletes rows in one transaction and records the objects to remove in `storage_deletions`
     (the scan folder `scans/<id>/` as a prefix, unshared snapshot archives) in the same
     transaction; `outbox.drain` removes them after the commit (and the API retries every

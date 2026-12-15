@@ -132,6 +132,9 @@ def create_scan(session: Session, project: Project, data: ScanCreate, *, bucket:
         session.commit()
         return scan
     fields = _snapshot_fields(data.source)
+    # Refused (409) while the project is put away, 404 once it is deleted permanently; the lock
+    # it takes also keeps the project from being deleted before the new snapshot is written.
+    guard.ensure_open_for_scans(session, project)
     lookup = select(SourceSnapshot).where(
         SourceSnapshot.project_id == project.id,
         SourceSnapshot.source_coordinate == fields["source_coordinate"],
