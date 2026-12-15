@@ -337,6 +337,18 @@ export function ScanComparison({
           </Table>
         </TableFrame>
       </SectionCard>
+      {data.families.every(
+        (row) =>
+          row.missing.length === 0 &&
+          (Object.keys(COMPARISON_GROUPS) as Group[]).every(
+            (group) => row[group].length === 0,
+          ),
+      ) && (
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+          Không có mục nào thay đổi giữa hai lượt quét: không mục mới, đã gộp,
+          chia lại hay bị bỏ.
+        </p>
+      )}
       {data.families.map((row) => (
         <FamilyChanges
           key={`${row.family}-${row.language}`}

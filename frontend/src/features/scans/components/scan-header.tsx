@@ -110,9 +110,13 @@ export function ScanPageHeader({
       description={
         <span className="inline-flex max-w-full items-start gap-1.5">
           <PackageIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span className="font-mono text-[13px] break-all text-foreground">
-            {scan.snapshot.source_coordinate ?? "Nguồn chưa có tọa độ"}
-          </span>
+          {scan.snapshot.source_coordinate ? (
+            <span className="font-mono text-[13px] break-all text-foreground">
+              {scan.snapshot.source_coordinate}
+            </span>
+          ) : (
+            <span>Nguồn chưa có tọa độ</span>
+          )}
         </span>
       }
       meta={
@@ -239,6 +243,15 @@ function ToolRuns({ scan }: { scan: Scan }) {
   );
 }
 
+// A code-like value (ID, hash, version) is set in monospace; its placeholder stays in prose.
+function code(
+  label: string,
+  value: string | null | undefined,
+  missing: string,
+): DescriptionItem {
+  return value ? { label, value, mono: true } : { label, value: missing };
+}
+
 /** Provenance, versions and tool runs: what a reviewer checks to trust or reproduce the scan. */
 export function ScanTechnicalDetails({ scan }: { scan: Scan }) {
   const items: DescriptionItem[] = [
@@ -253,22 +266,14 @@ export function ScanTechnicalDetails({ scan }: { scan: Scan }) {
         ? formatDateTime(scan.finished_at)
         : "Chưa kết thúc",
     },
-    {
-      label: "Nguồn",
-      value: scan.snapshot.source_coordinate ?? "Chưa có tọa độ nguồn",
-      mono: true,
-    },
+    code("Nguồn", scan.snapshot.source_coordinate, "Chưa có tọa độ nguồn"),
     {
       label: "Loại nguồn",
       value: scan.snapshot.source_kind ?? "Chưa xác định",
     },
-    { label: "Snapshot", value: scan.snapshot.id, mono: true },
+    code("Snapshot", scan.snapshot.id, "—"),
     { label: "Trạng thái snapshot", value: scan.snapshot.status },
-    {
-      label: "sha256",
-      value: scan.snapshot.sha256 ?? "Chưa có hash",
-      mono: true,
-    },
+    code("sha256", scan.snapshot.sha256, "Chưa có hash"),
     {
       label: "provenance_kind",
       value: (
@@ -282,17 +287,9 @@ export function ScanTechnicalDetails({ scan }: { scan: Scan }) {
         </span>
       ),
     },
-    { label: "Profile", value: scan.profile ?? "Chưa ghi nhận", mono: true },
-    {
-      label: "Phiên bản bộ gộp",
-      value: scan.reconciler_version ?? "Chưa ghi nhận",
-      mono: true,
-    },
-    {
-      label: "Phiên bản chính sách",
-      value: scan.policy_version ?? "Chưa ghi nhận",
-      mono: true,
-    },
+    code("Profile", scan.profile, "Chưa ghi nhận"),
+    code("Phiên bản bộ gộp", scan.reconciler_version, "Chưa ghi nhận"),
+    code("Phiên bản chính sách", scan.policy_version, "Chưa ghi nhận"),
   ];
   return (
     <div className="space-y-6">

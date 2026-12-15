@@ -53,7 +53,7 @@ export function SegmentedTrack({
     <div
       role="group"
       aria-label={label}
-      className="flex w-fit max-w-full [scrollbar-width:none] gap-1 overflow-x-auto rounded-lg bg-muted p-1 ring-1 ring-border/60 ring-inset"
+      className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1 ring-1 ring-border/60 ring-inset"
     >
       {children}
     </div>
@@ -114,7 +114,7 @@ export function FilterChip({
       type="button"
       aria-pressed={pressed}
       className={cn(
-        "inline-flex h-8 max-w-full shrink-0 items-center gap-1.5 rounded-md bg-card px-2.5 text-sm font-medium whitespace-nowrap text-foreground tabular-nums ring-1 ring-border transition-colors outline-none ring-inset hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60",
+        "inline-flex min-h-8 max-w-full shrink-0 items-center gap-1.5 rounded-md bg-card px-2.5 py-1 text-left text-sm font-medium text-foreground tabular-nums ring-1 ring-border transition-colors outline-none ring-inset hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60",
         pressed && "bg-primary/10 ring-primary/50 hover:bg-primary/15",
         className,
       )}
@@ -129,7 +129,7 @@ export function FilterChip({
         ) : (
           <StatusDot tone={tone} />
         ))}
-      <span className="truncate">{children}</span>
+      <span className="min-w-0">{children}</span>
     </button>
   );
 }

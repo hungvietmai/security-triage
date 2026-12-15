@@ -607,13 +607,13 @@ export function UnitDetailSheet({
         showCloseButton={false}
         // The sheet's own data-[side=right]:sm:max-w-sm outranks a plain sm:max-w-2xl, which left
         // the sheet 384 px wide and the ledger table scrolling sideways; match its variant.
-        className="w-full gap-4 overflow-y-auto bg-background data-[side=right]:sm:max-w-2xl data-[side=right]:lg:max-w-3xl"
+        className="w-full gap-4 overflow-y-auto bg-background data-[side=right]:w-full data-[side=right]:sm:max-w-2xl data-[side=right]:lg:max-w-3xl"
       >
         <SheetHeader className="sticky top-0 z-10 flex-row items-start justify-between gap-3 border-b bg-popover/95 px-4 py-3.5 backdrop-blur supports-[backdrop-filter]:bg-popover/80 sm:px-5">
           <div className="flex min-w-0 items-start gap-3">
             <span
               aria-hidden
-              className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+              className="mt-0.5 hidden size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:flex"
             >
               <FileCodeIcon className="size-4" />
             </span>
