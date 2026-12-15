@@ -1,7 +1,7 @@
 # Sai lệch đã kiểm chứng của khóa thực thi Wave C
 
 Ngày lập: 2026-12-15. Bản ghi máy đọc: [EXECUTION_LOCK_DEVIATIONS.json](EXECUTION_LOCK_DEVIATIONS.json)
-(SHA-256 khi lập `7427a9ac4f08199cc846134bc7bc84ec5e0f03205cd8cb4acad7db1e63f5df1e`).
+(SHA-256 khi lập `0848a77478f2a7e150a4d55a9fc9fbac8f5c91f00a144d439adeeb74194fa39b`).
 `EXECUTION_LOCK.sha256`, `.gitattributes` và `verify_freeze.py` giữ nguyên; tài liệu này không sửa khóa
 nào và không hợp thức hóa thay đổi nào khác.
 
@@ -54,19 +54,22 @@ giữa bản khóa và bản hiện tại, bỏ qua `docs/thesis/`. Kết quả 
   LF; `wave_b_labels.csv` là `-text`, chỉ mục CRLF).
 - **Phạm vi của quy tắc mới.** Trên 5061 đường dẫn được theo dõi, 2084 đường dẫn đổi thuộc tính
   (`text=auto` thành `-text`), tất cả nằm dưới 34 mẫu mới. Không đường dẫn nào trong 611 đường dẫn được
-  bảo vệ: 98 của khóa này, 510 đường dẫn trong Git của mười khóa Wave B, Wave C, v0.3 và thí điểm
-  (`LOCK`, `RESULTS_LOCK`, `REVIEW_LOCK`, `PATHS_LOCK`, `SELF_REVIEW_LOCK`, `LABELS_LOCK`, hai khóa v0.3,
-  `EXPECTATIONS`, `FREEZE_v0.2_postformat`), và mọi tệp dưới `experiments/wave-c`, `wave-b`,
-  `v03-interprocedural-guard`, `owasp-bp-pilot`.
+  bảo vệ: 98 của khóa này, 510 đường dẫn trong Git của mười một khóa Wave B, Wave C, v0.3 và thí điểm
+  (`LOCK` của Wave C và của Wave B, `RESULTS_LOCK`, `REVIEW_LOCK`, `PATHS_LOCK`, `SELF_REVIEW_LOCK`,
+  `LABELS_LOCK`, hai khóa v0.3, `EXPECTATIONS`, `FREEZE_v0.2_postformat`), và mọi tệp dưới
+  `experiments/wave-c`, `wave-b`, `v03-interprocedural-guard`, `owasp-bp-pilot`.
 - **Chuẩn hóa lại.** `git add --renormalize` trên checkout sạch: với bản hiện tại chỉ đổi 1 tệp
   (`experiments/reports/curling-0.2.0/findings-002.csv`, CRLF có từ trước, ngoài Wave C, giống nhau ở cả
   hai bản); với bản khóa đổi 637 tệp, tức thêm 636 tệp CRLF nằm trong các thư mục mà quy tắc mới bảo vệ.
   Không tệp được bảo vệ nào đổi, ở cả hai bản và cả hai cấu hình.
 - **Đối chứng.** Thay gốc bằng `* text eol=crlf` làm đổi byte checkout của 97/98 tệp (trừ tệp `-text`),
   nên phép đo nhận ra được ảnh hưởng của thuộc tính.
-- **Các khóa khác.** 510 tệp trong Git của mười khóa trên đều khớp, trừ 11 mục của
-  `FREEZE_v0.3_strict.sha256` đã lệch từ trước commit công bố (khóa strict được khóa dual thay thế ngày
-  2026-10-20); các mục không có trong Git (archive trong `artifacts/v03/`, `.ruff_cache/`) không kiểm được.
+- **Các khóa khác.** 510 tệp trong Git của mười một khóa trên đều khớp, trừ 11 mục của
+  `FREEZE_v0.3_strict.sha256`. Blob của 11 mục này ở HEAD giống hệt ở commit công bố `2600de1`, tức đã
+  lệch từ trước khi công bố, và thuộc tính của chúng không đổi, nên không liên quan `.gitattributes`. Theo
+  `README.md` của Wave C, trạng thái strict được giữ bằng archive mà khóa dual ghim; script không kiểm
+  điều này. Bản ghi này không ghi nhận và không hợp thức hóa các sai lệch đó. Các mục không có trong Git
+  (archive trong `artifacts/v03/`, `.ruff_cache/`) không kiểm được.
 - **Không có CRLF tiềm ẩn** dưới `text=auto` trong các đường dẫn được bảo vệ.
 
 ## 4. Ảnh hưởng đến kết quả Wave C
@@ -105,3 +108,8 @@ phải cho kết luận; kết luận dựa trên bằng chứng ở mục 3.
 - Thư mục bằng chứng nằm ngoài Git. Bản ghi chỉ ghim SHA-256 của `SHA256SUMS.txt`.
 - Mô phỏng checkout Linux chạy bằng Git 2.45.2 trên Windows với cấu hình đã nêu, không chạy trên runner thật.
 - Không chạy lại scanner hay evaluator của Wave C. Kết luận dựa trên byte, thuộc tính Git và lịch sử commit.
+- Bản ghi chỉ áp dụng cho `verify_freeze_with_deviations.py`. `run.py --execute` vẫn so byte của cả 98 đầu
+  vào với commit công bố và work tree, nên từ chối chạy ở HEAD vì `.gitattributes`. Muốn chạy lại Wave C
+  phải dùng cây công bố `2600de1`.
+- Bản ghi được trích SHA-256 ở đầu tài liệu này, nên theo quy tắc `git grep` của kho nó được coi là đã
+  khóa. Điều đó là chủ ý: sai lệch mới cần một bản ghi mới, không sửa bản ghi này.
