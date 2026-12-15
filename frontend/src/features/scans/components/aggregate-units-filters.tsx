@@ -213,9 +213,11 @@ export function AggregateUnitsFilterBar({
             key={value.q ?? ""}
             value={value.q}
             onSearch={(q) => onChange({ q })}
+            // It fills the cell after the last filter, and takes a row of its own only where a
+            // cell is too narrow for the box and its button (or where it would be left alone).
             className={cn(
-              "col-span-2 @3xl:col-span-1",
-              showScope && "@5xl:col-span-2",
+              "col-span-2",
+              showScope ? "@3xl:col-span-1 @5xl:col-span-2" : "@lg:col-span-1",
             )}
           />
         </div>

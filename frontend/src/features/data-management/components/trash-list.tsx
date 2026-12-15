@@ -233,7 +233,9 @@ function TrashContent({
               <TableHead>Tên</TableHead>
               <TableHead className="hidden md:table-cell">Dự án</TableHead>
               <TableHead className="hidden md:table-cell">Chứa</TableHead>
-              <TableHead>Vào Thùng rác</TableHead>
+              <TableHead className="hidden sm:table-cell">
+                Vào Thùng rác
+              </TableHead>
               <TableHead className="pr-4">
                 <span className="sr-only">Thao tác</span>
               </TableHead>
@@ -258,12 +260,12 @@ function TrashContent({
                   <TableCell className="whitespace-nowrap">
                     <span className="inline-flex items-center gap-2 text-muted-foreground">
                       <KindIcon aria-hidden className="size-4" />
-                      <span className="text-foreground">
+                      <span className="sr-only text-foreground sm:not-sr-only">
                         {KIND_LABELS[item.kind]}
                       </span>
                     </span>
                   </TableCell>
-                  <TableCell className="max-w-72 min-w-48 whitespace-normal">
+                  <TableCell className="max-w-72 min-w-36 whitespace-normal sm:min-w-48">
                     <ItemLink item={item} />
                     {item.inside_trash && (
                       <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
@@ -277,7 +279,7 @@ function TrashContent({
                   <TableCell className="hidden text-sm text-muted-foreground tabular-nums md:table-cell">
                     {holds(item)}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell className="hidden whitespace-nowrap sm:table-cell">
                     <time
                       dateTime={item.trashed_at}
                       className="text-sm tabular-nums"
@@ -289,7 +291,7 @@ function TrashContent({
                     </div>
                   </TableCell>
                   <TableCell className="pr-4">
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
                       <Button
                         size="sm"
                         variant="outline"
