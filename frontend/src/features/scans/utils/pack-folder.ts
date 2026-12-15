@@ -30,7 +30,7 @@ export function folderEntries(files: Iterable<File>): FolderEntry[] {
 }
 
 /** The folder the user picked: the first segment of every relative path. */
-export function folderNameOf(entries: FolderEntry[]): string {
+function folderNameOf(entries: FolderEntry[]): string {
   return entries[0]?.path.split("/")[0] ?? "";
 }
 

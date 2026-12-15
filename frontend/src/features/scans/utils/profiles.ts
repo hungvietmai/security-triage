@@ -34,7 +34,7 @@ export const RESEARCH_PROFILES_NOTE =
  * scans that recorded none included). The URL keeps "all"; `research` says which of the two it is.
  */
 export const ALL_PROFILES = "all";
-export const ALL_STANDARD_PROFILES_LABEL = "Tất cả cấu hình chuẩn";
+const ALL_STANDARD_PROFILES_LABEL = "Tất cả cấu hình chuẩn";
 export const EVERY_PROFILE_LABEL =
   "Mọi cấu hình (kể cả nghiên cứu, thử nghiệm)";
 /** The name of the `by_profile` entry of scans whose configuration was never recorded (`null`). */

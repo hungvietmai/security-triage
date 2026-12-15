@@ -58,13 +58,6 @@ export const KIND_LABELS: Record<DataKind, string> = {
   scan: "Lượt quét",
 };
 
-/** The API path segment of each kind (`/data/{collection}/{id}/...`). */
-export const COLLECTIONS: Record<DataKind, string> = {
-  project: "projects",
-  snapshot: "snapshots",
-  scan: "scans",
-};
-
 export const OUTCOME_LABELS: Record<ItemResult["outcome"], string> = {
   done: "Đã thực hiện",
   unchanged: "Không đổi",

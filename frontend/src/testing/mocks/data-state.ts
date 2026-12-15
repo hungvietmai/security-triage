@@ -39,7 +39,7 @@ export function projectOf(projectId: string): Project | undefined {
   return db.projects.find((project) => project.id === projectId);
 }
 
-export function snapshotRecord(snapshotId: string): Snapshot | undefined {
+function snapshotRecord(snapshotId: string): Snapshot | undefined {
   return sourcesDb.snapshots.find((snapshot) => snapshot.id === snapshotId);
 }
 

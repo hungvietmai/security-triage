@@ -11,7 +11,7 @@ export interface ActionChoice {
 }
 
 /** The reason trash and permanent deletion are refused for protected data, or null. */
-export function protectionReason(lifecycle: LifecycleRead): string | null {
+function protectionReason(lifecycle: LifecycleRead): string | null {
   if (lifecycle.protection === "research")
     return "Dữ liệu nghiên cứu được bảo vệ: chỉ có thể lưu trữ, không thể chuyển vào Thùng rác hay xóa vĩnh viễn.";
   if (lifecycle.protection === "user")

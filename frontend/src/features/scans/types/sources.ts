@@ -11,19 +11,13 @@ export const UPLOAD_LIMITS = {
   unpackedBytes: 200 * 1024 * 1024,
 } as const;
 
-export const SNAPSHOT_SOURCE_KINDS: Record<string, string> = {
+const SNAPSHOT_SOURCE_KINDS: Record<string, string> = {
   npm_tarball: "Gói npm",
   github_tarball: "Commit GitHub",
   upload: "Tải lên",
 };
 
-export const PROVENANCE_KINDS: Record<string, string> = {
-  publisher_verified: "Nhà phát hành đã xác minh",
-  tofu: "Tin lần đầu (TOFU)",
-  user_upload: "Người dùng tải lên",
-};
-
-export const SNAPSHOT_STATUSES: Record<string, string> = {
+const SNAPSHOT_STATUSES: Record<string, string> = {
   validating: "Đang kiểm tra",
   ready: "Sẵn sàng",
   failed: "Thất bại",
@@ -47,10 +41,6 @@ export const DEFAULT_EXCLUSIONS = [
 
 export function sourceKindLabel(kind: string | null): string {
   return (kind && SNAPSHOT_SOURCE_KINDS[kind]) || kind || "Không rõ";
-}
-
-export function provenanceLabel(kind: string | null): string {
-  return (kind && PROVENANCE_KINDS[kind]) || kind || "—";
 }
 
 export function snapshotStatusLabel(status: string): string {

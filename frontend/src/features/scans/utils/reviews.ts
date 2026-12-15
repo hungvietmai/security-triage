@@ -63,7 +63,7 @@ export function bucketOf(
   return unit.review_list?.list === "reference" ? "reference" : "review";
 }
 
-export const REVIEW_SHEET_COLUMNS = [
+const REVIEW_SHEET_COLUMNS = [
   "unit_key",
   "path",
   "start_line",
@@ -83,7 +83,7 @@ export const REVIEW_SHEET_COLUMNS = [
  * =, +, -, @, tab or CR; paths come from the scanned code) is prefixed with an apostrophe, and a
  * cell with a separator, quote or line break is quoted with its quotes doubled.
  */
-export function csvCell(value: string | number | null | undefined): string {
+function csvCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "number") return String(value);
   const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
@@ -91,7 +91,7 @@ export function csvCell(value: string | number | null | undefined): string {
 }
 
 /** The review sheet as CSV rows (header first), lines joined with CRLF as RFC 4180 asks. */
-export function reviewSheetCsv(sheet: ReviewSheet): string {
+function reviewSheetCsv(sheet: ReviewSheet): string {
   const rows = sheet.items.map((item) =>
     [
       item.unit_key,
