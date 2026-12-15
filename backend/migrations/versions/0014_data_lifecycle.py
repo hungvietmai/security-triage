@@ -13,6 +13,14 @@ PostgreSQL decide alike. No other stored row changes.
 A downgrade drops the outbox (pending removals are lost: run the integrity check first), the
 protection and both states: archived and trashed records become ordinary visible records again.
 
+Upgrading again after a downgrade runs the same marking: every project stored at that moment
+becomes 'research', including the projects created after the first upgrade, whatever protection
+they had (none, or 'user'); only names with "E2E" are left out. The migration cannot tell them
+apart, since the downgrade dropped the columns that said so. Before a downgrade, save the
+protections (`SELECT id, protection, protection_reason FROM projects`, or
+`python -m scripts.protect_project --list`) and set them back after the new upgrade
+(docs/van-hanh.md, section 8.6). The first upgrade is unchanged by this note.
+
 On PostgreSQL every step is an ALTER in place. SQLite (tests only) rebuilds `projects` to add its
 check constraints, so run it there with foreign keys off, or the rebuild cascades to the rows that
 reference the table (tests/test_migration_0014.py does).

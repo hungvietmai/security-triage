@@ -352,6 +352,16 @@ worker đang dừng, không ghi gì).
 Quay lui: `docker compose run --rm migrate alembic downgrade 0013` bỏ trạng thái, cờ bảo vệ và bảng tệp chờ
 xóa (mục đang ở Thùng rác hiện lại như thường); dữ liệu đã xóa vĩnh viễn chỉ lấy lại được từ bản sao lưu.
 
+**Nâng cấp lại sau khi quay lui:** migration `0014` lại đánh dấu `research` cho **mọi** dự án có lúc đó (trừ tên
+chứa `E2E`), kể cả dự án tạo sau lần nâng cấp đầu, dù trước đó chúng không được bảo vệ hay chỉ có bảo vệ `user`:
+cột ghi điều đó đã mất khi quay lui. Trước khi quay lui, lưu lại bảo vệ:
+```bash
+docker compose exec postgres psql -U triage -d triage -c \
+  "COPY (SELECT id, protection, protection_reason FROM projects) TO STDOUT WITH CSV HEADER" > bao-ve.csv
+```
+Sau khi nâng cấp lại, so `scripts.protect_project --list` với tệp đó và trả các dự án không phải dữ liệu nghiên
+cứu về như cũ bằng `UPDATE projects SET protection = …, protection_reason = … WHERE id = …` (sau khi sao lưu).
+
 ### 8.7 Tách dữ liệu kiểm thử khỏi CSDL trình diễn
 
 - Test backend dùng CSDL riêng: SQLite trong bộ nhớ, hoặc một schema PostgreSQL tạm cho từng test (bị xóa
