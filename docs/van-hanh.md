@@ -299,9 +299,12 @@ xóa (mục đang ở Thùng rác hiện lại như thường); dữ liệu đã
 
 - Test backend dùng CSDL riêng: SQLite trong bộ nhớ, hoặc một schema PostgreSQL tạm cho từng test (bị xóa
   sau test). Không test nào ghi vào dữ liệu của stack.
-- Bộ kiểm thử đầu cuối có ghi (`app-completion-full-stack.spec.ts` và các spec `*-full-stack`) **từ chối chạy**
-  với địa chỉ của stack trình diễn (`127.0.0.1`/`localhost` cổng 5173 hay 8000) trừ khi đặt
-  `FULL_STACK_ALLOW_DEMO=1`. Chạy chúng trên một stack thử riêng (mục 5), ví dụ:
+- Các spec đầu cuối có ghi dữ liệu (`app-completion-full-stack`, `data-management-full-stack` và các spec
+  `multi-cwe*-full-stack`, tức mọi spec tạo dự án) **từ chối chạy** với địa chỉ của stack trình diễn
+  (`127.0.0.1`/`localhost` cổng 5173 hay 8000) trừ khi đặt `FULL_STACK_ALLOW_DEMO=1`. Ba spec full-stack
+  còn lại (`path-traversal-ledger`, `review-scope`, `scan-compare`) chỉ đọc lượt quét đã có, không ghi.
+  Các spec `multi-cwe*` không tự dọn dự án của chúng: sau khi chạy, xóa chúng ở trang Thùng rác. Chạy các
+  spec có ghi trên một stack thử riêng (mục 5), ví dụ:
   ```bash
   docker compose -p st-data -f compose.yaml -f compose.st-data.yaml up --build -d   # cổng 55173/58000
   cd frontend && FULL_STACK_URL=http://127.0.0.1:55173 npx playwright test app-completion-full-stack
