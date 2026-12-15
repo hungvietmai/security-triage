@@ -351,6 +351,25 @@ sửa mã băm gốc, không nới điều kiện kiểm thử.
     - ghi sai lệch kèm nêu rõ hệ quả này;
     - sửa mã để cờ không làm mất thông tin đối số mà bước xếp bậc dùng, rồi kiểm chứng lại.
   - Bằng chứng: `artifacts/reconcile-deviation-2026-12-15/` (`SHA256SUMS.txt` tự có mã băm `8bddee84…`).
+  - **Quyết định của chủ đề án (15/12, chiều): ghi sai lệch kèm hệ quả.** Đây là ngoại lệ có giới hạn
+    của điều kiện "chỉ ghi khi kết quả không đổi".
+    - Hồ sơ: `experiments/evaluation/REGISTERED_FILE_DEVIATIONS.json` và `.md`. Hồ sơ ghi commit, cặp mã băm, nguyên
+      nhân, chỉ số đổi (`kept_sites_by_priority` P1 14/P2 15 thành 13/16) và chỉ số không đổi.
+    - Hồ sơ cũng ghi phần lệch khác, ngoài phạm vi hồ sơ: hai vị trí `node-latex-pdf` và `wc-cmd` đã lệch từ trước
+      `ebb9f21`. Vì vậy mã hiện tại không tái lập đầy đủ kết quả đăng ký.
+    - Ba đợt chưa phát lại: independent-python, independent-filter, independent-labeled.
+    - Các số đề án dùng (43 lượt quét, 32 vị trí, CodeQL 27, Semgrep 12, hai bậc đầu chứa 29/32) và các số của bộ
+      đánh giá 0.9.4 không đổi.
+    - Ngoại lệ chỉ cho đúng `reconcile.py`, đúng cặp `3cef7d86…`/`05a6dbe1…` và đúng bốn hồ sơ đăng ký đó
+      (`experiments/evaluation/registered_deviations.py`). Mọi thay đổi khác, kể cả một lần đổi tiếp của chính tệp
+      này, vẫn làm kiểm thử thất bại.
+    - Không sửa khóa, mã băm đăng ký, dữ liệu, kết quả gốc hay `minimal-v0.2`.
+  - **Cùng ngày, theo yêu cầu của chủ đề án:**
+    - bỏ test ghim đúng nội dung khóa Wave C và `.gitattributes` khỏi bộ `experiments`, vì nó trùng với workflow
+      `research-publication`;
+    - bỏ `.gitattributes` khỏi điều kiện kích hoạt workflow đó.
+    - Workflow vẫn kiểm mọi mục của khóa gốc và phát hiện mọi sai lệch chưa ghi nhận mỗi khi chạy (khi khóa, bản ghi
+      hay script kiểm đổi, hoặc chạy tay).
 
 ### 3.13 Số liệu theo cấu hình phân tích (15/12, theo yêu cầu của chủ đề án)
 
