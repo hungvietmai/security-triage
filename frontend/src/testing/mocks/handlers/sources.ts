@@ -15,6 +15,57 @@ function reject(detail: string) {
   return HttpResponse.json({ detail }, { status: 422 });
 }
 
+interface FormPart {
+  filename: string | null;
+  bytes: Uint8Array;
+}
+
+function indexOf(haystack: Uint8Array, needle: Uint8Array, from: number) {
+  outer: for (let i = from; i <= haystack.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++)
+      if (haystack[i + j] !== needle[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+
+/**
+ * The parts of a multipart/form-data body, by field name. Read from the raw bytes instead of
+ * `request.formData()`: since Node 24.2x the runtime's parser fails an internal check on the File
+ * it builds while jsdom provides the globals, so every upload test failed on newer Node.
+ */
+async function readMultipart(request: Request): Promise<Map<string, FormPart>> {
+  const type = request.headers.get("content-type") ?? "";
+  const match = /boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(type);
+  const parts = new Map<string, FormPart>();
+  if (!match) return parts;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const body = new Uint8Array(await request.arrayBuffer());
+  const delimiter = encoder.encode(`--${match[1] ?? match[2]}`);
+  const headerEnd = encoder.encode("\r\n\r\n");
+  let start = indexOf(body, delimiter, 0);
+  while (start !== -1) {
+    const headersFrom = start + delimiter.length + 2; // past "\r\n" (or "--" at the end)
+    const next = indexOf(body, delimiter, headersFrom);
+    if (next === -1) break;
+    const split = indexOf(body, headerEnd, headersFrom);
+    if (split !== -1 && split < next) {
+      const headers = decoder.decode(body.subarray(headersFrom, split));
+      const name = /name="([^"]*)"/i.exec(headers)?.[1];
+      const filename = /filename="([^"]*)"/i.exec(headers)?.[1] ?? null;
+      // The part's content ends with the "\r\n" that precedes the next delimiter.
+      if (name !== undefined)
+        parts.set(name, {
+          filename,
+          bytes: body.slice(split + headerEnd.length, next - 2),
+        });
+    }
+    start = next;
+  }
+  return parts;
+}
+
 async function sha256Hex(bytes: Uint8Array) {
   const digest = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
   return Array.from(new Uint8Array(digest), (b) =>
@@ -61,18 +112,19 @@ export const sourcesHandlers = [
       const projectId = String(params.projectId);
       if (!db.projects.some((project) => project.id === projectId))
         return NOT_FOUND.clone();
-      const form = await request.formData();
+      const form = await readMultipart(request);
       const file = form.get("file");
       const name = form.get("name");
-      // Not `instanceof Blob`: the form is parsed by a different Blob class than jsdom's.
-      if (file === null || typeof file === "string")
+      // A field without a filename is text, as FastAPI reads it: the file must be a file part.
+      if (file === undefined || file.filename === null)
         return HttpResponse.json(
           { detail: [{ loc: ["body", "file"], msg: "Field required" }] },
           { status: 422 },
         );
-      const bytes = new Uint8Array(await (file as Blob).arrayBuffer());
-      const formName = typeof name === "string" ? name : null;
-      const filename = (file as File).name ?? "upload.zip";
+      const bytes = file.bytes;
+      const formName =
+        name === undefined ? null : new TextDecoder().decode(name.bytes);
+      const filename = file.filename || "upload.zip";
       if (bytes.byteLength > 50 * 1024 * 1024)
         return HttpResponse.json(
           { detail: "The archive is larger than 50 MB" },
@@ -119,7 +171,7 @@ export const sourcesHandlers = [
         project_id: projectId,
         source_kind: "upload",
         source_coordinate: null,
-        upload_name: (typeof name === "string" && name) || filename,
+        upload_name: formName || filename,
         provenance_kind: "user_upload",
         sha256,
         size_bytes: bytes.byteLength,
