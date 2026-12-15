@@ -8,8 +8,7 @@ is the pre-patch commit and the fix commit of one advisory. The study was run in
 and copied here. The copies hold no third-party code: the clones, archives, fix diffs and the labeling
 packets (which quote the scanned code) are left out.
 
-Results, in Vietnamese: [`docs/thesis/chuong-3-thuc-nghiem.md` §3.3.6](../../../docs/thesis/chuong-3-thuc-nghiem.md)
-and [`docs/plans/multi-cwe.md` §28](../../../docs/plans/multi-cwe.md).
+Results, in Vietnamese: [`docs/plans/multi-cwe.md` §28](../../../docs/plans/multi-cwe.md).
 
 ## Order of work
 

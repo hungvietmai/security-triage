@@ -338,7 +338,7 @@ truy vấn đối chứng và truy vấn bằng chứng, đối chiếu vết lu
 điều kiện gạn nào áp dụng cho mọi nhóm. Mỗi điều kiện gạn thuộc về một nhóm, gắn với một gói bằng
 chứng cụ thể và với kết quả kiểm chứng của chính nó:
 
-| Điều kiện | Nhóm | Bằng chứng đã có (nguồn: [research.md](../research.md), [thesis/commitments.md](../thesis/commitments.md)) |
+| Điều kiện | Nhóm | Bằng chứng đã có (nguồn: [research.md](../research.md) và bảng cam kết `commitments.md` của bản nháp đề án, đã gỡ ngày 16/12/2026) |
 |---|---|---|
 | G1 — truy vấn bằng chứng CodeQL không còn báo luồng | `command-injection`, Python | OWASP BenchmarkPython (dữ liệu phát triển): gạn 2/7 cảnh báo sai, 0/13 cảnh báo đúng |
 | G2 — lệnh là hằng, Bandit xác nhận | `command-injection`, Python | Đợt độc lập 5 (không có nhãn): gạn 19/145 ứng viên; phép kiểm đã đăng ký chấp nhận 17, hai ca còn lại khi đọc lại là lệnh hằng bọc trong lời gọi khác |

@@ -31,7 +31,7 @@ và CodeQL. Repository gồm hai phần:
     vấn bằng chứng an toàn và ứng viên có bằng chứng là cảnh báo sai được gạn sang danh
     sách riêng. Đã đo trên dữ liệu phát triển, trên các đợt mã chưa từng xem và trên tập phát
     triển của `pairs-v1`
-    ([docs/thesis/chuong-3-thuc-nghiem.md](docs/thesis/chuong-3-thuc-nghiem.md));
+    ([docs/research.md](docs/research.md));
   - `command-injection-v0.3`: như v0.2, thêm bộ định vị lời gọi JavaScript v1, phạm vi tệp của
     Semgrep do worker quyết định, và quy tắc gạn lệnh hằng cho JavaScript/TypeScript. Đã đo trên
     dữ liệu phát triển và, với cấu hình đóng băng trước, trên tập giữ lại của `pairs-v1`: 9/9 vị
@@ -39,11 +39,11 @@ và CodeQL. Repository gồm hai phần:
     ([pairs-v1](experiments/evaluation/pairs-v1/README.md));
   - `command-injection-v0.4` (**thử nghiệm**): như v0.3, thêm gói bằng chứng CodeQL cho
     JavaScript/TypeScript (quy tắc G5). Trên tập giữ lại H2, G5 không gạn được mục nào, nên không vào
-    luồng chính ([Chương 3 §3.3.5](docs/thesis/chuong-3-thuc-nghiem.md)).
+    luồng chính ([cwe78-js-ghsa-v0.4](experiments/evaluation/cwe78-js-ghsa-v0.4/README.md)).
   - `command-injection-v0.5`: như v0.3, nhưng Bandit xuất JSON rồi được chuyển sang SARIF
     (`json-to-sarif-v1`). Bandit sập không còn làm mất lượt; tệp Bandit bỏ qua làm lượt `partial` và có tên tệp. Đây là
     hồ sơ của phép đo CWE-78 Python trên 14 kho độc lập
-    ([Chương 3 §3.3.13](docs/thesis/chuong-3-thuc-nghiem.md)). Các hồ sơ ghép tới `multi-cwe-v0.18` dùng `command-injection-v0.3`.
+    ([docs/research.md](docs/research.md)). Các hồ sơ ghép tới `multi-cwe-v0.18` dùng `command-injection-v0.3`.
   - `command-injection-v0.6` (**thử nghiệm**): như v0.5. Khi lượt Python chạy dở vì công cụ bỏ qua một số tệp, quy tắc
     cục bộ G2 vẫn được xét cho mục nằm ở tệp mà mọi công cụ đã phân tích, nếu mỗi bước chạy dở ghi rõ tệp nó bỏ qua.
     Mục ở tệp bị bỏ qua, hay khi không biết tệp nào bị bỏ qua, được giữ như v0.5
@@ -102,7 +102,7 @@ và CodeQL. Repository gồm hai phần:
     JavaScript/TypeScript (`js/path-injection`, `js/zipslip`) thành một **nhóm riêng**
     (`path-traversal-js`), chỉ phát hiện và giữ.
     - Đo một lần trên 25 advisory npm giữ lại: 7/52 vị trí lỗi đã biết, 4/15 ca, 11 mục, 0 bị gạn.
-    - Giữ nguyên để tra cứu và tái lập ([Chương 3 §3.3.6](docs/thesis/chuong-3-thuc-nghiem.md),
+    - Giữ nguyên để tra cứu và tái lập ([cwe22js-ghsa-v0.7](experiments/evaluation/cwe22js-ghsa-v0.7/README.md),
       [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 28).
   - `multi-cwe-v0.8` (**thử nghiệm**, ngay sau mặc định trong form): năm nhóm, năm mã CWE. CWE-22 là **một** nhóm
     cho Python và JavaScript/TypeScript, mỗi ngôn ngữ một thành viên:
@@ -234,15 +234,15 @@ và CodeQL. Repository gồm hai phần:
     `rules/codeql/path-traversal-evidence-js-v0.1`): chỉ gạn cảnh báo `js/path-injection` khi CodeQL chứng minh toàn bộ
     đường dẫn do máy chủ chọn (thư mục cố định, vị trí mà cấu hình multer đã chứng minh đặt cho tệp tải lên).
     - Tập dự trữ CWE-22: 26 mục, 0 gạn. Tập bổ sung chọn theo cơ chế: 153 → 69 mục, 84 gạn đúng ở 3 phép kiểm độc
-      lập thuộc 6 kho, 0 gạn nhầm ([Chương 3 §3.3.7](docs/thesis/chuong-3-thuc-nghiem.md),
-      [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 29).
+      lập thuộc 6 kho, 0 gạn nhầm
+      ([docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 29).
   - `multi-cwe-v0.10` (**thí điểm CWE-1471**, sau `v0.8` trong form): `multi-cwe-v0.9` cộng nhóm `parser-differential`
     (thành viên `parser-differential-js-v0.1`, gói `rules/codeql/parser-differential-js-v0.1`): một truy vấn của đề án
     ghép bước kiểm tra với các bộ đọc body cùng đọc `Content-Type`, và quy tắc **G7** đối chiếu chúng trên các giá trị
     thử theo ngữ pháp `media-type`.
     - Hono (ca phát triển): CodeQL và Semgrep chạy riêng bỏ sót; G7 cho giá trị chứng minh và phân biệt trước và sau vá
       theo lớp của advisory, nhưng giữ cùng một mục ở cả hai. Fastify và Qwik (hai ca giữ lại):
-      không cấu hình nào trúng ([Chương 3 §3.3.8](docs/thesis/chuong-3-thuc-nghiem.md), [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 30).
+      không cấu hình nào trúng ([docs/plans/multi-cwe.md](docs/plans/multi-cwe.md), mục 30).
   - `multi-cwe-v0.11` (**thử nghiệm đã đo, đợt SSRF trên dự án MCP**, ngay sau `multi-cwe-v0.10` trong form): `multi-cwe-v0.9` với thành viên
     CWE-918 `ssrf-v0.2` (gói `rules/codeql/ssrf-mcp-py-v0.1`, `rules/codeql/ssrf-mcp-js-v0.1`): các truy vấn SSRF chuẩn
     cộng một truy vấn của đề án lấy đầu vào lời gọi công cụ MCP làm nguồn.
@@ -261,7 +261,6 @@ và CodeQL. Repository gồm hai phần:
 | [docs/plans/app-completion.md](docs/plans/app-completion.md) | Hoàn thiện ứng dụng (14/12/2026): hạng mục, trạng thái, bằng chứng kiểm thử |
 | [docs/validation.md](docs/validation.md) | Hook, CI, kết quả kiểm chứng đã ghi nhận, lỗi đã biết |
 | [docs/plans/multi-cwe.md](docs/plans/multi-cwe.md) | Kế hoạch (chưa triển khai): kiến trúc đa CWE, đặc tả bất biến, đầu việc P1a/P1b |
-| [docs/thesis/](docs/thesis/README.md) | Hồ sơ đề án: bản thảo ba chương và Kết luận, đối chiếu cam kết đề cương, bảng tiêu chí, hướng dẫn trình diễn, tiến độ |
 | [docs/performance.md](docs/performance.md) | Số đo hiệu năng backend (2026-10-07) |
 | [docs/demo/](docs/demo/README.md) | Demo toàn stack quét `curling@0.2.0` (2026-10-08) |
 | [experiments/README.md](experiments/README.md) | Bản đồ thư mục thực nghiệm, cách chạy, danh sách tài liệu bị khóa |

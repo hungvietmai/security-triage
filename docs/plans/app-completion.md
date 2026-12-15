@@ -848,3 +848,27 @@ duyệt chặn mọi yêu cầu khác GET/HEAD; lượt trước là trước kh
   bản trình diễn và hướng dẫn vận hành.
 - **Dừng các stack không cần cho buổi bảo vệ:** `rtime` và `st-rehearsal`. Chỉ dừng, dữ liệu giữ nguyên. Bản trình
   diễn được đóng băng lại.
+
+### 4.9 Gỡ tài liệu viết đề án khỏi nhánh bàn giao (16/12/2026, theo yêu cầu của chủ đề án)
+
+- **Đã gỡ** 28 tệp của `docs/thesis/`: bản nháp các chương, ghi chú rà soát và kế hoạch biên tập, công cụ dựng
+  Word (`build.sh`, `make_reference.py`, `thesis.lua`). Nhánh không có tệp DOCX, PDF hay PPTX nào. Ổ đĩa của worktree
+  cũng không có bản xuất Word nào.
+- **Kiểm phụ thuộc trước khi gỡ:**
+  - Không tệp nào trong `docs/thesis/` bị khóa.
+  - Không mã, kiểm thử, workflow hay bản kê bằng chứng nào đọc chúng. `check_figures.py` chỉ nhắc tên trong
+    docstring; nó đọc hiện vật.
+- **Liên kết.** Các liên kết trong tài liệu đang dùng được trỏ sang báo cáo thực nghiệm hay mục kế hoạch đã dẫn bên
+  cạnh: `README.md`, `docs/research.md` (thêm một ghi chú ở đầu), `docs/architecture.md`, `docs/demo/README.md`,
+  `docs/plans/multi-cwe.md` và bốn README trong `experiments/evaluation`. Giữ nguyên, nên còn trỏ tới tệp đã gỡ:
+  - các dòng có ngày của `docs/validation.md` (bản ghi lịch sử);
+  - `profiles/command-injection-v0.3/PRIORITY_V0_3.md`, `profiles/command-injection-v0.4/PRIORITY_V0_4.md` và
+    docstring của `check_figures.py` (bị khóa hoặc chỉ nhắc tên).
+- **Giữ lại vì bị khóa** (hồ sơ nghiên cứu): `experiments/wave-c/results/review-001/THESIS_RESULTS_DRAFT.md` và
+  `SECURITY_TRIAGE_AGENT_HANDOFF_2026-10-20.md`.
+- **`.gitignore`** nay chặn `/docs/thesis/` và các tệp Word, PowerPoint, OpenDocument cùng tệp khóa `~$*`. Đã kiểm:
+  `git ls-files -ci --exclude-standard` không in tệp nào, và tệp thử trong các mẫu đó bị bỏ qua.
+- **Không viết lại lịch sử.** Lịch sử Git, tag `defence-2026-12-02` và các nhánh từ xa `feat/multi-cwe-p2a`,
+  `integration/candidate-int2`, `feat/cwe22-triage`, `feat/multi-cwe-core` vẫn chứa bản nháp. Kho công khai, nên
+  chúng vẫn đọc được cho tới khi chủ đề án chuyển kho sang riêng tư.
+- **Kiểm tra:** bộ `experiments` cục bộ 203 kiểm thử đạt (1 bỏ qua). Hook đẩy chạy backend và frontend.

@@ -9,6 +9,10 @@ Nhiều tài liệu nghiên cứu bị khóa bằng SHA-256 và không được 
 trạng thái mới chỉ được cập nhật ở đây và trong các tài liệu "sống" (xem
 [mục 7](#7-quy-ước-tài-liệu)).
 
+Từ 16/12/2026, bản nháp đề án (`docs/thesis/`) không còn trong nhánh bàn giao; nó chỉ còn trong lịch sử Git. Các
+chỗ ghi "Chương 3 §…" hay `chapter-3-results.md` dưới đây là đánh số của bản nháp đó, không nhất thiết trùng bản
+đề án chính thức. Số liệu vẫn lấy từ các báo cáo thực nghiệm và kế hoạch được dẫn bên cạnh.
+
 ## 1. Câu hỏi nghiên cứu hiện tại
 
 > Bằng chứng an toàn viết trong CodeQL có loại được cảnh báo sai (FP) **CWE-22** (vượt
@@ -293,7 +297,7 @@ trình bày cả hai kịch bản.
    - Đã xong bước 3 (14/11): bước gạn `adjudicate-v0.2` (ứng viên theo lời gọi; G3 dùng luật
      bằng chứng nhánh chết của Semgrep CE, G1 dùng truy vấn bằng chứng CWE-78 của CodeQL trên
      cùng database, G2 dùng phân loại lệnh hằng của Bandit), báo cáo trước–sau và SARIF hợp
-     nhất. Số liệu: [thesis/chapter-3-results.md](thesis/chapter-3-results.md). Trên 20 vị trí
+     nhất. Số liệu: `chapter-3-results.md` của bản nháp. Trên 20 vị trí
      CWE-78 của OWASP BenchmarkPython: hợp các nguồn báo 13/13 lỗi thật; gạn 2/7 cảnh báo sai
      (1/7 chỉ bằng Semgrep), không gạn nhầm lỗi thật nào. **Đây là dữ liệu đã dùng để phát
      triển, không phải kiểm chứng độc lập.**
@@ -308,8 +312,7 @@ trình bày cả hai kịch bản.
      worker (tệp có `\r\n` làm hỏng lượt quét, đã sửa) và 4 cảnh báo đúng dòng lỗi không gộp
      được vào lời gọi. Xem
      [independent-secbench/](../experiments/evaluation/independent-secbench/PROTOCOL.md),
-     [independent-python/](../experiments/evaluation/independent-python/PROTOCOL.md) và
-     [thesis/chuong-3-thuc-nghiem.md](thesis/chuong-3-thuc-nghiem.md). Sai lệch ghi nhận ngày
+     [independent-python/](../experiments/evaluation/independent-python/PROTOCOL.md). Sai lệch ghi nhận ngày
      15/12: `reconcile.py` đổi sau khi đăng ký (commit `ebb9f21`, trước tag bảo vệ). Phát lại
      cho thấy thay đổi đó chỉ chuyển một vị trí từ P1 xuống P2, các số trên không đổi. Phát lại
      bằng mã hiện tại, đọc nguồn giữ nguyên xuống dòng như sản phẩm, cho đúng các số trên; chỉ
@@ -348,7 +351,7 @@ trình bày cả hai kịch bản.
      lại. Tập giữ lại mới H2 (40 advisory GHSA npm CWE-78/77, tách theo kho, giao thức băm trước khi
      tải): 35 snapshot hoàn tất, 44 vị trí lỗi, 48 đơn vị có nhãn do trợ lý AI gán; hợp mọi nguồn
      precision 0,70, recall 0,70; G5 gạn 0 nên không được tích hợp. Xem
-     [cwe78-js-ghsa-v0.4/](../experiments/evaluation/cwe78-js-ghsa-v0.4/README.md) và [Chương 3 §3.3.5](thesis/chuong-3-thuc-nghiem.md#335-bằng-chứng-codeql-cho-cwe-78-trên-javascripttypescript-quy-tắc-g5).
+     [cwe78-js-ghsa-v0.4/](../experiments/evaluation/cwe78-js-ghsa-v0.4/README.md) và Chương 3 §3.3.5 của bản nháp.
    - Profile ghép `multi-cwe-v0.1` (15/11, nhánh `feat/multi-cwe-core`, kiểm chứng kỹ thuật trên dữ
      liệu phát triển): một lượt quét chạy CWE-78 và CWE-22 trên cùng một database CodeQL, định
      tuyến mỗi cảnh báo tới đúng một nhóm rồi dùng nguyên profile thành viên để thẩm định. Trên
@@ -429,7 +432,7 @@ trình bày cả hai kịch bản.
      - `multi-cwe-v0.8` đưa CWE-22 về một nhóm cho hai ngôn ngữ, mỗi ngôn ngữ một thành viên. Nó cho
        cùng cảnh báo và quyết định trên dữ liệu phát triển và trên đầu ra đã lưu của tập giữ lại, và là
        lựa chọn chính của form tới khi `multi-cwe-v0.9` thay nó (18/11).
-     - Xem [plans/multi-cwe.md](plans/multi-cwe.md) mục 28, [Chương 3 §3.3.6](thesis/chuong-3-thuc-nghiem.md#336-cwe-22-cho-javascripttypescript-dùng-lại-cơ-chế-của-cwe-78-multi-cwe-v07-multi-cwe-v08).
+     - Xem [plans/multi-cwe.md](plans/multi-cwe.md) mục 28, Chương 3 §3.3.6 của bản nháp.
    - Quy tắc gạn G6 cho CWE-22 JavaScript/TypeScript (18/11, mục 29), hồ sơ thử nghiệm `multi-cwe-v0.9`:
      - Cơ chế: đường dẫn do máy chủ chọn, kể cả vị trí mà cấu hình multer đã chứng minh đặt cho tệp tải lên; gói
        CodeQL dùng lại khung của G5.
@@ -437,7 +440,7 @@ trình bày cả hai kịch bản.
      - Đo một lần sau khi khóa: tập dự trữ CWE-22 26 → 26 mục, 0 gạn; tập bổ sung chọn theo cơ chế 153 → 69 mục, 84
        gạn đúng ở 3 phép kiểm (2 dạng) thuộc 6 kho, 0 gạn nhầm, mọi Có lỗi và Chưa xác định được giữ.
      - Đạt ngưỡng trên tập bổ sung; chủ đề án chọn bật: mặc định của form là `multi-cwe-v0.9` (API không đổi; từ 20/11 là `multi-cwe-v0.12`, từ 23/11 là `multi-cwe-v0.18`, đều có G6). Xem
-       [Chương 3 §3.3.7](thesis/chuong-3-thuc-nghiem.md#337-quy-tắc-gạn-g6-cho-cwe-22-javascripttypescript-multi-cwe-v09).
+       Chương 3 §3.3.7 của bản nháp.
    - Thí điểm CWE-1471 trên JavaScript/TypeScript (18/11, mục 30), hồ sơ thử nghiệm `multi-cwe-v0.10`:
      - Ca phát triển Hono (GHSA-4h7h-rv7c-7m2v): CodeQL (86 mục) và Semgrep (653 mục) chạy riêng, lượt hoàn tất, không
        trúng; `multi-cwe-v0.9` không bao phủ.
@@ -451,7 +454,7 @@ trình bày cả hai kịch bản.
        fix", công bố 2026-11-11).
      - Hai ca giữ lại ở kho khác, Fastify (GHSA-247c-9743-5963) và Qwik (GHSA-r666-8gjf-4v5f, thêm sau khi khóa theo cùng
        tiêu chí): không cấu hình nào trúng; bước kiểm tra đọc header qua một hàm chuẩn hóa mà truy vấn không theo. Kết quả ở mức một ca minh họa; chưa bật mặc định. Xem
-       [Chương 3 §3.3.8](thesis/chuong-3-thuc-nghiem.md#338-thí-điểm-cwe-1471-đối-chiếu-hai-bước-đọc-cùng-content-type-multi-cwe-v010).
+       Chương 3 §3.3.8 của bản nháp.
    - SSRF đã công bố trên các dự án MCP độc lập (19/11, [mục 31](plans/multi-cwe.md)), hồ sơ thử nghiệm `multi-cwe-v0.11`:
      - Kiểm kê 3 275 advisory CWE-918: 123 liên quan MCP, 62 có bản vá đối chiếu được (41 kho). Nhóm G1 (tham số công cụ
        MCP đi tới yêu cầu HTTP) có 12 kho độc lập, chia 4 phát triển / 8 giữ lại; giao thức và khóa đặt trước đầu ra.
@@ -470,7 +473,7 @@ trình bày cả hai kịch bản.
      - Phép gộp: 2 709 cảnh báo còn 1 716 đơn vị (−37 %), không mất cảnh báo nào của ca đúng. Quy tắc mục 23 cho "bật
        thường xuyên", nhưng đảo khi bỏ rucio. Khi bỏ tệp kiểm thử cho mọi công cụ (đo bổ sung), nó cho "chỉ khi rà sâu"
        và đảo khi bỏ DIRAC. Khuyến nghị: Bandit ở chế độ rà sâu. Xem
-       [Chương 3 §3.3.10](thesis/chuong-3-thuc-nghiem.md).
+       Chương 3 §3.3.10 của bản nháp.
      - Đối chiếu sau đo (20/11): trong cơ sở dữ liệu lượt quét cục bộ, sáu kho chỉ có mặt nhờ tiêu chí nới không có
        lượt nào trước đợt.
    - Hai chế độ quét CWE-89 Python (19–20/11, [mục 33](plans/multi-cwe.md)):
@@ -492,7 +495,7 @@ trình bày cả hai kịch bản.
        - `multi-cwe-v0.13` lấy JSON rồi tự chuyển sang SARIF.
        - Nghiệm thu: cùng cảnh báo và cùng mục với v0.9 ở 6 kho; datasette có đủ 110 cảnh báo, rà sâu thêm 60 mục và
          gộp vào 49 mục.
-     - Xem [Chương 3 §3.3.11](thesis/chuong-3-thuc-nghiem.md).
+     - Xem Chương 3 §3.3.11 của bản nháp.
    - Kiểm toán Bandit và CWE-78 Python trên 14 kho độc lập (20/11, [mục 34](plans/multi-cwe.md)):
      - **Kiểm toán:** 684 lượt Bandit của ứng dụng; 655 sạch. Không tệp bị bỏ qua nào chứa vị trí có nhãn, nên không
        số phát hiện hay mẫu số nào đổi. Số mục rà ở PraisonAI, gitsome và transformers là cận dưới.
@@ -821,14 +824,13 @@ trình bày cả hai kịch bản.
        Bandit (2 ca), hơn CodeQL (0). Đồng thuận nhãn mục CWE-22 thấp (kappa 0,25; 42/81 mục do phiên chính phân xử).
        Không có gì được tích hợp; hai tập giữ lại thành dữ liệu phát triển, không quét lại.
        Thiết kế và số: [plans/pipeline-py.md](plans/pipeline-py.md), mục 13.
-     - Xem [Chương 3 §3.3.12–3.3.34](thesis/chuong-3-thuc-nghiem.md).
+     - Xem Chương 3 §3.3.12–3.3.34 của bản nháp.
    - Còn lại: nhãn âm tính trên mã thật (`pairs-v1` đã quét cả tập phát triển lẫn tập giữ lại ngày 15/11, chỉ có
      nhãn dương tính; xem [pairs-v1/README.md](../experiments/evaluation/pairs-v1/README.md)), gói bằng chứng cho JS/TS, bộ định vị lời gọi JavaScript, phiếu rà soát, hiển thị bảng bằng chứng
      CWE-22, đối chứng SonarQube cho CWE-79, quy tắc gạn có tác dụng cho CWE-22 và CWE-79 Python (đo trên tập giữ
      lại 27/11: yêu cầu giảm cảnh báo sai không đạt; khảo sát 28/11: với CWE-79, chứng minh trong một tệp chỉ gạn đúng khoảng 6/110 mục an toàn và bỏ luật theo độ chính xác thì khớp quá mức vào một kho, nên chưa xây gì; [plans/pipeline-py.md](plans/pipeline-py.md) mục 13 và 14), CWE-918 cho kho vượt giới hạn của ứng dụng
      và một công cụ thứ hai cho SSRF, đánh giá với người dùng.
-     Hồ sơ đề án và bảng tiêu chí:
-     [thesis/README.md](thesis/README.md).
+     Hồ sơ đề án và bảng tiêu chí: bản nháp, đã gỡ khỏi nhánh bàn giao (xem ghi chú đầu tài liệu).
 7. **Tập held-out CWE-78** (16 cặp): đã mở một lần ngày 15/11 cho profile `command-injection-v0.3` theo Amendment 08. Hợp mọi nguồn báo 9/9 vị trí lỗi đã biết, 0 bị gạn; không còn dùng được cho phiên bản sau. Tập giữ lại H2 (40 advisory npm) đã dùng một lần ngày 17/11 cho `command-injection-v0.4`; cũng không còn dùng được. Tập giữ lại CWE-22 JS/TS (25 ca npm) đã dùng một lần ngày 18/11 cho `multi-cwe-v0.7`; phần dự trữ (20 kho) và phần đánh giá của nguồn chủ đề `multer` (30 kho) đã dùng một lần cùng ngày cho G6 (`multi-cwe-v0.9`). Cả ba không còn dùng được cho phiên bản sau. Đợt CWE-78 Python (E9, 14 kho `pip`) và tập dự trữ E10 (5 kho, advisory chưa rà soát) đã dùng một lần ngày 20/11, cũng không còn dùng được. Tập giữ lại CWE-22 và CWE-79 Python (12 và 11 kho `pip`, `artifacts/py-families/heldout/`) đã dùng một lần ngày 27/11 cho `multi-cwe-v0.30`; không còn dùng được. 120 kho của phép đo cổng 4 CWE-89 Python (`artifacts/cwe89-r1/g4/measure/`) đã dùng một lần ngày 28/11; không quét lại. 160 kho của phép đo cổng 5 (`artifacts/cwe89-r1/g5/measure/`, vị trí 121–280 của cùng thứ tự) đã dùng một lần ngày 28/11; không quét lại. Tập H5-JS (65 ca npm và GitHub, `artifacts/cwe78-js-h5/`) đã dùng một lần ngày 29/11 cho `command-injection-js-v0.2`; không quét lại.
 8. **Script bị khóa trên Windows:** code chưa khóa đã được sửa để đọc/ghi UTF-8 (27/10), nhưng
    các script bị khóa vẫn dùng bảng mã mặc định. Trên Windows phải chạy chúng với `PYTHONUTF8=1`.

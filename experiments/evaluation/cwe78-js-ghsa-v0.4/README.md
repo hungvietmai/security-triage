@@ -8,7 +8,7 @@ commit of one advisory; each snapshot was scanned once through the application w
 copies hold no third-party code: the clones, archives, fix diffs and the labeling packets (which
 quote the scanned code) are left out.
 
-Results, in Vietnamese: [`docs/thesis/chuong-3-thuc-nghiem.md` §3.3.5](../../../docs/thesis/chuong-3-thuc-nghiem.md).
+Results, in Vietnamese: [`docs/research.md`](../../../docs/research.md).
 
 ## Order of work
 

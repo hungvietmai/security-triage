@@ -1,7 +1,7 @@
 # Figures of the multi-family extension (`multi-cwe-v0.3` to `multi-cwe-v0.6`)
 
-The thesis cites these figures in section 3.3.4 of
-[chuong-3-thuc-nghiem.md](../../../docs/thesis/chuong-3-thuc-nghiem.md):
+The thesis draft cited these figures in its section 3.3.4 (`docs/thesis/chuong-3-thuc-nghiem.md`, removed
+from the handover branch on 2026-12-16):
 
 - (a) the acceptance of the full five-family scan of `multi-cwe-v0.6`;
 - (c) CWE-89: fewer review items through merging;

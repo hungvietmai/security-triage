@@ -106,7 +106,7 @@ BASE=http://localhost:5173 OUT=../artifacts/demo-adjudication \
 
 The script is piped to Node so that `playwright` resolves from `frontend/node_modules`.
 This is a demonstration on development data, not an evaluation: the numbers it checks are
-the ones recorded in [docs/thesis/chapter-3-results.md](../thesis/chapter-3-results.md).
+the ones recorded in the thesis draft's `chapter-3-results.md` (removed from the handover branch on 2026-12-16).
 
 ## JavaScript matching and the constant-command filter (profile v0.3)
 
