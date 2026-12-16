@@ -4,9 +4,9 @@ Kịch bản cho buổi bảo vệ, khoảng 15 phút. Mỗi bước ghi **đi�
 người xem thấy**. Mọi con số trên màn hình đều do API trả về từ dữ liệu thật; không có màn hình mẫu.
 Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
-**Giao diện thiết kế lại (16/12/2026, đang chờ chủ đề án nghiệm thu).**
+**Giao diện thiết kế lại (16/12/2026; chủ đề án đã nghiệm thu trên `st-rehearsal` và cho gộp vào `main`).**
 - Bản mới chạy trên `st-rehearsal`: `rehearsal.ps1 -Action start -Ui redesign`, địa chỉ <http://127.0.0.1:25173>. Bản
-  trình diễn `st-defence` vẫn là giao diện đóng băng cho tới khi chủ đề án nghiệm thu và cho cập nhật.
+  trình diễn `st-defence` vẫn là giao diện đóng băng cho tới khi chủ đề án cho cập nhật bản trình diễn.
 - Mọi tên nút, tab, ô và đường dẫn trong kịch bản này vẫn đúng với bản mới: lượt duyệt 24 điểm đạt 24/24 trên đó.
 - Khác ở cách bố trí:
   - nút **Tạo scan** nằm ở đầu trang dự án, trên mọi tab;

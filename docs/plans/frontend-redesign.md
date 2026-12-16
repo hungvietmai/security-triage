@@ -202,8 +202,9 @@ Mục tiêu: chủ đề án đặt ngày 16/12/2026.
 - Backend, `compose.yaml`, `infra/`, `openapi.json`, `nginx.conf`, profile, quy tắc và thực nghiệm: không đổi so với
   `2d6c079`.
 
-**Chờ chủ đề án.** Nghiệm thu trên `st-rehearsal` (`rehearsal.ps1 -Action start -Ui redesign`,
-<http://127.0.0.1:25173>). `st-defence` vẫn chạy giao diện đóng băng cho tới khi chủ đề án cho cập nhật.
+**Nghiệm thu.** Ngày 16/12/2026 chủ đề án nghiệm thu trên `st-rehearsal` (`rehearsal.ps1 -Action start -Ui redesign`,
+<http://127.0.0.1:25173>) và cho gộp nhánh vào `main` ([app-completion.md](app-completion.md) mục 4.11). `st-defence`
+vẫn chạy giao diện đóng băng cho tới khi chủ đề án cho cập nhật bản trình diễn.
 
 ## 8. Tinh gọn cây bàn giao: bản kê
 

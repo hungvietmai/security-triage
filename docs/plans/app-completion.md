@@ -470,7 +470,7 @@ Cách dùng và quy tắc: [../van-hanh.md](../van-hanh.md) mục 8.
 
 ### 3.15 CI trên GitHub qua PR nháp #5 (15/12)
 
-- PR nháp #5 (`feat/app-completion` → `main`) chỉ để CI chạy; không merge.
+- PR nháp #5 (`feat/app-completion` → `main`) chỉ để CI chạy; không merge. Ngày 16/12 chủ đề án cho gộp (mục 4.11).
 - **Lượt đầu, run `49491665891` ở `0bf4e5a`.** Hai lỗi có từ trước công việc này lộ ra; các job chạy tại máy (mục
   3.11) không bắt được chúng:
   - **`scan-parity`.** Hai bước `scan_one_family.py` trong `ci.yml` chứa chuỗi `\n` theo nghĩa đen (từ `4a3fd13`,
@@ -879,3 +879,12 @@ duyệt chặn mọi yêu cầu khác GET/HEAD; lượt trước là trước kh
 - Không sửa mã: không lỗi còn mở nào chạm `minimal-v0.3`, tính toàn vẹn dữ liệu, an toàn vận hành hay chức năng thiết
   yếu.
 - CI `cf06e32`: run 49599114786 xanh.
+
+### 4.11 Nghiệm thu giao diện mới và gộp vào `main` (16/12/2026, theo yêu cầu của chủ đề án)
+
+- Chủ đề án nghiệm thu giao diện thiết kế lại trên `st-rehearsal` (kế hoạch và kết quả:
+  [frontend-redesign.md](frontend-redesign.md)) và yêu cầu commit, push, gộp nhánh vào `main`.
+- `main` (`b35413d`) là tổ tiên trực tiếp của `feat/app-completion`, nên gộp theo kiểu fast-forward: `main` trỏ vào
+  đúng commit đã qua hook pre-push và CI của PR #5. Không có commit gộp mới, không viết lại lịch sử; các tag giữ nguyên.
+- Giữ nhánh `feat/app-completion` và worktree `D:\security-triage-app`, vì `st-test` dựng từ đó.
+- `st-defence` chưa cập nhật: vẫn chạy các image đóng băng cho tới khi chủ đề án cho cập nhật bản trình diễn.
