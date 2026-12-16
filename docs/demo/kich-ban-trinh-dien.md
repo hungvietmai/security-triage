@@ -4,11 +4,12 @@ Kịch bản cho buổi bảo vệ, khoảng 15 phút. Mỗi bước ghi **đi�
 người xem thấy**. Mọi con số trên màn hình đều do API trả về từ dữ liệu thật; không có màn hình mẫu.
 Cách khởi động và xử lý sự cố: [../van-hanh.md](../van-hanh.md).
 
-**Giao diện thiết kế lại (16/12/2026; chủ đề án đã nghiệm thu trên `st-rehearsal` và cho gộp vào `main`).**
-- Bản mới chạy trên `st-rehearsal`: `rehearsal.ps1 -Action start -Ui redesign`, địa chỉ <http://127.0.0.1:25173>. Bản
-  trình diễn `st-defence` vẫn là giao diện đóng băng cho tới khi chủ đề án cho cập nhật bản trình diễn.
+**Giao diện thiết kế lại (từ 16/12/2026).**
+- Chủ đề án đã nghiệm thu giao diện này trên `st-rehearsal`. Từ 16/12/2026 nó là giao diện của bản trình diễn
+  `st-defence` (<http://127.0.0.1:5180>) và của môi trường tập dượt (`rehearsal.ps1 -Action start`,
+  <http://127.0.0.1:25173>). Giao diện cũ không còn chạy ở đâu.
 - Mọi tên nút, tab, ô và đường dẫn trong kịch bản này vẫn đúng với bản mới: lượt duyệt 24 điểm đạt 24/24 trên đó.
-- Khác ở cách bố trí:
+- Khác bản cũ ở cách bố trí:
   - nút **Tạo scan** nằm ở đầu trang dự án, trên mọi tab;
   - trang lượt quét có dải số liệu, rồi một mục lục dính. Bấm vào mục lục để tới **Đơn vị cảnh báo** (đặt lên
     đầu), **Nhóm CWE**, **Báo cáo**, **Chính sách lọc**, **Phiếu thẩm định**, **So sánh**, **Quản lý dữ liệu**,

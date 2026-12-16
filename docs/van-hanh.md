@@ -136,8 +136,11 @@ Từ 15/12/2026, bản trình diễn bảo vệ **không** dùng tên đó nữa
   - Tệp `.env` của thư mục đó (không vào git) chỉ đặt `COMPOSE_FILE`, để thêm tệp ghim image
     `D:\st-audit\defence\compose.defence.yaml`. Tên `st-defence` nằm trong tệp ghim.
   - Worktree đó bị khóa (`git worktree lock`).
-  - Image còn có bản lưu `D:\st-audit\defence\images-frozen-2026-12-15.tar` (`docker load -i …`) và tag
-    `st-defence-*:frozen-2026-12-15`.
+  - Image còn có bản lưu (`docker load -i …`):
+    - api, worker, migrate, storage-init: `D:\st-audit\defence\images-frozen-2026-12-15.tar`, tag
+      `st-defence-*:frozen-2026-12-15`. Tệp này còn chứa giao diện cũ, đã gỡ khỏi Docker từ 16/12/2026;
+    - giao diện thiết kế lại, chạy từ 16/12/2026: `image-frontend-2026-12-16.tar`, tag
+      `st-defence-frontend:2026-12-16`.
   - `restore` thay CSDL và kho S3 bằng một bản sao lưu, sau khi gõ `RESTORE st-defence`.
   - `backup` ghi vào một thư mục mới, khôi phục thử bản dump và kiểm số dòng.
 - **Tập dượt:** `reset` (gõ `RESET st-rehearsal`) đưa môi trường về đúng dữ liệu đóng băng.
@@ -160,7 +163,8 @@ Từ 15/12/2026, bản trình diễn bảo vệ **không** dùng tên đó nữa
   - Các volume cũ `security-triage_*` (bản chép trước khi đổi tên) nay thuộc project phát triển. Một `down -v`, một
     `volume prune` hay một lần `dev.ps1 start` sẽ đụng tới chúng.
   - `docker system prune -a` khi bản trình diễn đang dừng sẽ xóa container và image của nó. Khi đó phục hồi bằng
-    `docker load -i D:\st-audit\defence\images-frozen-2026-12-15.tar`, rồi `defence.ps1 -Action start`.
+    `docker load -i` với hai tệp `D:\st-audit\defence\images-frozen-2026-12-15.tar` và
+    `image-frontend-2026-12-16.tar`, rồi `defence.ps1 -Action start`.
 
 ## 6. Giới hạn và cấu hình
 

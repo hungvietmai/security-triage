@@ -887,4 +887,28 @@ duyệt chặn mọi yêu cầu khác GET/HEAD; lượt trước là trước kh
 - `main` (`b35413d`) là tổ tiên trực tiếp của `feat/app-completion`, nên gộp theo kiểu fast-forward: `main` trỏ vào
   đúng commit đã qua hook pre-push và CI của PR #5. Không có commit gộp mới, không viết lại lịch sử; các tag giữ nguyên.
 - Giữ nhánh `feat/app-completion` và worktree `D:\security-triage-app`, vì `st-test` dựng từ đó.
-- `st-defence` chưa cập nhật: vẫn chạy các image đóng băng cho tới khi chủ đề án cho cập nhật bản trình diễn.
+- `st-defence` chưa cập nhật ở bước này; giao diện mới lên bản trình diễn ở mục 4.12.
+
+### 4.12 Đưa giao diện mới lên bản trình diễn `st-defence` (16/12/2026, theo yêu cầu của chủ đề án)
+
+- **Chỉ thay image giao diện.**
+  - Image `frontend` đổi từ `a779a30a7bcc` sang `69d73f17ca84`. Đây chính là image đã nghiệm thu trên `st-rehearsal`,
+    dựng từ `4d59997`; mã frontend của `b297046` trùng với commit đó.
+  - api, worker, migrate, storage-init, CSDL và kho S3 không đổi.
+  - Không sao lưu thêm: số dòng trùng bản sao lưu 15/12, không lượt quét nào đang chờ hay đang chạy, và việc tạo lại
+    container giao diện không chạm volume nào.
+- **Chạy thử trước** (`--dry-run`): chỉ container `frontend` được tạo lại.
+- **Sau khi đổi** (chỉ đọc):
+  - số dòng 300 / 1213 / 1784 / 36749 / 36749 / 55208 / 16733, 0 phiếu thẩm định, revision 0015;
+  - đối chiếu CSDL–API 43/0, kiểm toàn vẹn "sạch", `demo-smoke` 2/2;
+  - lượt duyệt chỉ đọc 35 trang và 80 liên kết: 0 yêu cầu ghi, 0 lỗi trang, trùng lượt sau khi đổi cổng (mục 4.8);
+  - giao diện phục vụ đúng bundle của bản đã nghiệm thu.
+- **`st-rehearsal`** ghim cùng image giao diện; tùy chọn `-Ui` của `rehearsal.ps1` đã bỏ. Giao diện cũ không còn
+  chạy ở đâu.
+- **Gỡ bản cũ, theo yêu cầu của chủ đề án:**
+  - image giao diện cũ đã gỡ khỏi Docker;
+  - tệp `images-frozen-2026-12-15.tar` vẫn giữ, vì nó còn là bản lưu duy nhất của image backend đang chạy. Các bản
+    sao lưu dữ liệu cũng giữ tới sau buổi bảo vệ;
+  - image giao diện mới được lưu ở `image-frontend-2026-12-16.tar`.
+- **Quay lại giao diện cũ:** theo `ROLLBACK.md` của bản trình diễn: `docker load` tệp lưu cũ, ghim lại ID cũ, rồi
+  `defence.ps1 -Action start`.
